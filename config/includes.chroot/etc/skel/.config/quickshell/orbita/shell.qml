@@ -142,8 +142,9 @@ ShellRoot {
     property point minTarget: Qt.point(-1, -1)        // dove atterra la prossima finestra nel dock
     function minimize(info) { genie.minimize(info); }
     function restore(addr, slot) { genie.restore(addr, slot); }
+    property bool senzaPassword: Quickshell.env("ORBITA_SENZA_PASSWORD") === "1"      // Mac appena installato: la password si sceglie nella configurazione, finché manca non ci si blocca
     readonly property bool live: Quickshell.env("ORBITA_LIVE") === "1"      // dalla chiavetta: niente password da sapere, quindi non si blocca mai
-    function lock() { closeAll(); if (live) return; bootFlag.setText("0"); lockScreen.locked = true; }
+    function lock() { closeAll(); if (live || senzaPassword) return; bootFlag.setText("0"); lockScreen.locked = true; }
 
     // configurazione iniziale "Rendilo tuo" (Onboarding.qml) e preferenze dell'utente
     property bool onboardingOpen: false
@@ -502,7 +503,7 @@ ShellRoot {
     Component.onCompleted: {
         const first = bootFlag.text().trim() !== "1";
         ready = true;
-        if (Quickshell.env("XDG_RUNTIME_DIR") && first && !live) lockScreen.locked = true;
+        if (Quickshell.env("XDG_RUNTIME_DIR") && first && !live && !senzaPassword) lockScreen.locked = true;
         else bootFlag.setText("1");
     }
     LazyLoader { active: orbita.onboardingOpen; Onboarding { shell: orbita } }    // si usa una volta: in memoria solo mentre è aperta

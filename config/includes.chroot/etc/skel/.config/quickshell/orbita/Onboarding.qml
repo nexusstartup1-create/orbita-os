@@ -22,7 +22,9 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-    readonly property var steps: ["ciao", "lingua", "tastiera", "wifi", "nome", "aspetto", "fine"]
+    // sui Mac con chip Apple il sistema arriva già pronto e senza password: si sceglie qui (vedi orbita-primo-avvio)
+    property bool senzaPassword: false
+    readonly property var steps: ["ciao", "lingua", "tastiera", "wifi", "nome"].concat(senzaPassword ? ["password"] : [], ["aspetto", "fine"])
     property int step: 0
     property int dir: 1
     readonly property string cur: steps[step]
@@ -30,11 +32,37 @@ PanelWindow {
     readonly property bool rete: wifiState === "ok" || wifiState === "wired"
     property bool chiude: false
     function vai(n) { if (n < 0 || n >= steps.length || n === step) return; dir = n > step ? 1 : -1; step = n; }
+    // Invio in un campo arriva due volte, dal campo e dalla scheda: vale una volta sola
+    property real ultimoInvio: 0
+    function doppio() { const o = Date.now(), d = o - ultimoInvio < 80; ultimoInvio = o; return d; }
     function next() {
+        if (doppio()) return;
         if (cur === "nome" && nome.trim() !== "") { saveValue("nome", nome.trim()); shell.displayName = nome.trim(); }
+        if (cur === "password") { mettiPassword(); return; }
         if (step < steps.length - 1) vai(step + 1); else finish();
     }
-    function back() { vai(step - 1); }
+    function back() { if (!salvaPw.running) vai(step - 1); }
+    property string pw: ""
+    property string pw2: ""
+    property string pwErrore: ""
+    function mettiPassword() {
+        if (salvaPw.running || pwFatta) { if (pwFatta) vai(step + 1); return; }
+        if (Array.from(pw).length < 6) pwErrore = Tr.t("Almeno 6 caratteri.");
+        else if (pw !== pw2) pwErrore = Tr.t("Le due password nuove sono diverse");
+        else { pwErrore = ""; salvaPw.running = true; }
+    }
+    property bool pwFatta: false
+    Process {       // la password passa dallo stdin: non si vede nell'elenco dei processi
+        id: salvaPw
+        command: ["sudo", "-n", "/usr/local/sbin/orbita-primo-avvio"]
+        stdinEnabled: true
+        onStarted: { write(ob.pw + "\n" + ob.nome.trim() + "\n"); stdinEnabled = false; }
+        onExited: code => {
+            stdinEnabled = true;
+            if (code === 0) { ob.pwFatta = true; ob.pw = ""; ob.pw2 = ""; ob.shell.senzaPassword = false; ob.vai(ob.step + 1); }
+            else ob.pwErrore = Tr.t("La password non è cambiata.");
+        }
+    }
     function finish() { if (!chiude) { chiude = true; saluta.start(); } }
     SequentialAnimation {
         id: saluta
@@ -47,7 +75,7 @@ PanelWindow {
     }
     onVisibleChanged: if (visible) begin()
     Component.onCompleted: if (visible) begin()
-    function begin() { step = Number(Quickshell.env("ORBITA_SETUP_DEMO") || 0); nome = shell.displayName; chiude = false; tutto.opacity = 1; }
+    function begin() { senzaPassword = shell.senzaPassword; step = Number(Quickshell.env("ORBITA_SETUP_DEMO") || 0); nome = shell.displayName; chiude = false; tutto.opacity = 1; }
     function saveValue(file, value) {
         Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.config/orbita\" && printf '%s\\n' \"$2\" > \"$HOME/.config/orbita/$1\"", "sh", file, value]);
     }
@@ -115,6 +143,7 @@ PanelWindow {
         if (cur === "tastiera" && tasti === "") tasti = Tr.voce[3] + "," + Tr.voce[4];
         fuoco.forceActiveFocus();
         if (cur === "nome") Qt.callLater(() => campoNome.focusInput());
+        else if (cur === "password") Qt.callLater(() => campoPw.focusInput());
     }
 
     Item {
@@ -248,7 +277,7 @@ PanelWindow {
                             Image {
                                 id: oggetto
                                 width: 124; height: 124; anchors.horizontalCenter: parent.horizontalCenter; y: -14
-                                source: { const n = ({ lingua: "globo", tastiera: "tastiera", wifi: "wifi", nome: "persona", aspetto: "rullo" })[ob.cur]; return n ? "file:///usr/lib/orbita/app/ui/3d/" + n + ".png" : ""; }
+                                source: { const n = ({ lingua: "globo", tastiera: "tastiera", wifi: "wifi", nome: "persona", password: "lucchetto", aspetto: "rullo" })[ob.cur]; return n ? "file:///usr/lib/orbita/app/ui/3d/" + n + ".png" : ""; }
                                 sourceSize: Qt.size(256, 256); fillMode: Image.PreserveAspectFit; smooth: true; mipmap: true
                                 onSourceChanged: salto.restart()
                                 SequentialAnimation {
@@ -263,14 +292,14 @@ PanelWindow {
                         Item { width: 1; height: 4 }
                         Scritta {
                             width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; maximumLineCount: 2; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 22
-                            text: ({ lingua: Tr.t("Scegli la lingua"), tastiera: Tr.t("Scegli la tastiera"), wifi: Tr.t("Connettiti a Internet"), nome: Tr.t("Come ti chiami?"), aspetto: Tr.t("Scegli il tuo stile") })[ob.cur] || ""
+                            text: ({ lingua: Tr.t("Scegli la lingua"), tastiera: Tr.t("Scegli la tastiera"), wifi: Tr.t("Connettiti a Internet"), nome: Tr.t("Come ti chiami?"), password: Tr.t("Scegli una password"), aspetto: Tr.t("Scegli il tuo stile") })[ob.cur] || ""
                             font.family: Theme.fontDisplay; font.pixelSize: 32; font.weight: Font.Bold
                         }
                         Scritta {
                             width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; color: Theme.inkMuted; font.pixelSize: 15
                             text: ({ lingua: Tr.t("Orbita la usa subito, dappertutto."), tastiera: ob.latina ? Tr.t("Scrivi qualcosa per controllare che i tasti siano giusti.") : Tr.t("I due tasti Maiusc insieme passano da un alfabeto all'altro."),
                                      wifi: ob.wifiState === "wired" ? Tr.t("Sei collegato col cavo: sei già online") : Tr.t("Scegli la tua rete. Se sei collegato col cavo puoi andare avanti."),
-                                     nome: Tr.t("Lo vedrai sulla schermata di blocco e nei saluti."), aspetto: Tr.t("Cambia tutto davanti ai tuoi occhi.") })[ob.cur] || ""
+                                     nome: Tr.t("Lo vedrai sulla schermata di blocco e nei saluti."), password: Tr.t("Serve per entrare e per installare i programmi."), aspetto: Tr.t("Cambia tutto davanti ai tuoi occhi.") })[ob.cur] || ""
                         }
                     }
                     Item {
@@ -350,6 +379,13 @@ PanelWindow {
                                 Glyph { anchors.centerIn: parent; visible: ob.nome.trim() === ""; path: Icons.user; size: 50; color: "white" }
                             }
                             Campo { id: campoNome; width: 380; height: 54; anchors.horizontalCenter: parent.horizontalCenter; centrato: true; placeholder: Tr.t("Il tuo nome"); text: ob.nome; onTextChanged: if (ob.nome !== text) ob.nome = text; onAccepted: ob.next() }
+                        }
+                        // password
+                        Column {
+                            visible: ob.cur === "password"; width: parent.width; spacing: 14; topPadding: 14
+                            Campo { id: campoPw; width: 380; height: 54; anchors.horizontalCenter: parent.horizontalCenter; centrato: true; secret: true; enabled: !ob.pwFatta; placeholder: Tr.t("Password nuova"); text: ob.pw; onTextChanged: { if (ob.pw !== text) { ob.pw = text; ob.pwErrore = ""; } } onAccepted: { ob.doppio(); campoPw2.focusInput(); } }
+                            Campo { id: campoPw2; width: 380; height: 54; anchors.horizontalCenter: parent.horizontalCenter; centrato: true; secret: true; enabled: !ob.pwFatta; placeholder: Tr.t("Ripeti la password nuova"); text: ob.pw2; onTextChanged: { if (ob.pw2 !== text) { ob.pw2 = text; ob.pwErrore = ""; } } onAccepted: ob.next() }
+                            Scritta { width: parent.width; height: 22; horizontalAlignment: Text.AlignHCenter; text: ob.pwFatta ? Tr.t("Password cambiata.") : ob.pwErrore; color: ob.pwFatta ? Theme.success : Theme.danger; font.weight: Font.DemiBold }
                         }
                         // aspetto
                         Column {

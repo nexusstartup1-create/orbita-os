@@ -111,6 +111,9 @@ Cherchez apps, fichiers, réglages ou faites un calcul
 Tous les réglages
 Rechercher une langue
 ---
+Choisis un mot de passe
+Il sert à ouvrir la session et à installer des applications.
+Au moins 6 caractères.
 Sauvegarde
 Une copie de vos fichiers sur un disque externe
 Dernière copie : %1

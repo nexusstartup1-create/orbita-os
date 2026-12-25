@@ -10,7 +10,7 @@ Window {
     width: gw * 3; height: gh * 3
     minimumWidth: tw * 2; minimumHeight: gh * 2
     visible: true
-    title: "Calcolatrice"
+    title: Ui.t("Calcolatrice")
     color: "#14100D"
     readonly property int gw: 144
     readonly property int tw: wide ? gw + 60 : gw        // con il cassetto scientifico aperto

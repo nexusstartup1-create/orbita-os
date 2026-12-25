@@ -1,0 +1,13 @@
+# Kernel e U-Boot per i Mac con chip Apple: squadra Bananas di Debian (https://wiki.debian.org/Teams/Bananas)
+Types: deb
+URIs: https://bananas-archive.debian.net/bananas-archive
+Suites: unstable-bananas
+Components: main
+Signed-By: /etc/apt/keyrings/bananas-archive-keyring.gpg
+
+# Strumenti di avvio dei Mac (m1n1, compatibilità con macOS 27): le regole in preferences.d prendono solo quelli
+Types: deb
+URIs: https://deb.debian.org/debian/
+Suites: forky
+Components: main
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg

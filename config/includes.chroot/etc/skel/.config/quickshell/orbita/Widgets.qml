@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import Quickshell.Wayland
 
 // Widget della scrivania: oggetti in 3D (img/oggetti, disegnati da strumenti/oggetti3d.py) su una griglia di caselle.
@@ -27,7 +28,18 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.namespace: "orbita-widgets"
     WlrLayershell.layer: WlrLayer.Bottom
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+    // chi ha appena scritto in un widget e apre un'app vuole scrivere lì: all'apertura di una finestra la tastiera si cede
+    property bool cede: false
+    property string nuova: ""
+    WlrLayershell.keyboardFocus: cede ? WlrKeyboardFocus.None : WlrKeyboardFocus.OnDemand
+    Connections {
+        target: Hyprland
+        function onRawEvent(e) {
+            if (e.name !== "openwindow" || !everything.Window.active) return;
+            win.nuova = e.data.split(",")[0]; win.cede = true; riprendi.restart();
+        }
+    }
+    Timer { id: riprendi; interval: 120; onTriggered: { Hyprland.dispatch("focuswindow address:0x" + win.nuova); win.cede = false; } }
     mask: Region { item: everything }
     Item {     // le ombre non rubano i clic alle icone della scrivania lì accanto
         id: everything

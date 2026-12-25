@@ -111,6 +111,9 @@ Apps, Dateien, Einstellungen suchen oder rechnen
 Alle Einstellungen
 Sprache suchen
 ---
+Wähle ein Passwort
+Du brauchst es zum Anmelden und zum Installieren von Programmen.
+Mindestens 6 Zeichen.
 Backup
 Eine Kopie deiner Dateien auf einer externen Festplatte
 Letzte Kopie: %1

@@ -111,6 +111,9 @@ Busque apps, arquivos, ajustes ou faça uma conta
 Todos os ajustes
 Buscar um idioma
 ---
+Escolha uma senha
+Ela serve para entrar e para instalar programas.
+Pelo menos 6 caracteres.
 Backup
 Uma cópia dos seus arquivos em um disco externo
 Última cópia: %1

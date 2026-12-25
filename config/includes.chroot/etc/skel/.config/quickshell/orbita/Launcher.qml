@@ -42,7 +42,7 @@ PanelWindow {
         "firefox-esr": "Firefox", "cometa": "Cometa", "blueman-manager": "Bluetooth", "lynis": "Lynis",
         "org.gnome.TextEditor": Tr.t("Testo"), "org.keepassxc.KeePassXC": "KeePassXC"
     })
-    function title(a) { return (a && renames[a.id]) || (a ? a.name : "") || ""; }
+    function title(a) { return !a ? "" : renames[a.id] || (a.id.startsWith("orbita-") ? Tr.t(a.name) : a.name) || ""; }      // le app di Orbita seguono la lingua del sistema
 
     readonly property var allApps: {
         try {

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Primo avvio sui Mac con chip Apple: l'immagine arriva con un utente senza password, e la configurazione
+# iniziale la chiede qui. Legge dallo stdin due righe, password e nome. Funziona una volta sola, poi si chiude da sé.
+set -eu
+[ "$(id -u)" = 0 ] || exit 1
+[ -e /etc/orbita/primo-avvio ] || { echo "Già fatto." >&2; exit 1; }
+u=$(getent passwd 1000 | cut -d: -f1); [ -n "$u" ] || exit 1
+IFS= read -r pw; IFS= read -r nome || nome=""
+[ "${#pw}" -ge 6 ] || exit 2
+printf '%s:%s\n' "$u" "$pw" | chpasswd
+nome=$(printf %s "$nome" | tr -d ':,=\000-\037' | cut -c1-60)
+[ -z "$nome" ] || usermod -c "$nome" "$u" || true
+rm -f /etc/sudoers.d/orbita-primo-avvio /etc/orbita/primo-avvio
+sync

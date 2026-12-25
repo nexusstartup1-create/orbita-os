@@ -7,11 +7,13 @@
 **Un desktop Linux che sembra un posto.**<br>
 Sotto c'è Debian, le finestre sono di Hyprland, e sopra una shell disegnata da zero.
 
-[**Scarica**](../../releases/latest) &nbsp;·&nbsp; [Guida all'installazione](docs/INSTALL.it.md) &nbsp;·&nbsp; [Contribuisci](CONTRIBUTING.md) &nbsp;·&nbsp; [English](README.md)
+[**Sito**](https://orbita-os-lac.vercel.app/) &nbsp;·&nbsp; [**Scarica**](../../releases/latest) &nbsp;·&nbsp; [Guida all'installazione](docs/INSTALL.it.md) &nbsp;·&nbsp; [Contribuisci](CONTRIBUTING.md) &nbsp;·&nbsp; [English](README.md)
 
 </div>
 
 <br>
+
+**[▶ Guarda il film](site/media/orbita-os.mp4)**: tutto il sistema in cento secondi, con l'audio.
 
 Quella stella la disegna davvero il terminale. È il comando `pianeta`: una stella, un pianeta e la sua ombra, calcolati in 3D una volta sola e trasformati in caratteri a ogni fotogramma.
 
@@ -76,7 +78,7 @@ Nel terminale premi `Ctrl+O` e li cerchi tutti.
 
 ## Provalo
 
-Servono un PC a 64 bit o un Mac Intel, 4 GB di memoria e una scheda grafica con OpenGL.
+Servono un PC a 64 bit o un Mac Intel, 4 GB di memoria e una scheda grafica con OpenGL. I Mac con chip **M1 o M2** hanno [un installatore loro](docs/INSTALL.it.md#su-un-mac-con-chip-m1-o-m2), ancora sperimentale.
 
 1. Prendi l'immagine dall'[ultima versione](../../releases/latest) e [rimettila insieme](docs/INSTALL.it.md#1-prendi-limmagine).
 2. Scrivila su una chiavetta, oppure [aprila in una macchina virtuale](docs/INSTALL.it.md#in-una-macchina-virtuale).
@@ -98,6 +100,7 @@ Servono un PC a 64 bit o un Mac Intel, 4 GB di memoria e una scheda grafica con 
 git clone https://github.com/nexusstartup1-create/orbita-os.git
 cd orbita-os
 ./build-docker.sh amd64     # oppure arm64, per le macchine virtuali sui Mac con chip Apple
+mac/costruisci.sh           # dopo arm64: il pacchetto per i Mac M1 e M2
 ```
 
 Serve Docker. Scarica circa 2 GB di pacchetti e lascia una `.iso` nella cartella. Com'è fatta la repo è spiegato nel [README in inglese](README.md#build-it-yourself).

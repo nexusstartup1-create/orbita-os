@@ -4,7 +4,7 @@
 export XDG_RUNTIME_DIR=/tmp/xdg HOME=/root WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1
 mkdir -p $XDG_RUNTIME_DIR ~/.config/{sway,quickshell,orbita} ~/Scrivania ~/.local/share/applications; chmod 700 $XDG_RUNTIME_DIR
 cp -r /skel/.config/quickshell/orbita ~/.config/quickshell/; cp -n /skel/.config/orbita/* ~/.config/orbita/ 2>/dev/null
-[ "${PRIMO:-0}" = 1 ] || [ "${SOLO:-}" = primo ] || touch ~/.config/orbita/configurato
+[ "${PRIMO:-0}" = 1 ] || [ "${SOLO:-}" = primo ] || [ "${SOLO:-}" = password ] || touch ~/.config/orbita/configurato
 printf '%s' "${TEMA:-chiaro}" > ~/.config/orbita/tema
 printf 1 > $XDG_RUNTIME_DIR/orbita-avviato
 [ -n "${LINGUA:-}" ] && echo "$LINGUA" > ~/.config/orbita/lingua
@@ -45,6 +45,7 @@ vuoto() { clic 900 500 0.6; }
 [ "${SOLO:-dock}" = dock ] && . /prove/casi-dock.sh
 [ "${SOLO:-}" = launcher ] && . /prove/casi-launcher.sh
 [ "${SOLO:-}" = primo ] && . /prove/casi-primo.sh
+[ "${SOLO:-}" = password ] && . /prove/casi-password.sh
 [ "${SOLO:-}" = blocco ] && . /prove/casi-blocco.sh
 [ "${SOLO:-}" = agg ] && . /prove/casi-agg.sh
 [ -n "${LINGUA:-}" ] && . /prove/casi-lingua.sh

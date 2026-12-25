@@ -1,3 +1,7 @@
+Mac con chip M1 e M2: Orbita ora si installa anche lì, accanto a macOS. È sperimentale
+Configurazione iniziale: Invio dopo il nome non salta più la scelta dello stile
+Widget: se apri un'app dopo aver scritto in un widget, la tastiera passa subito all'app
+App: nel menu e nelle finestre i nomi delle app di Orbita seguono la lingua del sistema
 Aggiornamenti: Orbita li prende anche da Internet, da ovunque ti trovi, e sceglie sempre la versione più nuova
 Lingua: al primo avvio Orbita parla già la lingua del computer, e se non la conosce parte in inglese
 VS Code: si installa con un clic dalla barra, direttamente da Microsoft

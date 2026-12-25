@@ -1,0 +1,19 @@
+Package: *
+Pin: release n=forky
+Pin-Priority: 50
+
+Package: *
+Pin: release n=sid-bananas
+Pin-Priority: 50
+
+Package: linux-image-*asahi linux-modules-*asahi linux-base-*asahi linux-binary-*asahi u-boot-asahi
+Pin: release n=sid-bananas
+Pin-Priority: 990
+
+Package: m1n1 asahi-scripts asahi-fix27 asahi-fwextract asahi-platform-core asahi-platform-nvram asahi-bless asahi-btsync asahi-nvram asahi-wifisync tiny-dfr
+Pin: release n=forky
+Pin-Priority: 600
+
+Package: linux-base asahi-audio pipewire* libpipewire* libspa* wireplumber libwireplumber* mesa-* libgl1-mesa-dri libegl-mesa0 libglx-mesa0 libgbm1
+Pin: release n=trixie-backports
+Pin-Priority: 550

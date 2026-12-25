@@ -19,3 +19,5 @@ build.log
 __pycache__/
 *.pyc
 *.blend1
+/uscita-mac/
+/mac/orbita.icns

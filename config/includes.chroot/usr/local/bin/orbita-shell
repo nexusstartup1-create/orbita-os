@@ -11,6 +11,8 @@ LOG="$HOME/.cache/orbita-shell.log"
 if command -v qs >/dev/null 2>&1 && [ -f "$HOME/.config/quickshell/orbita/shell.qml" ]; then
   fails=0
   while [ "$fails" -lt 6 ]; do
+    # Mac con chip Apple appena installato: la password si sceglie nella configurazione iniziale
+    unset ORBITA_SENZA_PASSWORD; [ ! -e /etc/orbita/primo-avvio ] || export ORBITA_SENZA_PASSWORD=1
     start=$(date +%s)
     # la memoria liberata torna subito al sistema, e niente blocchi giganti: da circa 750 a 400 MB
     MALLOC_CONF="narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,thp:never" qs -c orbita >>"$LOG" 2>&1
@@ -28,7 +30,7 @@ fi
 
 # senza la shell non c'è la schermata di blocco di Orbita: si entra da soli all'accensione,
 # quindi la password la chiede hyprlock (una volta per accensione)
-if [ -z "${ORBITA_LIVE:-}" ] && [ -n "${XDG_RUNTIME_DIR:-}" ] && [ ! -e "$XDG_RUNTIME_DIR/orbita-sbloccato-riserva" ] && command -v hyprlock >/dev/null 2>&1; then
+if [ -z "${ORBITA_LIVE:-}${ORBITA_SENZA_PASSWORD:-}" ] && [ -n "${XDG_RUNTIME_DIR:-}" ] && [ ! -e "$XDG_RUNTIME_DIR/orbita-sbloccato-riserva" ] && command -v hyprlock >/dev/null 2>&1; then
   touch "$XDG_RUNTIME_DIR/orbita-sbloccato-riserva"
   hyprlock >>"$LOG" 2>&1 &
 fi

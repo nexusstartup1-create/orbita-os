@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbita OS: a Linux desktop that feels like a place</title>
+<meta name="description" content="Orbita OS is a free Linux desktop built on Debian and Hyprland. Its own shell, apps, browser and terminal. Try it from a USB stick.">
+<meta name="theme-color" content="#02030a">
+<meta property="og:title" content="Orbita OS">
+<meta property="og:description" content="A Linux desktop that feels like a place. Free and open source.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://orbita-os-lac.vercel.app/">
+<meta property="og:image" content="https://orbita-os-lac.vercel.app/media/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icons/orbita-logo.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/SpaceGrotesk.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main" data-it="Vai al contenuto">Skip to content</a>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top"><img src="icons/orbita-logo.svg" alt="" width="28" height="28">Orbita OS</a>
+  <nav aria-label="Main">
+    <a href="#desktop">Desktop</a>
+    <a href="#modes" data-it="Modalità">Modes</a>
+    <a href="#terminal" data-it="Terminale">Terminal</a>
+    <a href="#updates" data-it="Aggiornamenti">Updates</a>
+    <a href="#apps" data-it="App">Apps</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="it">IT</button></div>
+  <a class="btn small" href="#download" data-it="Scarica">Download</a>
+</header>
+
+<main id="main">
+
+<!-- La stella riempie lo schermo, poi si allontana: era una finestra del terminale -->
+<section class="hero" id="top">
+  <div class="stage">
+    <div class="desk" id="desk">
+      <img src="img/desk.webp" alt="" width="1920" height="1080">
+      <img class="notturna" src="img/desk-night.webp" alt="" width="1920" height="1080" loading="lazy">
+      <video class="v camion" muted playsinline preload="none" data-src="media/truck.mp4" aria-hidden="true"></video>
+      <b class="v lunetta"></b>
+      <textarea class="v biglietto" maxlength="60" spellcheck="false" aria-label="Sticky note">Look up tonight</textarea>
+      <span class="v quanti">0 of 2</span>
+      <button type="button" class="v fatto" style="--y:392;--l:106" aria-pressed="false" aria-label="Name a new star"></button>
+      <button type="button" class="v fatto" style="--y:416;--l:140" aria-pressed="false" aria-label="Water the houseplant"></button>
+      <div class="v dock"></div>
+      <button type="button" class="v tasto logo" style="--x:48"><span data-it="Tutte le app">All apps</span></button>
+      <button type="button" class="v tasto" data-app="term" style="--x:115"><span data-it="Terminale">Terminal</span></button>
+      <button type="button" class="v tasto" data-app="files" style="--x:165"><span data-it="File">Files</span></button>
+      <button type="button" class="v tasto" data-app="cometa" style="--x:215"><span data-it="Cometa">Cometa</span></button>
+      <button type="button" class="v tasto" data-app="code" style="--x:265"><span data-it="VS Code">VS Code</span></button>
+      <button type="button" class="v tasto" data-app="negozio" style="--x:315"><span data-it="Negozio">Store</span></button>
+      <button type="button" class="v tasto" data-app="calc" style="--x:365"><span data-it="Calcolatrice">Calculator</span></button>
+      <button type="button" class="v tasto" data-app="foto" style="--x:415"><span data-it="Immagini">Pictures</span></button>
+      <button type="button" class="v tasto" data-app="note" style="--x:465"><span data-it="Note">Notes</span></button>
+      <button type="button" class="v tasto" data-app="imp" style="--x:515"><span data-it="Impostazioni">Settings</span></button>
+      <button type="button" class="v tasto" data-app="chiavi" style="--x:565"><span data-it="KeePassXC">KeePassXC</span></button>
+      <button type="button" class="v tasto luna" style="--x:1581" aria-pressed="false"><span data-it="Giorno e notte">Day and night</span></button>
+      <button type="button" class="v tasto campana" style="--x:1717"><span data-it="Avvisi">Alerts</span></button>
+      <button type="button" class="v tasto cestino" style="--x:1869"><span data-it="Svuota il cestino">Empty the trash</span></button>
+      <div class="v ombra"></div>
+      <div class="v fin giu" data-win="files" style="left:46%;top:14%;width:50%;height:72%"><div class="barra" tabindex="0" role="group" aria-label="Files"><button type="button" class="ch" aria-label="Close"></button><button type="button" class="min" aria-label="Minimize"></button><button type="button" class="max" aria-label="Maximize"></button><span data-it="File">Files</span></div><img src="img/app-files.webp" alt="" loading="lazy" draggable="false"></div>
+      <div class="v fin giu" data-win="note" style="left:30%;top:22%;width:42%;height:54%"><div class="barra" tabindex="0" role="group" aria-label="Notes"><button type="button" class="ch" aria-label="Close"></button><button type="button" class="min" aria-label="Minimize"></button><button type="button" class="max" aria-label="Maximize"></button><span data-it="Note">Notes</span></div><div class="note-app"><ul><li data-it="<b>Idee per la notte</b>Prendere la coperta"><b>Ideas for tonight</b>Bring a blanket</li><li data-it="<b>Spesa</b>Latte, uova, caffè"><b>Groceries</b>Milk, eggs, coffee</li></ul><textarea spellcheck="false" aria-label="Note" id="nota"></textarea></div></div>
+      <div class="v fin giu" data-win="foto" style="left:24%;top:12%;width:54%;height:66%"><div class="barra" tabindex="0" role="group" aria-label="Pictures"><button type="button" class="ch" aria-label="Close"></button><button type="button" class="min" aria-label="Minimize"></button><button type="button" class="max" aria-label="Maximize"></button><span data-it="Immagini">Pictures</span></div><ul class="foto"><li><button type="button" aria-label="Camp"><img src="img/mode-riposo.webp" alt="" loading="lazy"></button></li><li><button type="button" aria-label="Building site"><img src="img/mode-lavoro.webp" alt="" loading="lazy"></button></li><li><button type="button" aria-label="Arcade"><img src="img/mode-gioco.webp" alt="" loading="lazy"></button></li><li><button type="button" aria-label="Morning"><img src="img/mode-silenzio.webp" alt="" loading="lazy"></button></li><li><button type="button" aria-label="Cinema"><img src="img/mode-cinema.webp" alt="" loading="lazy"></button></li><li><button type="button" aria-label="Night"><img src="img/desk-night.webp" alt="" loading="lazy"></button></li></ul><button type="button" class="grande" hidden aria-label="Back to all pictures"><img src="img/mode-riposo.webp" alt="" loading="lazy"></button></div>
+      <div class="v fin nuda giu" data-win="calc" style="left:70%;top:18%;width:19.4%;height:59.4%"><div class="barra"></div><canvas id="calc2" width="144" height="248" tabindex="0" role="application" aria-label="Orbita calculator"></canvas></div>
+      <div class="v lancia" role="dialog" aria-label="All apps"><label><input type="text" autocomplete="off" spellcheck="false" aria-label="Search apps or do some maths"><output></output></label><ul></ul><p data-it="Prova a scrivere 12 × 3">Try typing 12 × 3</p></div>
+      <div class="v isola" role="status"></div>
+      <div class="window" data-win="term"><div class="barra" tabindex="0" role="group" aria-label="zsh"><button type="button" class="ch" aria-label="Close"></button><button type="button" class="min" aria-label="Minimize"></button><button type="button" class="max" aria-label="Maximize"></button><span data-it="zsh">zsh</span></div><video class="clip" muted loop playsinline preload="auto" poster="media/star.jpg" data-src="media/star.mp4" aria-hidden="true"></video></div>
+    </div>
+    <div class="open wrap">
+      <h1 data-it="Un desktop Linux che sembra un posto.">A Linux desktop that feels like a place.</h1>
+      <p data-it="Gratis e open source. Sotto c'è Debian, sopra un sistema disegnato da zero.">Free and open source. Debian underneath, a desktop drawn from scratch on top.</p>
+      <div class="row">
+        <a class="btn" href="#download" data-it="Scarica Orbita">Download Orbita</a>
+        <a class="btn ghost" href="media/orbita-os.mp4" data-film><svg viewBox="0 0 12 14" width="11" height="13" aria-hidden="true"><path d="M1 1.2v11.6L11 7z" fill="currentColor"/></svg><span data-it="Guarda il film">Watch the film</span></a>
+      </div>
+    </div>
+    <h2 class="after" data-it="Quello era solo il terminale. <span>Usa il resto.</span>">That was only the terminal. <span>Use the rest.</span></h2>
+  </div>
+</section>
+
+<section class="tour" id="desktop">
+  <div class="wrap">
+    <div class="screen" aria-hidden="true"></div>
+    <div class="stops">
+      <article>
+        <h3 data-it="Le finestre vanno al loro posto.">Windows find their place.</h3>
+        <p data-it="Porti una finestra verso il bordo e si incastra a metà schermo. Barra, notifiche e blocco schermo sono scritti insieme: non è un tema messo sopra a qualcos'altro.">Drag a window to the edge and it snaps to half the screen. The bar, the notifications and the lock screen are written together, not a theme over something else.</p>
+        <video class="clip" muted loop playsinline preload="none" poster="media/windows.jpg" data-src="media/windows.mp4" aria-label="Two windows snap side by side"></video>
+      </article>
+      <article>
+        <h3 data-it="Sui widget ci scrivi.">Widgets you write on.</h3>
+        <p data-it="Un orologio a palette, un biglietto, le cose da fare, la luna di stanotte. E un calendario che ti prende in giro.">A flip clock, a sticky note, a to-do list, tonight's moon. And a calendar that makes fun of you.</p>
+        <video class="clip" muted loop playsinline preload="none" poster="media/widgets.jpg" data-src="media/widgets.mp4" aria-label="Writing on the note widget"></video>
+      </article>
+      <article>
+        <h3 data-it="Un tasto trova tutto.">One key finds everything.</h3>
+        <p data-it="Premi Super e scrivi: un'app, un file, un'impostazione. O un conto, 1250 × 0,22.">Press Super and type an app, a file, a setting. Or a sum, 1250 × 0.22.</p>
+        <video class="clip" muted loop playsinline preload="none" poster="media/launcher.jpg" data-src="media/launcher.mp4" aria-label="The launcher finds an app and solves a sum"></video>
+      </article>
+      <article>
+        <h3 data-it="Giorno e notte in un tocco.">Day and night in one touch.</h3>
+        <p data-it="Il tema può anche seguire il sole. L'alba si calcola sul computer, senza chiedere dove sei.">The theme can also follow the sun. Sunrise is worked out on your computer, without asking where you are.</p>
+        <video class="clip" muted loop playsinline preload="none" poster="media/quick.jpg" data-src="media/quick.mp4" aria-label="Quick settings turning from light to dark"></video>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="modes" id="modes" data-mode="riposo">
+  <div class="place" aria-hidden="true">
+    <img data-m="silenzio" src="img/mode-silenzio.webp" alt="" loading="lazy">
+    <img data-m="lavoro" src="img/mode-lavoro.webp" alt="" loading="lazy">
+    <img data-m="riposo" src="img/mode-riposo.webp" alt="" loading="lazy">
+    <img data-m="cinema" src="img/mode-cinema.webp" alt="" loading="lazy">
+    <img data-m="gioco" src="img/mode-gioco.webp" alt="" loading="lazy">
+    <video class="clip" muted loop playsinline preload="none" poster="media/star.jpg" data-src="media/star.mp4"></video>
+    <div class="fire"><i></i><i></i><i></i></div>
+    <div class="who">
+      <img data-m="silenzio" src="img/who-silenzio.webp" alt="" loading="lazy">
+      <img data-m="lavoro" src="img/who-lavoro.webp" alt="" loading="lazy">
+      <img data-m="riposo" src="img/who-riposo.webp" alt="" loading="lazy">
+      <img data-m="cinema" src="img/who-cinema.webp" alt="" loading="lazy">
+      <img data-m="gioco" src="img/who-gioco.webp" alt="" loading="lazy">
+    </div>
+  </div>
+  <div class="wrap">
+    <h2 data-it="Ogni umore ha il suo posto.">Every mood has its place.</h2>
+    <div class="say" aria-live="polite">
+      <p data-m="silenzio" data-it="Silenzio ferma gli avvisi alla sbarra. Passa solo ciò che è urgente.">Silence stops alerts at the gate. Only the urgent ones get through.</p>
+      <p data-m="lavoro" data-it="Lavoro ferma gli avvisi, tiene acceso lo schermo e costruisce una torre finché dura il timer.">Work stops alerts, keeps the screen awake and builds a tower while the timer runs.</p>
+      <p data-m="riposo" data-it="Riposo spegne gli avvisi, scurisce il tema e scalda la luce.">Rest turns alerts off, the theme dark and the light warm.</p>
+      <p data-m="cinema" data-it="Cinema blocca ogni avviso, scurisce tutto e tiene acceso lo schermo.">Cinema blocks every alert, goes dark and keeps the screen awake.</p>
+      <p data-m="gioco" data-it="Gioco toglie gli effetti e gli avvisi: tutta la potenza va alla partita.">Gaming drops effects and alerts, so the power goes to the game.</p>
+    </div>
+    <div class="pick" role="group" aria-label="Modes">
+      <button type="button" data-set="silenzio" data-it="Silenzio">Silence</button>
+      <button type="button" data-set="lavoro" data-it="Lavoro">Work</button>
+      <button type="button" data-set="riposo" data-it="Riposo">Rest</button>
+      <button type="button" data-set="cinema">Cinema</button>
+      <button type="button" data-set="gioco" data-it="Gioco">Gaming</button>
+    </div>
+  </div>
+</section>
+
+<section class="term" id="terminal">
+  <video class="clip" muted loop playsinline preload="none" poster="media/planets.jpg" data-src="media/planets.mp4" aria-label="Sunrise from orbit and a ringed planet, drawn with characters"></video>
+  <div class="wrap">
+    <h2 data-it="Il terminale ha un universo dentro.">The terminal has a universe in it.</h2>
+    <div class="prova">
+      <ul class="comandi">
+        <li><button type="button" data-cmd="pianeta"><code>pianeta</code><span data-it="Viaggia fra una stella, un'alba e un gigante con gli anelli.">Travel between a star, a sunrise and a ringed giant.</span></button></li>
+        <li><button type="button" data-cmd="scudo"><code>scudo</code><span data-it="Quanto è sicuro il computer, con un voto e cosa sistemare.">How safe this computer is, with a score and what to fix.</span></button></li>
+        <li><button type="button" data-cmd="controlla fattura.pdf.exe"><code>controlla fattura.pdf.exe</code><span data-it="Guarda un file o un link prima che tu lo apra.">Checks a file or a link before you open it.</span></button></li>
+        <li><button type="button" data-cmd="gabbia ./gioco"><code>gabbia ./gioco</code><span data-it="Prova un programma senza rete e senza i tuoi file.">Runs a program without network and without your files.</span></button></li>
+        <li><button type="button" data-cmd="cruscotto"><code>cruscotto</code><span data-it="Processore, memoria, disco e rete dal vivo.">Processor, memory, disk and network, live.</span></button></li>
+        <li><button type="button" data-cmd="pulisci foto.jpg"><code>pulisci foto.jpg</code><span data-it="Toglie posizione, autore e date.">Removes location, author and dates.</span></button></li>
+      </ul>
+      <div class="guscio" id="guscio">
+        <div class="testa"><i></i><i></i><i></i><span>zsh</span></div>
+        <div class="fuori" role="log" aria-label="Terminal output" tabindex="0"></div>
+        <form><label><b>❯</b><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type a command"></label></form>
+      </div>
+    </div>
+    <p class="note" data-it="È una prova con risposte di esempio. In Orbita, Ctrl+O cerca tutti i comandi.">This is a demo with sample answers, and the commands speak Italian for now. In Orbita, Ctrl+O searches them all.</p>
+  </div>
+</section>
+
+<!-- Il volo degli aggiornamenti: lo guida chi scorre la pagina -->
+<section class="fly" id="updates">
+  <div class="stage">
+    <div class="dawn"></div>
+    <div class="stars"></div>
+    <img class="giant" src="img/giant.webp" alt="" loading="lazy">
+    <img class="sat" src="img/satellite.webp" alt="" loading="lazy">
+    <img class="rock r1" src="img/asteroid.webp" alt="" loading="lazy"><img class="rock r2" src="img/asteroid.webp" alt="" loading="lazy">
+    <img class="goal" src="img/new-planet.webp" alt="" loading="lazy">
+    <img class="base" src="img/base.webp" alt="" loading="lazy">
+    <div class="ship"><b></b><img src="img/rocket.webp" alt="" loading="lazy"></div>
+    <img class="cloud c1" src="img/cloud.webp" alt="" loading="lazy"><img class="cloud c2" src="img/cloud.webp" alt="" loading="lazy"><img class="cloud c3" src="img/cloud.webp" alt="" loading="lazy">
+    <div class="wrap">
+      <h2 data-it="Gli aggiornamenti decollano.">Updates take off.</h2>
+      <div class="num" aria-hidden="true"><span>0</span>%</div>
+      <ul>
+        <li data-it="<b>Prima la firma.</b> Se firma o somma di controllo non tornano, Orbita rifiuta il pacchetto."><b>Signed first.</b> If the signature or the checksum does not match, Orbita refuses the package.</li>
+        <li data-it="<b>Poi la copia.</b> La versione che hai viene messa da parte prima di toccare qualcosa."><b>Then a backup.</b> The version you have is set aside before anything is touched.</li>
+        <li data-it="<b>E si torna indietro.</b> Se il nuovo desktop non parte, quello di prima torna da solo."><b>And a way back.</b> If the new desktop does not start, the old one comes back by itself.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="film" id="film">
+  <div class="wrap">
+    <a class="poster" href="media/orbita-os.mp4" data-film>
+      <img src="media/film.jpg" alt="" width="1600" height="900" loading="lazy">
+      <span class="play"><svg viewBox="0 0 12 14" width="26" height="30" aria-hidden="true"><path d="M1 1.2v11.6L11 7z" fill="currentColor"/></svg></span>
+      <span class="cap" data-it="Tutto il sistema in cento secondi">The whole system in a hundred seconds</span>
+    </a>
+  </div>
+</section>
+
+<section class="hello" id="hello">
+  <div class="wrap">
+    <h2 data-it="Parla la tua lingua dal primo saluto.">It speaks your language from the first hello.</h2>
+    <p data-it="Sette lingue complete, altre 44 per quello che vedi ogni giorno.">Seven languages in full, 44 more for what you see every day.</p>
+    <div class="word" aria-hidden="true">hello</div>
+  </div>
+  <img class="planet" src="img/planet-day.webp" alt="" width="2400" height="2400" loading="lazy">
+</section>
+
+<section class="apps" id="apps">
+  <div class="wrap">
+    <div class="bench">
+      <canvas id="calc" width="144" height="248" tabindex="0" role="application" aria-label="Orbita calculator, use the number keys"></canvas>
+    </div>
+    <div class="shelf">
+      <h2 data-it="La calcolatrice funziona. Provala.">The calculator works. Try it.</h2>
+      <p data-it="È una delle dodici app già dentro. Il negozio apre Flathub e i programmi Windows passano da Wine.">It is one of twelve apps inside. The store opens Flathub, and Windows programs go through Wine.</p>
+      <ul class="icons">
+        <li><img src="icons/cometa.webp" alt="" width="96" height="96" loading="lazy">Cometa</li>
+        <li><img src="icons/orbita-file.webp" alt="" width="96" height="96" loading="lazy"><span data-it="File">Files</span></li>
+        <li><img src="icons/orbita-note.webp" alt="" width="96" height="96" loading="lazy"><span data-it="Note">Notes</span></li>
+        <li><img src="icons/orbita-immagini.webp" alt="" width="96" height="96" loading="lazy"><span data-it="Immagini">Pictures</span></li>
+        <li><img src="icons/orbita-calcolatrice.webp" alt="" width="96" height="96" loading="lazy"><span data-it="Calcolatrice">Calculator</span></li>
+        <li><img src="icons/orbita-terminale.webp" alt="" width="96" height="96" loading="lazy"><span data-it="Terminale">Terminal</span></li>
+        <li><img src="icons/orbita-progetti.webp" alt="" width="96" height="96" loading="lazy"><span data-it="Progetti">Projects</span></li>
+        <li><img src="icons/orbita-cattura.webp" alt="" width="96" height="96" loading="lazy"><span data-it="Cattura">Capture</span></li>
+        <li><img src="icons/orbita-backup.webp" alt="" width="96" height="96" loading="lazy">Backup</li>
+        <li><img src="icons/orbita-programmi.webp" alt="" width="96" height="96" loading="lazy"><span data-it="Programmi Windows">Windows programs</span></li>
+        <li><img src="icons/orbita-negozio.webp" alt="" width="96" height="96" loading="lazy"><span data-it="Negozio">Store</span></li>
+        <li><img src="icons/orbita-impostazioni.webp" alt="" width="96" height="96" loading="lazy"><span data-it="Impostazioni">Settings</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="truck">
+  <div class="wrap"><h2 data-it="Svuoti il cestino e arriva il camion.">Empty the trash and the truck shows up.</h2>
+    <button type="button" class="btn scuro" id="svuota" data-it="Svuota il cestino">Empty the trash</button></div>
+  <video id="camion" muted playsinline preload="none" poster="media/truck.jpg" data-src="media/truck.mp4" aria-label="A small garbage truck drives along the dock and empties the bin"></video>
+</section>
+
+<section class="get" id="download">
+  <div class="wrap">
+    <img class="usb" src="img/usb.webp" alt="" width="480" height="300" loading="lazy">
+    <h2 data-it="Provalo da una chiavetta. Il disco non lo tocca.">Try it from a USB stick. Your disk stays as it is.</h2>
+    <p data-it="Servono un PC a 64 bit o un Mac Intel e 4 GB di memoria. C'è anche l'immagine ARM per le macchine virtuali, e un installatore sperimentale per i Mac M1 e M2.">You need a 64-bit PC or an Intel Mac, and 4 GB of memory. There is an ARM image for virtual machines too, and an experimental installer for M1 and M2 Macs.</p>
+    <div class="row">
+      <a class="btn" href="https://github.com/nexusstartup1-create/orbita-os/releases/latest" data-it="Scarica l'ultima versione">Download the latest version</a>
+      <a class="btn ghost" href="https://github.com/nexusstartup1-create/orbita-os" data-it="Guarda il codice">Read the code</a>
+    </div>
+    <ol>
+      <li data-it="<b>Scarica</b> Unisci le parti dell'immagine con un comando."><b>Download</b> Join the parts of the image with one command.</li>
+      <li data-it="<b>Scrivi</b> Serve una chiavetta da 4 GB o più. Quello che c'è sopra si cancella."><b>Write</b> Use a stick of 4 GB or more. What is on it gets erased.</li>
+      <li data-it="<b>Avvia</b> Accendi dalla chiavetta. Se ti piace, premi Installa Orbita."><b>Start</b> Boot from the stick. If you like it, press Install Orbita.</li>
+    </ol>
+    <p class="young"><span data-it="Orbita è giovane: gira ogni giorno su un iMac Intel. Fai un backup prima di installarlo.">Orbita is young: it runs every day on an Intel iMac. Make a backup before you install it.</span> <a href="https://github.com/nexusstartup1-create/orbita-os/blob/main/docs/INSTALL.md" data-it="Leggi la guida" data-it-href="https://github.com/nexusstartup1-create/orbita-os/blob/main/docs/INSTALL.it.md">Read the guide</a></p>
+  </div>
+  <img class="planet" src="img/planet-night.webp" alt="" width="2400" height="2400" loading="lazy">
+</section>
+
+</main>
+
+<dialog id="cinema" aria-label="Orbita OS film">
+  <video controls playsinline preload="none" poster="media/film.jpg" src="media/orbita-os.mp4"></video>
+  <form method="dialog"><button class="btn small" data-it="Chiudi">Close</button></form>
+</dialog>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="icons/orbita-logo.svg" alt="" width="26" height="26">Orbita OS</a>
+    <p data-it="Software libero, licenza GPL-3.0. Non affiliato a Debian né a Hyprland.">Free software under the GPL-3.0. Not affiliated with Debian or Hyprland.</p>
+    <div class="links">
+      <a href="https://github.com/nexusstartup1-create/orbita-os">GitHub</a>
+      <a href="https://github.com/nexusstartup1-create/orbita-os/issues" data-it="Segnala un problema">Report a problem</a>
+      <a href="https://github.com/nexusstartup1-create/orbita-os/blob/main/CONTRIBUTING.md" data-it="Contribuisci">Contribute</a>
+    </div>
+  </div>
+</footer>
+<script src="calc.js"></script>
+<script src="scrivania.js"></script>
+<script src="terminale.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

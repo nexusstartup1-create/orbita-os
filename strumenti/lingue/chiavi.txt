@@ -111,6 +111,9 @@ Cerca app, file, impostazioni o fai un calcolo
 Tutte le impostazioni
 Cerca una lingua
 ---
+Scegli una password
+Serve per entrare e per installare i programmi.
+Almeno 6 caratteri.
 Backup
 Una copia dei tuoi file su un disco esterno
 Ultima copia: %1

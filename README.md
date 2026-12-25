@@ -7,11 +7,13 @@
 **A Linux desktop that feels like a place.**<br>
 Debian underneath, Hyprland for the windows, and a shell drawn from scratch on top.
 
-[**Download**](../../releases/latest) &nbsp;·&nbsp; [Install guide](docs/INSTALL.md) &nbsp;·&nbsp; [Contribute](CONTRIBUTING.md) &nbsp;·&nbsp; [Italiano](README.it.md)
+[**Website**](https://orbita-os-lac.vercel.app/) &nbsp;·&nbsp; [**Download**](../../releases/latest) &nbsp;·&nbsp; [Install guide](docs/INSTALL.md) &nbsp;·&nbsp; [Contribute](CONTRIBUTING.md) &nbsp;·&nbsp; [Italiano](README.it.md)
 
 </div>
 
 <br>
+
+**[▶ Watch the film](site/media/orbita-os.mp4)**: the whole system in a hundred seconds, with sound.
 
 That star is what the terminal really draws. It is the `pianeta` command: a star, a planet and its shadow, computed in 3D once and turned into characters on every frame.
 
@@ -78,7 +80,7 @@ The command names are Italian, and so is most of their output. [Translating them
 
 ## Try it
 
-You need a 64-bit PC or an Intel Mac, 4 GB of memory and a graphics card with OpenGL.
+You need a 64-bit PC or an Intel Mac, 4 GB of memory and a graphics card with OpenGL. Macs with an **M1 or M2** chip have [their own installer](docs/INSTALL.md#on-a-mac-with-an-m1-or-m2-chip), still experimental.
 
 1. Get the image from the [latest release](../../releases/latest) and [put it back together](docs/INSTALL.md#1-get-the-image).
 2. Write it to a USB stick, or [open it in a virtual machine](docs/INSTALL.md#in-a-virtual-machine).
@@ -102,6 +104,7 @@ With Docker, on macOS, Windows (WSL) or Linux:
 git clone https://github.com/nexusstartup1-create/orbita-os.git
 cd orbita-os
 ./build-docker.sh amd64     # or arm64, for virtual machines on Apple silicon
+mac/costruisci.sh           # after arm64: the package for M1 and M2 Macs
 ```
 
 It downloads about 2 GB of packages and leaves an `.iso` in the folder.
@@ -115,7 +118,9 @@ config/package-lists/       Debian packages
 config/hooks/               steps run while building the image
 strumenti/                  what draws the icons, the 3D objects, the films, the sounds
 prove/                      tests that click on a real desktop, inside a container
+mac/                        the package for M1 and M2 Macs
 aggiornamento/              signed updates
+site/                       the website, live at orbita-os-lac.vercel.app
 ```
 
 The 3D objects, the icons and the films are made by code. If you want a different star, change `strumenti/film-stella.py` and render it.

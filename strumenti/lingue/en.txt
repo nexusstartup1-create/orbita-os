@@ -111,6 +111,9 @@ Search apps, files, settings or do some maths
 All settings
 Search for a language
 ---
+Choose a password
+You need it to log in and to install apps.
+At least 6 characters.
 Backup
 A copy of your files on an external disk
 Last copy: %1

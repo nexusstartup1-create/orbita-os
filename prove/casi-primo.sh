@@ -13,6 +13,6 @@ grep -q '^de' ~/.config/orbita/lingua; verifica "la scelta è salvata" $?
 ipc lingua it; sleep 0.4; va avanti; [ "$(passo)" = tastiera ]; verifica "avanti: tastiera" $?; foto 54-tastiera
 va avanti; sleep 1; [ "$(passo)" = wifi ]; verifica "avanti: rete" $?; foto 55-rete
 va avanti; [ "$(passo)" = nome ]; verifica "avanti: nome" $?; sleep 0.5; wtype -M ctrl a -m ctrl; sleep 0.3; wtype -s 200 -d 60 "Sofia"; sleep 0.6; foto 56-nome
-va avanti; [ "$(passo)" = aspetto ]; verifica "avanti: aspetto" $?; [ "$(cat ~/.config/orbita/nome)" = Sofia ]; verifica "il nome è salvato" $?; foto 57-aspetto
+wtype -s 200 -k Return; sleep 1.1; [ "$(passo)" = aspetto ]; verifica "Invio nel nome: aspetto, senza saltarlo" $?; [ "$(cat ~/.config/orbita/nome)" = Sofia ]; verifica "il nome è salvato" $?; foto 57-aspetto
 va indietro; [ "$(passo)" = nome ]; verifica "indietro funziona" $?; va avanti; va avanti; [ "$(passo)" = fine ]; verifica "pronto" $?; sleep 1; foto 58-fine
 wtype -s 300 -k Return; sleep 0.2; wtype -s 300 -k Return; sleep 1.6; [ -e ~/.config/orbita/configurato ] && [ "$(stato | jq -r .primo)" = null ]; verifica "Invio porta alla scrivania" $?; foto 59-scrivania

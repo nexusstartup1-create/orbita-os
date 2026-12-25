@@ -111,6 +111,9 @@ Busca apps, archivos, ajustes o haz un cálculo
 Todos los ajustes
 Buscar un idioma
 ---
+Elige una contraseña
+La necesitas para entrar y para instalar aplicaciones.
+Al menos 6 caracteres.
 Copia de seguridad
 Una copia de tus archivos en un disco externo
 Última copia: %1
