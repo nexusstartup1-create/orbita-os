@@ -1,0 +1,15 @@
+#!/bin/sh
+# Logo all'avvio, cursore di Orbita e motore degli aggiornamenti.
+set -e
+
+chmod 0755 /usr/local/sbin/orbita-* 2>/dev/null || true
+
+# il pianeta di Orbita al posto dei messaggi di avvio; l'initramfs lo ricostruisce live-build alla fine
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+  plymouth-set-default-theme orbita
+  update-initramfs -u >/dev/null 2>&1 || true
+fi
+
+# cursore anche dove non arrivano le impostazioni dell'utente
+update-alternatives --install /usr/share/icons/default/index.theme x-cursor-theme /usr/share/icons/Orbita/cursor.theme 95 || true
+gtk-update-icon-cache -q -f /usr/share/icons/hicolor || true

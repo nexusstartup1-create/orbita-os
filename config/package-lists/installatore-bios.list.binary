@@ -1,0 +1,4 @@
+# a parte, perché grub-pc e grub-efi non possono stare nella stessa richiesta
+#if ARCHITECTURES amd64
+grub-pc
+#endif

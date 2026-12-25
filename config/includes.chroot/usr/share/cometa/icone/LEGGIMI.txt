@@ -1,0 +1,4 @@
+Icone dei siti predefiniti della nuova scheda di Cometa, prese dai siti stessi
+(apple-touch-icon o favicon), così si vedono anche senza rete al primo avvio.
+Le icone degli altri siti Cometa le scarica dal sito quando servono, in ~/.cache/cometa/icone.
+I loghi appartengono ai rispettivi proprietari.

@@ -1,0 +1,117 @@
+"""Icone delle app di Orbita: forme libere e grandi, senza piastrella, piene di colore che sfuma, con strati di vetro davanti.
+   python3 strumenti/icone-misto.py CARTELLA [nome…]      poi  python3 strumenti/icone-monta.py CARTELLA
+Ogni strato di vetro sfoca davvero quello che ha dietro. La sagoma esterna è sempre colorata, così si legge sul dock chiaro e su quello scuro.
+Disegna Chrome senza finestra."""
+import os, shutil, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
+CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+
+def box(x, y, w, h, r, extra=""): return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" {extra}/>'
+def dot(x, y, r, extra=""): return f'<circle cx="{x}" cy="{y}" r="{r}" {extra}/>'
+def line(d, w, extra=""): return f'<path d="{d}" fill="none" stroke="#fff" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" {extra}/>'
+def soft(d, r, extra=""): return f'<path d="{d}" stroke="#fff" stroke-width="{2*r}" stroke-linejoin="round" {extra}/>'
+def giro(n, f, t=0): return "".join(f.replace("ANG", str(t + i * 360 / n)) for i in range(n))
+def stops(cs): return "".join(f'<stop offset="{i/(len(cs)-1):.3f}" stop-color="{c}"/>' for i, c in enumerate(cs))
+
+class Icon:
+    def __init__(s): s.defs, s.n, s.under = ['<g id="g0"/>'], 0, ""
+    def add(s, shape, colors, op=1, glow=(), blur=30, shadow=.34, rim=.8, knock="", dir=(180, 100, 840, 930), depth=18):
+        """colors = sfumatura da un angolo all'altro; glow = macchie di colore (x, y, raggio, colore) che si fondono; op < 1 = vetro"""
+        s.n += 1; n = s.n; cs = [colors, colors] if isinstance(colors, str) else colors
+        body = f'<g fill="#fff">{shape}</g>' + (f'<g fill="#000">{knock.replace("#fff", "#000")}</g>' if knock else "")
+        M = 'maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"'; R = '<rect width="1024" height="1024" '
+        s.defs.append(f'<mask id="m{n}" {M}>{body}</mask><mask id="u{n}" {M}><g fill="#fff">{s.under}</g></mask>'
+            f'<linearGradient id="c{n}" gradientUnits="userSpaceOnUse" x1="{dir[0]}" y1="{dir[1]}" x2="{dir[2]}" y2="{dir[3]}">{stops(cs)}</linearGradient>'
+            + "".join(f'<radialGradient id="w{n}_{k}" gradientUnits="userSpaceOnUse" cx="{x}" cy="{y}" r="{r}"><stop offset="0" stop-color="{c}"/><stop offset=".45" stop-color="{c}" stop-opacity=".6"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient>' for k, (x, y, r, c) in enumerate(glow)))
+        white = f'<g mask="url(#m{n})">{R}fill="#fff"/></g>'
+        s.defs.append(f'<g id="g{n}"><use href="#g{n-1}"/>'
+            + (f'<g mask="url(#u{n})"><g filter="url(#sh)" opacity="{shadow}" transform="translate(0 {depth})">{white}</g></g>' if s.under and shadow else "")
+            + f'<g mask="url(#m{n})">' + (f'<use href="#g{n-1}" filter="url(#b)"/>' if op < 1 else "")
+            + f'<g opacity="{op}">{R}fill="url(#c{n})"/>' + "".join(f'{R}fill="url(#w{n}_{k})"/>' for k in range(len(glow))) + '</g></g>'
+            + f'<g filter="url(#rim)" opacity="{rim}">{white}</g></g>')
+        s.under += "" if knock else shape; return s          # dove si vedono le ombre degli strati dopo: mai fuori dalla sagoma
+    def svg(s):
+        F = ('<filter id="b" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="30"/></filter>'
+             '<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feColorMatrix values="0 0 0 0 .01  0 0 0 0 .06  0 0 0 0 .3  0 0 0 1 0"/><feGaussianBlur stdDeviation="22"/></filter>'
+             '<filter id="rim" x="0" y="0" width="100%" height="100%"><feOffset in="SourceAlpha" dx="5" dy="8" result="o1"/><feGaussianBlur in="o1" stdDeviation="3.4" result="o1"/><feComposite in="SourceGraphic" in2="o1" operator="out" result="r1"/>'
+             '<feOffset in="SourceAlpha" dx="-3" dy="-5" result="o2"/><feGaussianBlur in="o2" stdDeviation="4" result="o2"/><feComposite in="SourceGraphic" in2="o2" operator="out" result="r2"/>'
+             '<feComponentTransfer in="r2" result="r2"><feFuncA type="linear" slope=".4"/></feComponentTransfer><feMerge><feMergeNode in="r2"/><feMergeNode in="r1"/></feMerge></filter>')
+        return f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs>{F}{"".join(s.defs)}</defs><use href="#g{s.n}"/></svg>'
+
+BLU = ["#5CC8FF", "#2A86FF", "#1747DB"]; NOTTE = ["#3F74E8", "#1B3A9C", "#0C1B57"]; SOLE = ["#FFD84A", "#FFA01F", "#F9600E"]; ACQUA = ["#A6F0FF", "#4CC3FF", "#1E7BFF"]; BIANCO = ["#FFFFFF", "#F2F8FF", "#CFE4FF"]
+VIVO = "#19D3FF"; CORALLO = "#FF5A3C"; GIALLO = "#FFE066"
+
+def file():
+    i = Icon()
+    i.add(soft("M130 210H400L480 290H894V760H130Z", 66), ["#2F8BFF", "#1550E0", "#0E37B4"])
+    i.add(box(170, 236, 684, 420, 62), SOLE, glow=[(800, 260, 380, CORALLO)])
+    return i.add(box(62, 400, 900, 486, 108), ["#C4EEFF", "#5DB8FF", "#1E7BFF"], .9, glow=[(860, 860, 460, "#2A5BFF"), (160, 440, 320, "#E3F8FF")])
+def impostazioni():
+    i = Icon()
+    i.add(giro(8, '<rect x="412" y="54" width="200" height="300" rx="78" transform="rotate(ANG 512 512)"/>') + dot(512, 512, 366), ["#8FB4E8", "#4D78C8", "#24418F"], glow=[(240, 200, 420, "#BFE3FF"), (820, 840, 380, "#1F3FB0")])
+    i.add(dot(512, 512, 244), BIANCO, .84)
+    return i.add(dot(512, 512, 138), SOLE, dir=(400, 380, 620, 640))
+def negozio():
+    i = Icon()
+    i.add(line("M330 430V310A182 182 0 0 1 694 310V430", 84), SOLE, dir=(320, 130, 700, 440))
+    i.add(soft("M190 400H834L884 850H140Z", 84), BLU, glow=[(200, 380, 380, VIVO), (840, 880, 420, "#3B2FD9")])
+    return i.add(line("M512 480V734M380 616L512 748L644 616", 92), BIANCO)
+def immagini():
+    i = Icon()
+    i.add(box(210, 90, 720, 700, 150, 'transform="rotate(9 570 440)"'), SOLE, glow=[(880, 200, 360, CORALLO)])
+    B = box(70, 190, 800, 740, 164); i.add(B, ACQUA, glow=[(200, 260, 420, "#D9FAFF")])
+    i.add(dot(640, 384, 90), ["#FFF3B0", "#FFC22E"], shadow=.2, dir=(560, 300, 720, 470))
+    q = '<path fill-rule="evenodd" d="M-200 -200H1224V1224H-200ZM234 190H706A164 164 0 0 1 870 354V766A164 164 0 0 1 706 930H234A164 164 0 0 1 70 766V354A164 164 0 0 1 234 190Z"/>'
+    i.add(soft("M430 960L650 610L1000 1060H400Z", 50), ["#2A86FF", "#1747DB"], knock=q)
+    return i.add(soft("M20 960L330 540L700 1060H0Z", 56), BIANCO, .8, knock=q)
+def note():
+    i = Icon()
+    i.add(soft("M240 130H560L770 340V894H240Z", 80), SOLE, glow=[(260, 140, 380, GIALLO), (760, 900, 420, CORALLO)])
+    i.add(soft("M590 110L790 310H660A70 70 0 0 1 590 240Z", 44), ["#FFF6CF", "#FFD36B"], .9, dir=(580, 100, 800, 320))
+    i.add(line("M300 480H600M300 620H520M300 760H430", 58), BIANCO, .96, shadow=.12, rim=.3)
+    t = 'transform="rotate(42 720 660)"'
+    return i.add(box(650, 370, 140, 400, 64, t) + soft("M672 720H768L720 880Z", 22, t), BLU, .94, glow=[(860, 500, 200, VIVO)], dir=(860, 480, 560, 860))
+def aggiornamenti():
+    i = Icon()
+    def arc(col, t, glow): i.add(line("M156 540A356 356 0 0 1 740 242", 136, f'transform="rotate({t} 512 512)"') + soft("M870 110V424H556Z", 44, f'transform="rotate({t} 512 512)"'), col, glow=glow)
+    arc(BLU, 0, [(160, 520, 260, "#2B3FE0"), (840, 160, 320, VIVO)]); arc(SOLE, 180, [(860, 520, 260, GIALLO), (170, 880, 320, CORALLO)]); return i
+def appunti():
+    i = Icon()
+    i.add(box(132, 126, 760, 846, 160), BLU, glow=[(200, 200, 420, VIVO), (840, 920, 420, "#3B2FD9")])
+    i.add(box(216, 226, 592, 662, 96), BIANCO, .9); i.add(box(332, 52, 360, 200, 92), SOLE, dir=(330, 50, 700, 260))
+    i.add("".join(dot(332, y, 44) for y in (420, 566, 712)), SOLE, shadow=.1, dir=(280, 380, 380, 760))
+    return i.add("".join(box(426, y - 28, w, 56, 28) for y, w in ((420, 292), (566, 292), (712, 180))), ["#3E9DFF", "#1747DB"], shadow=0, rim=.3)
+def backup():
+    i = Icon(); r = lambda y: soft(f"M512 {y-176}L886 {y}L512 {y+176}L138 {y}Z", 64)
+    i.add(r(734), SOLE, glow=[(840, 760, 340, CORALLO)]); i.add(r(526), BLU, .9, glow=[(200, 520, 320, "#3B2FD9")]); return i.add(r(312), ["#D8FAFF", "#7FDCFF", "#3E9DFF"], .86)
+def programmi():
+    i = Icon()
+    i.add(box(56, 130, 912, 764, 172), BLU, glow=[(200, 900, 480, VIVO), (900, 200, 420, "#3B2FD9")])
+    q = '<path d="M0 340H1024V1024H0Z"/>'
+    i.add(box(56, 130, 912, 764, 172), BIANCO, .62, shadow=0, knock=q, rim=.5)
+    i.add(dot(196, 238, 38) + dot(312, 238, 38), BIANCO, shadow=.12); i.add(dot(828, 238, 46), SOLE, shadow=.15, dir=(780, 190, 880, 290))
+    return i.add(soft("M424 500V738L640 619Z", 54), BIANCO)
+def mac():
+    i = Icon()
+    i.add(box(132, 50, 760, 924, 176), ["#A9BEDF", "#6480B4", "#2C4078"], glow=[(220, 130, 420, "#D5E8FF")])
+    i.add(dot(512, 402, 276), BLU, glow=[(380, 260, 300, VIVO), (700, 620, 300, "#3B2FD9")]); i.add(dot(512, 402, 92), BIANCO)
+    return i.add(line("M266 834H560", 66) + dot(746, 834, 50), SOLE, shadow=.2, dir=(230, 800, 800, 870))
+def ritocca():
+    i = Icon()
+    i.add(dot(330, 350, 264), BLU, glow=[(220, 220, 260, VIVO)]); i.add(dot(344, 690, 250), SOLE, .9, glow=[(260, 840, 280, CORALLO)]); i.add(dot(610, 584, 236), ["#7B6BFF", "#4A3BE0", "#2B1FA8"], .8)
+    t = 'transform="rotate(42 690 430)"'
+    i.add(box(616, 30, 148, 470, 72, t), ["#2A56D8", "#0C1B57"], dir=(900, 100, 600, 520)); i.add(box(616, 440, 148, 84, 20, t), BIANCO, shadow=.1)
+    return i.add(f'<path d="M616 536H764C800 650 760 750 690 832C620 750 580 650 616 536Z" {t}/>', SOLE, dir=(660, 480, 480, 740))
+
+ALL = dict(file=file, impostazioni=impostazioni, negozio=negozio, immagini=immagini, note=note, 
+           aggiornamenti=aggiornamenti, appunti=appunti, backup=backup, programmi=programmi, mac=mac, ritocca=ritocca)
+def render(n, out):
+    with tempfile.TemporaryDirectory() as t:
+        h = os.path.join(t, "i.html"); open(h, "w").write(f'<!doctype html><style>*{{margin:0}}svg{{display:block}}</style>{ALL[n]().svg()}')
+        subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={t}/p", "--default-background-color=00000000", "--hide-scrollbars", "--window-size=1024,1024", f"--screenshot={out}/{n}.png", "file://" + h], capture_output=True, timeout=60)
+if __name__ == "__main__":
+    out = os.path.abspath(sys.argv[1]); os.makedirs(out, exist_ok=True)
+    # queste sono oggetti 3D opachi: le disegna icone3d.py, scelti dall'utente
+    for n in ("terminale", "cattura", "calcolatrice", "cometa"):
+        if not sys.argv[2:]: shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "icone-fisse", n + ".png"), out)
+    with ThreadPoolExecutor(5) as p: list(p.map(lambda n: render(n, out), sys.argv[2:] or list(ALL)))

@@ -1,0 +1,5 @@
+Sfondi della nuova scheda di Cometa: fotografie della NASA (images.nasa.gov).
+Le immagini prodotte dalla NASA non sono protette da copyright negli Stati Uniti;
+i crediti di ogni foto sono in crediti.json e compaiono nella nuova scheda.
+L'uso di queste immagini non implica alcuna approvazione da parte della NASA.
+Ritagliate in 16:10 e ricompresse per la ISO.

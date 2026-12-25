@@ -1,0 +1,124 @@
+# Sistema live e base
+live-boot
+live-config
+live-config-systemd
+locales
+sudo
+curl
+ca-certificates
+libglib2.0-bin
+
+# Rete, audio, Bluetooth
+network-manager
+network-manager-gnome
+bluez
+blueman
+pipewire
+pipewire-pulse
+wireplumber
+pavucontrol
+
+# Firmware comune (Wi-Fi, schede grafiche)
+firmware-linux-free
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-brcm80211
+firmware-amd-graphics
+firmware-atheros
+
+# Shell di Orbita (Hyprland arriva dai backports, vedi hook 0100)
+waybar
+fuzzel
+sway-notification-center
+swaybg
+grim
+wf-recorder
+pciutils
+slurp
+wl-clipboard
+brightnessctl
+playerctl
+libnotify-bin
+xdg-desktop-portal-gtk
+xdg-user-dirs
+qt6-wayland
+qt6-gtk-platformtheme
+qtwayland5
+
+# Orbita: logo all'avvio, tema delle app Qt, backup, aggiornamenti
+plymouth
+plymouth-label
+qt5ct
+qt6ct
+rsync
+udisks2
+ntfs-3g
+exfatprogs
+dosfstools
+openssl
+pkexec
+avahi-daemon
+libnss-mdns
+
+# App
+foot
+thunar
+7zip
+unzip
+git
+docker.io
+
+# Cometa, il browser di Orbita (Chromium tramite QtWebEngine, interfaccia in QML)
+python3-pyside6.qtwebenginequick
+python3-pyside6.qtwebenginecore
+python3-pyside6.qtquick
+python3-pyside6.qtqml
+python3-pyside6.qtgui
+python3-pyside6.qtcore
+python3-pyside6.qtnetwork
+qml6-module-qtwebengine
+# finestra Tor di Cometa e comandi di analisi (il motore recente arriva dai backports, vedi hook 0101)
+tor
+tor-geoipdb
+bubblewrap
+snowflake-client
+obfs4proxy
+debsecan
+systemd-zram-generator
+bind9-dnsutils
+qt6-svg-plugins
+qml6-module-qtquick-window
+qml6-module-qtquick-templates
+qml6-module-qtquick-controls
+qml6-module-qtquick-layouts
+qml6-module-qtquick-shapes
+qml6-module-qtquick-effects
+qml6-module-qtquick-dialogs
+qml6-module-qtqml-models
+
+# Aspetto
+fonts-inter
+fonts-jetbrains-mono
+fonts-noto-color-emoji
+fonts-noto-core
+fonts-noto-cjk
+locales-all
+papirus-icon-theme
+adwaita-icon-theme
+
+# Macchine virtuali (appunti condivisi, risoluzione automatica)
+spice-vdagent
+qemu-guest-agent
+
+# Installare app in modo semplice: lo store (GNOME Software) con Flathub
+flatpak
+gnome-software
+gnome-software-plugin-flatpak
+
+# Installer su disco
+calamares
+calamares-settings-debian
+
+# per chi programma
+zoxide ripgrep fd-find git-delta direnv lazygit btop jq

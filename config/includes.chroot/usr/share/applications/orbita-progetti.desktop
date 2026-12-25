@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Progetti
+Comment=I tuoi progetti di programmazione: avvia, porte, git e attrezzi
+Exec=orbita-progetti
+Icon=orbita-progetti
+StartupWMClass=orbita-progetti
+Categories=Development;
+Keywords=codice;programmare;sviluppo;git;node;python;code;dev;projects;bottega;

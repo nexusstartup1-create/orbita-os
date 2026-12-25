@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Note
+Comment=Appunti che si salvano da soli
+Exec=orbita-note %f
+Icon=orbita-note
+StartupWMClass=orbita-note
+Categories=Utility;TextEditor;
+Keywords=appunti;testo;scrivi;editor;
+MimeType=text/plain;text/markdown;application/json;text/x-python;text/csv;text/x-log;application/x-shellscript;application/xml;text/css;application/javascript;text/x-csrc;application/toml;application/yaml;

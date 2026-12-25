@@ -1,0 +1,43 @@
+desktop-image: "../splash.png"
+desktop-image-scale-method: "crop"
+desktop-color: "#050A1E"
+title-text: ""
+message-font: "Orbita Regular 15"
+terminal-font: "Unifont Regular 16"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
+terminal-border: "0"
+
++ boot_menu {
+        left = 50%-230
+        width = 460
+        top = 50%
+        height = 36%
+        item_color = "#9DB7EE"
+        item_font = "Orbita Regular 22"
+        selected_item_color = "#FFFFFF"
+        selected_item_font = "Orbita Regular 22"
+        selected_item_pixmap_style = "scelta_*.png"
+        item_height = 44
+        item_padding = 14
+        item_spacing = 6
+        icon_width = 0
+        icon_height = 0
+        item_icon_space = 0
+        scrollbar = false
+}
+
++ progress_bar {
+        id = "__timeout__"
+        left = 50%-110
+        top = 100%-44
+        height = 8
+        width = 220
+        text = ""
+        font = "Orbita Regular 4"
+        fg_color = "#FFFFFF"
+        bg_color = "#2C5FD6"
+        border_color = "#2C5FD6"
+}

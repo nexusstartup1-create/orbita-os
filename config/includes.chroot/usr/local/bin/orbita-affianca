@@ -1,0 +1,78 @@
+#!/usr/bin/python3 -I
+"""Sistema la finestra attiva:  orbita-affianca sinistra|destra|su|giu
+  sinistra/destra  metà schermo; su  tutto lo spazio sopra il dock; giu  torna com'era
+  bordo            rilascio dopo un trascinamento: la finestra resta dov'è. Se la barra è finita sotto il dock
+                   (o sopra lo schermo) la riporta a portata di mouse, e solo se esiste ~/.config/orbita/aggancia la aggancia al bordo dello schermo toccato dal mouse"""
+import json, os, subprocess, sys
+
+RUN = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "orbita-finestre.json")
+GAP = 14
+
+
+def hy(*a):
+    r = subprocess.run(["hyprctl", *a], capture_output=True, text=True).stdout
+    return json.loads(r) if "-j" in a else r
+
+
+def main():
+    where = sys.argv[1] if len(sys.argv) > 1 else ""
+    if where not in ("sinistra", "destra", "su", "giu", "bordo"):
+        sys.exit(__doc__)
+    w = hy("activewindow", "-j")
+    if not w or not w.get("address") or w.get("fullscreen"):
+        return
+    m = next((m for m in hy("monitors", "-j") if m["id"] == w["monitor"]), None)
+    if not m:
+        return
+    W, H = m["width"] / m["scale"], m["height"] / m["scale"]
+    if m.get("transform", 0) % 2:
+        W, H = H, W
+    if where == "bordo":
+        c = hy("cursorpos", "-j")
+        x, y = c["x"] - m["x"], c["y"] - m["y"]
+        if not w.get("floating"):
+            return
+        # la barra deve restare a portata di mouse: né sopra lo schermo né sotto il dock
+        bar = 0 if w.get("class") == "cometa" else 34
+        top, low = m["y"] + m["reserved"][1] + bar, m["y"] + H - m["reserved"][3] - 44 + bar
+        if not top <= w["at"][1] <= low:
+            hy("dispatch", "movewindowpixel", f"exact {int(w['at'][0])} {int(min(max(w['at'][1], top), low))},address:{w['address']}")
+            return
+        snap = os.path.exists(os.path.expanduser("~/.config/orbita/aggancia"))
+        where = "" if not snap else "sinistra" if x <= 3 else "destra" if x >= W - 4 else "su" if y <= 2 else ""
+        where = where or "stacca"
+    try:
+        with open(RUN, encoding="utf-8") as f:
+            old = json.load(f)
+    except (OSError, ValueError):
+        old = {}
+    a = w["address"]
+    L, T, R, B = m["reserved"]
+    x0, y0 = m["x"] + L + GAP, m["y"] + T + GAP
+    fw, fh = W - L - R - 2 * GAP, H - T - B - 2 * GAP
+    half = (fw - GAP) / 2
+    if where == "stacca":
+        # era agganciata e l'hai trascinata via dal bordo: torna della misura di prima, sotto il mouse
+        if a not in old or min(abs(w["size"][0] - half), abs(w["size"][0] - fw)) > 3:
+            return
+        _, _, ww, hh = old.pop(a)
+        x, y = c["x"] - ww / 2, w["at"][1]
+    elif where == "giu":
+        if a not in old:
+            return
+        x, y, ww, hh = old.pop(a)
+    else:
+        old.setdefault(a, [*w["at"], *w["size"]])
+        x, y, ww, hh = {"sinistra": (x0, y0, half, fh), "destra": (x0 + half + GAP, y0, half, fh), "su": (x0, y0, fw, fh)}[where]
+    # la barra coi tre pulsanti (hyprbars) sta sopra la finestra e non è contata nella sua misura
+    if where not in ("giu", "stacca") and "hyprbars" in hy("plugin", "list") and w.get("class") != "cometa":
+        y, hh = y + 34, hh - 34
+    cmd = [] if w.get("floating") else [f"dispatch setfloating address:{a}"]
+    cmd += [f"dispatch resizewindowpixel exact {int(ww)} {int(hh)},address:{a}", f"dispatch movewindowpixel exact {int(x)} {int(y)},address:{a}"]
+    hy("--batch", " ; ".join(cmd))
+    alive = {c["address"] for c in hy("clients", "-j")}
+    with open(RUN, "w", encoding="utf-8") as f:
+        json.dump({k: v for k, v in old.items() if k in alive}, f)
+
+
+main()

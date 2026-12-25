@@ -1,0 +1,560 @@
+diff --git a/hyprbars/barDeco.cpp b/hyprbars/barDeco.cpp
+index 257c4c9..dcca964 100644
+--- a/hyprbars/barDeco.cpp
++++ b/hyprbars/barDeco.cpp
+@@ -22,6 +22,8 @@
+ #include "BarPassElement.hpp"
+ 
+ #include <climits>
++#include <cairo/cairo.h>
++#include <hyprland/src/managers/EventManager.hpp>
+ 
+ using namespace Render::GL;
+ 
+@@ -47,6 +49,19 @@ CHyprBar::CHyprBar(PHLWINDOW pWindow) : IHyprWindowDecoration(pWindow) {
+     g_pAnimationManager->createAnimation(configColor(g_pGlobalState->config.barColor->value()), m_cRealBarColor, Config::animationTree()->getAnimationPropertyConfig("border"),
+                                          pWindow, AVARDAMAGE_NONE);
+     m_cRealBarColor->setUpdateCallback([&](auto) { damageEntire(); });
++
++    // Orbita: i tastini si allargano in un attimo quando il mouse ci arriva
++    static auto veloce = [] {
++        auto c             = makeShared<Hyprutils::Animation::SAnimationPropertyConfig>();
++        c->overridden      = true;
++        c->internalEnabled = 1;
++        c->internalSpeed   = 1.1F;
++        c->internalBezier  = "default";
++        c->pValues         = c;
++        return c;
++    }();
++    g_pAnimationManager->createAnimation(0.F, m_fTastini, veloce, pWindow, AVARDAMAGE_NONE);
++    m_fTastini->setUpdateCallback([&](auto) { damageEntire(); });
+ }
+ 
+ CHyprBar::~CHyprBar() {
+@@ -117,6 +132,12 @@ bool CHyprBar::inputIsValid() {
+ }
+ 
+ void CHyprBar::onMouseButton(Event::SCallbackInfo& info, IPointer::SButtonEvent e) {
++    // Orbita: il rilascio di un trascinamento vale sempre, anche sopra il dock o l'isola: se no la finestra resta attaccata al mouse
++    if (e.state != WL_POINTER_BUTTON_STATE_PRESSED && (m_bDraggingThis || m_bDragPending)) {
++        handleUpEvent(info);
++        return;
++    }
++
+     if (!inputIsValid())
+         return;
+ 
+@@ -146,7 +167,7 @@ void CHyprBar::onTouchUp(Event::SCallbackInfo& info, ITouch::SUpEvent e) {
+ void CHyprBar::onMouseMove(Vector2D coords) {
+     // ensure proper redraws of button icons on hover when using hardware cursors
+     if (g_pGlobalState->config.iconOnHover->value())
+-        damageOnButtonHover();
++        damageOnButtonHover(coords);
+ 
+     if (!m_bDragPending || m_bTouchEv || !validMapped(m_pWindow) || m_touchId != 0)
+         return;
+@@ -226,7 +247,7 @@ void CHyprBar::handleDownEvent(Event::SCallbackInfo& info, std::optional<ITouch:
+ 
+     if (!ON_DOUBLE_CLICK.empty() &&
+         std::chrono::duration_cast<std::chrono::milliseconds>(Time::steadyNow() - m_lastMouseDown).count() < 400 /* Arbitrary delay I found suitable */) {
+-        Config::Supplementary::executor()->spawn(ON_DOUBLE_CLICK);
++        premi(ON_DOUBLE_CLICK);
+         m_bDragPending = false;
+     } else {
+         m_lastMouseDown = Time::steadyNow();
+@@ -248,6 +269,8 @@ void CHyprBar::handleUpEvent(Event::SCallbackInfo& info) {
+         m_bDraggingThis = false;
+         if (m_bTouchEv)
+             Config::Actions::floatWindow(Config::Actions::eTogglableAction::TOGGLE_ACTION_DISABLE);
++        else
++            Config::Supplementary::executor()->spawn("orbita-affianca bordo"); // Orbita: lasciata sul bordo dello schermo, si aggancia
+ 
+         Log::logger->log(Log::DEBUG, "[hyprbars] Dragging ended on {:x}", (uintptr_t)m_pWindow.lock().get());
+     }
+@@ -258,29 +281,72 @@ void CHyprBar::handleUpEvent(Event::SCallbackInfo& info) {
+ }
+ 
+ void CHyprBar::handleMovement() {
++    // Orbita: trascinata da ingrandita, torna della sua misura e la barra resta sotto il mouse
++    if (m_pWindow->isFullscreen()) {
++        const auto   MOUSE = g_pInputManager->getMouseCoordsInternal();
++        const double K     = std::clamp((MOUSE.x - assignedBoxGlobal().x) / std::max(1.0, assignedBoxGlobal().w), 0.0, 1.0);
++        g_pKeybindManager->m_dispatchers["fullscreenstate"]("0 0");
++        const auto W = m_pWindow->m_realSize->goal().x;
++        g_pKeybindManager->m_dispatchers["movewindowpixel"](
++            std::format("exact {} {},activewindow", (int)(MOUSE.x - W * K), (int)(MOUSE.y + g_pGlobalState->config.barHeight->value() / 2)));
++    }
+     g_pKeybindManager->changeMouseBindMode(MBIND_MOVE);
+     m_bDraggingThis = true;
+     Log::logger->log(Log::DEBUG, "[hyprbars] Dragging initiated on {:x}", (uintptr_t)m_pWindow.lock().get());
+     return;
+ }
+ 
+-bool CHyprBar::doButtonPress(Config::INTEGER barPadding, Config::INTEGER barButtonPadding, Config::INTEGER barHeight, Vector2D COORDS, const bool BUTTONSRIGHT) {
+-    //check if on a button
+-    float offset = barPadding;
+-
+-    for (auto& b : g_pGlobalState->buttons) {
+-        const auto BARBUF     = Vector2D{(int)assignedBoxGlobal().w, barHeight};
+-        Vector2D   currentPos = Vector2D{(BUTTONSRIGHT ? BARBUF.x - barButtonPadding - b.size - offset : offset), (BARBUF.y - b.size) / 2.0}.floor();
++static std::string orbitaDove(PHLWINDOW w) {
++    const auto P = w->m_realPosition->goal(), D = w->m_realSize->goal();
++    return std::format("{:x},{},{},{},{}", (uintptr_t)w.get(), (int)P.x, (int)P.y, (int)D.x, (int)D.y);
++}
+ 
+-        if (VECINRECT(COORDS, currentPos.x, currentPos.y, currentPos.x + b.size + barButtonPadding, currentPos.y + b.size)) {
+-            // hit on close
+-            g_pKeybindManager->m_dispatchers["exec"](b.cmd);
+-            return true;
+-        }
++// Orbita: le azioni si fanno qui dentro, senza lanciare hyprctl o script: partono nello stesso istante del clic
++void orbitaRiduci(PHLWINDOW w) {
++    // la foto e il volo verso il dock li fa la shell, che riceve questo evento; senza la shell resta lo script
++    bool shell = false;
++    for (const auto& l : g_pCompositor->m_layers)
++        shell = shell || (l && l->m_mapped && l->m_namespace == "orbita-shelf");
++    if (!shell) {
++        Config::Supplementary::executor()->spawn("orbita-riduci");
++        return;
++    }
++    g_pEventManager->postEvent({"orbitariduci", orbitaDove(w)});
++}
+ 
+-        offset += barButtonPadding + b.size;
++void CHyprBar::premi(const std::string& cmd) {
++    const auto W = m_pWindow.lock();
++    if (cmd.contains("killactive"))
++        Config::Actions::closeWindow(W);
++    else if (cmd == "orbita-riduci")
++        orbitaRiduci(W);
++    else if (cmd.ends_with("fullscreen 1"))
++        g_pKeybindManager->m_dispatchers["fullscreen"]("1");
++    else
++        g_pKeybindManager->m_dispatchers["exec"](cmd);
++}
++
++// l'area di ogni tastino è alta come la barra e arriva fino a metà strada dal vicino: non serve prendere la mira
++int CHyprBar::tastinoSotto(Vector2D C) {
++    const auto PAD = g_pGlobalState->config.barPadding->value(), GAP = g_pGlobalState->config.barButtonPadding->value();
++    if (C.y < 0 || C.y >= g_pGlobalState->config.barHeight->value() || C.x < 0 || C.x >= assignedBoxGlobal().w)
++        return -1;
++    float x = PAD - GAP / 2.F;
++    for (size_t i = 0; i < g_pGlobalState->buttons.size(); ++i) {
++        const float fine = x + g_pGlobalState->buttons[i].size + GAP;
++        if (C.x < fine && (i == 0 || C.x >= x))
++            return i;
++        x = fine;
+     }
+-    return false;
++    return -1;
++}
++
++bool CHyprBar::doButtonPress(Config::INTEGER, Config::INTEGER, Config::INTEGER, Vector2D COORDS, const bool) {
++    const int i = tastinoSotto(COORDS);
++    if (i < 0)
++        return false;
++    premi(std::string{g_pGlobalState->buttons[i].cmd});
++    return true;
+ }
+ 
+ void CHyprBar::renderBarTitle(const Vector2D& bufferSize, const float scale) {
+@@ -327,91 +393,114 @@ size_t CHyprBar::getVisibleButtonCount(Config::INTEGER barButtonPadding, Config:
+     return count;
+ }
+ 
+-void CHyprBar::renderBarButtons(CBox* barBox, const float scale, const float a) {
+-    const auto BARBUTTONPADDING = g_pGlobalState->config.barButtonPadding->value();
+-    const auto BARPADDING       = g_pGlobalState->config.barPadding->value();
+-    const auto ALIGNBUTTONS     = g_pGlobalState->config.barButtonsAlignment->value();
+-    const auto INACTIVECOLOR    = g_pGlobalState->config.inactiveButtonColor->value();
+-
+-    const bool BUTTONSRIGHT    = ALIGNBUTTONS != "left";
+-    const auto visibleCount    = getVisibleButtonCount(BARBUTTONPADDING, BARPADDING, Vector2D{barBox->w, barBox->h}, scale);
+-    const bool INVALIDATEICONS = m_bButtonsDirty || m_bWindowSizeChanged;
+-
+-    int        offset = BARPADDING * scale;
+-    for (size_t i = 0; i < visibleCount; ++i) {
+-        auto&      button           = g_pGlobalState->buttons[i];
+-        const auto scaledButtonSize = button.size * scale;
+-        const auto scaledButtonsPad = BARBUTTONPADDING * scale;
+-
+-        auto       color = button.bgcol;
+-
+-        if (INACTIVECOLOR > 0) {
+-            color = m_bWindowHasFocus ? color : configColor(INACTIVECOLOR);
+-            if (INVALIDATEICONS && button.userfg && button.iconTex)
+-                button.iconTex = nullptr;
+-        }
+-
+-        color.a *= a;
+-
+-        CBox buttonBox = {barBox->x + (BUTTONSRIGHT ? barBox->w - offset - scaledButtonSize : offset), barBox->y + (barBox->h - scaledButtonSize) / 2.0, scaledButtonSize,
+-                          scaledButtonSize};
+-        buttonBox.round();
+-
+-        g_pHyprOpenGL->renderRect(buttonBox, color, {.round = static_cast<int>(std::round(scaledButtonSize / 2.0)), .roundingPower = 2.F});
+-
+-        offset += scaledButtonsPad + scaledButtonSize;
++// ── i tre tastini di Orbita: dischetti opachi, a riposo piccoli e puliti; col mouse sopra si allargano e mostrano il segno ──
++static constexpr double ORB_LATO = 24; // lato del disegno, in punti: il disco ne occupa 20
++
++static SP<Render::ITexture> orbitaDisegna(float scala, const std::function<void(cairo_t*)>& fai) {
++    const int  PX = std::ceil(ORB_LATO * scala * 2);
++    const auto SU = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, PX, PX);
++    const auto CR = cairo_create(SU);
++    cairo_scale(CR, PX / ORB_LATO, PX / ORB_LATO);
++    cairo_set_line_cap(CR, CAIRO_LINE_CAP_ROUND);
++    cairo_set_line_join(CR, CAIRO_LINE_JOIN_ROUND);
++    fai(CR);
++    cairo_surface_flush(SU);
++    auto t = g_pHyprRenderer->createTexture(SU);
++    if (t && t->m_texID != 0) { // di serie sarebbe "nearest": bordi a scalini
++        t->bind();
++        t->setTexParameter(GL_TEXTURE_MIN_FILTER, GL_LINEAR);
++        t->setTexParameter(GL_TEXTURE_MAG_FILTER, GL_LINEAR);
++        t->unbind();
+     }
++    cairo_destroy(CR);
++    cairo_surface_destroy(SU);
++    return t;
++}
++
++static SP<Render::ITexture> orbitaTondo(float scala, CHyprColor c) {
++    return orbitaDisegna(scala, [&](cairo_t* cr) {
++        const auto G  = cairo_pattern_create_linear(0, 2, 0, 22);
++        const auto su = [](double v) { return v + (1 - v) * 0.16; };
++        cairo_pattern_add_color_stop_rgb(G, 0, su(c.r), su(c.g), su(c.b));
++        cairo_pattern_add_color_stop_rgb(G, 1, c.r * 0.94, c.g * 0.94, c.b * 0.94);
++        cairo_arc(cr, 12, 12, 10, 0, 2 * M_PI);
++        cairo_set_source(cr, G);
++        cairo_fill(cr);
++        cairo_pattern_destroy(G);
++        cairo_arc(cr, 12, 12, 9.6, 0, 2 * M_PI);
++        cairo_set_source_rgba(cr, c.r * 0.55, c.g * 0.55, c.b * 0.55, 0.32);
++        cairo_set_line_width(cr, 0.8);
++        cairo_stroke(cr);
++    });
++}
++
++static SP<Render::ITexture> orbitaSegno(float scala, const std::string& cmd, CHyprColor c, bool grande) {
++    return orbitaDisegna(scala, [&](cairo_t* cr) {
++        const auto riga = [&](std::initializer_list<std::pair<double, double>> p) {
++            cairo_new_sub_path(cr);
++            for (const auto& q : p)
++                cairo_line_to(cr, q.first, q.second);
++        };
++        cairo_set_source_rgb(cr, c.r, c.g, c.b);
++        cairo_set_line_width(cr, 2.3);
++        if (cmd.contains("killactive")) {
++            riga({{8.6, 8.6}, {15.4, 15.4}});
++            riga({{15.4, 8.6}, {8.6, 15.4}});
++        } else if (cmd == "orbita-riduci") // giù, nel dock
++            riga({{7.8, 10.4}, {12, 14.4}, {16.2, 10.4}});
++        else if (grande) { // gli angoli rientrano
++            riga({{14, 6.6}, {14, 10}, {17.4, 10}});
++            riga({{10, 17.4}, {10, 14}, {6.6, 14}});
++        } else { // gli angoli si aprono
++            riga({{12.2, 7.9}, {16.1, 7.9}, {16.1, 11.8}});
++            riga({{11.8, 16.1}, {7.9, 16.1}, {7.9, 12.2}});
++        }
++        cairo_stroke(cr);
++    });
+ }
+ 
+-void CHyprBar::renderBarButtonsText(CBox* barBox, const float scale, const float a) {
+-    const auto HEIGHT           = g_pGlobalState->config.barHeight->value();
+-    const auto BARBUTTONPADDING = g_pGlobalState->config.barButtonPadding->value();
+-    const auto BARPADDING       = g_pGlobalState->config.barPadding->value();
+-    const auto ALIGNBUTTONS     = g_pGlobalState->config.barButtonsAlignment->value();
+-    const auto ICONONHOVER      = g_pGlobalState->config.iconOnHover->value();
+-
+-    const bool BUTTONSRIGHT = ALIGNBUTTONS != "left";
+-    const auto visibleCount = getVisibleButtonCount(BARBUTTONPADDING, BARPADDING, Vector2D{barBox->w, barBox->h}, scale);
+-    const auto COORDS       = cursorRelativeToBar();
+-
+-    int        offset        = BARPADDING * scale;
+-    float      noScaleOffset = BARPADDING;
+-
+-    for (size_t i = 0; i < visibleCount; ++i) {
+-        auto&      button           = g_pGlobalState->buttons[i];
+-        const auto scaledButtonSize = button.size * scale;
+-        const auto scaledButtonsPad = BARBUTTONPADDING * scale;
+-
+-        // check if hovering here
+-        const auto BARBUF     = Vector2D{(int)assignedBoxGlobal().w, HEIGHT};
+-        Vector2D   currentPos = Vector2D{(BUTTONSRIGHT ? BARBUF.x - BARBUTTONPADDING - button.size - noScaleOffset : noScaleOffset), (BARBUF.y - button.size) / 2.0}.floor();
+-        bool       hovering   = VECINRECT(COORDS, currentPos.x, currentPos.y, currentPos.x + button.size + BARBUTTONPADDING, currentPos.y + button.size);
+-        noScaleOffset += BARBUTTONPADDING + button.size;
+-
+-        if ((!button.iconTex || button.iconTex->m_texID == 0) && !button.icon.empty()) {
+-            // render icon
+-            auto fgcol = button.userfg ? button.fgcol : (button.bgcol.r + button.bgcol.g + button.bgcol.b < 1) ? CHyprColor(0xFFFFFFFF) : CHyprColor(0xFF000000);
+-
+-            button.iconTex = g_pHyprRenderer->renderText(button.icon, fgcol, std::round(button.size * 0.62 * scale), false, "sans", scaledButtonSize);
++void CHyprBar::renderBarButtons(CBox* barBox, const float scale, const float a) {
++    const auto  GAP    = g_pGlobalState->config.barButtonPadding->value();
++    const auto  PAD    = g_pGlobalState->config.barPadding->value();
++    const auto  OFF    = g_pGlobalState->config.inactiveButtonColor->value();
++    const float T      = m_fTastini->value();
++    const bool  GRANDE = m_pWindow->isFullscreen();
++    const auto  N      = getVisibleButtonCount(GAP, PAD, Vector2D{barBox->w, barBox->h}, scale);
++
++    double      cx = barBox->x + PAD * scale;
++    const auto  cy = barBox->y + barBox->h / 2.0;
++    const auto  metti = [&](SP<Render::ITexture> t, double d, double x, float alfa) {
++        if (!t || t->m_texID == 0 || alfa <= 0.004F)
++            return;
++        const double L = d * scale * ORB_LATO / 20.0;
++        g_pHyprOpenGL->renderTexture(t, CBox{x - L / 2, cy - L / 2, L, L}, {.a = alfa});
++    };
++
++    for (size_t i = 0; i < N; ++i) {
++        auto& b = g_pGlobalState->buttons[i];
++        if (b.scala != scale || b.spento != (uint32_t)OFF || !b.tondo[0] || !b.segno[0]) {
++            b.tondo[0] = orbitaTondo(scale, b.bgcol);
++            b.tondo[1] = orbitaTondo(scale, configColor(OFF));
++            b.segno[0] = orbitaSegno(scale, b.cmd, b.fgcol, false);
++            b.segno[1] = orbitaSegno(scale, b.cmd, b.fgcol, true);
++            b.scala    = scale;
++            b.spento   = (uint32_t)OFF;
+         }
+-
+-        if (!button.iconTex || button.iconTex->m_texID == 0)
+-            continue;
+-
+-        const auto iconX = barBox->x + (BUTTONSRIGHT ? barBox->width - offset - scaledButtonSize / 2.0 : offset + scaledButtonSize / 2.0) - button.iconTex->m_size.x / 2.0;
+-        const auto iconY = barBox->y + barBox->height / 2.0 - button.iconTex->m_size.y / 2.0;
+-        CBox       pos   = {iconX, iconY, button.iconTex->m_size.x, button.iconTex->m_size.y};
+-
+-        if (!ICONONHOVER || (ICONONHOVER && m_iButtonHoverState > 0))
+-            g_pHyprOpenGL->renderTexture(button.iconTex, pos, {.a = a});
+-        offset += scaledButtonsPad + scaledButtonSize;
+-
+-        bool currentBit = (m_iButtonHoverState & (1 << i)) != 0;
+-        if (hovering != currentBit) {
+-            m_iButtonHoverState ^= (1 << i);
+-            // damage to get rid of some artifacts when icons are "hidden"
+-            damageEntire();
++        cx += b.size * scale / 2.0;
++        const bool   SOTTO = m_iSotto == (int)i;
++        const double D     = b.size - 1.5 + T * (SOTTO ? 6 : 3.5);
++        if (SOTTO) { // alone morbido attorno a quello che stai per premere
++            const double L = (D + 5) * scale;
++            auto         c = b.bgcol;
++            c.a            = 0.24 * T * a;
++            g_pHyprOpenGL->renderRect(CBox{cx - L / 2, cy - L / 2, L, L}.round(), c, {.round = (int)std::round(L / 2), .roundingPower = 2.F});
+         }
++        const float ACCESO = m_bWindowHasFocus ? 1.F : T;
++        if (ACCESO < 1.F)
++            metti(b.tondo[1], D, cx, a);
++        metti(b.tondo[0], D, cx, a * ACCESO);
++        metti(b.segno[GRANDE ? 1 : 0], D, cx, a * T);
++        cx += (b.size / 2.0 + GAP) * scale;
+     }
+ }
+ 
+@@ -431,6 +520,10 @@ void CHyprBar::draw(PHLMONITOR pMonitor, const float& a) {
+     if (!PWINDOW->m_ruleApplicator->decorate().valueOrDefault())
+         return;
+ 
++    // la finestra può spostarsi da sotto il mouse fermo (ingrandita, tornata com'era): i tastini se ne accorgono da soli
++    if (m_iSotto >= 0 && tastinoSotto(cursorRelativeToBar()) != m_iSotto)
++        damageOnButtonHover(g_pInputManager->getMouseCoordsInternal());
++
+     auto data = CBarPassElement::SBarData{this, a};
+     g_pHyprRenderer->m_renderPass.add(makeUnique<CBarPassElement>(data));
+ }
+@@ -567,8 +660,6 @@ void CHyprBar::renderPass(PHLMONITOR pMonitor, const float& a) {
+ 
+     g_pHyprOpenGL->scissor(nullptr);
+ 
+-    renderBarButtonsText(&textBox, pMonitor->m_scale, a);
+-
+     m_bWindowSizeChanged = false;
+     m_bTitleColorChanged = false;
+ 
+@@ -651,28 +742,20 @@ void CHyprBar::updateRules() {
+         m_bTitleColorChanged = true;
+ }
+ 
+-void CHyprBar::damageOnButtonHover() {
+-    const auto BARPADDING       = g_pGlobalState->config.barPadding->value();
+-    const auto BARBUTTONPADDING = g_pGlobalState->config.barButtonPadding->value();
+-    const auto HEIGHT           = g_pGlobalState->config.barHeight->value();
+-    const auto ALIGNBUTTONS     = g_pGlobalState->config.barButtonsAlignment->value();
+-    const bool BUTTONSRIGHT     = ALIGNBUTTONS != "left";
+-
+-    float      offset = BARPADDING;
+-
+-    const auto COORDS = cursorRelativeToBar();
+-
+-    for (auto& b : g_pGlobalState->buttons) {
+-        const auto BARBUF     = Vector2D{(int)assignedBoxGlobal().w, HEIGHT};
+-        Vector2D   currentPos = Vector2D{(BUTTONSRIGHT ? BARBUF.x - BARBUTTONPADDING - b.size - offset : offset), (BARBUF.y - b.size) / 2.0}.floor();
+-
+-        bool       hover = VECINRECT(COORDS, currentPos.x, currentPos.y, currentPos.x + b.size + BARBUTTONPADDING, currentPos.y + b.size);
+-
+-        if (hover != m_bButtonHovered) {
+-            m_bButtonHovered = hover;
+-            damageEntire();
+-        }
+-
+-        offset += BARBUTTONPADDING + b.size;
+-    }
++void CHyprBar::damageOnButtonHover(Vector2D mouse) {
++    // si ridisegna solo quando cambia qualcosa, non a ogni movimento del mouse
++    int s = tastinoSotto(mouse - assignedBoxGlobal().pos());
++    if (s >= 0 && (m_bDraggingThis || !inputIsValid()))
++        s = -1;
++    if (s == m_iSotto)
++        return;
++    // mouse sul tastino che riduce: la shell prepara già la foto, così al clic la finestra parte subito
++    const auto RIDUCE = [](int i) { return i >= 0 && i < (int)g_pGlobalState->buttons.size() && g_pGlobalState->buttons[i].cmd == "orbita-riduci"; };
++    if (RIDUCE(s))
++        g_pEventManager->postEvent({"orbitapronta", orbitaDove(m_pWindow.lock())});
++    else if (RIDUCE(m_iSotto))
++        g_pEventManager->postEvent({"orbitalascia", ""});
++    m_iSotto    = s;
++    *m_fTastini = s >= 0 ? 1.F : 0.F;
++    damageEntire();
+ }
+diff --git a/hyprbars/barDeco.hpp b/hyprbars/barDeco.hpp
+index a3b4e2d..0688761 100644
+--- a/hyprbars/barDeco.hpp
++++ b/hyprbars/barDeco.hpp
+@@ -74,14 +74,17 @@ class CHyprBar : public IHyprWindowDecoration {
+     Time::steady_tp            m_lastMouseDown = Time::steadyNow();
+ 
+     PHLANIMVAR<CHyprColor>     m_cRealBarColor;
++    PHLANIMVAR<float>          m_fTastini; // Orbita: 0 a riposo, 1 col mouse sopra i tre tastini
++    int                        m_iSotto = -1; // quale tastino è sotto il mouse
+ 
+     Vector2D                   cursorRelativeToBar();
+ 
+     void                       renderPass(PHLMONITOR, float const& a);
+     void                       renderBarTitle(const Vector2D& bufferSize, const float scale);
+     void renderBarButtons(CBox* barBox, const float scale, const float a);
+-    void renderBarButtonsText(CBox* barBox, const float scale, const float a);
+-    void damageOnButtonHover();
++    void damageOnButtonHover(Vector2D mouse);
++    int  tastinoSotto(Vector2D C);
++    void premi(const std::string& cmd);
+ 
+     bool inputIsValid();
+     void onMouseButton(Event::SCallbackInfo& info, IPointer::SButtonEvent e);
+@@ -112,9 +115,6 @@ class CHyprBar : public IHyprWindowDecoration {
+     bool                m_bCancelledDown = false;
+     int                 m_touchId        = 0;
+ 
+-    // store hover state for buttons as a bitfield
+-    unsigned int m_iButtonHoverState = 0;
+-
+     // for dynamic updates
+     int    m_iLastHeight = 0;
+ 
+diff --git a/hyprbars/globals.hpp b/hyprbars/globals.hpp
+index 9a44e9f..3020952 100644
+--- a/hyprbars/globals.hpp
++++ b/hyprbars/globals.hpp
+@@ -17,6 +17,11 @@ struct SHyprButton {
+     float                size    = 10;
+     std::string          icon    = "";
+     SP<Render::ITexture> iconTex;
++    // Orbita: disegnati una volta sola e poi solo ingranditi o rimpiccioliti
++    SP<Render::ITexture> tondo[2];  // colorato, spento
++    SP<Render::ITexture> segno[2];  // normale, finestra ingrandita
++    uint32_t             spento = 0;
++    float                scala  = 0;
+ };
+ 
+ class CHyprBar;
+diff --git a/hyprbars/main.cpp b/hyprbars/main.cpp
+index 8465874..1b7bb1f 100644
+--- a/hyprbars/main.cpp
++++ b/hyprbars/main.cpp
+@@ -13,6 +13,12 @@
+ #include <hyprland/src/config/lua/bindings/LuaBindingsInternal.hpp>
+ #include <hyprland/src/config/lua/types/LuaConfigColor.hpp>
+ 
++#include <hyprland/src/managers/KeybindManager.hpp>
++#include <hyprland/src/managers/input/InputManager.hpp>
++#include <hyprland/src/layout/LayoutManager.hpp>
++#include <hyprland/src/layout/supplementary/DragController.hpp>
++#include <hyprland/src/desktop/state/FocusState.hpp>
++#include <hyprland/src/config/supplementary/executor/Executor.hpp>
+ #include <hyprutils/string/VarList.hpp>
+ 
+ #include <algorithm>
+@@ -42,6 +48,61 @@ static void onNewWindow(PHLWINDOW window) {
+     }
+ }
+ 
++// Orbita: Hyprland ignora xdg_toplevel.move, quindi le app con la barra disegnata da sé (Cometa) avvisano qui quando la si preme:
++//   hyprctl dispatch orbita:trascina
++// Il trascinamento parte solo se poi il mouse si muove con il pulsante ancora giù: clic e doppi clic restano dell'app.
++static PHLWINDOWREF    orbitaPresa;
++static Vector2D        orbitaDa;
++static bool            orbitaDrag = false;
++
++static SDispatchResult orbitaTrascina(std::string) {
++    const auto W = Desktop::focusState()->window();
++    if (!W || !g_pInputManager->hasHeldButtons() || g_layoutManager->dragController()->target())
++        return {.success = false, .error = "niente da trascinare"};
++    orbitaPresa = W;
++    orbitaDa    = g_pInputManager->getMouseCoordsInternal();
++    return {};
++}
++
++// riduce nel dock la finestra attiva (Cometa, tastiera):  hyprctl dispatch orbita:riduci
++void                   orbitaRiduci(PHLWINDOW w);
++static SDispatchResult orbitaRiduciAttiva(std::string) {
++    const auto W = Desktop::focusState()->window();
++    if (!W)
++        return {.success = false, .error = "nessuna finestra"};
++    orbitaRiduci(W);
++    return {};
++}
++
++static void onOrbitaMove(const Vector2D& mouse) {
++    const auto W = orbitaPresa.lock();
++    if (!W || mouse.distance(orbitaDa) < 4)
++        return;
++    orbitaPresa.reset();
++    if (W != Desktop::focusState()->window() || !g_pInputManager->hasHeldButtons() || g_layoutManager->dragController()->target())
++        return;
++
++    if (W->isFullscreen()) { // era ingrandita: torna della sua misura, con la striscia sotto il mouse
++        const auto   BOX = W->getWindowMainSurfaceBox();
++        const double K   = std::clamp((orbitaDa.x - BOX.x) / std::max(1.0, BOX.w), 0.0, 1.0);
++        g_pKeybindManager->m_dispatchers["fullscreenstate"]("0 0");
++        g_pKeybindManager->m_dispatchers["movewindowpixel"](std::format("exact {} {},activewindow", (int)(mouse.x - W->m_realSize->goal().x * K), (int)(mouse.y - 20)));
++    }
++    if (W->m_isFloating)
++        g_pCompositor->changeWindowZOrder(W, true);
++    g_layoutManager->beginDragTarget(W->layoutTarget(), MBIND_MOVE);
++    orbitaDrag = true;
++}
++
++static void onOrbitaButton(const IPointer::SButtonEvent& e) {
++    orbitaPresa.reset();
++    if (!orbitaDrag || e.state == WL_POINTER_BUTTON_STATE_PRESSED)
++        return;
++    orbitaDrag = false;
++    g_pKeybindManager->changeMouseBindMode(MBIND_INVALID);
++    Config::Supplementary::executor()->spawn("orbita-affianca bordo");
++}
++
+ static void onPreConfigReload() {
+     g_pGlobalState->buttons.clear();
+ }
+@@ -251,6 +312,10 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
+         HyprlandAPI::addConfigKeyword(PHANDLE, "plugin:hyprbars:hyprbars-button", onNewButton, Hyprlang::SHandlerOptions{});
+     else
+         HyprlandAPI::addLuaFunction(PHANDLE, "hyprbars", "add_button", ::newLuaButton);
++    HyprlandAPI::addDispatcherV2(PHANDLE, "orbita:trascina", ::orbitaTrascina);
++    HyprlandAPI::addDispatcherV2(PHANDLE, "orbita:riduci", ::orbitaRiduciAttiva);
++    static auto P6 = Event::bus()->m_events.input.mouse.button.listen([&](IPointer::SButtonEvent e, Event::SCallbackInfo&) { onOrbitaButton(e); });
++    static auto P7 = Event::bus()->m_events.input.mouse.move.listen([&](Vector2D c, Event::SCallbackInfo&) { onOrbitaMove(c); });
+     static auto P4 = Event::bus()->m_events.config.preReload.listen([&] { onPreConfigReload(); });
+     static auto P5 = Event::bus()->m_events.config.reloaded.listen([&] { onConfigReloaded(); });
+ 

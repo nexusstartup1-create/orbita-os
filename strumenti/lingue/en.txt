@@ -1,0 +1,708 @@
+Welcome, %1
+Welcome to Orbita
+You're all set. Want to change something? It's all in Settings.
+Apps and search
+Quick settings
+Copied items
+Start using Orbita
+Choose your language
+Choose your keyboard
+Connect to the Internet
+What's your name?
+Choose your look
+Orbita switches right away, everywhere.
+Type something to check that the keys are right.
+Press both Shift keys together to switch alphabets.
+Choose your network. If you're using a cable, you can go on.
+You'll see it on the lock screen and in greetings.
+Everything changes before your eyes.
+Search
+Try it here
+Connecting…
+Connect
+Looking for networks…
+Connected to the Internet
+No Wi-Fi networks found.
+Wrong password, try again
+Your name
+Light
+Dark
+Automatic
+Back
+Later
+Continue
+Settings
+Network and Wi-Fi
+Audio
+Display
+Appearance
+Modes
+Keyboard and mouse
+Language
+User
+Date and time
+This computer
+Files
+Notes
+Pictures
+Music
+Videos
+Documents
+Downloads
+Desktop
+Trash
+Calculator
+Terminal
+Get apps
+Windows programs
+Open
+Copy
+Cut
+Paste
+Rename
+Move to trash
+New folder
+List
+Grid
+Name
+Size
+Modified
+Empty folder
+The trash is empty
+Empty trash
+Today
+Yesterday
+This week
+Earlier
+New note
+Search notes
+Cancel
+Close
+Save
+Try again
+Done
+Add
+Edit
+Volume
+Brightness
+Battery
+Notifications
+No notifications
+Clear all
+Do not disturb
+On
+Off
+Theme
+Microphone
+Work
+Rest
+Cinema
+Gaming
+Lock
+Restart
+Shut down
+Updates
+Eject
+Calendar
+Timer
+To do
+Computer
+Search apps, files, settings or do some maths
+All settings
+Search for a language
+---
+Backup
+A copy of your files on an external disk
+Last copy: %1
+No copies yet
+today at %1
+yesterday at %1
+Which disk? Files already on it won't be touched.
+Connect a USB disk: it will show up here.
+Copying your files to “%1”… %2
+One copy a day, automatically, on “%1”. Changed or deleted files can be recovered for 90 days.
+The disk “%1” isn't connected. When you plug it back in, copies resume by themselves.
+Copy now
+Change disk
+Restore a file: type its name
+Put back in %1
+No file with this name in the copies.
+latest copy
+before %1
+Restore
+Area
+Window
+Area video
+With audio
+Muted
+now
+%1 min ago
+%1 h ago
+Clipboard
+Sure?
+Clear
+Search copied items
+%1 characters
+Nothing yet
+Nothing found
+What you copy shows up here
+Enter pastes · the pin keeps it · the rest disappears at shutdown
+New document
+Open Desktop in Files
+Open terminal here
+Tidy up icons
+Edit widgets
+Dock apps
+One click adds or removes it. To move apps, drag them in the dock.
+Back to default
+Search for an app
+No app with this name
+Go to window
+Remove from dock
+Keep in dock
+Choose dock apps
+Photos
+Other
+Something went wrong. Try again.
+The USB disk isn't responding
+After the last update, a restart is needed to read USB sticks and disks.
+Try unplugging it and using another port.
+%1 free of %2
+read only
+Empty
+USB stick
+External disk
+Card
+There are no files yet.
+It was unplugged without ejecting. Next time press Eject first, so no file gets lost.
+One moment, I'm checking what's inside.
+Finishing writing, don't unplug yet.
+You can unplug it now.
+It has a password, and Orbita can't ask for it yet.
+It uses the format of recent Macs (APFS), which can't be read here. On a Mac, copy the files to an exFAT stick: it works for both.
+The reader works, but no card is responding. If there is one, take it out and push it all the way in, or try another reader.
+No readable files: it needs formatting, or it uses a format I don't know.
+Reopen
+Ejecting…
+Track
+Install Orbita
+Text
+Turn off Wi-Fi
+Turn on Wi-Fi
+Wi-Fi networks
+Turn off Bluetooth
+Turn on Bluetooth
+Dark theme
+Light theme
+Automatic theme, follows the sun
+Turn off Do not disturb
+Turn on Do not disturb
+Turn off %1
+Turn on %1
+Turn off system sounds
+Turn on system sounds
+Personalize Orbita
+Lock the screen
+Shut down or restart
+Capture an area of the screen
+Stop recording
+Record the screen
+Copied items
+Display settings
+Change password
+Empty the trash
+Volume to %1
+Brightness to %1
+Set
+Setting
+Calculate
+Run in terminal
+Install new apps
+Open the store
+Folder in Files
+Enter to copy
+Search the web for “%1”
+Install “%1”
+Search the store
+Super+Space
+Suggestions
+Files, settings and more
+to choose
+Enter
+to open
+to close
+Now playing
+Paused
+Password
+Wi-Fi off
+Break, %1 left
+That's enough
+5-minute break, then it resumes
+Turns on with a full-screen video
+Turns on with a full-screen game
+%1 left
+Until %1, %2 left
+Turns off when you're done
+One notification waiting
+%1 notifications waiting
+On until you turn it off
+%1 min
+Always
+1 hour
+2 hours
+Until morning
+Night silence
+On now, until %1
+Turns on at %1
+Turns on and off by itself
+From
+To
+Warm light too
+You're connected by cable: already online
+Connected
+New desktop
+Desktop %1
+No open windows
+Your password is needed
+Checking…
+Wrong password, try again
+No audio output
+Speakers
+You
+%1 h %2 min
+Personalize
+Connection
+Privacy and security
+Protecting you
+Off
+Tor network
+On
+Until %1
+Follows the sun
+Sounds
+On
+Off
+Windows
+See them all
+More settings
+Display, keyboard, user and the rest
+Choose or add a network
+Bluetooth devices
+Headphones, mice, keyboards
+Copy your files to a disk
+A new version is available
+Check for a new version
+Remove
+Stop
+Pause
+Night
+1 item
+%1 items
+from Home
+from %1
+Open in Files
+Drag files and folders here to throw them away. You can always get them back until you empty the trash.
+Delete 1 item forever
+Delete %1 items forever
+They can't be recovered.
+Don't turn off the computer
+You have Orbita %1
+Orbita %1 is ready
+Open it from Quick settings → Updates.
+Waiting for your password…
+Orbita 
+Checking for a new version…
+You already have the latest version.
+I found an update with a wrong signature: I won't install it.
+I can't find the update server. It must be on and on the same network as this computer.
+Update now
+Check again
+Yes, go back
+Go back to %1
+Done
+Time
+Moon
+Note
+Disk
+Security
+Network
+Wired
+Not connected
++  Add widget
+Side: right
+Side: left
+Dark
+Light
+All widgets are already on the desktop.
+Write a reminder
+free of %1
+Protected
+Open
+firewall on
+firewall off
+running
+paused
+start
+New moon
+Waxing crescent
+First quarter
+Waxing gibbous
+Full moon
+Waning gibbous
+Last quarter
+Waning crescent
+%1 of %2
+Finished!
+Add something to do
+Nothing to do. What a life!
+Silence
+Focus
+No alerts
+Except urgent
+Warm light
+Stay awake
+No effects
+%1 h
+One notification while you were in silence
+%1 notifications while you were in silence
+You'll find them in quick settings.
+Time's up
+5-minute break, then we start again.
+Great work! Take a 5-minute break.
+System
+Create
+View with Pictures
+Open with Notes
+Extract here
+Hide hidden files
+Show hidden files
+Copy path
+Disks
+Forward
+Type
+No file with this name
+1 selected
+%1 selected
+Move to trash?
+Move
+1 photo
+%1 photos
+Open folder
+There are no photos here yet
+This picture can't be opened
+One moment…
+Open apps change right away. Apps that aren't part of Orbita change at the next login.
+Changing language…
+Network cable
+Connected
+address %1
+This computer has no Wi-Fi card
+Not connected
+Turning on…
+Turning off…
+Nearby networks
+No networks found
+Saved
+Disconnect
+Connect
+Forget this network
+Forget “%1”?
+To use it again you'll have to retype the password.
+Forget
+Network password
+Search again
+Advanced options
+This computer has no Bluetooth
+Your devices
+battery %1
+Remove
+Remove “%1”?
+To use it again you'll have to pair it from scratch.
+Nearby
+Put headphones, mouse or keyboard in pairing mode, then press Search.
+Pairing…
+Pair
+Searching for 9 seconds…
+Other ways
+Nothing connected
+Unmute
+Mute
+Where the sound comes out
+Test the sound
+Volume of each app
+Testing…
+The workspace is %1 points.
+Resolution
+(best)
+Text and window size
+Refresh rate
+Rotation
+Normal
+90 degrees
+Upside down
+270 degrees
+Wallpaper
+Each one has a day and a night version: it changes with the theme.
+Animated orbit
+Logo
+Orbits
+Rings
+Dawn
+Your photo
+Choose a photo
+Pictures (*.jpg *.jpeg *.png *.webp *.JPG *.JPEG *.PNG)
+Pointer
+Blue
+White
+Size
+Large
+Huge
+Automatic: light by day, dark from sunset to sunrise.
+Colour
+Buttons, selections and window borders
+Orbita sounds
+Notifications, unlock, trash, calculator
+Desktop widgets
+Add, move or remove
+Which ones to keep in the bottom bar
+Choose
+Reopen apps at startup
+Windows, folders and tabs where you left them
+What each mode does
+Alerts, theme, warm light, duration and night silence
+Open the panel
+Italian
+Italian (Mac)
+English (United States)
+English international
+English (Mac)
+English (United Kingdom)
+French
+German
+Spanish
+Portuguese
+Swiss
+Romanian
+Albanian
+Keyboard
+Key layout
+Type something
+Key repeat
+Slow
+Fast
+Mouse
+Pointer speed
+Slow
+Natural scrolling
+The page follows your finger, like on a phone
+Left-handed
+Swaps the left and right buttons
+Trackpad
+Tap to click
+administrator
+Your name
+Orbita greets you with this name
+Change password
+The one you type to unlock the screen and install things.
+Current password
+New password
+Repeat the new password
+The two new passwords don't match
+Change
+Changing the password…
+Automatic time
+Taken from the Internet
+Time zone
+City in English, for example Rome
+Version %1
+Check for updates
+Putting it back…
+Keep this display setting?
+If you don't choose, it goes back in %1 s.
+Go back
+Keep
+Move the note to the trash?
+Warning
+OK
+Still empty
+Write here…
+1 word
+%1 words
+saving…
+saved
+Earlier versions
+Write your first note
+Restore this one
+None yet. As you write, every now and then I set aside the text as it was: you'll find it here for 90 days.
+This is a Mac app
+Mac apps only work on macOS. There's almost always a Linux version though, or a Windows one you can open here.
+Search for “%1”
+Open “%1”?
+It's a Windows program and will be able to read and change your files. Open it only if you trust who made it.
+Uninstall
+Disk C:
+Close stuck programs
+Close all Windows programs?
+Anything you haven't saved will be lost.
+Close all
+Drag a .exe or .msi file here
+The engine for Windows programs is missing
+Programs you install show up here and among the apps.
+Choose a file
+Install the engine
+Choose a program
+Windows programs (*.exe *.msi *.bat *.lnk *.EXE *.MSI)
+Touch up
+Crop
+Arrow
+Box
+Pen
+Highlight
+Hide
+Can't save
+The disk is full or the folder is protected.
+Saved as “%1”
+Copied
+I picked up the edits you left halfway
+This photo can't be opened.
+Redo
+Folder
+%1 part
+“%1” already exists.
+“%1” couldn't be fully moved.
+Untitled note
+You don't have permission to open this folder.
+This folder no longer exists.
+This name isn't valid.
+You can't create folders here.
+You can't rename this item.
+Something couldn't be moved to the trash.
+Wait for the current copy to finish.
+You can't put a folder inside itself.
+The disk is full.
+This archive can't be opened.
+The file is too big for Notes.
+This isn't a text file.
+The file can't be opened.
+Can't save: the disk is full or the file is protected.
+It didn't work
+Can't connect to “%1”. Move closer and try again.
+The password isn't right, try again.
+Bluetooth won't turn on.
+Can't pair it. Put it in pairing mode and try again; if it asks for a code, use “Other ways”.
+It isn't responding. Check that it's on and nearby.
+The display doesn't accept this choice.
+This picture isn't suitable: use a JPG, PNG or WebP file.
+This picture can't be read.
+The desktop isn't responding.
+The pointer couldn't be changed.
+The current password isn't right.
+The new password is too simple: try a longer one.
+The password hasn't changed.
+Password changed.
+It couldn't be changed.
+Something didn't work.
+“%1” couldn't be fully copied.
+Card reader
+It's no longer connected.
+Administrator permission is needed.
+The contents are damaged: try it on another computer before using it.
+It won't open. Unplug it, plug it back in and try again.
+In use: close %1 and try again.
+Still in use: close the open files and try again.
+Processor
+Memory
+Graphics card
+Network name
+Based on
+Running for
+Find it in the launcher (Super+Space)
+Update failed
+I didn't reopen the apps this time
+The last startup was interrupted while I was reopening them.
+Video saved
+Recording didn't start
+Try again, or record without audio.
+Open one, or capture an area.
+Photo saved
+Welcome to Orbita OS
+Downloading the update
+Can't reach the update server.
+Orbita is already up to date.
+The download was interrupted: try again.
+The package is damaged: nothing will be installed.
+The new version wouldn't start: I put the previous one back. Nothing was lost.
+The installation stopped. You can go back to the previous version from here.
+There's no previous version to put back.
+Setting up startup
+Capture
+Preview
+Recent
+Empty the trash?
+You won't be able to get back what's in it.
+The trash could not be emptied.
+Projects
+New project
+Start
+Install
+%1 projects
+%1 projects, %2 running
+Now
+Open in the editor
+Tools
+Basics
+What is it called?
+Create your first project
+Stop “%1”?
+Installed
+Run the tests
+Getting it ready…
+Missing: %1
+Show in folder
+It comes ready to run, with git and tests. The ones you already have show up on their own.
+No results
+Nothing running
+That didn’t work. Try again.
+Ports
+When you start a project, its port shows up here.
+Everything you code will be here
+No git
+Node is needed: install it from the Tools page.
+Website
+These are your programs that are listening. The ones marked in orange can also be reached from other devices on the network.
+Visible on the network
+Downloading and checking the package
+Installing what is missing
+Setting the current version aside
+Copying the new version
+Preparing the startup screen
+Restarting the desktop and checking that it starts
+The signature is not valid: nothing was installed.
+The new version is installed.
+Bringing the previous version back
+You are back on the previous version.
+Turn off
+Today you'll be productive. Just kidding.
+You have the energy of a switched-off radiator.
+If laziness paid, you'd own a yacht.
+You opened your eyes. That's enough for today.
+Drink water, you houseplant.
+Give it your best today. Or at least your average.
+If you were a spice, you'd be flour.
+Your brain has 47 tabs open and one is playing music.
+You're not late. You're consistently wrong about time.
+Your plans called. They've lost hope.
+Even your alarm clock has given up on you.
+Great minds think. You're having a snack.
+You're proof that people work without instructions.
+Tomorrow you'll start. Like yesterday.
+Your sofa filed a complaint.
+You're one of a kind. Luckily.
+Not all heroes wear capes. You're not even wearing trousers.
+You have two neurons and they're not speaking.
+Nice hair. Did the wind win?
+Your to-do list is laughing at you.
+Another day, another password forgotten.
+You're like a Monday, but longer.
+Smile: it confuses people.
+You could do great things. After this nap.

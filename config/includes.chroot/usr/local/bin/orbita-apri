@@ -1,0 +1,31 @@
+#!/usr/bin/python3 -I
+"""Apre un'app dal dock come su macOS: se è ridotta a icona la riporta qui, se è già aperta
+la mette davanti, altrimenti la avvia.  Uso: orbita-apri CHIAVE... -- COMANDO..."""
+import json, os, subprocess, sys
+
+args = sys.argv[1:]
+if "--" not in args:
+    sys.exit("uso: orbita-apri chiave... -- comando...")
+cut = args.index("--")
+keys, cmd = [k.lower() for k in args[:cut]], args[cut + 1:]
+
+def hypr(*a):
+    return subprocess.run(["hyprctl", *a], capture_output=True, text=True).stdout
+
+try:
+    clients = json.loads(hypr("clients", "-j") or "[]")
+    active_ws = json.loads(hypr("activeworkspace", "-j") or "{}").get("id")
+except (ValueError, OSError):
+    clients, active_ws = [], None
+
+mine = [c for c in clients if any(k in (c.get("class") or "").lower() for k in keys)]
+mine.sort(key=lambda c: c.get("focusHistoryID", 99))
+hidden = [c for c in mine if (c.get("workspace") or {}).get("name", "").startswith("special:ridotte")]
+if hidden and active_ws is not None:
+    a = hidden[0]["address"]
+    hypr("dispatch", "movetoworkspace", f"{active_ws},address:{a}")
+    hypr("dispatch", "focuswindow", f"address:{a}")
+elif mine and "cometa" not in keys:     # Cometa gestisce da sé la seconda apertura (nuova scheda)
+    hypr("dispatch", "focuswindow", f"address:{mine[0]['address']}")
+elif cmd:
+    os.execvp(cmd[0], cmd)

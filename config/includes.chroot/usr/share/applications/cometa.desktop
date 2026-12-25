@@ -1,0 +1,23 @@
+[Desktop Entry]
+Type=Application
+Name=Cometa
+GenericName=Browser web
+GenericName[it]=Browser web
+Comment=Il browser di Orbita: veloce, privato, senza tracker
+Exec=cometa %U
+Icon=cometa
+Terminal=false
+StartupNotify=true
+StartupWMClass=cometa
+Categories=Network;WebBrowser;
+Keywords=internet;web;browser;navigare;chromium;
+MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;application/pdf;image/svg+xml;
+Actions=nuova-privata;finestra-tor;
+
+[Desktop Action nuova-privata]
+Name=Nuova scheda privata
+Exec=cometa --privata
+
+[Desktop Action finestra-tor]
+Name=Finestra Tor
+Exec=cometa --tor

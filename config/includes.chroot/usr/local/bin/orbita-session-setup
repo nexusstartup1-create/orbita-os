@@ -1,0 +1,35 @@
+#!/bin/sh
+# Orbita OS: preferenze dell'interfaccia applicate all'avvio della sessione.
+# Le app seguono la shell: stesso tema, icone Papirus, Manrope (vedi ~/.config/gtk-*/gtk.css)
+# chiaro o scuro: lo decide orbita-tema (di suo segue alba e tramonto); si dimentica l'ultimo e riapplica tutto
+rm -f "$HOME/.config/orbita/tema-app"; orbita-tema >/dev/null 2>&1
+orbita-cursore      # colore e grandezza scelti in Impostazioni
+gsettings set org.gnome.desktop.interface font-name 'Manrope 10.5' 2>/dev/null
+gsettings set org.gnome.desktop.interface document-font-name 'Manrope 11' 2>/dev/null
+gsettings set org.gnome.desktop.interface monospace-font-name 'JetBrains Mono 10.5' 2>/dev/null
+xdg-user-dirs-update 2>/dev/null
+# il benvenuto sta in ~/Scrivania: se la scrivania ha un altro nome (Desktop, Schreibtisch…) ci va lui
+d=$(xdg-user-dir DESKTOP 2>/dev/null)
+if [ -d "$HOME/Scrivania" ] && [ -d "$d" ] && [ "$d" != "$HOME" ] && [ "$d" != "$HOME/Scrivania" ]; then
+  mv -n "$HOME/Scrivania"/* "$d"/ 2>/dev/null; rmdir "$HOME/Scrivania" 2>/dev/null
+fi
+# Store: Flathub per l'utente se la build non ha potuto aggiungerlo
+(flatpak remotes 2>/dev/null | grep -q flathub || flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo) >/dev/null 2>&1 &
+mkdir -p "$HOME/.cache"
+# riapre le app lasciate aperte e tiene il conto di quelle di adesso
+setsid orbita-sessione segui </dev/null >/dev/null 2>&1 &
+# la prima app di Orbita già pronta, a cose fatte: così si apre subito
+(sleep 12; exec nice -n 10 python3 -I /usr/lib/orbita/app/orbita-app.py --prepara) </dev/null >/dev/null 2>&1 &
+# VS Code: salva da solo (solo se l'utente non ha già le sue impostazioni)
+[ -e "$HOME/.config/Code/User/settings.json" ] || { mkdir -p "$HOME/.config/Code/User" && printf '{\n    "files.autoSave": "afterDelay"\n}\n' > "$HOME/.config/Code/User/settings.json"; }
+# colore d'accento scelto nella configurazione iniziale anche sul bordo delle finestre
+[ -f "$HOME/.config/orbita/accento-gtk" ] && (sleep 2; hyprctl keyword general:col.active_border "rgb($(sed 's/#//' "$HOME/.config/orbita/accento-gtk"))") >/dev/null 2>&1 &
+
+# Primo avvio: una notifica di benvenuto dalla "island"
+STAMP="$HOME/.config/orbita/welcomed"
+if [ ! -f "$STAMP" ]; then
+  mkdir -p "$(dirname "$STAMP")"
+  (sleep 3 && notify-send -a "Orbita" "$(python3 -I -c 'import sys; sys.path.insert(0, "/usr/lib/orbita"); import lingua; print(lingua.T("Benvenuto in Orbita"))')" "Super · Super+N · Ctrl+O") &
+  touch "$STAMP"
+fi
+exit 0

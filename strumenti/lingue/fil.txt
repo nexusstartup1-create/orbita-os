@@ -1,0 +1,647 @@
+Maligayang pagdating, %1
+Maligayang pagdating sa Orbita
+Handa na ang lahat. Kung may gusto kang baguhin, nasa Mga Setting ito.
+Mga app at paghahanap
+Mabilisang setting
+Mga kinopya
+Simulang gamitin ang Orbita
+Piliin ang wika
+Piliin ang keyboard
+Kumonekta sa Internet
+Ano ang pangalan mo?
+Piliin ang estilo mo
+Gagamitin ito agad ng Orbita saanman.
+Mag-type para matingnan kung tama ang mga key.
+Pindutin nang sabay ang dalawang Shift para magpalit ng alpabeto.
+Piliin ang network mo. Kung naka-cable ka, puwede kang magpatuloy.
+Makikita ito sa lock screen at sa mga pagbati.
+Nagbabago ang lahat sa harap ng mga mata mo.
+Maghanap
+Subukan dito
+Kumokonekta…
+Kumonekta
+Naghahanap ng mga network…
+Nakakonekta sa Internet
+Walang nakitang Wi-Fi network.
+Maling password, subukan ulit
+Pangalan mo
+Maliwanag
+Madilim
+Awtomatiko
+Bumalik
+Mamaya
+Magpatuloy
+Mga Setting
+Network at Wi-Fi
+Tunog
+Screen
+Hitsura
+Mga mode
+Keyboard at mouse
+Wika
+User
+Petsa at oras
+Ang computer na ito
+Mga File
+Mga Tala
+Mga Larawan
+Musika
+Mga Video
+Mga Dokumento
+Mga Download
+Desktop
+Basurahan
+Calculator
+Terminal
+Mag-install ng app
+Mga programang Windows
+Buksan
+Kopyahin
+I-cut
+I-paste
+Palitan ang pangalan
+Ilipat sa basurahan
+Bagong folder
+Listahan
+Grid
+Pangalan
+Laki
+Binago
+Walang lamang folder
+Walang laman ang basurahan
+Alisan ng laman ang basurahan
+Ngayon
+Kahapon
+Ngayong linggo
+Mas nauna
+Bagong tala
+Maghanap sa mga tala
+Kanselahin
+Isara
+I-save
+Subukan ulit
+Tapos na
+Magdagdag
+I-edit
+Volume
+Liwanag
+Baterya
+Mga notipikasyon
+Walang notipikasyon
+Burahin lahat
+Huwag istorbohin
+Naka-on
+Naka-off
+Tema
+Mikropono
+Trabaho
+Pahinga
+Sine
+Laro
+I-lock
+I-restart
+Patayin
+Mga update
+I-eject
+Kalendaryo
+Timer
+Mga gagawin
+Computer
+Maghanap ng app, file, setting o magkuwenta
+Lahat ng setting
+Maghanap ng wika
+---
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Walang app na may ganitong pangalan
+
+
+
+
+
+Iba pa
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Mga Wi-Fi network
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Mag-install ng mga bagong app
+
+
+
+
+
+
+
+Mga mungkahi
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Katahimikan sa gabi
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Ikaw
+
+I-customize
+Koneksyon
+Privacy at seguridad
+
+Naka-off
+
+Naka-on
+
+
+Mga tunog
+Naka-on
+Naka-off
+Mga window
+Tingnan lahat
+Higit pang setting
+
+
+Mga Bluetooth device
+
+
+
+
+
+
+
+
+
+%1 item
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Buwan
+
+
+
+
+
+
+
+
+
+
+
+
+Sumulat ng paalala
+
+
+
+
+
+
+
+simulan
+
+
+
+
+
+
+
+
+
+
+Magdagdag ng gagawin
+
+Katahimikan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Wallpaper
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Preview
+Kamakailan
+
+
+
+Mga proyekto
+Bagong proyekto
+Simulan
+I-install

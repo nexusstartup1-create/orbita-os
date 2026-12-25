@@ -1,0 +1,9 @@
+[Unit]
+Description=Orbita: backup ogni giorno (se il disco non è collegato riprova ogni ora)
+
+[Timer]
+OnStartupSec=10min
+OnUnitInactiveSec=1h
+
+[Install]
+WantedBy=timers.target

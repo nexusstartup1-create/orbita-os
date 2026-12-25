@@ -1,0 +1,3 @@
+#!/bin/sh
+# Cometa, il browser di Orbita (motore Chromium tramite QtWebEngine)
+exec /usr/bin/python3 -I /usr/lib/cometa/cometa.py "$@"

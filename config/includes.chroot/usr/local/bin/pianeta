@@ -1,0 +1,334 @@
+#!/usr/bin/python3 -IS
+"""Il pianeta del terminale: gira attorno alla sua stella finché non inizi a scrivere.
+Sono filmati girati con luce vera, che qui diventano caratteri: la stella che ribolle e il pianeta che le passa davanti,
+l'alba vista dall'orbita, il gigante con gli anelli, la superficie della stella da vicino.
+pianeta             a tutto schermo: destra e sinistra cambiano scena, + e - avvicinano, un altro tasto per uscire
+pianeta spento      non farlo più vedere quando si apre il terminale (acceso: rimettilo)
+pianeta --saluto    usato da .zshrc: il primo tasto premuto finisce nel file ORBITA_TASTI, così non va perso"""
+import fcntl, json, lzma, math, operator, os, re, select, shutil, struct, sys, termios, time
+
+CONF = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "orbita", "pianeta")
+REST, FPS = 60, 20                  # dopo quanto si ferma, fotogrammi al secondo
+# quanto inchiostro ha ogni carattere nei sei riquadri della sua cella (strumenti/ascii-forme.py): così i bordi seguono la forma vera
+FORME = {' ': (0, 0, 0, 0, 0, 0), '.': (0, 0, 1, 1, 4, 2), ',': (0, 0, 1, 1, 7, 3), ':': (0, 0, 5, 3, 3, 2), "'": (3, 3, 1, 1, 0, 0), '`': (3, 1, 0, 0, 0, 0), '"': (5, 5, 3, 3, 0, 0), '-': (0, 0, 5, 5, 0, 0), '~': (0, 0, 7, 7, 0, 0), '_': (0, 0, 0, 0, 6, 6), '=': (0, 0, 9, 9, 0, 0), '+': (0, 0, 7, 9, 1, 1), '*': (0, 0, 9, 9, 1, 1), '^': (5, 5, 3, 3, 0, 0), '/': (0, 4, 4, 4, 5, 0), '\\': (4, 0, 6, 3, 0, 5), '|': (1, 3, 2, 6, 2, 6), '(': (2, 3, 9, 0, 2, 3), ')': (4, 1, 1, 8, 4, 1), '<': (0, 0, 9, 8, 0, 2), '>': (0, 0, 8, 9, 2, 0), '%': (6, 0, 9, 9, 0, 6), '#': (3, 4, 9, 9, 3, 2), '@': (3, 4, 9, 9, 7, 9)}
+rgb = lambda c, s: f"\033[38;2;{c[0]};{c[1]};{c[2]}m{s}"
+mix = lambda a, b, k: tuple(round(x + (y - x) * max(0, min(1, k))) for x, y in zip(a, b))
+wide = lambda s: len(re.sub(r"\033\[[0-9;]*m|\u200c", "", s))
+NOTTE = (11, 19, 48)                   # il fondo del terminale: la luce parte da qui
+
+
+_glifi = {}
+def glifo(q):
+    """il carattere per sei livelli di luce (0-9, due per riga): dove la luce cambia, quello con la forma più simile; dove è uguale, quello con l'inchiostro giusto"""
+    c = _glifi.get(q)
+    if c is None: c = _glifi[q] = ".:-=+*%#@@"[round(sum(q) / 6)] if min(q) and max(q) - min(q) < 4 else min(FORME, key=lambda k: sum((x - y) * (x - y) for x, y in zip(FORME[k], q)) + 0.6 * abs(sum(FORME[k]) - sum(q)) + (14 if k == '|' and min(q) else 0))
+    return c
+
+
+CARTELLA = next((d for d in ("/usr/share/orbita/terminale/film", os.path.join(os.path.dirname(os.path.realpath(__file__)), "../../share/orbita/terminale/film")) if os.path.isdir(d)), "")
+SCENE = [("orbita", "La stella e il suo pianeta"), ("alba", "Alba dall'orbita"), ("anelli", "Il gigante con gli anelli"), ("fuoco", "A un passo dalla stella")]
+def _lingua():
+    """quella scelta in Orbita, sennò quella del sistema; quelle che non ci sono qui sotto leggono l'inglese"""
+    try:
+        with open(os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "orbita/lingua")) as f: c = f.read().strip()
+    except OSError: c = (os.environ.get("LANG") or "C").split(".")[0]
+    return "it" if c in ("", "C", "POSIX") else c.split("_")[0]
+LINGUA = _lingua(); _PAROLE = None
+def T(x):
+    global _PAROLE
+    if LINGUA == "it": return x
+    if _PAROLE is None:
+        n = {"en": 1, "es": 2, "fr": 3, "de": 4, "pt": 5}.get(LINGUA, 1); _PAROLE = {}
+        for l in """La stella e il suo pianeta|The star and its planet|La estrella y su planeta|L'étoile et sa planète|Der Stern und sein Planet|A estrela e seu planeta
+Alba dall'orbita|Sunrise from orbit|Amanecer desde la órbita|Lever de soleil depuis l'orbite|Sonnenaufgang aus dem Orbit|Nascer do sol visto da órbita
+Il gigante con gli anelli|The ringed giant|El gigante con anillos|La géante aux anneaux|Der Riese mit den Ringen|O gigante com anéis
+A un passo dalla stella|One step from the star|A un paso de la estrella|À un pas de l'étoile|Ganz nah am Stern|A um passo da estrela
+Sistema|System|Sistema|Système|System|Sistema
+Kernel|Kernel|Kernel|Noyau|Kernel|Kernel
+Acceso da|Uptime|Encendido|Allumé|Laufzeit|Ligado há
+Processore|Processor|Procesador|Processeur|Prozessor|Processador
+Memoria|Memory|Memoria|Mémoire|Speicher|Memória
+Disco|Disk|Disco|Disque|Laufwerk|Disco
+Rete|Network|Red|Réseau|Netzwerk|Rede
+di|of|de|sur|von|de
+g|d|d|j|T|d
+non collegato|not connected|sin conexión|hors ligne|nicht verbunden|sem conexão
+GB liberi|GB free|GB libres|Go libres|GB frei|GB livres
+ o Ctrl+O, tutti i comandi| or Ctrl+O, all commands| o Ctrl+O, los comandos| ou Ctrl+O, les commandes| oder Strg+O, alle Befehle| ou Ctrl+O, os comandos
+<  >  cambia scena     + -  avvicina     un altro tasto  esci|<  >  change scene     + -  zoom     any other key  quit|<  >  cambia de escena     + -  acercar     otra tecla  salir|<  >  changer de scène     + -  zoomer     autre touche  quitter|<  >  Szene wechseln     + -  zoomen     andere Taste  beenden|<  >  muda a cena     + -  aproxima     outra tecla  sai
+Il pianeta non compare più all'apertura del terminale. Per rivederlo:  pianeta|The planet no longer appears when the terminal opens. To see it again:  pianeta|El planeta ya no aparece al abrir el terminal. Para verlo:  pianeta|La planète n'apparaît plus à l'ouverture du terminal. Pour la revoir :  pianeta|Der Planet erscheint nicht mehr beim Öffnen des Terminals. Wieder ansehen:  pianeta|O planeta não aparece mais ao abrir o terminal. Para ver de novo:  pianeta
+Il pianeta compare quando apri il terminale.|The planet appears when you open the terminal.|El planeta aparece al abrir el terminal.|La planète apparaît à l'ouverture du terminal.|Der Planet erscheint, wenn du das Terminal öffnest.|O planeta aparece quando você abre o terminal.""".split("\n"): v = l.split("|"); _PAROLE[v[0]] = v[n]
+    return _PAROLE.get(x, x)
+VISTA = {"scena": 0, "zoom": 1.0, "x": 0.0, "y": 0.0}      # a tutto schermo la muovono le frecce, + e -
+CELLA = 2.0                             # quanto è più alta che larga una cella: lo dice il terminale, così la stella è tonda con ogni carattere
+def misura():
+    global CELLA
+    try: r, c, x, y = struct.unpack("4H", fcntl.ioctl(1, termios.TIOCGWINSZ, bytes(8)))
+    except OSError: return
+    if r and c and x and y: CELLA = max(1.5, min(3.0, round(y * c / r / x, 2)))
+
+
+PUNTI = [(-0.25, -1 / 3), (0.25, -1 / 3), (-0.25, 0.0), (0.25, 0.0), (-0.25, 1 / 3), (0.25, 1 / 3)]      # i sei punti che si guardano in ogni cella
+def caso(n):
+    """numeri a caso ma sempre uguali, fra 0 e 1"""
+    n = (n * 374761393 + 668265263) & 0xFFFFFFFF; n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
+    return ((n ^ (n >> 16)) & 0xFFFF) / 65535
+
+
+class Film:
+    """un filmato girato con luce vera (strumenti/film-stella.py): ogni fotogramma è luce a 64 livelli più una tinta. Si apre un pezzo alla volta, mentre va"""
+    aperti = {}
+    def __init__(self, nome, misura):
+        with open(f"{CARTELLA}/{nome}-{misura}.film", "rb") as f: t = json.loads(f.readline()); self.resto = f.read()
+        self.l, self.h, self.n, self.fps = t["l"], t["h"], t["n"], t["fps"]; self.pezzo = self.l * self.h + (self.l // 2) * (self.h // 2); self.dati = bytearray(); self.lz = lzma.LZMADecompressor(); self.colori = [colori(t["tinte"], n) for n in (VETRO, NERO)]
+    @classmethod
+    def prendi(cls, nome, misura):
+        k = (nome, misura)
+        if k not in cls.aperti:
+            while len(cls.aperti) > 1: cls.aperti.pop(next(iter(cls.aperti)))
+            cls.aperti[k] = cls(nome, misura)
+        return cls.aperti[k]
+    def quadro(self, i):
+        i %= self.n; a = i * self.pezzo; z = a + self.pezzo
+        while len(self.dati) < z and not self.lz.eof:
+            self.dati += self.lz.decompress(self.resto, max_length=self.pezzo * 4); self.resto = b""
+        m = memoryview(self.dati); return m[a:a + self.l * self.h], m[a + self.l * self.h:z]
+
+
+VETRO = (21, 28, 58)                    # la finestra del terminale di Orbita, con la sua notte dietro: il bagliore ci si deve sciogliere
+NERO = (2, 3, 10)                       # lo spazio a tutto schermo
+def colori(tinte, notte):
+    """per ogni tinta e livello di luce il colore già scritto: davanti (carattere) e dietro (sfondo). La luce si somma alla notte del terminale"""
+    F, B = [], []
+    for c in tinte:
+        for l in range(80):
+            k = l / 63; a = [round(min(255, q * k + max(0, l - 63) * 3.2)) for q in c]; F.append("%d;%d;%d" % tuple(a)); v = [round(min(255, q * k + n * (1 - k))) if l > 1 else q0 for q, n, q0 in zip(c, notte, [int(n * 0.8) for n in notte])]; B.append("%d;%d;%d" % tuple(v))
+    return F, B
+
+
+_celle = {}
+def cella(q):
+    """sei livelli di luce (0-63) → (carattere, luce del carattere, luce dello sfondo). Insieme fanno la luce giusta: dove è liscio il carattere è una grana, dove c'è un bordo ne segue la forma"""
+    c = _celle.get(q)
+    if c: return c
+    lo, hi = min(q), max(q); m = sum(q) / 6
+    if hi < 2: r = (" ", 0, 1 if sum(q) > 2 else 0)
+    elif hi - lo <= 3 + m * 0.16:
+        g = " .:-=+*%#@"[min(9, int(1 + m / 63 * 9.2))]; ink = sum(FORME[g]) / 54 * 0.42; su = 7 + m * 0.24; r = (g, min(79, round(m + su * (1 - ink))), round(m - su * ink - m * 0.05))
+    else:
+        g = glifo(tuple(round((x - lo) / (hi - lo) * 4) * 9 // 4 for x in q)); alti = [x for x in q if x > (lo + hi) / 2]; bassi = [x for x in q if x <= (lo + hi) / 2]; r = (g, min(79, round(sum(alti) / len(alti) * 1.10 + 3)), round(0.72 * sum(bassi) / len(bassi) + 0.28 * m) if hi > 6 else round(m))
+    if hi > 1 and r[2] < 2: r = (r[0], r[1], 2 if lo > 1 else 0 if q.count(0) else 1)          # il livello 1 è il nero pieno: il bagliore fioco non deve mai diventarlo
+    if len(_celle) > 60000: _celle.clear()
+    _celle[q] = r; return r
+
+
+_geo = {}
+def griglia(film, w, h, cx, riempi):
+    """da ogni cella ai sei punti del filmato che ci stanno sotto. Si calcola quando cambia la finestra o la telecamera"""
+    k = (id(film), w, h, cx, CELLA, riempi, VISTA["zoom"], VISTA["x"], VISTA["y"])
+    if _geo.get("k") == k: return _geo["v"]
+    passo = (min if riempi else max)(film.l / w, film.h / (h * CELLA)) if riempi else film.h / (h * CELLA); passo /= VISTA["zoom"]; ox, oy = film.l / 2 + VISTA["x"] * film.l, film.h / 2 + VISTA["y"] * film.h
+    if riempi: mx, my = max(0, film.l / 2 - w * passo / 2), max(0, film.h / 2 - h * CELLA * passo / 2); ox, oy = max(film.l / 2 - mx, min(film.l / 2 + mx, ox)), max(film.h / 2 - my, min(film.h / 2 + my, oy))
+    X = lambda x, d: int(math.floor(ox + (x + 0.5 + d - (cx + 0.5)) * passo)); Y = lambda y, d: int(math.floor(oy + (y + 0.5 + d - h / 2) * CELLA * passo)); fuori = film.l
+    dentro = [x for x in range(w) if 0 <= X(x, -0.25) and X(x, 0.25) < film.l]; x0, x1 = (dentro[0], dentro[-1] + 1) if dentro else (0, 0)
+    colonne = [X(x, d) for x in range(x0, x1) for d in (-0.25, 0.25)]; prendi = operator.itemgetter(*colonne) if len(colonne) > 1 else None
+    tinta = operator.itemgetter(*[min(film.l // 2 - 1, X(x, 0) // 2) for x in range(x0, x1)]) if x1 - x0 > 1 else None
+    righe = [([y3 if 0 <= (y3 := Y(y, d)) < film.h else None for d in (-1 / 3, 0, 1 / 3)], max(0, min(film.h // 2 - 1, Y(y, 0) // 2))) for y in range(h)]
+    # le stelle lontane stanno ferme e brillano; la Via Lattea le addensa in una fascia
+    cielo = {}
+    for i in range(w * h // 13):
+        x, y, m = caso(i * 3 + 1) * w, caso(i * 3 + 2), caso(i * 3 + 3)
+        if i % 2: y = 0.5 + (y - 0.5) * 0.34 - (x / w - 0.5) * 0.7
+        if m > 0.35 and 0 <= y < 1: cielo[int(x), int(y * h)] = ("*" if m > 0.988 else "+" if m > 0.965 else "." if i % 3 else "'", ((176, 202, 255), (255, 222, 186), (232, 238, 255))[i % 3], 0.10 + 0.9 * m ** 11, 0.5 + i % 7 * 0.35, i)
+    _geo.update(k=k, v=(x0, x1, prendi, tinta, righe, cielo)); return _geo["v"]
+
+
+def esposizione(t):
+    """come si apre il diaframma: buio, un lampo, poi la luce giusta"""
+    if t < 0.75: return 0.0
+    q = t - 0.75; return min(1.0, (q / 0.55) ** 2) * (1 + 0.55 * max(0, 1 - abs(q - 0.6) / 0.5))
+_apre = {}
+def scene(w, h, t, cx=None, riempi=False, apri=True):
+    """una griglia w×h di (carattere, colore, sfondo): il filmato al secondo t, tradotto in caratteri"""
+    nome = SCENE[VISTA["scena"]][0] if riempi else "orbita"; f = Film.prendi(nome, "piccolo" if (punti := h * 3 * VISTA["zoom"]) < 80 else "medio" if punti < 126 else "grande"); cx = (w - 1) / 2 if cx is None else cx; x0, x1, prendi, tinta, righe, cielo = griglia(f, w, h, cx, riempi)
+    luce, tinte = f.quadro(int(t * f.fps)); luce, tinte = bytes(luce), bytes(tinte); F, B = f.colori[riempi]; fondo = "%d;%d;%d" % NERO if riempi else None; e = esposizione(t) if apri else 1.0; g = []; L = f.l; sin = math.sin; memo = _celle.get
+    if e != 1: k = round(e * 32); luce = luce.translate(_apre.setdefault(k, bytes(1 if i == 1 else 0 if (v := round(i * k / 32)) < 2 else min(63, v) for i in range(256))))
+    niente = bytes(2 * (x1 - x0))
+    for y, (tre, yt) in enumerate(righe):
+        riga = [(" ", None, fondo)] * w
+        if prendi and tre[1] is not None:
+            a, b, c = (prendi(luce[r * L:r * L + L]) if r is not None else niente for r in tre); x = x0
+            for q, co in zip(zip(a[::2], a[1::2], b[::2], b[1::2], c[::2], c[1::2]), tinta(tinte[yt * (L // 2):(yt + 1) * (L // 2)])):
+                if any(q):
+                    ch, l1, l0 = memo(q) or cella(q); co *= 80; riga[x] = (ch, F[co + l1], B[co + l0] if l0 else fondo)
+                x += 1
+        g.append(riga)
+    vivo = min(1, max(0.0, (t - 0.9) / 0.8)) if apri else 1
+    if vivo:
+        for (x, y), (ch, c, m, p, i) in cielo.items():
+            if x < w and y < h and g[y][x][2] == fondo and g[y][x][0] == " ": g[y][x] = (ch, "%d;%d;%d" % mix(NOTTE, c, m * (0.80 + 0.20 * sin(t * p + i)) * vivo), fondo)
+    if apri and t < 1.15:                                         # si arriva alla velocità della luce
+        px, cy = cx, (h - 1) / 2; R = h * CELLA * 0.3
+        for i in range(w * h // 10):
+            an = caso(i * 7 + 2) * 6.2832; q = (caso(i * 7 + 3) + t * (0.5 + t * 0.9)) % 1; q *= q; ca, sa = math.cos(an), sin(an); v = min(1, t * 5) * min(1, (1.15 - t) * 3)
+            for j in range(1 + int(q * 9 * min(1, t * 1.6))):
+                d = (q - j * 0.012) * w * 0.62; x, y = round(px + d * ca), round(cy + d * sa / CELLA)
+                if d > R * 0.25 and 0 <= x < w and 0 <= y < h: g[y][x] = ("-\\|/"[int((an * 128 / math.pi + 16) / 32) % 4] if j else "*", "%d;%d;%d" % mix(NOTTE, (150, 190, 255) if i % 5 else (255, 190, 120), v * (0.35 + q) * (1 - j / 12)), g[y][x][2])
+    return g
+
+
+LEGA = set("=-*%:.") if "kitty" in os.environ.get("TERM", "") else ()      # il carattere del terminale unisce == e ***: un segno invisibile li tiene staccati. Con # + _ | invece li rompe, e quelli vengono bene da soli
+def lines(g):
+    out = []
+    for row in g:
+        s, last, dietro = [], None, None
+        for c, col, bg in row:
+            if bg != dietro: s.append(f"\033[48;2;{bg}m" if bg else "\033[49m"); dietro = bg
+            if c != " " and col != last: s.append(f"\033[38;2;{col}m"); last = col
+            s.append(c + "\u200c" if c in LEGA else c)
+        out.append("".join(s) + "\033[0m")
+    return out
+
+
+def read(p):
+    try:
+        with open(p) as f: return f.read()
+    except (OSError, UnicodeDecodeError): return ""
+
+
+def info():
+    import socket
+    try: name = __import__("pwd").getpwuid(os.getuid()).pw_name
+    except KeyError: name = "?"
+    v = read("/etc/orbita/versione").split()
+    up = int(float((read("/proc/uptime").split() or ["0"])[0])) // 60
+    ups = f"{up // 1440} {T('g')} {up % 1440 // 60} h" if up >= 1440 else f"{up // 60} h {up % 60} min" if up >= 60 else f"{up} min"
+    mem = {k: int(x) for k, x in re.findall(r"(MemTotal|MemAvailable):\s+(\d+)", read("/proc/meminfo"))}; tot = mem.get("MemTotal", 0)
+    cpu = (re.search(r"model name\s*:\s*(.+)", read("/proc/cpuinfo")) or [0, ""])[1]
+    cpu = re.sub(r"\((R|TM)\)|CPU|Processor|@.*", "", cpu); cpu = " ".join(cpu.split()) or os.uname().machine
+    gb = lambda b: f"{b / 1e9:.0f}"
+    try: d = shutil.disk_usage("/"); disk = lambda: barra(d.used / d.total) + testo(f"{gb(d.free)} {T('GB liberi')}")
+    except OSError: disk = lambda: ""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s: s.connect(("10.255.255.255", 9)); ip = s.getsockname()[0]   # non manda niente
+    except OSError: ip = T("non collegato")
+    def barra(q, n=12):
+        """una barretta che si riempie: azzurra, arancione quando è quasi piena"""
+        k = max(0, min(n, round(q * n))); A, B = ((61, 134, 255), (143, 211, 240)) if q < 0.8 else ((255, 122, 24), (255, 190, 96))
+        return "".join(rgb(mix(A, B, i / n), "━") for i in range(k)) + rgb((44, 60, 104), "━" * (n - k)) + " "
+    usata = tot - mem.get("MemAvailable", 0); testo = lambda x: rgb((226, 230, 240), x); orlo = lambda n: "".join(rgb(mix((61, 134, 255), (24, 34, 74), i / n), "─") for i in range(n))
+    L = ["\033[1m" + rgb((236, 242, 255), name) + rgb((255, 158, 74), "@") + rgb((168, 200, 255), os.uname().nodename.split(".")[0][:18]) + "\033[0m", rgb((255, 158, 74), "●") + orlo(33) + "\033[0m"]
+    for k, x in (("Sistema", testo("Orbita " + v[0]) if v else ""), ("Kernel", testo(os.uname().release.split("+")[0])), ("Acceso da", testo(ups) if up else ""), ("Processore", testo(cpu[:26])),
+                 ("Memoria", barra(usata / tot) + testo((f"{usata / 1048576:.1f}" if LINGUA == "en" else f"{usata / 1048576:.1f}".replace(".", ",")) + f" {T('di')} {tot / 1048576:.0f} GB") if tot else ""), ("Disco", disk()), ("Rete", testo(ip))):
+        if x: L.append(rgb((124, 180, 255), f"{T(k):<11}") + x + "\033[0m")
+    return L + ["", " ".join(rgb(c, "●") for c in ((255, 107, 94), (255, 158, 74), (230, 213, 138), (143, 217, 168), (122, 216, 208), (124, 180, 255), (195, 166, 255), (220, 228, 240))) + "\033[0m", rgb((150, 164, 196), "orbita") + rgb((96, 108, 138), T(" o Ctrl+O, tutti i comandi")) + "\033[0m"]
+
+
+def arriva(riga, i, t):
+    """la riga i dei dati: prima niente, poi segni a caso, poi quella vera"""
+    e = t - 0.5 - i * 0.09
+    if e >= 0.45: return riga
+    if e <= 0: return " " * wide(riga)
+    n = 0; out = []
+    for p in re.split(r"(\033\[[0-9;]*m)", riga):
+        if p.startswith("\033"): out.append(p); continue
+        for c in p: out.append(c if c == " " or n < e / 0.45 * wide(riga) else "#%*+=:/x"[(n * 7 + int(t * 30) * 5 + i) % 8]); n += 1
+    return "".join(out)
+
+
+def compose(cols, rows, t, side, prompt, fermo=False):
+    """le righe da disegnare: scena, dati accanto se ci stanno, e sotto il prompt"""
+    h = min(22, rows - 2 - max(1, len(prompt))) if side else rows
+    room = max((wide(x) for x in side), default=0) + 3
+    beside = side and cols >= 44 + room and h >= len(side)
+    if not beside: return lines(scene(cols - 1, h, t, riempi=not side)) + ([""] if side else [])
+    # i dati stanno dentro al cielo, a destra; la riga finale resta nello storico, quindi non va oltre i dati
+    x0, top = cols - room, (h - len(side)) // 2; g = scene(cols - 1, h, t, x0 / 2 - 0.5); L = []
+    for i, riga in enumerate(g):
+        if 0 <= i - top < len(side): s = side[i - top] if fermo else arriva(side[i - top], i - top, t); L.append(lines([riga[:x0 - 2]])[0] + "  " + s + " " * (room - 1 - wide(s)))
+        else: L.append(lines([riga])[0])
+    return L + ([""] if side else [])
+
+
+def key(fd):
+    """un solo tasto (o un incolla intero): tutto il resto resta in coda per la shell"""
+    more = lambda: select.select([fd], [], [], 0.03)[0]
+    b = os.read(fd, 1)
+    if b == b"\033":
+        while more() and len(b) < 32:
+            b += os.read(fd, 1)
+            if re.fullmatch(rb"\033(\[[0-?]*[ -/]*[@-~]|O.|[^\[O])", b): break
+        if b in (b"\033[I", b"\033[O"): return b, None                # la finestra va davanti o dietro: non è un tasto
+        if b == b"\033[200~":
+            b = b""
+            while not b.endswith(b"\033[201~") and select.select([fd], [], [], 0.5)[0]: b += os.read(fd, 1)
+            return b"incolla", b.removesuffix(b"\033[201~").decode("utf-8", "ignore").replace("\r", "\n")
+        return b, ""
+    if b and b[0] >= 0xC0:
+        for _ in range(3 if b[0] >= 0xF0 else 2 if b[0] >= 0xE0 else 1): b += os.read(fd, 1)
+    s = b.decode("utf-8", "ignore")
+    return b, s if s.isprintable() else ""
+
+
+def muovi(b):
+    """a tutto schermo: destra e sinistra cambiano scena, + e - avvicinano, su e giù spostano lo sguardo; dice se era uno di quei tasti"""
+    b = b.replace(b"\033O", b"\033[")
+    if b in (b"\033[C", b"\033[D"): VISTA.update(scena=(VISTA["scena"] + (1 if b == b"\033[C" else -1)) % len(SCENE), zoom=1.0, x=0.0, y=0.0); return "scena"
+    if b in (b"\033[A", b"\033[B"): VISTA["y"] = max(-0.5, min(0.5, VISTA["y"] + (0.03 if b == b"\033[B" else -0.03))); return "vista"
+    if b in (b"+", b"=", b"-"): VISTA["zoom"] = max(1.0, min(3.0, VISTA["zoom"] * (0.87 if b == b"-" else 1.15))); return "vista"
+    return ""
+
+
+def play(greet):
+    fd = 0; size = lambda: os.get_terminal_size(1)
+    side = info() if greet else []; prompt = os.environ.get("ORBITA_PROMPT", "").split("\n") if greet else []
+    if greet and select.select([fd], [], [], 0)[0]: return 0          # stava già scrivendo: niente animazione
+    c, r = size()
+    if greet and (r < 16 or c < 40): print("\n".join(side) + "\n"); return 0
+    old = termios.tcgetattr(fd); new = termios.tcgetattr(fd); new[3] &= ~(termios.ICANON | termios.ECHO | termios.ISIG); new[6][termios.VMIN] = 1; new[6][termios.VTIME] = 0
+    out = lambda s: (sys.stdout.write(s), sys.stdout.flush())
+    t0 = wake = time.monotonic(); seen = None; b, text = b"", ""; now = 0.0; mostra = 0.0
+    try:
+        termios.tcsetattr(fd, termios.TCSADRAIN, new)
+        out("\033[?1049h\033[?2004h\033[?1004h" + ("" if greet else "\033[?25l"))
+        while True:
+            t = time.monotonic(); live = t - wake < REST; s = size(); s != seen and misura()
+            if live or s != seen:
+                if live: now = t - t0
+                L = compose(*s, now, side, prompt)
+                if not greet and now - mostra < 6: L[-1] = "\033[48;2;6;10;26m" + rgb(mix((28, 40, 84), (170, 190, 230), min(now - mostra + 0.3, mostra + 6 - now)), f"  {T(SCENE[VISTA['scena']][1])}     {T('<  >  cambia scena     + -  avvicina     un altro tasto  esci')}".ljust(s[0] - 1)[:s[0] - 1]) + "\033[0m"
+                body = "\r\n".join(l + "\033[K" for l in L + prompt)
+                out("\033[?2026h" + ("\033[2J" if s != seen else "") + "\033[H" + body + "\033[?2026l"); seen = s
+            if select.select([fd], [], [], max(0.004, (1 / FPS if s[0] * s[1] < 9000 else 1 / 14) - (time.monotonic() - t)) if live else 0.5)[0]:
+                b, text = key(fd)
+                if not greet and text is not None and (che := muovi(b)):
+                    wake = time.monotonic(); now = 0.8 if che == "scena" else now; mostra = now if che == "scena" else mostra; t0 = wake - now; continue
+                if text is not None: break
+                t = time.monotonic()
+                if b == b"\033[O": wake = t - REST                    # si passa a un'altra finestra: fermo, e riprende da dov'era
+                if b == b"\033[I": t0, wake = t - now, t
+    finally:
+        out("\033[?2004l\033[?1004l\033[?25h\033[0m\033[?1049l"); termios.tcsetattr(fd, termios.TCSADRAIN, old)
+    if greet:
+        print("\n".join(compose(*size(), max(now, 3.0), side, prompt, True)), flush=True)
+        p = os.environ.get("ORBITA_TASTI")
+        if p and text:
+            with open(p, "w") as f: f.write(text)
+        if b == b"\x04": return 4                                      # Ctrl+D chiude, come sempre
+    return 0
+
+
+def main(a):
+    if a[:1] in (["spento"], ["acceso"]):
+        os.makedirs(os.path.dirname(CONF), exist_ok=True)
+        with open(CONF, "w") as f: f.write(a[0] + "\n")
+        print(T("Il pianeta non compare più all'apertura del terminale. Per rivederlo:  pianeta") if a[0] == "spento" else T("Il pianeta compare quando apri il terminale.")); return 0
+    if a and a[0] != "--saluto": print(__doc__.split("\npianeta --saluto")[0]); return 0 if a[0] in ("-h", "--help", "aiuto") else 2
+    if not (os.isatty(0) and os.isatty(1)): return 0
+    if a and (read(CONF).strip() == "spento" or os.environ.get("TERM") in ("linux", "dumb", None)): print("\n".join(info()) + "\n"); return 0
+    return play(bool(a))
+
+
+if __name__ == "__main__":
+    try: sys.exit(main(sys.argv[1:]))
+    except KeyboardInterrupt: sys.exit(0)

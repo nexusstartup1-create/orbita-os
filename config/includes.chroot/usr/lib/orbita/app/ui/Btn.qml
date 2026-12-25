@@ -1,0 +1,24 @@
+import QtQuick
+
+Rectangle {
+    id: b
+    property string text
+    property string icon: ""
+    property bool main: false
+    property bool danger: false
+    signal clicked()
+    implicitWidth: row.implicitWidth + 30; implicitHeight: 36
+    radius: height / 2
+    opacity: enabled ? 1 : 0.45
+    color: danger ? Ui.danger : main ? (ma.containsMouse ? Qt.darker(Ui.accent, 1.08) : Ui.accent) : ma.containsMouse ? Ui.hover : Ui.card
+    border.width: main || danger ? 0 : 1; border.color: Ui.line
+    scale: ma.pressed ? 0.97 : 1
+    Behavior on scale { NumberAnimation { duration: 100 } }
+    Row {
+        id: row
+        anchors.centerIn: parent; spacing: 8
+        Ic { visible: b.icon !== ""; name: b.icon; size: 16; color: label.color; anchors.verticalCenter: parent.verticalCenter }
+        Text { id: label; text: b.text; color: b.main || b.danger ? "white" : Ui.ink; font.family: Ui.font; font.pixelSize: 13; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
+    }
+    MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked() }
+}

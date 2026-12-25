@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <!-- Sfondo di Orbita (docs/design-system.md, sezione 6). Piatto e pulito, senza grana:
+       cielo, pianeta e due orbite tutti con lo stesso centro (720, 1860), orbite a distanza uguale
+       (200 px), luna esattamente sull'orbita interna. -->
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F1F6FC"/>
+      <stop offset="1" stop-color="#D3E4F5"/>
+    </linearGradient>
+    <linearGradient id="pianeta" gradientUnits="userSpaceOnUse" x1="0" y1="560" x2="0" y2="900">
+      <stop offset="0" stop-color="#4AA8FF"/>
+      <stop offset="0.35" stop-color="#1F6FF0"/>
+      <stop offset="0.7" stop-color="#1449C9"/>
+      <stop offset="1" stop-color="#0D2F8F"/>
+    </linearGradient>
+  </defs>
+  <rect width="1440" height="900" fill="url(#cielo)"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="1.5">
+    <circle cx="720" cy="1860" r="1700" stroke-opacity="0.75"/>
+    <circle cx="720" cy="1860" r="1500"/>
+  </g>
+  <!-- luna sull'orbita interna: distanza dal centro = 1500 -->
+  <circle cx="367.84" cy="401.92" r="11" fill="#1F6FF0" stroke="#FFFFFF" stroke-width="2"/>
+  <circle cx="720" cy="1860" r="1300" fill="url(#pianeta)" stroke="#FFFFFF" stroke-width="1.5"/>
+</svg>

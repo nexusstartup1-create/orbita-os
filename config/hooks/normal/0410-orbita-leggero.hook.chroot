@@ -1,0 +1,3 @@
+#!/bin/sh
+# Docker e simili si avviano solo quando servono
+sh /usr/lib/orbita/leggero.sh nuovo || true

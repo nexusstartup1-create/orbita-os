@@ -1,0 +1,60 @@
+#!/bin/sh
+# Orbita OS · sicurezza: strumenti di analisi e protezioni di base.
+# Ogni pacchetto è facoltativo: se uno manca nei repository Debian la build continua.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+
+# Wireshark: permette la cattura anche senza root agli utenti del gruppo "wireshark"
+echo "wireshark-common wireshark-common/install-setuid boolean true" | debconf-set-selections
+
+install_soft() {
+  for pkg in "$@"; do
+    apt-get install -y --no-install-recommends "$pkg" >/dev/null 2>&1 \
+      && echo "[orbita] sicurezza: installato $pkg" \
+      || echo "[orbita] sicurezza: $pkg non disponibile, salto"
+  done
+}
+
+apt-get update
+
+# Protezione del sistema
+install_soft ufw apparmor apparmor-utils apparmor-profiles firejail lynis rkhunter chkrootkit \
+             unattended-upgrades needrestart clamav auditd
+
+# Privacy e cifratura
+install_soft tor torsocks proxychains4 wireguard-tools openvpn network-manager-openvpn-gnome \
+             cryptsetup gnupg age macchanger keepassxc
+
+# Reti
+install_soft nmap ncat masscan wireshark tshark tcpdump netcat-openbsd socat iperf3 mtr-tiny \
+             dnsutils whois traceroute arp-scan bettercap aircrack-ng ettercap-text-only
+
+# Web
+install_soft sqlmap nikto gobuster ffuf wfuzz dirb whatweb httpie curl
+
+# Password e hash
+install_soft john hashcat hydra hashid crunch
+
+# Analisi di file e programmi (reverse engineering e forense)
+install_soft gdb radare2 binwalk ltrace strace yara exiftool foremost sleuthkit hexyl xxd python3-pwntools
+
+# Firewall attivo all'avvio: blocca tutte le connessioni in entrata, consente quelle in uscita
+if [ -f /etc/ufw/ufw.conf ]; then
+  sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+  sed -i 's/^DEFAULT_INPUT_POLICY=.*/DEFAULT_INPUT_POLICY="DROP"/; s/^DEFAULT_OUTPUT_POLICY=.*/DEFAULT_OUTPUT_POLICY="ACCEPT"/; s/^DEFAULT_FORWARD_POLICY=.*/DEFAULT_FORWARD_POLICY="DROP"/' /etc/default/ufw
+  systemctl enable ufw >/dev/null 2>&1 || true
+fi
+
+# Tor resta installato ma spento: si accende quando serve (orbita-tor)
+systemctl disable tor >/dev/null 2>&1 || true
+
+# Aggiornamenti di sicurezza automatici
+if [ -d /etc/apt/apt.conf.d ]; then
+  cat > /etc/apt/apt.conf.d/20auto-upgrades <<'EOC'
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+EOC
+fi
+
+# Le definizioni antivirus si scaricano al primo avvio con Internet, non nella ISO
+systemctl disable clamav-freshclam >/dev/null 2>&1 || true

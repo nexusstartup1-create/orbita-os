@@ -1,0 +1,14 @@
+name: check
+on: [push, pull_request]
+permissions: { contents: read }
+jobs:
+  terminal:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates python3 zsh shellcheck procps zip unzip 7zip xz-utils
+      - uses: actions/checkout@v4
+      - run: python3 -I prove/prova-pianeta.py
+      - run: python3 -I prove/prova-attrezzi.py
+      - run: python3 strumenti/lingue.py cerca
+      - run: shellcheck -S error build.sh build-docker.sh aggiornamento/*.sh config/hooks/normal/*.chroot

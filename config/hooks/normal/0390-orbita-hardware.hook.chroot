@@ -1,0 +1,22 @@
+#!/bin/sh
+# Hardware reale (solo PC Intel/AMD e Mac con chip Intel): microcodice, ventole dei MacBook,
+# Wi-Fi Broadcom dei Mac (driver "wl"). Se qualcosa non si installa la build continua.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+[ "$(dpkg --print-architecture)" = "amd64" ] || exit 0
+
+for pkg in intel-microcode amd64-microcode mbpfan; do
+  apt-get install -y "$pkg" || echo "[orbita] avviso: $pkg non installato"
+done
+
+# Wi-Fi Broadcom dei MacBook (BCM4331/4360…): il modulo wl si compila per il kernel della ISO
+KVER=$(ls /lib/modules | sort -V | tail -1)
+if apt-get install -y "linux-headers-$KVER" broadcom-sta-dkms; then
+  dkms autoinstall -k "$KVER" || echo "[orbita] avviso: modulo wl non compilato"
+  # gli header servono solo per compilare: si tolgono per non appesantire la ISO
+  apt-get purge -y "linux-headers-$KVER" || true
+  apt-get autoremove -y || true
+else
+  echo "[orbita] avviso: driver Wi-Fi Broadcom non installato"
+fi
+exit 0

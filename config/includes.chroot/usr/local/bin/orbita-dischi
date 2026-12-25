@@ -1,0 +1,215 @@
+#!/usr/bin/python3 -I
+"""Chiavette, dischi esterni e schede.
+  orbita-dischi guarda           resta attivo: una riga JSON ogni volta che si collega, si stacca o si monta qualcosa (lo avvia la scrivania)
+  orbita-dischi lista            quello che c'è adesso (JSON)
+  orbita-dischi monta DISCO      apre tutte le parti leggibili (DISCO: sdb, sdb1 o /dev/sdb1)
+  orbita-dischi espelli DISCO    finisce di scrivere e chiude tutto; dice chi lo sta ancora usando
+  orbita-dischi contenuto DISCO  quanto spazio prendono foto, video, musica e documenti, e le ultime foto
+Il montaggio lo fa udisks, senza password, solo per i dischi che si staccano. Il disco del sistema non compare mai."""
+import json, os, re, select, subprocess, sys, time
+
+sys.path.insert(0, "/usr/lib/orbita")
+try: from lingua import T
+except ImportError:
+    def T(k, *a):
+        for i, v in enumerate(a, 1): k = k.replace(f"%{i}", str(v))
+        return k
+OUT = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "orbita-espulse.json")
+COLS = "NAME,UUID,LABEL,PARTTYPE,MODEL,VENDOR,SIZE,FSTYPE,MOUNTPOINT,RM,HOTPLUG,TRAN,TYPE,RO,HCTL"
+READ = {"vfat", "exfat", "ntfs", "ext2", "ext3", "ext4", "btrfs", "xfs", "f2fs", "hfsplus", "hfs", "iso9660", "udf"}
+SERVICE = {"c12a7328-f81f-11d2-ba4b-00a0c93ec93b", "e3c9e316-0b5c-4db8-817d-f92df00215ae", "21686148-6449-6e6f-744e-656564454649", "0xef"}      # parti di servizio: avvio EFI e simili
+KIND = (("foto", "jpg jpeg png heic heif gif webp tif tiff raw cr2 cr3 nef arw dng bmp svg"), ("video", "mp4 mov mkv avi m4v webm mts m2ts 3gp wmv"),
+        ("musica", "mp3 flac wav m4a aac ogg opus aif aiff wma"), ("documenti", "pdf doc docx xls xlsx ppt pptx odt ods odp txt md rtf csv pages numbers key epub"))
+KIND = {e: k for k, l in KIND for e in l.split()}
+
+
+def run(*c, t=60):
+    try: return subprocess.run(c, capture_output=True, text=True, timeout=t, env=dict(os.environ, LC_ALL="C.UTF-8"))
+    except (OSError, subprocess.TimeoutExpired) as e: return subprocess.CompletedProcess(c, 1, "", str(e))
+
+
+def load():
+    try:
+        with open(OUT) as f: r = json.load(f)
+        return r if isinstance(r, list) else []
+    except (OSError, ValueError): return []
+
+
+def save(l):
+    with open(OUT + "~", "w") as f: json.dump(l, f)
+    os.replace(OUT + "~", OUT)
+
+
+def seq(name):
+    """numero che cambia ogni volta che un disco viene collegato: la stessa chiavetta rimessa è "nuova\""""
+    try:
+        with open(f"/sys/class/block/{name}/diskseq") as f: return f.read().strip()
+    except OSError: return "0"
+
+
+def tree(tops, seq=seq, out=(), space=True):
+    """dall'elenco di lsblk ai dischi da mostrare"""
+    res = []
+    for d in tops:
+        parts, todo = [], [d]
+        while todo: n = todo.pop(0); parts.append(n); todo += n.get("children") or []
+        mounts = [p.get("mountpoint") or "" for p in parts]
+        if d.get("type") != "disk": continue
+        if any(m and not m.startswith(("/media/", "/run/media/", "/mnt/")) for m in mounts): continue      # disco del sistema
+        if not (d.get("tran") == "usb" or d.get("rm") or d["name"].startswith("mmcblk") or (d.get("hotplug") and d.get("tran") not in ("sata", "ata", "nvme"))): continue
+        if re.search(r"boot\d+$|rpmb$", d["name"]): continue
+        empty = not (d.get("size") or 0)
+        if empty and d.get("tran") != "usb": continue
+        vols, seen = [], set()
+        real = [p for p in parts if p.get("fstype") and str(p.get("parttype")).lower() not in SERVICE]
+        for p in real or [p for p in parts if p.get("fstype")]:
+            fs = p["fstype"]
+            if p is not d and fs == "iso9660" and d.get("fstype") == "iso9660": continue      # copia del disco intero (chiavette fatte da una ISO)
+            if p is d and fs in ("LVM2_member", "linux_raid_member"): continue
+            if any(c.get("mountpoint") for c in p.get("children") or []) and fs == "crypto_LUKS": continue
+            if p.get("uuid") in seen: continue
+            seen.add(p.get("uuid")); m = p.get("mountpoint") or ""; v = {"dev": "/dev/" + p["name"], "nome": (p.get("label") or "").strip(), "fs": fs, "dove": m, "tot": p.get("size") or 0, "libero": 0, "sola": bool(p.get("ro"))}
+            v["stato"] = "pronta" if m else "chiusa" if fs in READ else "protetta" if fs in ("crypto_LUKS", "BitLocker") else "mac" if fs == "apfs" else "ignota"
+            if m and space:
+                try: s = os.statvfs(m); v.update(tot=s.f_blocks * s.f_frsize, libero=s.f_bavail * s.f_frsize, sola=bool(s.f_flag & os.ST_RDONLY))
+                except OSError: pass
+            vols.append(v)
+        maker = " ".join(x for x in ((d.get("vendor") or "").strip(), (d.get("model") or "").strip().replace("_", " ")) if x and x not in ("ATA", "Generic", "General", "USB", "Mass Storage"))
+        w = maker.split(); maker = " ".join(w[1:] if len(w) > 1 and w[0].lower() == w[1].lower() else w)
+        card = empty or d["name"].startswith("mmcblk") or bool(re.search(r"card|reader|\bSD\b|MMC", d.get("model") or "", re.I))
+        kind = "scheda" if card else "chiavetta" if d.get("rm") else "disco"
+        ident = d["name"] + "-" + ("lettore" if empty else seq(d["name"]));      # da vuoto il numero cambia da solo: sembrerebbe staccato e rimesso
+        names = [v["nome"] for v in vols if v["nome"]]
+        state = "espulsa" if ident in out and not any(v["dove"] for v in vols) else next((s for s in ("pronta", "chiusa", "protetta", "mac") if any(v["stato"] == s for v in vols)), "vuota")
+        if empty: state, names = "lettore", ["Lettore di schede"]                             # si sente, ma dentro non c'è una scheda che risponde
+        res.append({"id": ident, "disco": d["name"], "tipo": kind, "nome": T(names[0]) if names else T({"scheda": "Scheda", "chiavetta": "Chiavetta", "disco": "Disco esterno"}[kind]), "marca": maker, "tot": d.get("size") or 0, "stato": state, "parti": vols, "ferma": not d.get("rm"), "presa": str(d.get("hctl") or d["name"]).split(":")[0]})
+    # un lettore con più fessure: quelle vuote non si contano se in un'altra c'è una scheda, e fra loro ne basta una
+    full = {r["presa"] for r in res if r["stato"] != "lettore"}; one = {}
+    for r in res:
+        if r["stato"] == "lettore": one.setdefault(r["presa"], r)
+    return [r for r in res if r["stato"] != "lettore" or r["presa"] not in full and one[r["presa"]] is r]
+
+
+def disks():
+    try: tops = json.loads(run("lsblk", "-J", "-b", "-o", COLS, t=8).stdout)["blockdevices"]
+    except (ValueError, KeyError): return []
+    return tree(tops, out=load())
+
+
+def mute():
+    """dischi USB che il sistema sente ma che non diventano un disco: dopo un aggiornamento del kernel senza riavvio manca il modulo"""
+    base, n = "/sys/bus/usb/devices", 0
+    for i in os.listdir(base) if os.path.isdir(base) else []:
+        try:
+            with open(f"{base}/{i}/bInterfaceClass") as f:
+                if f.read().strip() == "08" and not os.path.exists(f"{base}/{i}/driver"): n += 1
+        except OSError: pass
+    return "" if not n else "riavvia" if not os.path.isdir("/lib/modules/" + os.uname().release) else "muta"
+
+
+def find(name, l=None):
+    n = os.path.basename(name); return next((d for d in (disks() if l is None else l) if n == d["disco"] or n == d["id"] or any(n == os.path.basename(v["dev"]) for v in d["parti"])), None)
+
+
+def mount(name):
+    d = find(name)
+    if not d: return {"ok": False, "msg": "Non è più collegata."}
+    save([x for x in load() if x != d["id"]]); err = ""
+    for v in d["parti"]:
+        if v["stato"] == "chiusa":
+            r = run("udisksctl", "mount", "--no-user-interaction", "-b", v["dev"])
+            if r.returncode and "AlreadyMounted" not in r.stderr: err = r.stderr
+    d = find(name) or d; ok = any(v["dove"] for v in d["parti"])
+    if err: print(err.strip(), file=sys.stderr)
+    msg = "" if ok or not err else "Serve il permesso dell'amministratore." if "NotAuthorized" in err else "Il contenuto è rovinato: provala su un altro computer prima di usarla." if re.search(r"superblock|wrong fs|bad", err) else "Non si apre. Staccala, rimettila e riprova."
+    return {"ok": ok, "msg": msg, "dove": next((v["dove"] for v in d["parti"] if v["dove"]), "")}
+
+
+def users(paths):
+    """programmi con un file aperto lì sopra"""
+    names, inside = [], lambda p: any(p == m or p.startswith(m + "/") for m in paths)
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit() or int(pid) == os.getpid(): continue
+        try:
+            links = [f"/proc/{pid}/cwd"] + [f"/proc/{pid}/fd/{f}" for f in os.listdir(f"/proc/{pid}/fd")]
+            for l in links:
+                try:
+                    if inside(os.readlink(l)): break
+                except OSError: pass
+            else: continue
+            with open(f"/proc/{pid}/cmdline", "rb") as f: a = f.read().decode(errors="replace").split("\0")
+            n = os.path.basename(a[0]); app = next((x for x in a if x.endswith("orbita-app.py")), "")
+            n = {"file": "File", "immagini": "Immagini", "note": "Note", "ritocca": "Ritocca"}.get(a[a.index(app) + 1], "Orbita") if app else {"zsh": "Terminale", "bash": "Terminale", "kitty": "Terminale", "mpv": "il lettore video"}.get(n.lstrip("-"), n)
+            if n and n not in names: names.append(n)
+        except (OSError, IndexError): pass
+    return names
+
+
+def eject(name):
+    d = find(name)
+    if not d: return {"ok": True, "msg": "Non è più collegata."}
+    was = [v for v in d["parti"] if v["dove"]]; save([x for x in load() if x != d["id"]] + [d["id"]])
+    for v in was:
+        for i in range(3):          # chi sta finendo di scrivere ha un attimo per chiudere
+            r = run("udisksctl", "unmount", "--no-user-interaction", "-b", v["dev"], t=600)
+            if not r.returncode or "NotMounted" in r.stderr: break
+            time.sleep(.7)
+        else:
+            save([x for x in load() if x != d["id"]]); u = users([v["dove"]]); mount(name)
+            return {"ok": False, "msg": T("È in uso: chiudi %1 e riprova.", ", ".join(T(x) for x in u[:2])) if u else "È ancora in uso: chiudi i file aperti e riprova."}
+    if d["ferma"]: run("udisksctl", "power-off", "--no-user-interaction", "-b", "/dev/" + d["disco"])       # i dischi che girano si fermano; un lettore di schede no, o resterebbe spento
+    return {"ok": True, "msg": "Ora si può staccare."}
+
+
+def content(name, limit=2.5):
+    d = find(name); size, count, pics, files, end = {}, {}, [], 0, time.time() + limit; full = True
+    for v in d["parti"] if d else []:
+        todo = [v["dove"]] if v["dove"] else []
+        while todo:
+            if time.time() > end: full = False; break
+            try:
+                with os.scandir(todo.pop(0)) as it:
+                    for e in it:
+                        if e.name.startswith((".", "$RECYCLE", "System Volume")): continue
+                        try:
+                            if e.is_dir(follow_symlinks=False): todo.append(e.path); continue
+                            s = e.stat(follow_symlinks=False)
+                        except OSError: continue
+                        ext = e.name.rsplit(".", 1)[-1].lower(); k = KIND.get(ext, "altro"); files += 1
+                        size[k] = size.get(k, 0) + s.st_size; count[k] = count.get(k, 0) + 1
+                        if ext in ("jpg", "jpeg", "png", "webp") and s.st_size < 40e6: pics.append((s.st_mtime, e.path))
+            except OSError: pass
+    return {"byte": size, "quanti": count, "file": files, "tutto": full, "foto": [p for _, p in sorted(pics, reverse=True)[:4]]}
+
+
+def watch():
+    u = subprocess.Popen(["udevadm", "monitor", "--udev", "--subsystem-match=block", "--subsystem-match=usb"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0)
+    m = open("/proc/self/mountinfo"); p = select.poll(); p.register(u.stdout, select.POLLIN); p.register(m, select.POLLERR | select.POLLPRI); p.register(sys.stdout, select.POLLERR); last = None; usb = False
+    try:
+        while True:
+            now = json.dumps({"dischi": disks(), "muta": mute()}, ensure_ascii=False)
+            if now != last: print(now, flush=True); last = now
+            ev = p.poll(2500 if usb else None); usb = False                # dopo un collegamento si riguarda una volta con calma
+            t = time.time() + .5
+            while ev:                                                        # più avvisi insieme valgono uno
+                for fd, k in ev:
+                    if fd == sys.stdout.fileno() or fd == u.stdout.fileno() and k & select.POLLHUP: return 0
+                    if fd == u.stdout.fileno(): os.read(fd, 65536); usb = True
+                    if fd == m.fileno(): m.seek(0); m.read()
+                if time.time() > t: break
+                ev = p.poll(120)
+    finally: u.kill()
+
+
+def main():
+    a = sys.argv[1:] or ["lista"]
+    if a[0] == "guarda": return watch() or 0
+    if a[0] == "lista": print(json.dumps(disks(), ensure_ascii=False)); return 0
+    f = {"monta": mount, "espelli": eject, "contenuto": content}.get(a[0])
+    if not f or len(a) < 2: print(__doc__); return 1
+    r = f(a[1]); print(json.dumps(r, ensure_ascii=False)); return 0 if r.get("ok", True) else 1
+
+
+if __name__ == "__main__":
+    try: sys.exit(main())
+    except (KeyboardInterrupt, BrokenPipeError): pass

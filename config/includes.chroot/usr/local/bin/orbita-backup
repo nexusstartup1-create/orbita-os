@@ -1,0 +1,243 @@
+#!/usr/bin/python3 -I
+"""Backup della cartella personale su un disco esterno.
+  orbita-backup stato              disco scelto, ultima copia, dischi collegati (JSON)
+  orbita-backup scegli PERCORSO    usa questo disco
+  orbita-backup adesso [--quieto]  fa la copia (il timer lo chiama ogni giorno)
+  orbita-backup cerca PAROLE       cerca un file nelle copie (JSON)
+  orbita-backup ripristina PERCORSO_NELLA_COPIA
+Nel disco: "Orbita Backup/<computer>-<utente>/adesso" è la copia di oggi; "versioni/<data>" tiene i file com'erano
+prima di essere cambiati o cancellati, per 90 giorni. Funziona su qualsiasi disco, anche exFAT."""
+import datetime, fcntl, json, os, re, shutil, socket, subprocess, sys, time
+
+HOME = os.path.expanduser("~")
+CONF = os.path.join(HOME, ".config", "orbita", "backup.json")
+RUN = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "orbita-backup.json")
+KEEP = 90
+SKIP = ["/.cache", "/.local/share/Trash", "/.local/share/flatpak", "/.ollama", "/.local/share/containers", "node_modules", "__pycache__", ".venv", "/snap", "*.iso", "*.qcow2", "/.config/*/Cache*", "/.config/*/*/Cache*", "/.gvfs", "/.config/quickshell/orbita/*.prima-di-*"]
+
+
+def conf():
+    try:
+        with open(CONF, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def save(d, p=CONF):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p + ".nuovo", "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False)
+    os.replace(p + ".nuovo", p)
+
+
+def disks():
+    """partizioni che si possono staccare o montate in /media: mai il disco del sistema"""
+    try:
+        r = json.loads(subprocess.run(["lsblk", "-J", "-b", "-o", "NAME,UUID,LABEL,MODEL,SIZE,FSTYPE,MOUNTPOINT,RM,HOTPLUG,TRAN,TYPE"], capture_output=True, text=True).stdout)
+    except ValueError:
+        return []
+    out = []
+
+    def walk(n, up):
+        ext = up or n.get("tran") == "usb" or n.get("rm") or n.get("hotplug")
+        m = n.get("mountpoint") or ""
+        if n.get("uuid") and n.get("fstype") in ("ext4", "ext3", "xfs", "btrfs", "exfat", "vfat", "ntfs", "hfsplus") \
+           and (m.startswith(("/media/", "/run/media/", "/mnt/")) or (ext and not m)) and (n.get("size") or 0) > 2e9:
+            out.append({"uuid": n["uuid"], "nome": n.get("label") or (n.get("model") or "").strip() or f"Disco da {round(n['size'] / 1e9)} GB",
+                        "gb": round(n["size"] / 1e9), "dove": m, "dev": "/dev/" + n["name"]})
+        for c in n.get("children") or []:
+            c["model"] = c.get("model") or n.get("model")
+            walk(c, ext)
+    for n in r.get("blockdevices", []):
+        walk(n, False)
+    return out
+
+
+def target(c, mount=True):
+    """cartella della copia sul disco scelto, se è collegato davvero"""
+    d = next((d for d in disks() if d["uuid"] == c.get("uuid")), None)
+    if not d:
+        return None
+    if not d["dove"] and mount:
+        subprocess.run(["udisksctl", "mount", "--no-user-interaction", "-b", d["dev"]], capture_output=True)
+        d = next((x for x in disks() if x["uuid"] == c["uuid"]), d)
+    if not d["dove"] or not os.path.ismount(d["dove"]):
+        return None
+    return os.path.join(d["dove"], "Orbita Backup", f"{socket.gethostname()}-{os.path.basename(HOME)}")
+
+
+def own(uuid):
+    """disco Linux appena formattato: la sua cartella è di root. Si chiede a udisks (con la password) di darla a te"""
+    d = next((x for x in disks() if x["uuid"] == uuid), None)
+    if d:
+        subprocess.run(["qs", "-c", "orbita", "ipc", "call", "orbita", "chiudi"], capture_output=True)   # il pannello coprirebbe la richiesta
+        subprocess.run(["busctl", "call", "--timeout=120", "org.freedesktop.UDisks2", "/org/freedesktop/UDisks2/block_devices/" + os.path.basename(d["dev"]),
+                        "org.freedesktop.UDisks2.Filesystem", "TakeOwnership", "a{sv}", "0"], capture_output=True)
+
+
+def progress(**k):
+    save({**k, "pid": os.getpid()}, RUN)
+
+
+def running():
+    try:
+        with open(RUN, encoding="utf-8") as f:
+            d = json.load(f)
+        if d.get("fase") == "copio":
+            os.kill(d["pid"], 0)
+        return d
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
+def note(t, b, u="normal"):
+    subprocess.run(["notify-send", "-a", "Backup", "-i", "orbita-backup", "-u", u, t, b])
+
+
+def status():
+    c = conf()
+    ds = disks()
+    print(json.dumps({"scelto": c.get("nome", ""), "uuid": c.get("uuid", ""), "collegato": any(d["uuid"] == c.get("uuid") for d in ds),
+                      "ultima": c.get("ultima", 0), "dischi": ds, "lavoro": running()}, ensure_ascii=False))
+
+
+def run(quiet):
+    c = conf()
+    if not c.get("uuid"):
+        if not quiet:
+            sys.exit("prima scegli un disco")
+        return
+    lock = open(RUN + ".lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return
+    if quiet and time.time() - c.get("ultima", 0) < 20 * 3600:
+        return
+    dst = target(c)
+    if not dst:
+        # col timer: avvisa solo se mancano copie da una settimana, e al massimo una volta al giorno
+        if quiet:
+            if time.time() - c.get("ultima", 0) > 7 * 86400 and time.time() - c.get("avviso", 0) > 86400:
+                note("Nessun backup da una settimana", f"Collega il disco «{c.get('nome', '')}» per fare una copia.")
+                c["avviso"] = int(time.time())
+                save(c)
+        else:
+            progress(fase="errore", testo="Il disco non è collegato.")
+        return
+    now, old = os.path.join(dst, "adesso"), os.path.join(dst, "versioni")
+    try:
+        if not quiet and not os.path.isdir(dst) and not os.access(os.path.dirname(os.path.dirname(dst)), os.W_OK):
+            own(c["uuid"])
+        os.makedirs(now, exist_ok=True)
+        os.makedirs(old, exist_ok=True)
+    except OSError:
+        progress(fase="errore", testo="Su questo disco non posso scrivere: è protetto o è di un altro utente.")
+        if quiet:
+            note("Backup non riuscito", f"Sul disco «{c.get('nome', '')}» non posso scrivere.")
+        sys.exit(1)
+    fs = subprocess.run(["findmnt", "-no", "FSTYPE", "-T", now], capture_output=True, text=True).stdout.strip()
+    day = os.path.join(old, datetime.datetime.now().strftime("%Y-%m-%d %H.%M.%S"))
+    cmd = ["rsync", "-rt", "--info=progress2", "--no-inc-recursive", "--delete", "--delete-excluded", "--backup", f"--backup-dir={day}"]
+    cmd += ["-lpE"] if fs in ("ext4", "ext3", "xfs", "btrfs") else ["--safe-links", "--no-links", "--modify-window=2"]   # FAT ed exFAT: date a passi di 2 secondi
+    cmd += [f"--exclude={s}" for s in SKIP] + [HOME + "/", now + "/"]
+    progress(fase="copio", perc=0)
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace", env={**os.environ, "LC_ALL": "C.UTF-8"})
+    buf, last = "", -1
+    while True:
+        ch = p.stdout.read(64)
+        if not ch:
+            break
+        buf = (buf + ch)[-200:]
+        m = re.findall(r"(\d+)%", buf)
+        if m and int(m[-1]) != last:
+            last = int(m[-1])
+            progress(fase="copio", perc=last)
+    err = p.stderr.read().strip()
+    # 23/24: qualche file era in uso o illeggibile; il resto è copiato
+    if p.wait() not in (0, 23, 24):
+        full = "No space" in err
+        progress(fase="errore", testo="Il disco è pieno." if full else "La copia si è interrotta: il disco è stato staccato?")
+        note("Backup non riuscito", "Il disco è pieno." if full else "La copia si è interrotta. Riprova da Impostazioni rapide → Backup.", "critical")
+        sys.exit(1)
+    limit = (datetime.datetime.now() - datetime.timedelta(days=KEEP)).strftime("%Y-%m-%d")
+    for n in os.listdir(old):
+        if re.fullmatch(r"\d{4}-\d\d-\d\d \d\d\.\d\d(\.\d\d)?", n) and n[:10] < limit:
+            shutil.rmtree(os.path.join(old, n), ignore_errors=True)
+    subprocess.run(["sync", "-f", now])
+    c["ultima"] = int(time.time())
+    save(c)
+    progress(fase="fatto", perc=100)
+    if not quiet:
+        note("Backup fatto", f"La tua cartella personale è al sicuro su «{c.get('nome', '')}».")
+
+
+def search(words):
+    words = " ".join(words).lower().split()
+    dst = target(conf())
+    out = []
+    if dst and words:
+        vers = [("adesso", os.path.join(dst, "adesso"))]
+        try:
+            vers += [(n, os.path.join(dst, "versioni", n)) for n in sorted(os.listdir(os.path.join(dst, "versioni")), reverse=True)]
+        except OSError:
+            pass
+        end = time.monotonic() + 6
+        for label, base in vers:
+            for d, ds, fs in os.walk(base):
+                ds[:] = [x for x in ds if not (d == base and x.startswith("."))]
+                for f in fs:
+                    if all(w in f.lower() for w in words):
+                        p = os.path.join(d, f)
+                        out.append({"nome": f, "percorso": p, "dove": os.path.relpath(d, base).replace(".", "Home", 1) if d == base else os.path.relpath(d, base),
+                                    "quando": label, "data": int(os.lstat(p).st_mtime)})
+                if len(out) >= 40 or time.monotonic() > end:
+                    break
+            if len(out) >= 40 or time.monotonic() > end:
+                break
+    print(json.dumps(out[:40], ensure_ascii=False))
+
+
+def restore(p):
+    dst = target(conf())
+    p = os.path.realpath(p)
+    if not dst or not p.startswith(os.path.realpath(dst) + "/") or not os.path.isfile(p):
+        sys.exit("quel file non è in una copia")
+    rel = os.path.relpath(p, os.path.realpath(dst)).split("/")
+    rel = "/".join(rel[1:] if rel[0] == "adesso" else rel[2:])
+    out = os.path.join(HOME, rel)
+    # non si sovrascrive mai niente: se il file c'è ancora, quello ripristinato prende un altro nome
+    b, e = os.path.splitext(out)
+    i = 1
+    while os.path.lexists(out):
+        out = f"{b} (ripristinato{'' if i == 1 else ' ' + str(i)}){e}"
+        i += 1
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    shutil.copy2(p, out)
+    print(out)
+
+
+def main():
+    a = sys.argv[1:] or ["stato"]
+    if a[0] == "stato":
+        status()
+    elif a[0] == "scegli" and len(a) == 2:
+        d = next((d for d in disks() if d["uuid"] == a[1] or (d["dove"] and d["dove"] == a[1].rstrip("/"))), None)
+        if not d:
+            sys.exit("disco non trovato")
+        c = conf()
+        if c.get("uuid") != d["uuid"]:
+            c = {"uuid": d["uuid"], "nome": d["nome"], "ultima": 0}
+        save(c)
+    elif a[0] == "adesso":
+        run("--quieto" in a)
+    elif a[0] == "cerca":
+        search(a[1:])
+    elif a[0] == "ripristina" and len(a) == 2:
+        restore(a[1])
+    else:
+        sys.exit(__doc__)
+
+
+main()

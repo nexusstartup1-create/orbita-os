@@ -1,0 +1,17 @@
+Welcome to Orbita OS
+
+  · Super            launcher: apps, files, commands
+  · Super+N          quick settings
+  · Super+Tab        workspaces
+  · Ctrl+O           every terminal command (inside the terminal)
+  · Right click on the desktop: new folder, new document
+  · Install an app:  the store in the dock, or  installa gimp
+
+Benvenuto in Orbita OS
+
+  · Super            launcher: app, file, comandi
+  · Super+N          impostazioni rapide
+  · Super+Tab        spazi di lavoro
+  · Ctrl+O           tutti i comandi (dentro il terminale)
+  · Tasto destro sulla scrivania: nuova cartella, nuovo documento
+  · Installare un'app: il negozio nella barra, oppure  installa gimp

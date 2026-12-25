@@ -1,0 +1,10 @@
+#!/bin/sh
+# Orbita: controllo dello schermo della VM all'avvio.
+# hyprland.conf chiede 2880x1800 a scala 2 per Virtual-1; se il driver non la concede
+# lo schermo resterebbe piccolo e ingrandito al doppio: in quel caso torna a scala 1.
+sleep 2
+w=$(hyprctl monitors 2>/dev/null | awk '/^Monitor Virtual-1/{getline; split($1,a,"x"); print a[1]; exit}')
+[ -z "$w" ] && exit 0
+if [ "$w" -lt 2000 ]; then
+  hyprctl keyword monitor "Virtual-1,preferred,auto,1" >/dev/null
+fi

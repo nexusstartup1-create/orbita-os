@@ -1,0 +1,120 @@
+#!/usr/bin/python3 -I
+"""Cronologia degli appunti.
+  orbita-appunti guarda        resta attivo e ricorda quello che si copia (lo avvia la scrivania)
+  orbita-appunti lista         quello che c'è, dal più recente (JSON)
+  orbita-appunti usa ID [incolla]   lo rimette negli appunti (e lo incolla nella finestra davanti)
+  orbita-appunti fissa ID | togli ID | svuota
+Quello che si copia sta solo in memoria e sparisce spegnendo; su disco va solo quello che si fissa.
+Le password copiate da KeePassXC (e da chi le segna come segrete) non si ricordano mai."""
+import fcntl, hashlib, json, os, re, subprocess, sys, time
+
+RAM = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "orbita-appunti")
+PIN = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "orbita", "appunti")
+KEEP, MAX = 60, {"testo": 1_000_000, "file": 200_000, "immagine": 25_000_000}
+TERM = {"kitty", "foot", "alacritty", "org.wezfurlong.wezterm", "gnome-terminal-server", "org.gnome.terminal"}
+
+
+def out(*c, t=5):
+    try: return subprocess.run(c, capture_output=True, timeout=t).stdout
+    except (OSError, subprocess.TimeoutExpired): return b""
+
+
+def window():
+    """La finestra attiva; se nessuna ha il fuoco, l'ultima usata fra quelle che si vedono"""
+    try:
+        w = json.loads(out("hyprctl", "-j", "activewindow") or b"{}")
+        if w.get("address"): return w
+        ws = {m["activeWorkspace"]["id"] for m in json.loads(out("hyprctl", "-j", "monitors"))}
+        return min((c for c in json.loads(out("hyprctl", "-j", "clients")) if c["workspace"]["id"] in ws and c["mapped"]), key=lambda c: c["focusHistoryID"], default={})
+    except (ValueError, KeyError, TypeError): return {}
+
+
+def items():
+    r = []
+    for d, pin in ((PIN, True), (RAM, False)):
+        for n in os.listdir(d) if os.path.isdir(d) else []:
+            if not n.endswith(".json"): continue
+            try:
+                with open(os.path.join(d, n), encoding="utf-8") as f: r.append(dict(json.load(f), fisso=pin, dati=os.path.join(d, n[:-5] + ".dati")))
+            except (OSError, ValueError): pass
+    return sorted(r, key=lambda x: -x["ora"])
+
+
+def put(d, meta, data):
+    os.makedirs(d, mode=0o700, exist_ok=True); b = os.path.join(d, meta["id"])
+    for ext, x in ((".dati", data), (".json", json.dumps(meta, ensure_ascii=False).encode())):       # la scheda per ultima: chi legge trova i dati già scritti
+        fd = os.open(b + ext + "~", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "wb") as f: f.write(x)
+        os.replace(b + ext + "~", b + ext)
+
+
+def drop(it):
+    for p in (it["dati"][:-5] + ".json", it["dati"]):
+        try: os.remove(p)
+        except OSError: pass
+
+
+def save(types, get):
+    """types: tipi offerti; get(tipo) → byte. Ritorna l'id, o None se non c'è niente da ricordare"""
+    if "x-kde-passwordManagerHint" in types: return None
+    text = next((t for t in ("text/plain;charset=utf-8", "UTF8_STRING", "text/plain", "STRING", "TEXT") if t in types), "")
+    pic = next((t for t in ("image/png", "image/jpeg", "image/webp", "image/bmp", "image/gif") if t in types), "")
+    # chi copia una foto da una pagina offre anche dell'html, chi copia un testo no: il testo vince solo se c'è davvero
+    kind, t = ("file", "text/uri-list") if "text/uri-list" in types else ("immagine", pic) if pic and not text else ("testo", text) if text else ("", "")
+    if not kind: return None
+    data = get(t)
+    if not data or len(data) > MAX[kind]: return None
+    body = "" if kind == "immagine" else data.decode("utf-8", "replace")
+    if kind == "testo" and not body.strip(): return None
+    i = hashlib.sha256(kind.encode() + data).hexdigest()[:20]; now = time.time(); old = items()
+    if kind == "file":
+        import urllib.parse
+        names = [os.path.basename(urllib.parse.unquote(u.strip()).rstrip("/")) for u in body.splitlines() if u.strip() and not u.startswith("#")]
+        show = names[0] if len(names) == 1 else f"{len(names)} file: " + ", ".join(names[:4]) if names else ""
+        if not show: return None
+    else: show = re.sub(r"\n\s*\n+", "\n", body.strip())[:400]
+    was = next((o for o in old if o["id"] == i), None)
+    put(PIN if was and was["fisso"] else RAM, {"id": i, "tipo": kind, "mime": "text/plain;charset=utf-8" if kind == "testo" else t, "mostra": show, "ora": now, "lungo": len(body)}, data)
+    for o in [o for o in old if not o["fisso"] and o["id"] != i][KEEP - 1:]: drop(o)
+    return i
+
+
+def main():
+    a = sys.argv[1:] or ["lista"]; c = a[0]
+    if c == "guarda":
+        os.makedirs(RAM, mode=0o700, exist_ok=True); fd = os.open(os.path.join(RAM, "attivo"), os.O_WRONLY | os.O_CREAT, 0o600)
+        try: fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)      # uno solo per volta, anche se la scrivania si riavvia
+        except OSError: return 0
+        os.set_inheritable(fd, True); os.execvp("wl-paste", ["wl-paste", "--watch", os.path.abspath(sys.argv[0]), "salva"])
+    if c == "salva":
+        # prima si svuota quello che arriva: chi ha copiato una foto resta fermo finché qualcuno non la legge
+        if not sys.stdin.isatty():
+            while sys.stdin.buffer.read(1 << 20): pass
+        if os.environ.get("CLIPBOARD_STATE", "data") != "data": return 0      # vuoto o segreto
+        types = [t for t in out("wl-paste", "--list-types").decode(errors="replace").splitlines() if t]
+        save(types, lambda t: out("wl-paste", "-n", "-t", t)); return 0
+    its = items()
+    if c == "lista": print(json.dumps(its, ensure_ascii=False)); return 0
+    if c == "finestra":        # per orbita-screenshot: posizione e misure della finestra davanti
+        w = window(); print("%d,%d %dx%d" % (*w["at"], *w["size"]) if w.get("at") else ""); return 0
+    if c == "svuota":
+        for o in its:
+            if not o["fisso"]: drop(o)
+        return 0
+    it = next((o for o in its if len(a) > 1 and o["id"] == a[1]), None)
+    if not it: return 1
+    if c == "togli": drop(it)
+    elif c == "fissa":
+        with open(it["dati"], "rb") as f: data = f.read()
+        put(RAM if it["fisso"] else PIN, {k: v for k, v in it.items() if k not in ("fisso", "dati")}, data); drop(it)
+    elif c == "usa":
+        with open(it["dati"], "rb") as f: subprocess.run(["wl-copy", "-t", it["mime"]], stdin=f, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if "incolla" in a[2:]:
+            time.sleep(.18)                 # il pannello si chiude e la finestra di prima torna davanti
+            w = window()
+            if w.get("address"): out("hyprctl", "dispatch", "sendshortcut", ("CTRL SHIFT" if str(w.get("class", "")).lower() in TERM else "CTRL") + ", V, address:" + w["address"])
+    else: print(__doc__); return 1
+    return 0
+
+
+if __name__ == "__main__": sys.exit(main())

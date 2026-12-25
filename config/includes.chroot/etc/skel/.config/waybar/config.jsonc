@@ -1,0 +1,64 @@
+{
+  "layer": "top",
+  "position": "bottom",
+  "width": 680,
+  "height": 44,
+  "margin-bottom": 12,
+  "spacing": 4,
+  "exclusive": true,
+
+  "modules-left": ["custom/logo", "image#terminal", "image#files", "image#cometa", "image#code", "image#docker"],
+  "modules-center": ["custom/search"],
+  "modules-right": ["hyprland/workspaces", "network", "pulseaudio", "battery", "clock"],
+
+  "custom/logo": {
+    "format": "◉",
+    "tooltip-format": "Orbita",
+    "on-click": "orbita-powermenu"
+  },
+
+  "image#terminal": { "path": "/usr/share/icons/Papirus/48x48/apps/utilities-terminal.svg", "size": 26, "tooltip": false, "on-click": "foot" },
+  "image#files":    { "path": "/usr/share/icons/Papirus/48x48/apps/system-file-manager.svg", "size": 26, "tooltip": false, "on-click": "thunar" },
+  "image#cometa":   { "path": "/usr/share/icons/hicolor/scalable/apps/cometa.svg", "size": 26, "tooltip": false, "on-click": "cometa" },
+  "image#code":     { "path": "/usr/share/icons/Papirus/48x48/apps/visual-studio-code.svg", "size": 26, "tooltip": false, "on-click": "code" },
+  "image#docker":   { "path": "/usr/share/icons/Papirus/48x48/apps/docker.svg", "size": 26, "tooltip": false, "on-click": "foot -e sh -c 'docker ps -a; exec $SHELL'" },
+
+  "custom/search": {
+    "format": "  Cerca    Super",
+    "tooltip": false,
+    "on-click": "orbita-launcher"
+  },
+
+  "hyprland/workspaces": {
+    "format": "{id}",
+    "persistent-workspaces": { "*": 4 },
+    "on-click": "activate"
+  },
+
+  "network": {
+    "format-wifi": "Wi-Fi",
+    "format-ethernet": "Rete",
+    "format-disconnected": "Offline",
+    "tooltip-format-wifi": "{essid} · {signalStrength}%",
+    "on-click": "nm-connection-editor"
+  },
+
+  "pulseaudio": {
+    "format": "Vol {volume}%",
+    "format-muted": "Muto",
+    "on-click": "pavucontrol"
+  },
+
+  "battery": {
+    "format": "{capacity}%",
+    "states": { "warning": 25, "critical": 10 },
+    "tooltip-format": "{timeTo}"
+  },
+
+  "clock": {
+    "format": "{:%H:%M}",
+    "locale": "it_IT.UTF-8",
+    "tooltip-format": "{:%A %d %B %Y}",
+    "on-click": "swaync-client -t -sw"
+  }
+}

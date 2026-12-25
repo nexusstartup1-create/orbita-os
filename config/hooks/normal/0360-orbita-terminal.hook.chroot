@@ -1,0 +1,17 @@
+#!/bin/sh
+# Orbita OS · terminale: kitty + zsh in stile Kali (prompt su due righe, suggerimenti, colori).
+set -e
+export DEBIAN_FRONTEND=noninteractive
+for pkg in zsh zsh-autosuggestions zsh-syntax-highlighting fzf eza bat kitty tmux fastfetch command-not-found; do
+  apt-get install -y --no-install-recommends "$pkg" >/dev/null 2>&1 \
+    && echo "[orbita] terminale: installato $pkg" \
+    || echo "[orbita] terminale: $pkg non disponibile, salto"
+done
+
+# zsh come shell predefinita per ogni nuovo utente (anche l'utente live)
+if [ -x /usr/bin/zsh ]; then
+  sed -i 's|^#\?DSHELL=.*|DSHELL=/usr/bin/zsh|' /etc/adduser.conf 2>/dev/null || true
+  sed -i 's|^#\?SHELL=.*|SHELL=/usr/bin/zsh|' /etc/default/useradd 2>/dev/null || true
+  grep -q '^/usr/bin/zsh$' /etc/shells || echo /usr/bin/zsh >> /etc/shells
+  chsh -s /usr/bin/zsh root 2>/dev/null || true
+fi

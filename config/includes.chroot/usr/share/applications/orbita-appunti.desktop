@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Appunti
+Comment=Le ultime cose che hai copiato
+Exec=qs -c orbita ipc call orbita appunti
+Icon=orbita-appunti
+Keywords=copia;incolla;cronologia;clipboard;

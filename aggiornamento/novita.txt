@@ -1,0 +1,76 @@
+Aggiornamenti: Orbita li prende anche da Internet, da ovunque ti trovi, e sceglie sempre la versione più nuova
+Lingua: al primo avvio Orbita parla già la lingua del computer, e se non la conosce parte in inglese
+VS Code: si installa con un clic dalla barra, direttamente da Microsoft
+Terminale: la stella ora è un filmato vero, calcolato in 3D e ridisegnato con i caratteri. Superficie che ribolle, archi di plasma, un pianeta con nuvole e città accese
+Pianeta: scrivi pianeta e con le frecce cambi scena. L'orbita, l'alba vista dallo spazio, il gigante con gli anelli, la stella da vicino
+Aggiornamenti: il razzo parte da una base di lancio in 3D, buca le nuvole e incontra satellite, gigante e asteroidi prima di arrivare
+Aggiornamenti: finestra tutta nuova, grande e al centro. Il razzo parte dalla rampa e percorre la rotta, tappa per tappa, fino al pianeta d'arrivo
+Impostazioni rapide: rifatte da capo, con il cielo di adesso e l'ora in cima, Wi-Fi e Bluetooth che si riempiono di blu e dischi al posto dei riquadri
+Notifiche: carte libere sulla scrivania, senza più il riquadro attorno
+Menu dei comandi: scrivi orbita, o premi Ctrl+O nel terminale, e li hai tutti. Cerchi, scegli e il comando è già scritto
+Terminale: comandi nuovi. cruscotto, spazio, luna, timer, dafare, cerca, estrai e comprimi
+Stella e pianeti: si parte alla velocità della luce, poi la stella si accende. Bagliore, nebulosa e ogni tanto una cometa
+Terminale: un sistema solare in 3D, con pianeta, luna, asteroidi e un gigante con gli anelli. La telecamera si muove piano; scrivi pianeta e giraci attorno con le frecce, + e - per avvicinarti
+Finestra del terminale: uno sfondo di notte appena accennato, schede a pillola e dati più chiari, con le barre di memoria e disco
+Impostazioni rapide: tutte rifatte con oggetti 3D, a colori quando sono accesi. Wi-Fi e Bluetooth hanno il loro interruttore e la freccia per i dettagli
+Notifiche: quelle della stessa app stanno impilate, e la campana nella barra dondola quando ne arriva una
+Barra, a destra: icone 3D per rete, volume e avvisi, l'ora più grande, e la rotella del mouse cambia il volume
+Aggiornamenti: un razzo che parte davvero mentre si installa, e ogni novità con il suo oggetto
+Terminale: animazione ASCII rifatta. Una stella vera, con la superficie che ribolle, le macchie, gli archi di fuoco e la corona; il pianeta le gira attorno con giorno, notte, città accese e la sua luna (pianeta per vederla a tutto schermo)
+Tastini delle finestre nuovi: corallo chiude, ambra riduce nel dock, blu ingrandisce. Si allargano quando ci passi sopra e si prendono più facilmente (si vedono dopo il riavvio)
+Finestre molto più pronte: chiudere, ridurre e ingrandire partono nello stesso istante del clic
+Finestre ridotte nel dock: la miniatura è sempre giusta e la finestra torna della sua misura
+Riga di comando nuova: una luna la percorre come il giorno, con ramo git, errori e tempi; premuto Invio la riga vecchia si accorcia (riga classica per tornare a quella di prima)
+Launcher: le app si vedono tutte insieme, senza scorrere
+Schermata di accesso nuova in 3D: un pianetino che gira, il camion che ci viaggia sopra coi fari accesi e la luna arancione al posto dei due punti dell'ora
+Configurazione iniziale in 3D: a ogni passo il camion guida fino alla tappa giusta
+App nuova, Progetti: tutto quello che programmi, con git, cosa è acceso, le porte e gli attrezzi da installare
+Comando nuovo, bottega: crea, avvia e prova un progetto, accende un database, libera una porta, installa i linguaggi
+Terminale color notte: stato di git nel prompt senza attese, quanto è durato un comando, z e p per saltare fra le cartelle, Esc Esc per sudo, Ctrl+G per git a tutto schermo
+Le app di Orbita si aprono più in fretta: una è sempre già pronta
+Camion della spazzatura: cartacce che cadono, un foglio che scappa, frenata, sgommata e cassonetto che brilla
+Cursore con più volume e icone di sistema piene: Wi-Fi, volume, notifiche e tutte le altre
+App ridisegnate con 47 oggetti 3D opachi: cartelle, documenti, dischi e tutte le pagine di Impostazioni
+File ha una pagina iniziale con le tue cartelle, i file recenti e lo spazio libero. Barra spaziatrice per l'anteprima, e il cestino si svuota da lì
+Immagini a mosaico, divise per giorno, con la striscia delle foto sotto quella grande
+Note a schede, con gli elenchi che continuano da soli quando vai a capo
+Orbita parla la tua lingua: si sceglie in Impostazioni, Lingua. 7 lingue complete, 44 nelle parti principali, altre 243 con date, numeri e tastiera loro
+Configurazione iniziale nuova: un saluto in venti lingue, poi lingua, tastiera, rete, nome e aspetto, un passo alla volta
+Icone di sistema ridisegnate: Wi-Fi, volume, batteria, notifiche e tutte le altre
+File, Note, Immagini, Programmi Windows e Impostazioni più semplici e puliti
+Modalità ridisegnate: ognuna ha il suo luogo e la sua ora, dall'alba di Silenzio alla notte in campeggio di Riposo
+Lavoro costruisce una torre mentre passa il tempo, Silenzio mette in coda le notifiche arrivate, Cinema proietta davvero
+Tolti dalla scrivania i widget Foto e Giradischi: la musica si comanda dall'isola in alto
+Calendario a strappo in rosso, bianco e nero, con le feste italiane segnate in rosso
+Computer con il grafico del processore e Luna dentro un oblò
+Timer: con − e +, o con la rotella, scegli da 5 a 90 minuti
+Widget rifatti nei colori di Orbita: computer, disco, rete, sicurezza, nota e un timer con la luna che gira
+Calendario a strappo con la frase (o l'insulto) del giorno: un clic strappa il foglio. Le tue frasi in ~/.config/orbita/frasi.txt
+Widget nuovi: Luna di stasera e Da fare
+Lo schermo spento si riaccende sempre col mouse o la tastiera
+Cursore tutto nuovo, con forme morbide: blu, notte o bianco, in tre grandezze. Si sceglie in Impostazioni, Aspetto
+Scrivania più leggera: usa quasi metà della memoria e non lavora più a vuoto quando non fai niente
+Memoria compressa: con tante cose aperte il computer rallenta meno e non chiude i programmi
+Docker e altri servizi si avviano solo quando servono
+Quando apri il terminale un pianeta gira attorno al suo sole, tutto in ASCII, finché non inizi a scrivere. Con  pianeta  lo vedi a tutto schermo, con  pianeta spento  lo togli
+I programmi vocali di Ross, che restavano accesi anche dopo averlo tolto, ora si spengono davvero: circa 750 MB di memoria in più
+Logo nuovo: una O che è un'orbita, con il pianeta al centro e la luna. All'accensione la luna fa il giro e ricompone il logo
+Sfondi da scegliere in Impostazioni, Aspetto: quello animato, quattro nuovi in 3D con versione di giorno e di notte, o una tua foto
+Cometa ha la finestra Tor: indirizzi .onion, percorso di ogni sito, nuova identità, tre livelli di sicurezza e ponti per le reti che bloccano Tor
+Cometa ha un motore molto più recente, apre i PDF e va d'accordo con più siti. Per Google, che accetta solo certi browser, propone Firefox
+Sei comandi di cybersecurity: sito, esamina, traffico, autopsia, falle e registro
+Tredici comandi nuovi per la sicurezza nel terminale: scrivi  scudo comandi  per vederli tutti
+scudo dà un voto alla sicurezza e ti aiuta a sistemarla, controlla guarda un file o un link prima di aprirlo, gabbia prova un programma senza internet e senza i tuoi file
+sentinella ti avvisa se qualcosa cambia di nascosto nel sistema, panico stacca la rete e blocca lo schermo in un secondo
+Icone tutte nuove: forme grandi senza piastrella, colori accesi che sfumano e strati di vetro
+Cattura ha una fotocamera d'epoca grigia con il soffietto e il Terminale torna al vecchio computer, tutti e due opachi
+Cometa ridisegnato: indirizzo al centro, cornice che prende il colore del sito, nuova scheda con l'ora e gli ultimi siti visti, protezione col pianeta e i tracker che gli girano attorno
+Calcolatrice con il cassetto scientifico (tasto ƒX): seno, coseno, potenze, logaritmi, π e fattoriale
+Icone nuove in 3D opaco per Calcolatrice e Cometa
+Il dock lo decidi tu: tasto destro su un'app per tenerla o toglierla, trascina le icone per spostarle, tirane una in alto per toglierla
+Le app aperte che non sono nel dock ora si vedono lo stesso, in fondo
+Tutto si salva da solo: all'accensione si riaprono le app, le cartelle e i terminali dov'erano, e Cometa riprende le sue schede
+Note tiene le versioni di prima di ogni testo per 90 giorni
+Ritocca e Calcolatrice ripartono da dove eri rimasto, senza più chiedere di salvare
+Camion della spazzatura e bidone rifatti, e il bidone si riempie un po' alla volta
+Sistemata la scrivania che ogni tanto cadeva mentre si aprivano o installavano app

@@ -1,0 +1,111 @@
+<div align="center">
+
+<img src="docs/img/apertura.webp" alt="Orbita OS: una stella che ribolle in ASCII mentre un pianeta le passa davanti" width="100%">
+
+<br>
+
+**Un desktop Linux che sembra un posto.**<br>
+Sotto c'è Debian, le finestre sono di Hyprland, e sopra una shell disegnata da zero.
+
+[**Scarica**](../../releases/latest) &nbsp;·&nbsp; [Guida all'installazione](docs/INSTALL.it.md) &nbsp;·&nbsp; [Contribuisci](CONTRIBUTING.md) &nbsp;·&nbsp; [English](README.md)
+
+</div>
+
+<br>
+
+Quella stella la disegna davvero il terminale. È il comando `pianeta`: una stella, un pianeta e la sua ombra, calcolati in 3D una volta sola e trasformati in caratteri a ogni fotogramma.
+
+<img src="docs/img/scene.webp" alt="Le quattro scene del comando pianeta" width="100%">
+
+Apri il terminale e ti saluta. Scrivi `pianeta` per vederla a tutto schermo, poi viaggia con le frecce e avvicinati con `+` e `-`.
+
+## La scrivania
+
+<img src="docs/img/desktop.webp" alt="La scrivania di Orbita con il terminale aperto" width="100%">
+
+Barra, launcher, widget, notifiche, schermata di blocco e prima configurazione sono un pezzo solo, in QML. Niente è un tema messo sopra a qualcos'altro.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/lock.webp" alt="Schermata di blocco"><br><b>Blocco schermo.</b> Un piccolo mondo continua a girare mentre non ci sei.</td>
+<td width="50%"><img src="docs/img/hello.webp" alt="Prima configurazione"><br><b>Primo avvio.</b> Lingua, tastiera, Wi-Fi, il tuo nome. Poi è tuo.</td>
+</tr>
+<tr>
+<td><img src="docs/img/quick.webp" alt="Impostazioni rapide"><br><b>Impostazioni rapide.</b> Wi-Fi, Bluetooth, firewall, VPN, luce e suoni.</td>
+<td><img src="docs/img/modes.webp" alt="Modalità"><br><b>Modalità.</b> Silenzio, lavoro, riposo, cinema, gioco. Ognuna cambia tutta la scrivania.</td>
+</tr>
+</table>
+
+## Gli aggiornamenti decollano
+
+<img src="docs/img/updates.webp" alt="La finestra degli aggiornamenti: un razzo passa accanto a un pianeta con gli anelli" width="100%">
+
+Ogni passo dell'installazione è una tappa della rotta. Dietro al razzo:
+
+- ogni versione è **firmata**, e Orbita rifiuta quello che non torna con firma e impronta;
+- la versione che hai viene **messa da parte prima**;
+- se la scrivania nuova non parte, quella vecchia **torna da sola**.
+
+## Cosa c'è dentro
+
+| | |
+|---|---|
+| **Cometa** | Un browser basato su Chromium che apre ogni pagina come una carta, blocca i tracker e ha una finestra a parte sulla rete Tor |
+| **App di Orbita** | File, Note, Immagini, Calcolatrice, Impostazioni, Progetti, schermate da ritoccare, cronologia degli appunti, backup |
+| **App per tutti** | Flathub nella barra, oppure `installa gimp` nel terminale. I programmi Windows si aprono con Wine |
+| **Per chi programma** | Docker che parte solo quando serve, git, ripgrep, fzf, zoxide, lazygit, direnv. VS Code è a un clic |
+| **Lingue** | 7 complete, altre 44 con quello che si vede ogni giorno, tastiere e date per quasi 300 |
+
+### Comandi da provare
+
+Nel terminale premi `Ctrl+O` e li cerchi tutti.
+
+| Comando | Cosa fa |
+|---|---|
+| `pianeta` | La stella. Vai a vederla |
+| `luna` | La luna di stanotte, in caratteri |
+| `cruscotto` | Processore, memoria, disco e rete dal vivo |
+| `spazio` | Cosa riempie il disco |
+| `scudo` | Quanto è sicuro il computer, con un voto e cosa sistemare |
+| `controlla file.pdf` | Guarda un file o un link *prima* che tu lo apra |
+| `gabbia ./programma` | Prova un programma senza rete e senza i tuoi file |
+| `password` | È forte? È già stata rubata? O te ne crea una |
+| `pulisci foto.jpg` | Toglie posizione, autore e date |
+
+> Gli strumenti di sicurezza spiegano e proteggono. Usa quelli che analizzano solo su sistemi tuoi o per cui hai un'autorizzazione scritta.
+
+## Provalo
+
+Servono un PC a 64 bit o un Mac Intel, 4 GB di memoria e una scheda grafica con OpenGL.
+
+1. Prendi l'immagine dall'[ultima versione](../../releases/latest) e [rimettila insieme](docs/INSTALL.it.md#1-prendi-limmagine).
+2. Scrivila su una chiavetta, oppure [aprila in una macchina virtuale](docs/INSTALL.it.md#in-una-macchina-virtuale).
+3. Avvia da lì. Orbita gira dalla chiavetta e **non tocca niente sul disco** finché non scegli *Installa Orbita*.
+
+| Tasti | |
+|---|---|
+| `Super` | Launcher: app, file, conti, comandi |
+| `Super` `Invio` | Terminale |
+| `Super` `Tab` | Tutti gli spazi di lavoro |
+| `Super` `N` | Impostazioni rapide |
+| `Super` `←` `→` | Finestra su un lato |
+| `Super` `V` | Cronologia degli appunti |
+| `Super` `L` | Blocca |
+
+## Costruiscilo da te
+
+```bash
+git clone https://github.com/nexusstartup1-create/orbita-os.git
+cd orbita-os
+./build-docker.sh amd64     # oppure arm64, per le macchine virtuali sui Mac con chip Apple
+```
+
+Serve Docker. Scarica circa 2 GB di pacchetti e lascia una `.iso` nella cartella. Com'è fatta la repo è spiegato nel [README in inglese](README.md#build-it-yourself).
+
+## A che punto è
+
+Orbita è giovane. Viene usato ogni giorno su un iMac Intel e provato in macchine virtuali; il resto è territorio nuovo, e le [segnalazioni](../../issues) servono. Provalo dalla chiavetta prima di installarlo, e tieni un backup.
+
+## Licenza
+
+Orbita è software libero, con licenza [GPL-3.0](LICENSE). Caratteri, fotografie e driver fatti da altri tengono la loro: vedi [THIRD_PARTY.md](THIRD_PARTY.md). Orbita non è affiliato a Debian né a Hyprland.

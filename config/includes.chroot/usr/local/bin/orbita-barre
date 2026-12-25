@@ -1,0 +1,141 @@
+#!/usr/bin/python3 -I
+# Barre delle finestre di Orbita: i tre tastini di Orbita, in alto a sinistra
+# (corallo chiude, ambra riduce nel dock, blu ingrandisce). Usa il plugin hyprbars.
+#
+# Parte una volta con la sessione ("exec-once = orbita-barre" in hyprland.conf) e resta attivo:
+# ogni ricarica della configurazione toglie i pulsanti, e lui li rimette solo se mancano.
+# Gira in una sola copia: lanciarlo di nuovo non aggiunge pulsanti doppi.
+import fcntl
+import os
+import socket
+import subprocess
+import sys
+import time
+
+ARCH = subprocess.run(["dpkg", "--print-architecture"], capture_output=True, text=True).stdout.strip() or "amd64"
+PLUGIN = os.environ.get("ORBITA_HYPRBARS", f"/usr/lib/orbita/hyprbars/hyprbars-{ARCH}.so")
+
+SETTINGS = [
+    ("plugin:hyprbars:bar_height", "34"),
+    ("plugin:hyprbars:bar_text_font", "Manrope SemiBold"),
+    ("plugin:hyprbars:bar_text_size", "11"),
+    ("plugin:hyprbars:bar_text_align", "center"),
+    ("plugin:hyprbars:bar_buttons_alignment", "left"),
+    ("plugin:hyprbars:bar_padding", "14"),
+    ("plugin:hyprbars:bar_button_padding", "8"),
+    ("plugin:hyprbars:bar_part_of_window", "true"),
+    ("plugin:hyprbars:bar_precedence_over_border", "true"),
+    ("plugin:hyprbars:icon_on_hover", "true"),
+    ("plugin:hyprbars:on_double_click", "hyprctl dispatch fullscreen 1"),
+]
+# con l'allineamento a sinistra il primo pulsante aggiunto è il più a sinistra
+# i comandi sono quelli di sempre: il plugin di Orbita li riconosce e li esegue da sé, senza lanciare niente
+BUTTONS = [
+    "rgb(FF5D62), 14, ×, hyprctl dispatch killactive, rgb(5E0A12)",
+    "rgb(FFAE34), 14, –, orbita-riduci, rgb(5F3500)",
+    "rgb(3D86FF), 14, +, hyprctl dispatch fullscreen 1, rgb(041F57)",
+]
+# Cometa ha già i suoi pulsanti nella striscia delle schede, come Safari
+RULES = ["hyprbars:no_bar on, match:class ^(cometa)$"]
+
+
+def hyprctl(*args):
+    return subprocess.run(["hyprctl", *args], capture_output=True, text=True).stdout
+
+
+def plugin_ready():
+    if not os.path.isfile(PLUGIN):
+        return False
+    # il plugin è compilato per Hyprland 0.55: con un'altra versione non si carica (niente barre, nessun danno)
+    if " 0.55." not in (hyprctl("version").splitlines() or [""])[0]:
+        return False
+    if "hyprbars" not in hyprctl("plugin", "list").lower():
+        hyprctl("plugin", "load", PLUGIN)
+    return "hyprbars" in hyprctl("plugin", "list").lower()
+
+
+SENTINEL = ("plugin:hyprbars:bar_height", "34")
+
+
+def applied():
+    # una ricarica della configurazione riporta le impostazioni del plugin ai valori di serie
+    # e toglie i pulsanti: se l'altezza è quella di Orbita, pulsanti e impostazioni ci sono già
+    out = hyprctl("getoption", SENTINEL[0])
+    return any(l.strip() == f"int: {SENTINEL[1]}" for l in out.splitlines())
+
+
+def apply():
+    # tutto in un solo comando; l'altezza della barra per ultima, così vale da segnale "fatto"
+    cmds = [f"keyword {k} {v}" for k, v in SETTINGS + colours() if k != SENTINEL[0]]
+    cmds += [f"keyword plugin:hyprbars:hyprbars-button {b}" for b in BUTTONS]
+    cmds += [f"keyword windowrule {r}" for r in RULES]
+    cmds += [f"keyword {SENTINEL[0]} {SENTINEL[1]}"]
+    hyprctl("--batch", " ; ".join(cmds))
+
+
+def colours():
+    # chiara o scura come il resto: il tema di adesso lo scrive orbita-tema
+    try:
+        with open(os.path.expanduser("~/.config/orbita/tema-app"), encoding="utf-8") as f:
+            dark = f.read().strip() == "scuro"
+    except OSError:
+        dark = False
+    bar, txt, off = ("rgba(1B2230FF)", "rgb(C6CEDB)", "rgb(4A5364)") if dark else ("rgba(F3F5F9FF)", "rgb(4A5160)", "rgb(D3D7DE)")
+    return [("plugin:hyprbars:bar_color", bar), ("plugin:hyprbars:col.text", txt), ("plugin:hyprbars:inactive_button_color", off)]
+
+
+def ensure():
+    if not applied():
+        apply()
+
+
+def main():
+    sig = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
+    run = os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+    if not sig:
+        return 0
+    lock = open(os.path.join(run, f"orbita-barre-{sig}.lock"), "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return 0  # c'è già una copia attiva per questa sessione
+    # in ascolto prima di caricare il plugin: il caricamento stesso fa ricaricare la configurazione
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.connect(os.path.join(run, "hypr", sig, ".socket2.sock"))
+    if not plugin_ready():
+        return 0
+    ensure()
+
+    buf = b""
+    pending = None  # ultima ricarica vista: si aspetta che la raffica finisca
+    watch = time.monotonic() + 20  # dopo l'avvio e dopo ogni ricarica si controlla ogni 2 s per un po'
+    while True:
+        now = time.monotonic()
+        if pending:
+            s.settimeout(0.4)
+        elif now < watch:
+            s.settimeout(2)
+        else:
+            s.settimeout(None)
+        try:
+            data = s.recv(4096)
+        except socket.timeout:
+            data = None
+        if data == b"":
+            return 0  # Hyprland è stato chiuso
+        if data:
+            buf += data
+            *lines, buf = buf.split(b"\n")
+            if any(l.startswith(b"configreloaded>>") for l in lines):
+                pending = time.monotonic()
+            continue
+        if pending and time.monotonic() - pending < 0.4:
+            continue
+        if pending:
+            pending = None
+            watch = time.monotonic() + 10
+        ensure()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

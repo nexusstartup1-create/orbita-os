@@ -1,0 +1,708 @@
+Willkommen, %1
+Willkommen bei Orbita
+Alles ist bereit. Wenn du etwas ändern möchtest, findest du es in den Einstellungen.
+Apps und Suche
+Schnelleinstellungen
+Kopiertes
+Orbita verwenden
+Wähle deine Sprache
+Wähle deine Tastatur
+Mit dem Internet verbinden
+Wie heißt du?
+Wähle deinen Stil
+Orbita verwendet sie sofort, überall.
+Schreib etwas, um die Tasten zu prüfen.
+Beide Umschalttasten zusammen wechseln das Alphabet.
+Wähle dein Netzwerk. Mit Kabel kannst du einfach weitergehen.
+Du siehst ihn auf dem Sperrbildschirm und in Begrüßungen.
+Alles ändert sich vor deinen Augen.
+Suchen
+Hier ausprobieren
+Verbinde…
+Verbinden
+Suche Netzwerke…
+Mit dem Internet verbunden
+Keine WLAN-Netzwerke gefunden.
+Falsches Passwort, versuch es noch einmal
+Dein Name
+Hell
+Dunkel
+Automatisch
+Zurück
+Später
+Weiter
+Einstellungen
+Netzwerk und WLAN
+Ton
+Bildschirm
+Aussehen
+Modi
+Tastatur und Maus
+Sprache
+Benutzer
+Datum und Uhrzeit
+Dieser Computer
+Dateien
+Notizen
+Bilder
+Musik
+Videos
+Dokumente
+Downloads
+Schreibtisch
+Papierkorb
+Rechner
+Terminal
+Apps installieren
+Windows-Programme
+Öffnen
+Kopieren
+Ausschneiden
+Einfügen
+Umbenennen
+In den Papierkorb
+Neuer Ordner
+Liste
+Raster
+Name
+Größe
+Geändert
+Leerer Ordner
+Der Papierkorb ist leer
+Papierkorb leeren
+Heute
+Gestern
+Diese Woche
+Früher
+Neue Notiz
+Notizen durchsuchen
+Abbrechen
+Schließen
+Sichern
+Erneut versuchen
+Fertig
+Hinzufügen
+Bearbeiten
+Lautstärke
+Helligkeit
+Akku
+Mitteilungen
+Keine Mitteilungen
+Alles löschen
+Nicht stören
+Ein
+Aus
+Design
+Mikrofon
+Arbeit
+Ruhe
+Kino
+Spiel
+Sperren
+Neu starten
+Ausschalten
+Updates
+Auswerfen
+Kalender
+Timer
+Aufgaben
+Computer
+Apps, Dateien, Einstellungen suchen oder rechnen
+Alle Einstellungen
+Sprache suchen
+---
+Backup
+Eine Kopie deiner Dateien auf einer externen Festplatte
+Letzte Kopie: %1
+Noch keine Kopie
+heute um %1
+gestern um %1
+Auf welche Festplatte? Vorhandene Dateien bleiben unberührt.
+Schließ eine USB-Festplatte an: Sie erscheint hier.
+Kopiere deine Dateien auf „%1“… %2
+Eine Kopie pro Tag, automatisch, auf „%1“. Geänderte oder gelöschte Dateien bleiben 90 Tage lang wiederherstellbar.
+Die Festplatte „%1“ ist nicht angeschlossen. Sobald du sie anschließt, geht die Kopie von selbst weiter.
+Jetzt kopieren
+Festplatte wechseln
+Datei wiederherstellen: Namen eingeben
+Wiederhergestellt in %1
+Keine Datei mit diesem Namen in den Kopien.
+letzte Kopie
+vor dem %1
+Wiederherstellen
+Bereich
+Fenster
+Bereich filmen
+Mit Ton
+Stumm
+jetzt
+vor %1 Min.
+vor %1 Std.
+Zwischenablage
+Sicher?
+Leeren
+Kopiertes durchsuchen
+%1 Zeichen
+Noch nichts
+Nichts gefunden
+Was du kopierst, erscheint hier
+Eingabe fügt ein · die Nadel behält es · der Rest verschwindet beim Ausschalten
+Neues Dokument
+Schreibtisch in Dateien öffnen
+Terminal hier öffnen
+Symbole aufräumen
+Widgets bearbeiten
+Apps im Dock
+Ein Klick fügt sie hinzu oder entfernt sie. Zum Verschieben im Dock ziehen.
+Wie am Anfang
+App suchen
+Keine App mit diesem Namen
+Zum Fenster
+Aus dem Dock entfernen
+Im Dock behalten
+Apps im Dock auswählen
+Fotos
+Andere
+Etwas ist schiefgegangen. Versuch es noch einmal.
+Die USB-Festplatte antwortet nicht
+Nach dem letzten Update ist ein Neustart nötig, um USB-Sticks und Festplatten zu lesen.
+Zieh sie ab und probiere einen anderen Anschluss.
+%1 von %2 frei
+nur lesen
+Leer
+USB-Stick
+Externe Festplatte
+Karte
+Es gibt noch keine Dateien.
+Ohne Auswerfen abgezogen. Drück nächstes Mal zuerst Auswerfen, dann geht keine Datei verloren.
+Moment, ich schaue nach, was drin ist.
+Ich schreibe noch fertig, noch nicht abziehen.
+Jetzt kannst du abziehen.
+Es gibt ein Passwort, und Orbita kann es noch nicht abfragen.
+Das Format neuer Macs (APFS) lässt sich hier nicht lesen. Kopiere die Dateien am Mac auf einen exFAT-Stick: Der passt für beide.
+Der Leser funktioniert, aber keine Karte antwortet. Falls eine drin ist, zieh sie heraus und steck sie ganz hinein, oder probiere einen anderen Leser.
+Keine lesbaren Dateien: Es muss formatiert werden oder nutzt ein unbekanntes Format.
+Wieder öffnen
+Werfe aus…
+Titel
+Orbita installieren
+Text
+WLAN ausschalten
+WLAN einschalten
+WLAN-Netzwerke
+Bluetooth ausschalten
+Bluetooth einschalten
+Dunkles Design
+Helles Design
+Automatisches Design, folgt der Sonne
+Nicht stören ausschalten
+Nicht stören einschalten
+%1 ausschalten
+%1 einschalten
+Systemtöne ausschalten
+Systemtöne einschalten
+Orbita anpassen
+Bildschirm sperren
+Ausschalten oder neu starten
+Bereich des Bildschirms fotografieren
+Aufnahme beenden
+Bildschirm aufnehmen
+Kopiertes
+Bildschirmeinstellungen
+Passwort ändern
+Papierkorb leeren
+Lautstärke auf %1
+Helligkeit auf %1
+Einstellen
+Einstellung
+Rechnen
+Im Terminal ausführen
+Neue Apps installieren
+Store öffnen
+Ordner in Dateien
+Eingabe zum Kopieren
+„%1“ im Web suchen
+„%1“ installieren
+Im Store suchen
+Super+Leertaste
+Vorschläge
+Dateien, Einstellungen und mehr
+zum Auswählen
+Eingabe
+zum Öffnen
+zum Schließen
+Läuft gerade
+Pausiert
+Passwort
+WLAN aus
+Pause, noch %1
+Genug jetzt
+5 Minuten Pause, dann geht es weiter
+Geht mit einem Vollbildvideo an
+Geht mit einem Vollbildspiel an
+Noch %1
+Bis %1, noch %2
+Geht aus, wenn du fertig bist
+Eine Mitteilung wartet
+%1 Mitteilungen warten
+An, bis du es ausschaltest
+%1 Min.
+Immer
+1 Stunde
+2 Stunden
+Bis morgen früh
+Nachtruhe
+Jetzt an, bis %1
+Geht um %1 an
+Geht von selbst an und aus
+Von
+Bis
+Auch warmes Licht
+Du bist per Kabel verbunden: schon online
+Verbunden
+Neuer Schreibtisch
+Schreibtisch %1
+Keine offenen Fenster
+Dein Passwort wird gebraucht
+Prüfe…
+Falsches Passwort, versuch es noch einmal
+Keine Tonausgabe
+Lautsprecher
+Du
+%1 Std. %2 Min.
+Anpassen
+Verbindung
+Privatsphäre und Sicherheit
+Schützt dich
+Aus
+Tor-Netzwerk
+Ein
+Bis %1
+Folgt der Sonne
+Töne
+Ein
+Aus
+Fenster
+Alle ansehen
+Weitere Einstellungen
+Bildschirm, Tastatur, Benutzer und der Rest
+Netzwerk wählen oder hinzufügen
+Bluetooth-Geräte
+Kopfhörer, Mäuse, Tastaturen
+Kopiere deine Dateien auf eine Festplatte
+Es gibt eine neue Version
+Nach einer neuen Version suchen
+Entfernen
+Stopp
+Pause
+Nacht
+1 Objekt
+%1 Objekte
+aus dem Benutzerordner
+aus %1
+In Dateien öffnen
+Zieh Dateien und Ordner hierher, um sie wegzuwerfen. Du kannst sie zurückholen, bis du den Papierkorb leerst.
+1 Objekt endgültig löschen
+%1 Objekte endgültig löschen
+Sie lassen sich nicht wiederherstellen.
+Computer nicht ausschalten
+Du hast Orbita %1
+Orbita %1 ist bereit
+Öffne es über Schnelleinstellungen → Updates.
+Warte auf dein Passwort…
+Orbita 
+Suche nach einer neuen Version…
+Du hast schon die neueste Version.
+Ich habe ein Update mit falscher Signatur gefunden: Ich installiere es nicht.
+Der Update-Server ist nicht zu finden. Er muss an und im selben Netzwerk wie dieser Computer sein.
+Jetzt aktualisieren
+Noch einmal prüfen
+Ja, zurück
+Zurück zu %1
+Fertig
+Uhrzeit
+Mond
+Notiz
+Festplatte
+Sicherheit
+Netzwerk
+Per Kabel
+Nicht verbunden
++  Widget hinzufügen
+Seite: rechts
+Seite: links
+Dunkel
+Hell
+Alle Widgets sind schon auf dem Schreibtisch.
+Schreib eine Erinnerung
+frei von %1
+Geschützt
+Offen
+Firewall an
+Firewall aus
+läuft
+pausiert
+Start
+Neumond
+Zunehmende Sichel
+Erstes Viertel
+Zunehmender Mond
+Vollmond
+Abnehmender Mond
+Letztes Viertel
+Abnehmende Sichel
+%1 von %2
+Fertig!
+Aufgabe hinzufügen
+Nichts zu tun. Was für ein Leben!
+Stille
+Konzentration
+Keine Hinweise
+Außer dringende
+Warmes Licht
+Wach bleiben
+Ohne Effekte
+%1 Std.
+Eine Mitteilung während der Stille
+%1 Mitteilungen während der Stille
+Du findest sie in den Schnelleinstellungen.
+Zeit abgelaufen
+5 Minuten Pause, dann geht es weiter.
+Gute Arbeit! Mach 5 Minuten Pause.
+System
+Erstellen
+Mit Bilder ansehen
+Mit Notizen öffnen
+Hier entpacken
+Versteckte Dateien ausblenden
+Versteckte Dateien einblenden
+Pfad kopieren
+Festplatten
+Vorwärts
+Art
+Keine Datei mit diesem Namen
+1 ausgewählt
+%1 ausgewählt
+In den Papierkorb?
+Bewegen
+1 Foto
+%1 Fotos
+Ordner öffnen
+Hier gibt es noch keine Fotos
+Dieses Bild lässt sich nicht öffnen
+Einen Moment…
+Offene Apps wechseln sofort. Apps, die nicht zu Orbita gehören, wechseln bei der nächsten Anmeldung.
+Ändere die Sprache…
+Netzwerkkabel
+Verbunden
+Adresse %1
+Dieser Computer hat keine WLAN-Karte
+Nicht verbunden
+Schalte ein…
+Schalte aus…
+Netzwerke in der Nähe
+Keine Netzwerke gefunden
+Gesichert
+Trennen
+Verbinden
+Dieses Netzwerk vergessen
+„%1“ vergessen?
+Um es wieder zu nutzen, musst du das Passwort neu eingeben.
+Vergessen
+Netzwerkpasswort
+Erneut suchen
+Erweiterte Optionen
+Dieser Computer hat kein Bluetooth
+Deine Geräte
+Akku %1
+Entfernen
+„%1“ entfernen?
+Um es wieder zu nutzen, musst du es neu koppeln.
+In der Nähe
+Versetze Kopfhörer, Maus oder Tastatur in den Kopplungsmodus und drück Suchen.
+Kopple…
+Koppeln
+Suche 9 Sekunden lang…
+Andere Wege
+Nichts verbunden
+Ton ein
+Ton aus
+Wo der Ton herauskommt
+Ton testen
+Lautstärke jeder App
+Teste…
+Die Arbeitsfläche hat %1 Punkte.
+Auflösung
+(beste)
+Größe von Text und Fenstern
+Bildfrequenz
+Drehung
+Normal
+90 Grad
+Kopfüber
+270 Grad
+Hintergrund
+Jeder hat eine Tag- und eine Nachtversion: Er wechselt mit dem Design.
+Animierte Umlaufbahn
+Logo
+Umlaufbahnen
+Ringe
+Morgenröte
+Dein Foto
+Foto auswählen
+Bilder (*.jpg *.jpeg *.png *.webp *.JPG *.JPEG *.PNG)
+Mauszeiger
+Blau
+Weiß
+Größe
+Groß
+Riesig
+Automatisch: tagsüber hell, von Sonnenuntergang bis -aufgang dunkel.
+Farbe
+Tasten, Auswahl und Fensterränder
+Orbita-Töne
+Mitteilungen, Entsperren, Papierkorb, Rechner
+Schreibtisch-Widgets
+Hinzufügen, bewegen oder entfernen
+Welche in der unteren Leiste bleiben
+Auswählen
+Apps beim Start wieder öffnen
+Fenster, Ordner und Tabs, wo du sie gelassen hast
+Was jeder Modus tut
+Hinweise, Design, warmes Licht, Dauer und Nachtruhe
+Panel öffnen
+Italienisch
+Italienisch (Mac)
+Englisch (USA)
+Englisch international
+Englisch (Mac)
+Englisch (Großbritannien)
+Französisch
+Deutsch
+Spanisch
+Portugiesisch
+Schweizerisch
+Rumänisch
+Albanisch
+Tastatur
+Tastenbelegung
+Schreib ä ö ü ß €
+Tastenwiederholung
+Langsam
+Schnell
+Maus
+Zeigergeschwindigkeit
+Langsam
+Natürliches Scrollen
+Die Seite folgt dem Finger, wie am Handy
+Für Linkshänder
+Vertauscht linke und rechte Taste
+Trackpad
+Tippen zum Klicken
+Administrator
+Dein Name
+Orbita begrüßt dich mit diesem Namen
+Passwort ändern
+Das Passwort, mit dem du den Bildschirm entsperrst und Dinge installierst.
+Aktuelles Passwort
+Neues Passwort
+Neues Passwort wiederholen
+Die beiden neuen Passwörter sind verschieden
+Ändern
+Ändere das Passwort…
+Automatische Uhrzeit
+Kommt aus dem Internet
+Zeitzone
+Stadt auf Englisch, zum Beispiel Rome
+Version %1
+Nach Updates suchen
+Stelle wieder her…
+Diese Einstellung behalten?
+Ohne Auswahl geht es in %1 s zurück.
+Zurück
+Behalten
+Notiz in den Papierkorb?
+Achtung
+OK
+Noch leer
+Schreib hier…
+1 Wort
+%1 Wörter
+sichere…
+gesichert
+Frühere Versionen
+Erste Notiz schreiben
+Diese zurückholen
+Noch keine. Beim Schreiben lege ich ab und zu den alten Text beiseite: Du findest ihn hier 90 Tage lang.
+Das ist eine Mac-App
+Mac-Apps laufen nur auf macOS. Fast immer gibt es aber eine Linux-Version oder eine für Windows, die du hier öffnen kannst.
+„%1“ suchen
+„%1“ öffnen?
+Das ist ein Windows-Programm. Es kann deine Dateien lesen und ändern. Öffne es nur, wenn du dem Hersteller vertraust.
+Deinstallieren
+Laufwerk C:
+Hängende schließen
+Alle Windows-Programme schließen?
+Nicht Gesichertes geht verloren.
+Alles schließen
+Zieh eine .exe- oder .msi-Datei hierher
+Der Motor für Windows-Programme fehlt
+Installierte Programme erscheinen hier und bei den Apps.
+Datei auswählen
+Motor installieren
+Programm auswählen
+Windows-Programme (*.exe *.msi *.bat *.lnk *.EXE *.MSI)
+Retusche
+Zuschneiden
+Pfeil
+Rahmen
+Stift
+Markieren
+Verbergen
+Sichern nicht möglich
+Die Festplatte ist voll oder der Ordner ist geschützt.
+Gesichert als „%1“
+Kopiert
+Ich habe die unfertigen Änderungen wieder geöffnet
+Dieses Foto lässt sich nicht öffnen.
+Wiederholen
+Ordner
+Teil mit %1
+„%1“ gibt es schon.
+„%1“ konnte nicht ganz bewegt werden.
+Notiz ohne Titel
+Du darfst diesen Ordner nicht öffnen.
+Diesen Ordner gibt es nicht mehr.
+Dieser Name geht nicht.
+Hier kannst du keine Ordner anlegen.
+Du kannst dieses Objekt nicht umbenennen.
+Etwas konnte nicht in den Papierkorb gelegt werden.
+Warte, bis das laufende Kopieren fertig ist.
+Ein Ordner passt nicht in sich selbst.
+Die Festplatte ist voll.
+Dieses Archiv lässt sich nicht öffnen.
+Die Datei ist zu groß für Notizen.
+Das ist keine Textdatei.
+Die Datei lässt sich nicht öffnen.
+Sichern nicht möglich: Die Festplatte ist voll oder die Datei geschützt.
+Es hat nicht geklappt
+Keine Verbindung zu „%1“. Geh näher heran und versuch es noch einmal.
+Das Passwort stimmt nicht, versuch es noch einmal.
+Bluetooth geht nicht an.
+Koppeln nicht möglich. Versetze das Gerät in den Kopplungsmodus und versuch es noch einmal; bei einem Code nimm „Andere Wege“.
+Keine Antwort. Prüfe, ob es an und in der Nähe ist.
+Der Bildschirm nimmt diese Auswahl nicht an.
+Dieses Bild geht nicht: Nimm eine JPG-, PNG- oder WebP-Datei.
+Dieses Bild lässt sich nicht lesen.
+Der Schreibtisch antwortet nicht.
+Der Zeiger ließ sich nicht ändern.
+Das aktuelle Passwort stimmt nicht.
+Das neue Passwort ist zu einfach: Nimm ein längeres.
+Das Passwort wurde nicht geändert.
+Passwort geändert.
+Es ließ sich nicht ändern.
+Etwas hat nicht funktioniert.
+„%1“ konnte nicht ganz kopiert werden.
+Kartenleser
+Ist nicht mehr angeschlossen.
+Dafür braucht es die Erlaubnis des Administrators.
+Der Inhalt ist beschädigt: Probiere ihn erst an einem anderen Computer.
+Lässt sich nicht öffnen. Abziehen, anschließen und noch einmal versuchen.
+In Gebrauch: Schließ %1 und versuch es noch einmal.
+Noch in Gebrauch: Schließ die offenen Dateien und versuch es noch einmal.
+Prozessor
+Speicher
+Grafikkarte
+Name im Netzwerk
+Basiert auf
+Läuft seit
+Du findest sie im Launcher (Super+Leertaste)
+Update fehlgeschlagen
+Diesmal habe ich die Apps nicht wieder geöffnet
+Der letzte Start wurde dabei unterbrochen.
+Video gesichert
+Die Aufnahme ist nicht gestartet
+Versuch es noch einmal oder nimm ohne Ton auf.
+Öffne eins oder fotografiere einen Bereich.
+Foto gesichert
+Willkommen bei Orbita OS
+Lade das Update
+Der Update-Server ist nicht erreichbar.
+Orbita ist schon aktuell.
+Der Download wurde unterbrochen: Versuch es noch einmal.
+Das Paket ist beschädigt: Ich installiere nichts.
+Die neue Version startete nicht: Die vorherige ist wieder da. Nichts ging verloren.
+Die Installation wurde angehalten. Hier kannst du zur vorherigen Version zurück.
+Es gibt keine vorherige Version.
+Richte den Start ein
+Aufnahme
+Vorschau
+Zuletzt
+Papierkorb leeren?
+Der Inhalt lässt sich danach nicht wiederherstellen.
+Der Papierkorb konnte nicht geleert werden.
+Projekte
+Neues Projekt
+Starten
+Installieren
+%1 Projekte
+%1 Projekte, %2 laufen
+Jetzt
+Im Editor öffnen
+Werkzeuge
+Grundlagen
+Wie heißt es?
+Erstelle dein erstes Projekt
+„%1“ stoppen?
+Installiert
+Tests ausführen
+Wird vorbereitet…
+Es fehlt: %1
+Im Ordner zeigen
+Es ist startklar, mit Git und Tests. Vorhandene Projekte erscheinen von selbst.
+Keine Ergebnisse
+Nichts läuft
+Das hat nicht geklappt. Versuch es noch einmal.
+Ports
+Wenn du ein Projekt startest, erscheint sein Port hier.
+Hier findest du alles, was du programmierst
+Ohne Git
+Node wird gebraucht: Installiere es auf der Seite Werkzeuge.
+Website
+Das sind deine lauschenden Programme. Die orange markierten sind auch von anderen Geräten im Netzwerk erreichbar.
+Im Netzwerk sichtbar
+Paket wird geladen und geprüft
+Fehlende Teile werden installiert
+Aktuelle Version wird gesichert
+Neue Version wird kopiert
+Startbildschirm wird vorbereitet
+Desktop wird neu gestartet und geprüft
+Die Signatur ist ungültig: Es wurde nichts installiert.
+Die neue Version ist installiert.
+Vorherige Version wird zurückgeholt
+Du bist wieder auf der vorherigen Version.
+Deaktivieren
+Heute wirst du produktiv. War nur Spaß.
+Du hast die Energie einer kalten Heizung.
+Wäre Faulheit bezahlt, hättest du eine Jacht.
+Du hast die Augen geöffnet. Das reicht für heute.
+Trink Wasser, du Zimmerpflanze.
+Gib heute dein Bestes. Oder wenigstens Mittelmaß.
+Als Gewürz wärst du Mehl.
+Dein Gehirn hat 47 Tabs offen und einer spielt Musik.
+Du bist nicht zu spät. Du lebst nur woanders.
+Deine Pläne haben angerufen. Sie geben auf.
+Sogar dein Wecker hat aufgegeben.
+Große Geister denken. Du isst einen Snack.
+Du beweist: Es geht auch ohne Anleitung.
+Morgen fängst du an. Wie gestern.
+Dein Sofa hat Anzeige erstattet.
+Du bist einzigartig. Zum Glück.
+Nicht jeder Held trägt einen Umhang. Du nicht mal Hosen.
+Du hast zwei Gehirnzellen und die reden nicht.
+Schöne Haare. Hat der Wind gewonnen?
+Deine Aufgabenliste lacht dich aus.
+Neuer Tag, neues vergessenes Passwort.
+Du bist wie ein Montag, nur länger.
+Lächle: Das verwirrt die Leute.
+Du könntest Großes tun. Nach dem Nickerchen.

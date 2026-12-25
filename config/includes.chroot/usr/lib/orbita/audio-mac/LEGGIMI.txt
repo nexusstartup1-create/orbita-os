@@ -1,0 +1,14 @@
+Audio per i Mac Intel con chip Cirrus Logic CS8409 (iMac 2017-2019, MacBook Pro 2016-2019).
+Il driver standard di Linux supporta solo le versioni Dell di questo chip: sui Mac non esce suono.
+
+driver/  è il driver della comunità di davidjo (https://github.com/davidjo/snd_hda_macbookpro, GPL-2.0),
+         versione del 2026-11-14 (commit 1931615), con:
+         · la correzione per gli iMac 2017 di riqgonzalo (https://github.com/riqgonzalo/imac-2017-linux-audio-cs8409,
+           GPL-2.0): niente inversione del jack, che lasciava muti gli altoparlanti; parametro force_speakers;
+         · una correzione di Orbita: i kernel Debian (es. 6.12.122+deb13-amd64) scaricano il sorgente 6.12.122
+           e DKMS compila per il kernel giusto;
+         · una seconda correzione di Orbita: dal 6.12.122 il kernel tiene la tabella dei jack come lista
+           collegata (codec->jacktbl puntatore); il Makefile lo rileva e il driver usa la lista (ORBITA_JACK_LIST).
+Provato: compila e si installa con DKMS su Debian 13, kernel 6.12.122+deb13-amd64.
+Si installa con: sudo orbita-audio-mac          Si toglie con: sudo orbita-audio-mac rimuovi
+DKMS lo ricompila da solo a ogni aggiornamento del kernel.

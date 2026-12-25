@@ -1,0 +1,647 @@
+Karibu, %1
+Karibu Orbita
+Kila kitu kiko tayari. Ukitaka kubadilisha kitu, utakipata kwenye Mipangilio.
+Programu na utafutaji
+Mipangilio ya haraka
+Vilivyonakiliwa
+Anza kutumia Orbita
+Chagua lugha
+Chagua kibodi
+Unganisha kwenye intaneti
+Jina lako ni nani?
+Chagua mtindo wako
+Orbita huitumia mara moja, kila mahali.
+Andika kitu ili kuhakikisha vitufe ni sahihi.
+Vitufe viwili vya Shift pamoja hubadilisha alfabeti.
+Chagua mtandao wako. Ikiwa unatumia kebo, unaweza kuendelea.
+Utaliona kwenye skrini iliyofungwa na katika salamu.
+Kila kitu kinabadilika mbele ya macho yako.
+Tafuta
+Jaribu hapa
+Inaunganisha…
+Unganisha
+Inatafuta mitandao…
+Imeunganishwa kwenye intaneti
+Hakuna mtandao wa Wi-Fi uliopatikana.
+Nenosiri si sahihi, jaribu tena
+Jina lako
+Angavu
+Nyeusi
+Otomatiki
+Rudi
+Baadaye
+Endelea
+Mipangilio
+Mtandao na Wi-Fi
+Sauti
+Skrini
+Mwonekano
+Hali
+Kibodi na kipanya
+Lugha
+Mtumiaji
+Tarehe na saa
+Kompyuta hii
+Faili
+Madokezo
+Picha
+Muziki
+Video
+Hati
+Vipakuliwa
+Eneo-kazi
+Tupio
+Kikokotoo
+Terminali
+Sakinisha programu
+Programu za Windows
+Fungua
+Nakili
+Kata
+Bandika
+Badilisha jina
+Hamisha hadi tupio
+Folda mpya
+Orodha
+Gridi
+Jina
+Ukubwa
+Imebadilishwa
+Folda tupu
+Tupio ni tupu
+Safisha tupio
+Leo
+Jana
+Wiki hii
+Awali
+Dokezo jipya
+Tafuta kwenye madokezo
+Ghairi
+Funga
+Hifadhi
+Jaribu tena
+Tayari
+Ongeza
+Hariri
+Kiwango cha sauti
+Mwangaza
+Betri
+Arifa
+Hakuna arifa
+Futa zote
+Usinisumbue
+Imewashwa
+Imezimwa
+Mandhari
+Maikrofoni
+Kazi
+Mapumziko
+Sinema
+Mchezo
+Funga skrini
+Washa upya
+Zima
+Masasisho
+Ondoa
+Kalenda
+Kipima muda
+Ya kufanya
+Kompyuta
+Tafuta programu, faili, mipangilio au piga hesabu
+Mipangilio yote
+Tafuta lugha
+---
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Hakuna programu yenye jina hili
+
+
+
+
+
+Nyingine
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Mitandao ya Wi-Fi
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Sakinisha programu mpya
+
+
+
+
+
+
+
+Mapendekezo
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Kimya cha usiku
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Wewe
+
+Binafsisha
+Muunganisho
+Faragha na usalama
+
+Imezimwa
+
+Imewashwa
+
+
+Sauti za mfumo
+Imewashwa
+Imezimwa
+Madirisha
+Tazama yote
+Mipangilio zaidi
+
+
+Vifaa vya Bluetooth
+
+
+
+
+
+
+
+
+
+Vipengee %1
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Mwezi
+
+
+
+
+
+
+
+
+
+
+
+
+Andika kikumbusho
+
+
+
+
+
+
+
+anza
+
+
+
+
+
+
+
+
+
+
+Ongeza jambo la kufanya
+
+Kimya
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Mandharinyuma
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Hakiki
+Hivi karibuni
+
+
+
+Miradi
+Mradi mpya
+Anza
+Sakinisha

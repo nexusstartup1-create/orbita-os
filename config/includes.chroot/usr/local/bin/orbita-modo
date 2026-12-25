@@ -1,0 +1,12 @@
+#!/bin/sh
+# Effetti delle modalità sullo schermo (la shell pensa a notifiche, tema e schermo acceso).
+#   orbita-modo NOME [caldo] [leggero]     caldo: colori caldi · leggero: niente effetti e processore al massimo
+ombra='[[EMPTY]]'; e=1
+for a in "$@"; do case "$a" in caldo) ombra=/usr/share/orbita/caldo.frag;; leggero) e=0;; esac; done
+[ -n "$HYPRLAND_INSTANCE_SIGNATURE" ] && hyprctl --batch "keyword decoration:screen_shader $ombra ; keyword animations:enabled $e ; keyword decoration:blur:enabled $e ; keyword decoration:shadow:enabled $e" >/dev/null
+# profilo di energia: si ricorda quello di prima e lo rimette
+command -v powerprofilesctl >/dev/null 2>&1 || exit 0
+prima="${XDG_RUNTIME_DIR:-/tmp}/orbita-energia"
+if [ $e = 0 ]; then [ -e "$prima" ] || { powerprofilesctl get > "$prima" && powerprofilesctl set performance; } 2>/dev/null
+elif [ -e "$prima" ]; then powerprofilesctl set "$(cat "$prima")" 2>/dev/null; rm -f "$prima"; fi
+exit 0

@@ -1,0 +1,23 @@
+#!/bin/sh
+# Ultimi ritocchi: permessi degli script, nome del sistema, utente nel gruppo docker.
+set -e
+
+chmod 0755 /usr/local/bin/orbita-* 2>/dev/null || true
+
+# Il gruppo docker viene assegnato a ogni nuovo utente creato con adduser.
+if grep -q '^#\?EXTRA_GROUPS=' /etc/adduser.conf 2>/dev/null; then
+  sed -i 's/^#\?EXTRA_GROUPS=.*/EXTRA_GROUPS="audio video plugdev netdev bluetooth docker wireshark"/' /etc/adduser.conf
+  sed -i 's/^#\?ADD_EXTRA_GROUPS=.*/ADD_EXTRA_GROUPS=1/' /etc/adduser.conf
+fi
+
+# Utente live: live-config legge questa variabile per i gruppi.
+mkdir -p /etc/live/config.conf.d
+echo 'LIVE_USER_DEFAULT_GROUPS="audio cdrom dip floppy video plugdev netdev powerdev scanner bluetooth docker wireshark sudo"' \
+  > /etc/live/config.conf.d/orbita.conf
+
+cat > /etc/issue <<'EOF'
+Orbita OS \n \l
+
+EOF
+
+fc-cache -f >/dev/null 2>&1 || true

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Stato di sicurezza in una riga, letto dalla shell di Orbita.
+fw=$(orbita-firewall status 2>/dev/null || echo off)
+vpn=$(orbita-vpn status 2>/dev/null || echo off)
+tor=$(orbita-tor status 2>/dev/null || echo off)
+ports=$(ss -tulnH 2>/dev/null | wc -l | tr -d ' ')
+ip=$(ip -4 -o route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") {print $(i+1); exit}}')
+echo "fw=$fw;vpn=$vpn;tor=$tor;ports=${ports:-0};ip=${ip:--}"

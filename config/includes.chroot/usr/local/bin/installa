@@ -1,0 +1,25 @@
+#!/bin/sh
+# installa <nome>  ·  cerca un'app su Flathub e la installa, senza domande difficili.
+# Esempi: installa spotify · installa gimp · installa "visual studio"
+# Senza argomenti apre lo store grafico.
+set -e
+if [ $# -eq 0 ]; then exec gnome-software; fi
+q="$*"
+command -v flatpak >/dev/null 2>&1 || { echo "Flatpak non è installato."; exit 1; }
+flatpak remotes --user | grep -q flathub || flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+echo "Cerco «$q» su Flathub…"
+res=$(flatpak search --columns=name,application "$q" 2>/dev/null | head -n 6)
+if [ -z "$res" ]; then
+  echo "Nessuna app trovata per «$q». Apro lo store."
+  exec gnome-software --search="$q"
+fi
+echo "$res" | nl -w2 -s') '
+printf "Quale installo? [1] "
+read -r n; n=${n:-1}
+id=$(echo "$res" | sed -n "${n}p" | awk -F'\t' '{print $2}')
+name=$(echo "$res" | sed -n "${n}p" | awk -F'\t' '{print $1}')
+[ -n "$id" ] || { echo "Scelta non valida."; exit 1; }
+echo "Installo $name…"
+flatpak install --user -y --noninteractive flathub "$id"   # per l'utente: niente password
+notify-send -a "Orbita" -i "$id" "$name installata" "La trovi nel launcher (Super+Spazio)" 2>/dev/null || true
+echo "Fatto: $name è nel launcher."

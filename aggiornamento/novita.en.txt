@@ -1,0 +1,12 @@
+Updates: Orbita now gets them from the Internet too, wherever you are, and always picks the newest version
+Language: at first start Orbita already speaks the language of your computer, and falls back to English
+VS Code: install it with one click from the dock, straight from Microsoft
+Terminal: the star is now a real film, computed in 3D and redrawn in characters. A boiling surface, plasma arcs, a planet with clouds and lit cities
+Pianeta: type pianeta and change scene with the arrow keys. The orbit, sunrise from space, the ringed giant, the star up close
+Updates: the rocket leaves a 3D launch base, breaks through the clouds and passes a satellite, a giant and some asteroids on its way
+Updates: a new window, large and centred. The rocket follows the route stop by stop to the planet where it lands
+Quick settings: rebuilt, with the sky as it is now and the time on top, and Wi-Fi and Bluetooth that fill with blue
+Notifications: free cards on the desktop, with no box around them
+Command menu: type orbita, or press Ctrl+O in the terminal, to find them all. Search, choose, and the command is already typed
+Terminal: new commands. cruscotto, spazio, luna, timer, dafare, cerca, estrai and comprimi
+Star and planets: you arrive at the speed of light, then the star lights up. Glow, nebula and now and then a comet

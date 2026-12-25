@@ -1,0 +1,111 @@
+#!/usr/bin/python3 -I
+"""Tema chiaro o scuro di Orbita.
+  orbita-tema                 dice il tema di adesso (chiaro/scuro) e lo applica alle app se è cambiato
+  orbita-tema auto|chiaro|scuro   sceglie: "auto" segue alba e tramonto
+Alba e tramonto si calcolano qui, dal fuso orario del computer: nessuna posizione, nessuna rete."""
+import datetime, math, os, re, subprocess, sys
+
+CONF = os.path.join(os.path.expanduser("~"), ".config", "orbita")
+MODE, LAST = os.path.join(CONF, "tema"), os.path.join(CONF, "tema-app")
+
+
+def read(p, d=""):
+    try:
+        with open(p, encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return d
+
+
+def write(p, t):
+    os.makedirs(CONF, exist_ok=True)
+    with open(p + ".nuovo", "w", encoding="utf-8") as f:
+        f.write(t)
+    os.replace(p + ".nuovo", p)
+
+
+def place():
+    tz = os.path.realpath("/etc/localtime").partition("zoneinfo/")[2] or read("/etc/timezone", "Europe/Rome")
+    try:
+        with open("/usr/share/zoneinfo/zone.tab", encoding="utf-8") as f:
+            for line in f:
+                c = line.rstrip("\n").split("\t")
+                if len(c) > 2 and c[2] == tz:
+                    m = re.fullmatch(r"([+-])(\d{2})(\d{2})(\d{2})?([+-])(\d{3})(\d{2})(\d{2})?", c[1])
+                    la = int(m[2]) + int(m[3]) / 60
+                    lo = int(m[6]) + int(m[7]) / 60
+                    return (la if m[1] == "+" else -la), (lo if m[5] == "+" else -lo)
+    except (OSError, TypeError):
+        pass
+    return 41.9, 12.5
+
+
+def night(now=None):
+    """Il sole è sotto l'orizzonte? (altezza del sole, formula approssimata: sbaglia di pochi minuti)"""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    la, lo = place()
+    n = (now - datetime.datetime(2000, 1, 1, 12, tzinfo=datetime.timezone.utc)).total_seconds() / 86400
+    L, g = math.radians((280.46 + 0.9856474 * n) % 360), math.radians((357.528 + 0.9856003 * n) % 360)
+    lam = L + math.radians(1.915) * math.sin(g) + math.radians(0.02) * math.sin(2 * g)
+    eps = math.radians(23.439)
+    ra = math.atan2(math.cos(eps) * math.sin(lam), math.cos(lam))
+    dec = math.asin(math.sin(eps) * math.sin(lam))
+    ha = math.radians((280.46061837 + 360.98564736629 * n + lo) % 360) - ra
+    alt = math.asin(math.sin(math.radians(la)) * math.sin(dec) + math.cos(math.radians(la)) * math.cos(dec) * math.cos(ha))
+    return math.degrees(alt) < -0.83
+
+
+def apps(dark):
+    """Le app GTK, Qt e quelle che chiedono al portale seguono la shell."""
+    def gs(k, v):
+        subprocess.run(["gsettings", "set", "org.gnome.desktop.interface", k, v], capture_output=True)
+    home = os.path.expanduser("~")
+    accent = read(os.path.join(CONF, "accento-gtk"), "#1F7CF0")
+    for v in ("3.0", "4.0"):
+        d = os.path.join(home, ".config", f"gtk-{v}")
+        src = f"/usr/share/orbita/tema/gtk-{v}-{'scuro' if dark else 'chiaro'}.css"
+        css = read(src)
+        if css and os.path.isdir(d):
+            if re.fullmatch(r"#[0-9A-Fa-f]{6}", accent):
+                css = re.sub("#1F7CF0", accent, css, flags=re.I)
+            with open(os.path.join(d, "gtk.css"), "w", encoding="utf-8") as f:
+                f.write(css + "\n")
+        ini = os.path.join(d, "settings.ini")
+        t = read(ini)
+        if "gtk-application-prefer-dark-theme" in t:
+            t = re.sub(r"(gtk-application-prefer-dark-theme=)\d", r"\g<1>%d" % dark, t)
+            t = re.sub(r"(gtk-icon-theme-name=)Papirus\S*", r"\g<1>Papirus" + ("-Dark" if dark else ""), t)
+            with open(ini, "w", encoding="utf-8") as f:
+                f.write(t + "\n")
+    for q in ("qt5ct", "qt6ct"):
+        p = os.path.join(home, ".config", q, q + ".conf")
+        t = read(p)
+        if "color_scheme_path" in t:
+            t = re.sub(r"(color_scheme_path=).*", r"\g<1>/usr/share/orbita/tema/%s-%s.conf" % (q, "scuro" if dark else "chiaro"), t)
+            t = re.sub(r"(icon_theme=).*", r"\g<1>Papirus" + ("-Dark" if dark else ""), t)
+            with open(p, "w", encoding="utf-8") as f:
+                f.write(t + "\n")
+    gs("gtk-theme", "Adwaita")   # la variante scura la sceglie gtk-application-prefer-dark-theme
+    gs("icon-theme", "Papirus-Dark" if dark else "Papirus")
+    gs("color-scheme", "prefer-dark" if dark else "default")
+    # barra delle finestre (plugin hyprbars) dello stesso colore
+    if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        bar, txt, off = ("rgba(1B2230FF)", "rgb(C6CEDB)", "rgb(4A5364)") if dark else ("rgba(F3F5F9FF)", "rgb(4A5160)", "rgb(D3D7DE)")
+        subprocess.run(["hyprctl", "--batch", f"keyword plugin:hyprbars:bar_color {bar} ; keyword plugin:hyprbars:col.text {txt} ; keyword plugin:hyprbars:inactive_button_color {off}"], capture_output=True)
+
+
+def main():
+    if len(sys.argv) > 1:
+        if sys.argv[1] not in ("auto", "chiaro", "scuro"):
+            sys.exit(__doc__)
+        write(MODE, sys.argv[1])
+    mode = read(MODE, "auto")
+    now = mode if mode in ("chiaro", "scuro") else ("scuro" if night() else "chiaro")
+    if read(LAST) != now:
+        write(LAST, now)   # prima il file: lo legge anche orbita-barre
+        apps(now == "scuro")
+    print(now)
+
+
+if __name__ == "__main__":
+    main()

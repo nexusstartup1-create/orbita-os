@@ -1,0 +1,13 @@
+#!/bin/sh
+# Terminale di Orbita: kitty se c'è e se riesce ad aprire la finestra, altrimenti foot.
+# Nella VM (grafica software) kitty non crea il contesto EGL ed esce subito: allora si usa foot.
+# Gli argomenti sono il comando da eseguire. Senza argomenti apre zsh (stile Kali).
+if [ $# -eq 0 ] && command -v zsh >/dev/null 2>&1; then set -- zsh; fi
+if command -v kitty >/dev/null 2>&1 && [ ! -f "${XDG_RUNTIME_DIR:-/tmp}/orbita-no-kitty" ]; then
+  start=$(date +%s)
+  kitty "$@" && exit 0
+  rc=$?
+  if [ $(( $(date +%s) - start )) -gt 3 ]; then exit $rc; fi
+  touch "${XDG_RUNTIME_DIR:-/tmp}/orbita-no-kitty"   # le prossime volte direttamente foot
+fi
+exec foot "$@"

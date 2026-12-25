@@ -1,0 +1,38 @@
+---
+componentName:   orbita
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 960px,640px
+windowPlacement: center
+
+strings:
+    productName:         Orbita OS
+    shortProductName:    Orbita
+    version:             ""
+    shortVersion:        ""
+    versionedName:       Orbita OS
+    shortVersionedName:  Orbita
+    bootloaderEntryName: Orbita
+    productUrl:          https://github.com/nexusstartup1-create/orbita-os
+    supportUrl:          https://github.com/nexusstartup1-create/orbita-os/blob/main/docs/INSTALL.md
+    knownIssuesUrl:      https://github.com/nexusstartup1-create/orbita-os/issues
+    releaseNotesUrl:     https://github.com/nexusstartup1-create/orbita-os/releases
+
+sidebar: widget
+navigation: widget
+
+images:
+    productLogo:         "logo.png"
+    productIcon:         "logo.png"
+    productWelcome:      "benvenuto.png"
+
+slideshow:               "show.qml"
+
+style:
+   SidebarBackground:    "#0A1638"
+   SidebarText:          "#9DB7EE"
+   SidebarTextCurrent:   "#FFFFFF"
+   SidebarBackgroundCurrent: "#2F6FF0"
+
+slideshowAPI: 2

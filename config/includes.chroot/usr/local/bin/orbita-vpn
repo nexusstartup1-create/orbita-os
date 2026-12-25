@@ -1,0 +1,16 @@
+#!/bin/sh
+# orbita-vpn status|toggle — accende/spegne la prima VPN (OpenVPN o WireGuard) configurata in NetworkManager
+active() { nmcli -t -f NAME,TYPE connection show --active 2>/dev/null | awk -F: '$2 ~ /vpn|wireguard/ {print $1; exit}'; }
+first()  { nmcli -t -f NAME,TYPE connection show 2>/dev/null | awk -F: '$2 ~ /vpn|wireguard/ {print $1; exit}'; }
+case "$1" in
+  status) a=$(active); [ -n "$a" ] && echo "$a" || echo off ;;
+  toggle)
+    a=$(active)
+    if [ -n "$a" ]; then nmcli connection down "$a"
+    else
+      f=$(first)
+      if [ -n "$f" ]; then nmcli connection up "$f"
+      else nm-connection-editor >/dev/null 2>&1 & fi
+    fi ;;
+  *) echo "uso: orbita-vpn status|toggle" >&2; exit 1 ;;
+esac

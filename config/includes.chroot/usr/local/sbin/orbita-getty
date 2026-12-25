@@ -1,0 +1,11 @@
+#!/bin/sh
+# orbita-getty — primo terminale (tty1) di Orbita OS.
+# All'accensione entra da solo con l'utente del computer (uid 1000) e parte Orbita, che apre
+# subito la sua schermata di blocco: la password si scrive lì, non più nel login a testo.
+# Per tornare al login a testo:  sudo touch /etc/orbita/login-testuale  (e riavvia)
+term="${2:-linux}"
+u=$(getent passwd 1000 | cut -d: -f1)
+if [ -n "$u" ] && [ ! -e /etc/orbita/login-testuale ]; then
+  exec /sbin/agetty --autologin "$u" --noissue --nohostname --skip-login --nonewline --noreset - "$term"
+fi
+exec /sbin/agetty -o '-- \u' --noreset --noclear - "$term"

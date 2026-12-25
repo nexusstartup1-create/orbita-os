@@ -1,0 +1,136 @@
+#!/usr/bin/python3 -I
+# Cestino di Orbita (lo usa il dock). Segue lo standard freedesktop, lo stesso di File (Thunar):
+#   orbita-cestino conta             quante cose ci sono nel cestino
+#   orbita-cestino lista             elenco in JSON: nome, da dove viene, quando è stato buttato
+#   orbita-cestino butta FILE...     sposta file e cartelle nel cestino
+#   orbita-cestino ripristina NOME   rimette NOME dov'era (se lì c'è già un file con quel nome, aggiunge " (2)")
+#   orbita-cestino svuota            elimina per sempre tutto quello che c'è nel cestino
+import json
+import os
+import shutil
+import subprocess
+import sys
+import urllib.parse
+
+DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(os.path.expanduser("~"), ".local", "share")
+TRASH = os.path.join(DATA, "Trash")
+FILES = os.path.join(TRASH, "files")
+INFO = os.path.join(TRASH, "info")
+
+
+def entries():
+    out = []
+    try:
+        names = os.listdir(FILES)
+    except FileNotFoundError:
+        return out
+    for n in names:
+        origin, date = "", ""
+        try:
+            with open(os.path.join(INFO, n + ".trashinfo"), encoding="utf-8", errors="replace") as f:
+                for line in f:
+                    if line.startswith("Path="):
+                        origin = urllib.parse.unquote(line[5:].strip())
+                    elif line.startswith("DeletionDate="):
+                        date = line[13:].strip()
+        except OSError:
+            pass
+        p = os.path.join(FILES, n)
+        out.append({
+            "nome": n,
+            "mostra": os.path.basename(origin) or n,
+            "origine": origin,
+            "cartella": os.path.dirname(origin),
+            "data": date,
+            "dir": os.path.isdir(p) and not os.path.islink(p),
+        })
+    out.sort(key=lambda e: e["data"], reverse=True)
+    return out
+
+
+def free_name(path):
+    if not os.path.lexists(path):
+        return path
+    base, ext = os.path.splitext(path)
+    if os.path.isdir(path):
+        base, ext = path, ""
+    i = 2
+    while os.path.lexists(f"{base} ({i}){ext}"):
+        i += 1
+    return f"{base} ({i}){ext}"
+
+
+def restore(name):
+    if "/" in name or name in ("", ".", ".."):
+        sys.exit("nome non valido")
+    src = os.path.join(FILES, name)
+    if not os.path.lexists(src):
+        sys.exit("non è nel cestino")
+    info = os.path.join(INFO, name + ".trashinfo")
+    origin = ""
+    try:
+        with open(info, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                if line.startswith("Path="):
+                    origin = urllib.parse.unquote(line[5:].strip())
+    except OSError:
+        pass
+    if not origin.startswith("/"):
+        # senza informazioni sulla provenienza va nella cartella personale
+        origin = os.path.join(os.path.expanduser("~"), name)
+    os.makedirs(os.path.dirname(origin), exist_ok=True)
+    dest = free_name(origin)
+    shutil.move(src, dest)
+    try:
+        os.remove(info)
+    except OSError:
+        pass
+    print(dest)
+
+
+def empty():
+    # gio svuota anche i cestini dei dischi esterni; senza i servizi giusti può non fare nulla,
+    # quindi il cestino di casa si svuota comunque anche qui
+    try:
+        subprocess.run(["gio", "trash", "--empty"], capture_output=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    for d in (FILES, INFO):
+        if not os.path.isdir(d):
+            continue
+        for n in os.listdir(d):
+            p = os.path.join(d, n)
+            if os.path.isdir(p) and not os.path.islink(p):
+                shutil.rmtree(p, ignore_errors=True)
+            else:
+                try:
+                    os.remove(p)
+                except OSError:
+                    pass
+
+
+def main(argv):
+    cmd = argv[1] if len(argv) > 1 else "conta"
+    if cmd == "conta":
+        try:
+            print(len(os.listdir(FILES)))
+        except FileNotFoundError:
+            print(0)
+    elif cmd == "lista":
+        print(json.dumps(entries(), ensure_ascii=False))
+    elif cmd == "butta":
+        paths = [p[7:] if p.startswith("file://") else p for p in argv[2:]]
+        paths = [urllib.parse.unquote(p) for p in paths if p]
+        if paths:
+            subprocess.run(["gio", "trash", "--", *paths])
+    elif cmd == "ripristina":
+        for n in argv[2:]:
+            restore(n)
+    elif cmd == "svuota":
+        empty()
+    else:
+        sys.exit(__doc__ or "uso: orbita-cestino conta|lista|butta|ripristina|svuota")
+
+
+if __name__ == "__main__":
+    main(sys.argv)

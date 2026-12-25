@@ -1,0 +1,647 @@
+Selamat datang, %1
+Selamat datang ke Orbita
+Semuanya sedia. Jika mahu mengubah sesuatu, buka Tetapan.
+Apl dan carian
+Tetapan pantas
+Item disalin
+Mula guna Orbita
+Pilih bahasa
+Pilih papan kekunci
+Sambung ke Internet
+Siapa nama anda?
+Pilih gaya anda
+Orbita terus menggunakannya di mana-mana.
+Taip sesuatu untuk menyemak kekunci.
+Tekan kedua-dua kekunci Shift serentak untuk menukar aksara.
+Pilih rangkaian anda. Jika menggunakan kabel, anda boleh teruskan.
+Nama ini dipaparkan pada skrin kunci dan sapaan.
+Semuanya berubah di depan mata anda.
+Cari
+Cuba di sini
+Menyambung…
+Sambung
+Mencari rangkaian…
+Bersambung ke Internet
+Tiada rangkaian Wi-Fi ditemui.
+Kata laluan salah, cuba lagi
+Nama anda
+Cerah
+Gelap
+Automatik
+Kembali
+Kemudian
+Teruskan
+Tetapan
+Rangkaian dan Wi-Fi
+Bunyi
+Skrin
+Penampilan
+Mod
+Papan kekunci dan tetikus
+Bahasa
+Pengguna
+Tarikh dan masa
+Komputer ini
+Fail
+Nota
+Gambar
+Muzik
+Video
+Dokumen
+Muat turun
+Desktop
+Sampah
+Kalkulator
+Terminal
+Pasang apl
+Program Windows
+Buka
+Salin
+Potong
+Tampal
+Tukar nama
+Alih ke sampah
+Folder baharu
+Senarai
+Grid
+Nama
+Saiz
+Diubah
+Folder kosong
+Sampah kosong
+Kosongkan sampah
+Hari ini
+Semalam
+Minggu ini
+Sebelum ini
+Nota baharu
+Cari dalam nota
+Batal
+Tutup
+Simpan
+Cuba lagi
+Selesai
+Tambah
+Edit
+Kelantangan
+Kecerahan
+Bateri
+Pemberitahuan
+Tiada pemberitahuan
+Kosongkan semua
+Jangan ganggu
+Hidup
+Mati
+Tema
+Mikrofon
+Kerja
+Rehat
+Pawagam
+Permainan
+Kunci
+Mula semula
+Matikan
+Kemas kini
+Keluarkan
+Kalendar
+Pemasa
+Tugasan
+Komputer
+Cari apl, fail, tetapan atau buat kiraan
+Semua tetapan
+Cari bahasa
+---
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Tiada apl dengan nama ini
+
+
+
+
+
+Lain-lain
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Rangkaian Wi-Fi
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Pasang apl baharu
+
+
+
+
+
+
+
+Cadangan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Senyap malam
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Anda
+
+Peribadikan
+Sambungan
+Privasi dan keselamatan
+
+Mati
+
+Hidup
+
+
+Bunyi sistem
+Hidup
+Mati
+Tetingkap
+Lihat semua
+Lagi tetapan
+
+
+Peranti Bluetooth
+
+
+
+
+
+
+
+
+
+%1 item
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Bulan
+
+
+
+
+
+
+
+
+
+
+
+
+Tulis peringatan
+
+
+
+
+
+
+
+mula
+
+
+
+
+
+
+
+
+
+
+Tambah tugasan
+
+Senyap
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Kertas dinding
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Pratonton
+Terkini
+
+
+
+Projek
+Projek baharu
+Mula
+Pasang

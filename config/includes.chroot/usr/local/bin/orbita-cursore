@@ -1,0 +1,15 @@
+#!/bin/sh
+# Cursore: colore (blu, notte, bianco) e grandezza (24, 32, 48).  orbita-cursore [COLORE] [GRANDEZZA] · senza niente rimette quello scelto
+F="${XDG_CONFIG_HOME:-$HOME/.config}/orbita/cursore"; c=blu; g=24
+[ -r "$F" ] && read -r a b < "$F"
+for x in $a $b "$@"; do case "$x" in blu|notte|bianco) c=$x;; 24|32|48) g=$x;; esac; done
+for x in "$@"; do case "$x" in blu|notte|bianco|24|32|48) ;; *) echo "Uso: orbita-cursore [blu|notte|bianco] [24|32|48]" >&2; exit 2;; esac; done
+[ $# -gt 0 ] && mkdir -p "$(dirname "$F")" && echo "$c $g" > "$F"
+case $c in blu) t=Orbita;; *) t=Orbita-$c;; esac
+[ -d "/usr/share/icons/$t/cursors" ] || t=Orbita
+gsettings set org.gnome.desktop.interface cursor-theme "$t" 2>/dev/null; gsettings set org.gnome.desktop.interface cursor-size "$g" 2>/dev/null
+for v in 3 4; do f="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-$v.0/settings.ini"
+  [ -f "$f" ] && sed -i "s/^gtk-cursor-theme-name=.*/gtk-cursor-theme-name=$t/; s/^gtk-cursor-theme-size=.*/gtk-cursor-theme-size=$g/" "$f"; done
+mkdir -p "$HOME/.icons/default" && printf '[Icon Theme]\nName=Default\nInherits=%s\n' "$t" > "$HOME/.icons/default/index.theme"    # programmi vecchi (X11)
+[ -n "$HYPRLAND_INSTANCE_SIGNATURE" ] && hyprctl --batch "keyword env XCURSOR_THEME,$t ; keyword env XCURSOR_SIZE,$g ; setcursor $t $g" >/dev/null 2>&1
+exit 0

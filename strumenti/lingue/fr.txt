@@ -1,0 +1,708 @@
+Bienvenue, %1
+Bienvenue dans Orbita
+Tout est prêt. Pour changer quelque chose, tout est dans Réglages.
+Apps et recherche
+Réglages rapides
+Éléments copiés
+Commencer à utiliser Orbita
+Choisissez la langue
+Choisissez le clavier
+Connectez-vous à Internet
+Comment vous appelez-vous ?
+Choisissez votre style
+Orbita l'utilise tout de suite, partout.
+Écrivez quelque chose pour vérifier les touches.
+Les deux touches Maj ensemble changent d'alphabet.
+Choisissez votre réseau. Si vous utilisez un câble, vous pouvez continuer.
+Il apparaîtra sur l'écran de verrouillage et dans les messages d'accueil.
+Tout change sous vos yeux.
+Rechercher
+Essayez ici
+Connexion…
+Se connecter
+Recherche de réseaux…
+Connecté à Internet
+Aucun réseau Wi-Fi trouvé.
+Mot de passe incorrect, réessayez
+Votre nom
+Clair
+Sombre
+Automatique
+Retour
+Plus tard
+Continuer
+Réglages
+Réseau et Wi-Fi
+Son
+Écran
+Apparence
+Modes
+Clavier et souris
+Langue
+Utilisateur
+Date et heure
+Cet ordinateur
+Fichiers
+Notes
+Images
+Musique
+Vidéos
+Documents
+Téléchargements
+Bureau
+Corbeille
+Calculatrice
+Terminal
+Installer des apps
+Programmes Windows
+Ouvrir
+Copier
+Couper
+Coller
+Renommer
+Mettre à la corbeille
+Nouveau dossier
+Liste
+Grille
+Nom
+Taille
+Modifié
+Dossier vide
+La corbeille est vide
+Vider la corbeille
+Aujourd'hui
+Hier
+Cette semaine
+Plus tôt
+Nouvelle note
+Rechercher dans les notes
+Annuler
+Fermer
+Enregistrer
+Réessayer
+Terminé
+Ajouter
+Modifier
+Volume
+Luminosité
+Batterie
+Notifications
+Aucune notification
+Tout effacer
+Ne pas déranger
+Activé
+Désactivé
+Thème
+Micro
+Travail
+Repos
+Cinéma
+Jeu
+Verrouiller
+Redémarrer
+Éteindre
+Mises à jour
+Éjecter
+Calendrier
+Minuteur
+À faire
+Ordinateur
+Cherchez apps, fichiers, réglages ou faites un calcul
+Tous les réglages
+Rechercher une langue
+---
+Sauvegarde
+Une copie de vos fichiers sur un disque externe
+Dernière copie : %1
+Aucune copie pour l'instant
+aujourd'hui à %1
+hier à %1
+Sur quel disque ? Les fichiers déjà présents ne seront pas touchés.
+Branchez un disque USB : il apparaîtra ici.
+Copie de vos fichiers sur « %1 »… %2
+Une copie par jour, automatique, sur « %1 ». Les fichiers modifiés ou supprimés restent récupérables pendant 90 jours.
+Le disque « %1 » n'est pas branché. Dès que vous le rebrancherez, la copie reprendra toute seule.
+Copier maintenant
+Changer de disque
+Restaurer un fichier : écrivez son nom
+Remis dans %1
+Aucun fichier de ce nom dans les copies.
+dernière copie
+avant le %1
+Restaurer
+Zone
+Fenêtre
+Vidéo d'une zone
+Avec le son
+Muet
+maintenant
+il y a %1 min
+il y a %1 h
+Presse-papiers
+Sûr ?
+Vider
+Chercher dans les éléments copiés
+%1 caractères
+Encore rien
+Rien trouvé
+Ce que vous copiez apparaît ici
+Entrée colle · l'épingle le garde · le reste disparaît à l'arrêt
+Nouveau document
+Ouvrir le Bureau dans Fichiers
+Ouvrir le terminal ici
+Ranger les icônes
+Modifier les widgets
+Apps du dock
+Un clic l'ajoute ou l'enlève. Pour les déplacer, faites-les glisser dans le dock.
+Comme au début
+Rechercher une app
+Aucune app de ce nom
+Aller à la fenêtre
+Retirer du dock
+Garder dans le dock
+Choisir les apps du dock
+Photos
+Autre
+Quelque chose s'est mal passé. Réessayez.
+Le disque USB ne répond pas
+Après la dernière mise à jour, il faut redémarrer pour lire les clés et les disques.
+Essayez de le débrancher et d'utiliser un autre port.
+%1 libres sur %2
+lecture seule
+Vide
+Clé USB
+Disque externe
+Carte
+Il n'y a pas encore de fichiers.
+Débranché sans éjecter. La prochaine fois, appuyez d'abord sur Éjecter pour ne perdre aucun fichier.
+Un instant, je regarde ce qu'il y a dedans.
+Je finis d'écrire, ne débranchez pas encore.
+Vous pouvez le débrancher.
+Il y a un mot de passe, et Orbita ne sait pas encore le demander.
+C'est le format des Mac récents (APFS), illisible ici. Sur un Mac, copiez les fichiers sur une clé exFAT : elle marche sur les deux.
+Le lecteur fonctionne, mais aucune carte ne répond. S'il y en a une, retirez-la et remettez-la à fond, ou essayez un autre lecteur.
+Aucun fichier lisible : il faut formater, ou le format m'est inconnu.
+Rouvrir
+Éjection…
+Morceau
+Installer Orbita
+Texte
+Désactiver le Wi-Fi
+Activer le Wi-Fi
+Réseaux Wi-Fi
+Désactiver le Bluetooth
+Activer le Bluetooth
+Thème sombre
+Thème clair
+Thème automatique, suit le soleil
+Désactiver Ne pas déranger
+Activer Ne pas déranger
+Désactiver %1
+Activer %1
+Désactiver les sons du système
+Activer les sons du système
+Personnaliser Orbita
+Verrouiller l'écran
+Éteindre ou redémarrer
+Capturer une zone de l'écran
+Arrêter l'enregistrement
+Enregistrer l'écran
+Éléments copiés
+Réglages de l'écran
+Changer le mot de passe
+Vider la corbeille
+Volume à %1
+Luminosité à %1
+Régler
+Réglage
+Calculer
+Exécuter dans le terminal
+Installer de nouvelles apps
+Ouvrir la boutique
+Dossier dans Fichiers
+Entrée pour copier
+Chercher « %1 » sur le web
+Installer « %1 »
+Chercher dans la boutique
+Super+Espace
+Suggestions
+Fichiers, réglages et plus
+pour choisir
+Entrée
+pour ouvrir
+pour fermer
+En lecture
+En pause
+Mot de passe
+Wi-Fi désactivé
+Pause, encore %1
+Ça suffit
+Pause de 5 minutes, puis ça repart
+S'active avec une vidéo en plein écran
+S'active avec un jeu en plein écran
+Encore %1
+Jusqu'à %1, encore %2
+Se désactive quand vous avez fini
+Une notification en attente
+%1 notifications en attente
+Actif jusqu'à ce que vous l'arrêtiez
+%1 min
+Toujours
+1 heure
+2 heures
+Demain matin
+Silence nocturne
+Actif maintenant, jusqu'à %1
+S'active à %1
+S'active et se désactive tout seul
+De
+À
+Lumière chaude aussi
+Vous êtes connecté par câble : déjà en ligne
+Connecté
+Nouveau bureau
+Bureau %1
+Aucune fenêtre ouverte
+Votre mot de passe est nécessaire
+Vérification…
+Mot de passe incorrect, réessayez
+Aucune sortie audio
+Haut-parleurs
+Vous
+%1 h %2 min
+Personnaliser
+Connexion
+Confidentialité et sécurité
+Vous protège
+Désactivée
+Réseau Tor
+Activée
+Jusqu'à %1
+Suit le soleil
+Sons
+Activés
+Désactivés
+Fenêtres
+Les voir toutes
+Autres réglages
+Écran, clavier, utilisateur et le reste
+Choisir ou ajouter un réseau
+Appareils Bluetooth
+Casques, souris, claviers
+Copiez vos fichiers sur un disque
+Une nouvelle version est disponible
+Chercher une nouvelle version
+Retirer
+Arrêter
+Pause
+Nuit
+1 élément
+%1 éléments
+du dossier personnel
+de %1
+Ouvrir dans Fichiers
+Glissez ici fichiers et dossiers pour les jeter. Vous pourrez les récupérer tant que la corbeille n'est pas vidée.
+Supprimer définitivement 1 élément
+Supprimer définitivement %1 éléments
+Ils ne pourront plus être récupérés.
+N'éteignez pas l'ordinateur
+Vous avez Orbita %1
+Orbita %1 est prêt
+Ouvrez-le depuis Réglages rapides → Mises à jour.
+En attente de votre mot de passe…
+Orbita 
+Recherche d'une nouvelle version…
+Vous avez déjà la dernière version.
+J'ai trouvé une mise à jour mal signée : je ne l'installe pas.
+Serveur de mises à jour introuvable. Il doit être allumé et sur le même réseau que cet ordinateur.
+Mettre à jour
+Vérifier à nouveau
+Oui, revenir en arrière
+Revenir à %1
+Terminé
+Heure
+Lune
+Note
+Disque
+Sécurité
+Réseau
+Par câble
+Non connecté
++  Ajouter un widget
+Côté : droite
+Côté : gauche
+Sombres
+Clairs
+Tous les widgets sont déjà sur le bureau.
+Écrivez un rappel
+libres sur %1
+Protégé
+Ouvert
+pare-feu actif
+pare-feu désactivé
+en cours
+en pause
+démarrer
+Nouvelle lune
+Premier croissant
+Premier quartier
+Gibbeuse croissante
+Pleine lune
+Gibbeuse décroissante
+Dernier quartier
+Dernier croissant
+%1 sur %2
+Terminé !
+Ajouter une chose à faire
+Rien à faire. La belle vie !
+Silence
+Concentration
+Sans alertes
+Sauf urgentes
+Lumière chaude
+Rester allumé
+Sans effets
+%1 h
+Une notification pendant votre silence
+%1 notifications pendant votre silence
+Vous les trouverez dans les réglages rapides.
+Temps écoulé
+Pause de 5 minutes, puis on repart.
+Bon travail ! Faites une pause de 5 minutes.
+Système
+Créer
+Voir avec Images
+Ouvrir avec Notes
+Extraire ici
+Masquer les fichiers cachés
+Afficher les fichiers cachés
+Copier le chemin
+Disques
+Suivant
+Type
+Aucun fichier de ce nom
+1 sélectionné
+%1 sélectionnés
+Mettre à la corbeille ?
+Déplacer
+1 photo
+%1 photos
+Ouvrir le dossier
+Il n'y a pas encore de photos ici
+Cette image ne s'ouvre pas
+Un instant…
+Les apps ouvertes changent tout de suite. Celles qui ne font pas partie d'Orbita changent à la prochaine session.
+Changement de langue…
+Câble réseau
+Connecté
+adresse %1
+Cet ordinateur n'a pas de carte Wi-Fi
+Non connecté
+Activation…
+Désactivation…
+Réseaux à proximité
+Aucun réseau trouvé
+Enregistré
+Déconnecter
+Connecter
+Oublier ce réseau
+Oublier « %1 » ?
+Pour l'utiliser à nouveau, il faudra retaper le mot de passe.
+Oublier
+Mot de passe du réseau
+Rechercher à nouveau
+Options avancées
+Cet ordinateur n'a pas de Bluetooth
+Vos appareils
+batterie %1
+Supprimer
+Supprimer « %1 » ?
+Pour l'utiliser à nouveau, il faudra refaire l'association.
+À proximité
+Mettez le casque, la souris ou le clavier en mode association, puis appuyez sur Rechercher.
+Association…
+Associer
+Recherche pendant 9 secondes…
+Autres méthodes
+Rien de connecté
+Rétablir le son
+Couper le son
+Sortie du son
+Tester le son
+Volume de chaque app
+Test…
+L'espace de travail est de %1 points.
+Résolution
+(la meilleure)
+Taille des textes et fenêtres
+Fréquence
+Rotation
+Normale
+90 degrés
+À l'envers
+270 degrés
+Fond d'écran
+Chacun a une version de jour et de nuit : il change avec le thème.
+Orbite animée
+Logo
+Orbites
+Anneaux
+Aube
+Votre photo
+Choisir une photo
+Images (*.jpg *.jpeg *.png *.webp *.JPG *.JPEG *.PNG)
+Pointeur
+Bleu
+Blanc
+Taille
+Grand
+Énorme
+Automatique : clair le jour, sombre du coucher au lever du soleil.
+Couleur
+Boutons, sélections et bords des fenêtres
+Sons d'Orbita
+Notifications, déverrouillage, corbeille, calculatrice
+Widgets du bureau
+Ajouter, déplacer ou retirer
+Celles à garder dans la barre du bas
+Choisir
+Rouvrir les apps au démarrage
+Fenêtres, dossiers et onglets là où vous les aviez laissés
+Ce que fait chaque mode
+Alertes, thème, lumière chaude, durée et silence nocturne
+Ouvrir le panneau
+Italien
+Italien (Mac)
+Anglais (États-Unis)
+Anglais international
+Anglais (Mac)
+Anglais (Royaume-Uni)
+Français
+Allemand
+Espagnol
+Portugais
+Suisse
+Roumain
+Albanais
+Clavier
+Disposition des touches
+Écrivez é è ç à €
+Répétition des touches
+Lente
+Rapide
+Souris
+Vitesse du pointeur
+Lent
+Défilement naturel
+La page suit le doigt, comme sur un téléphone
+Pour gauchers
+Inverse les boutons gauche et droit
+Trackpad
+Toucher pour cliquer
+administrateur
+Votre nom
+Orbita vous salue avec ce nom
+Changer le mot de passe
+Celui que vous tapez pour déverrouiller l'écran et installer des choses.
+Mot de passe actuel
+Nouveau mot de passe
+Répétez le nouveau mot de passe
+Les deux nouveaux mots de passe sont différents
+Changer
+Changement du mot de passe…
+Heure automatique
+Récupérée sur Internet
+Fuseau horaire
+Ville en anglais, par exemple Rome
+Version %1
+Rechercher des mises à jour
+Retour à l'état précédent…
+Garder ce réglage d'écran ?
+Sans réponse, retour en arrière dans %1 s.
+Revenir en arrière
+Garder
+Mettre la note à la corbeille ?
+Attention
+D'accord
+Encore vide
+Écrivez ici…
+1 mot
+%1 mots
+enregistrement…
+enregistrée
+Versions précédentes
+Écrire la première note
+Reprendre celle-ci
+Aucune pour l'instant. Pendant que vous écrivez, je mets de côté le texte de temps en temps : vous le retrouverez ici pendant 90 jours.
+C'est une app pour Mac
+Les apps pour Mac ne marchent que sur macOS. Mais il existe presque toujours une version Linux, ou une version Windows que vous pouvez ouvrir ici.
+Chercher « %1 »
+Ouvrir « %1 » ?
+C'est un programme Windows : il pourra lire et modifier vos fichiers. Ouvrez-le seulement si vous faites confiance à son auteur.
+Désinstaller
+Disque C:
+Fermer les programmes bloqués
+Fermer tous les programmes Windows ?
+Ce que vous n'avez pas enregistré sera perdu.
+Tout fermer
+Glissez ici un fichier .exe ou .msi
+Il manque le moteur pour les programmes Windows
+Les programmes installés apparaissent ici et parmi les apps.
+Choisir un fichier
+Installer le moteur
+Choisir un programme
+Programmes Windows (*.exe *.msi *.bat *.lnk *.EXE *.MSI)
+Retoucher
+Recadrer
+Flèche
+Cadre
+Stylo
+Surligner
+Masquer
+Impossible d'enregistrer
+Le disque est plein ou le dossier est protégé.
+Enregistrée sous « %1 »
+Copiée
+J'ai repris les retouches laissées en cours
+Cette photo ne s'ouvre pas.
+Rétablir
+Dossier
+Partie de %1
+« %1 » existe déjà.
+« %1 » n'a pas pu être entièrement déplacé.
+Note sans titre
+Vous n'avez pas l'autorisation d'ouvrir ce dossier.
+Ce dossier n'existe plus.
+Ce nom ne convient pas.
+Vous ne pouvez pas créer de dossiers ici.
+Vous ne pouvez pas renommer cet élément.
+Un élément n'a pas pu être mis à la corbeille.
+Attendez la fin de la copie en cours.
+Impossible de mettre un dossier dans lui-même.
+Le disque est plein.
+Impossible d'ouvrir cette archive.
+Le fichier est trop gros pour Notes.
+Ce n'est pas un fichier texte.
+Le fichier ne s'ouvre pas.
+Impossible d'enregistrer : le disque est plein ou le fichier est protégé.
+Ça n'a pas marché
+Connexion à « %1 » impossible. Rapprochez-vous et réessayez.
+Le mot de passe est incorrect, réessayez.
+Le Bluetooth ne s'active pas.
+Association impossible. Mettez-le en mode association et réessayez ; s'il demande un code, utilisez « Autres méthodes ».
+Pas de réponse. Vérifiez qu'il est allumé et à proximité.
+L'écran n'accepte pas ce choix.
+Cette image ne convient pas : il faut un fichier JPG, PNG ou WebP.
+Impossible de lire cette image.
+Le bureau ne répond pas.
+Le pointeur n'a pas pu être changé.
+Le mot de passe actuel est incorrect.
+Le nouveau mot de passe est trop simple : essayez-en un plus long.
+Le mot de passe n'a pas changé.
+Mot de passe changé.
+Impossible de le changer.
+Quelque chose n'a pas marché.
+« %1 » n'a pas pu être entièrement copié.
+Lecteur de cartes
+N'est plus connecté.
+L'autorisation de l'administrateur est nécessaire.
+Le contenu est abîmé : essayez sur un autre ordinateur avant de l'utiliser.
+Ne s'ouvre pas. Débranchez, rebranchez et réessayez.
+En cours d'utilisation : fermez %1 et réessayez.
+Encore utilisé : fermez les fichiers ouverts et réessayez.
+Processeur
+Mémoire
+Carte graphique
+Nom sur le réseau
+Basé sur
+Allumé depuis
+Retrouvez-la dans le lanceur (Super+Espace)
+La mise à jour a échoué
+Cette fois je n'ai pas rouvert les apps
+Le dernier démarrage s'est interrompu pendant leur réouverture.
+Vidéo enregistrée
+L'enregistrement n'a pas démarré
+Réessayez, ou enregistrez sans le son.
+Ouvrez-en une, ou capturez une zone.
+Photo enregistrée
+Bienvenue dans Orbita OS
+Téléchargement de la mise à jour
+Impossible de joindre le serveur de mises à jour.
+Orbita est déjà à jour.
+Le téléchargement s'est interrompu : réessayez.
+Le paquet est abîmé : je n'installe rien.
+La nouvelle version ne démarrait pas : j'ai remis la précédente. Vous n'avez rien perdu.
+L'installation s'est arrêtée. Vous pouvez revenir à la version précédente ici.
+Il n'y a pas de version précédente.
+Préparation du démarrage
+Capture
+Aperçu
+Récents
+Vider la corbeille ?
+Son contenu ne pourra plus être récupéré.
+Impossible de vider la corbeille.
+Projets
+Nouveau projet
+Lancer
+Installer
+%1 projets
+%1 projets, %2 en marche
+Maintenant
+Ouvrir dans l’éditeur
+Outils
+Base
+Comment s’appelle-t-il ?
+Crée ton premier projet
+Arrêter « %1 » ?
+Installé
+Lancer les tests
+Préparation…
+Il manque : %1
+Afficher dans le dossier
+Il est prêt à lancer, avec git et des tests. Ceux que tu as déjà apparaissent tout seuls.
+Aucun résultat
+Rien en marche
+Ça n’a pas marché. Réessaie.
+Ports
+Quand tu lances un projet, son port apparaît ici.
+Tu trouveras ici tout ce que tu programmes
+Sans git
+Il faut Node : installe-le depuis la page Outils.
+Site web
+Ce sont tes programmes à l’écoute. Ceux marqués en orange sont aussi accessibles depuis les autres appareils du réseau.
+Visible sur le réseau
+Téléchargement et vérification du paquet
+Installation de ce qui manque
+Mise de côté de la version actuelle
+Copie de la nouvelle version
+Préparation de l’écran de démarrage
+Redémarrage du bureau et vérification
+La signature n’est pas valide : rien n’a été installé.
+La nouvelle version est installée.
+Retour à la version précédente
+Tu es revenu à la version précédente.
+Désactiver
+Aujourd'hui, tu seras productif. Je plaisante.
+Tu as l'énergie d'un radiateur éteint.
+Si la paresse payait, tu aurais un yacht.
+Tu as ouvert les yeux. Ça suffit pour aujourd'hui.
+Bois de l'eau, plante verte.
+Donne le meilleur. Ou au moins le moyen.
+Si tu étais une épice, tu serais la farine.
+Ton cerveau a 47 onglets ouverts et l'un joue de la musique.
+Tu n'es pas en retard. Tu vis ailleurs.
+Tes projets ont appelé. Ils ont perdu espoir.
+Même ton réveil a renoncé.
+Les grands esprits pensent. Toi, tu goûtes.
+Tu prouves qu'on peut vivre sans mode d'emploi.
+Demain, tu commences. Comme hier.
+Ton canapé a porté plainte.
+Tu es unique. Heureusement.
+Tous les héros n'ont pas de cape. Toi, même pas de pantalon.
+Tu as deux neurones et ils sont fâchés.
+Jolis cheveux. Le vent a gagné ?
+Ta liste de tâches rit de toi.
+Un jour de plus, un mot de passe oublié.
+Tu es comme un lundi, en plus long.
+Souris : ça déroute les gens.
+Tu pourrais faire de grandes choses. Après la sieste.

@@ -1,0 +1,37 @@
+#!/bin/sh
+# Orbita OS: avvia la shell del desktop (Quickshell) e la riavvia se cade,
+# così un errore non lascia il desktop nudo. Dopo troppi crash rapidi passa
+# alla riserva Waybar + SwayNC.
+mkdir -p "$HOME/.cache" "$HOME/.local/share/applications"    # se la cartella nasce dopo, la shell non vede le app nuove
+# app Flatpak (dell'utente e di sistema) visibili nel launcher e in tutto ciò che la shell apre
+export XDG_DATA_DIRS="$HOME/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+LOG="$HOME/.cache/orbita-shell.log"
+[ ! -d /run/live/medium ] || export ORBITA_LIVE=1    # avviata dalla chiavetta: la shell non chiede la password e mostra "Installa Orbita"
+
+if command -v qs >/dev/null 2>&1 && [ -f "$HOME/.config/quickshell/orbita/shell.qml" ]; then
+  fails=0
+  while [ "$fails" -lt 6 ]; do
+    start=$(date +%s)
+    # la memoria liberata torna subito al sistema, e niente blocchi giganti: da circa 750 a 400 MB
+    MALLOC_CONF="narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,thp:never" qs -c orbita >>"$LOG" 2>&1
+    run=$(( $(date +%s) - start ))
+    if [ "$run" -ge 10 ]; then
+      fails=0                 # ha retto per un po': azzera il conteggio
+    else
+      fails=$((fails + 1))    # caduta subito dopo l'avvio
+    fi
+    echo "[orbita] shell chiusa dopo ${run}s (crash rapidi: $fails), riavvio…" >>"$LOG"
+    sleep 1
+  done
+  echo "[orbita] troppi riavvii di fila: passo alla riserva Waybar" >>"$LOG"
+fi
+
+# senza la shell non c'è la schermata di blocco di Orbita: si entra da soli all'accensione,
+# quindi la password la chiede hyprlock (una volta per accensione)
+if [ -z "${ORBITA_LIVE:-}" ] && [ -n "${XDG_RUNTIME_DIR:-}" ] && [ ! -e "$XDG_RUNTIME_DIR/orbita-sbloccato-riserva" ] && command -v hyprlock >/dev/null 2>&1; then
+  touch "$XDG_RUNTIME_DIR/orbita-sbloccato-riserva"
+  hyprlock >>"$LOG" 2>&1 &
+fi
+swaybg -i /usr/share/backgrounds/orbita/orbita.png -m fill >>"$LOG" 2>&1 &   # lo sfondo animato era della shell
+waybar >>"$LOG" 2>&1 &
+exec swaync

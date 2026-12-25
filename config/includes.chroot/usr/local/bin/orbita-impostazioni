@@ -1,0 +1,8 @@
+#!/bin/sh
+# Impostazioni di Orbita:  orbita-impostazioni [rete|bluetooth|audio|schermo|aspetto|modi|tastiera|utente|ora|computer]
+# Se la finestra è già aperta la porta davanti e cambia pagina.
+if pgrep -u "$(id -u)" -f 'orbita-app\.py impostazioni' >/dev/null; then
+  [ -n "$1" ] && printf %s "$1" > "${XDG_RUNTIME_DIR:-/tmp}/orbita-impostazioni"
+  hyprctl dispatch focuswindow 'class:^orbita-impostazioni$' >/dev/null 2>&1 && exit 0
+fi
+exec orbita-app impostazioni "$@"

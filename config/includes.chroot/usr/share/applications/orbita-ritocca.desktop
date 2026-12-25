@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Ritocca
+Comment=Ritaglia, evidenzia e scrivi sulle foto
+Exec=orbita-app ritocca %f
+Icon=orbita-ritocca
+StartupWMClass=orbita-ritocca
+NoDisplay=true

@@ -1,0 +1,113 @@
+Damos-te as boas-vindas, %1
+Damos-te as boas-vindas ao Orbita
+Está tudo pronto. Se quiseres mudar algo, está nas Definições.
+Apps e pesquisa
+Definições rápidas
+Itens copiados
+Começar a usar o Orbita
+Escolhe o idioma
+Escolhe o teclado
+Liga-te à Internet
+Como te chamas?
+Escolhe o teu estilo
+O Orbita usa-o de imediato, em todo o lado.
+Escreve algo para confirmar que as teclas estão certas.
+As duas teclas Shift juntas mudam de alfabeto.
+Escolhe a tua rede. Se estás ligado por cabo, podes continuar.
+Aparece no ecrã de bloqueio e nas saudações.
+Tudo muda diante dos teus olhos.
+Pesquisar
+Experimenta aqui
+A ligar…
+Ligar
+A procurar redes…
+Ligado à Internet
+Nenhuma rede Wi-Fi encontrada.
+Palavra-passe errada, tenta de novo
+O teu nome
+Claro
+Escuro
+Automático
+Anterior
+Mais tarde
+Continuar
+Definições
+Rede e Wi-Fi
+Áudio
+Ecrã
+Aspeto
+Modos
+Teclado e rato
+Idioma
+Utilizador
+Data e hora
+Este computador
+Ficheiros
+Notas
+Imagens
+Música
+Vídeos
+Documentos
+Transferências
+Secretária
+Lixo
+Calculadora
+Terminal
+Instalar apps
+Programas do Windows
+Abrir
+Copiar
+Cortar
+Colar
+Mudar o nome
+Mover para o lixo
+Nova pasta
+Lista
+Grelha
+Nome
+Tamanho
+Modificado
+Pasta vazia
+O lixo está vazio
+Esvaziar o lixo
+Hoje
+Ontem
+Esta semana
+Antes
+Nova nota
+Pesquisar nas notas
+Cancelar
+Fechar
+Guardar
+Tentar de novo
+Concluído
+Adicionar
+Editar
+Volume
+Brilho
+Bateria
+Notificações
+Sem notificações
+Limpar tudo
+Não incomodar
+Ligado
+Desligado
+Tema
+Microfone
+Trabalho
+Descanso
+Cinema
+Jogo
+Bloquear
+Reiniciar
+Desligar
+Atualizações
+Ejetar
+Calendário
+Temporizador
+Tarefas
+Computador
+Procura apps, ficheiros, definições ou faz uma conta
+Todas as definições
+Procurar um idioma
+---

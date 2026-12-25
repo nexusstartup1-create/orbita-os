@@ -1,0 +1,17 @@
+#!/bin/sh
+# Aggiornamenti di Orbita (li usa il pannello "Aggiornamenti" della shell).
+#   orbita-aggiorna controlla   c'è una versione nuova? (JSON)
+#   orbita-aggiorna installa    la installa (chiede la password)
+#   orbita-aggiorna indietro    torna alla versione di prima (chiede la password)
+case "$1" in
+  controlla) exec /usr/local/sbin/orbita-aggiorna-root controlla ;;
+  installa|indietro)
+    # la shell si riavvia a metà lavoro: questo processo resta fuori da lei e alla fine dice com'è andata
+    pkexec /usr/local/sbin/orbita-aggiorna-root "$1"; r=$?
+    if [ $r = 126 ] || [ $r = 127 ]; then qs -c orbita ipc call orbita aggiornamentoAnnullato >/dev/null 2>&1; exit $r; fi
+    t=$(python3 -I -c 'import json; print(json.load(open("/run/orbita-aggiorna/stato.json"))["testo"])' 2>/dev/null)
+    sleep 3
+    notify-send -a Aggiornamenti -i orbita-aggiornamenti "$([ $r = 0 ] && echo Fatto || echo "Aggiornamento non riuscito")" "$t"
+    exit $r ;;
+  *) sed -n '2,5s/^# //p' "$0"; exit 1 ;;
+esac

@@ -1,0 +1,47 @@
+/* Orbita OS · le app GTK3 (Thunar, Calcolatrice, Immagini…) con i colori della shell.
+   Adwaita scuro di base, ricolorato con la palette di Theme.qml. */
+@define-color theme_bg_color #161C27;
+@define-color theme_fg_color #E9EEF6;
+@define-color theme_base_color #1E2634;
+@define-color theme_text_color #E9EEF6;
+@define-color theme_selected_bg_color #1F7CF0;
+@define-color theme_selected_fg_color #FFFFFF;
+@define-color insensitive_bg_color #1A212D;
+@define-color insensitive_fg_color #7F8A9C;
+@define-color borders #2B3546;
+@define-color unfocused_borders #2B3546;
+@define-color accent_color #1F7CF0;
+@define-color accent_bg_color #1F7CF0;
+@define-color accent_fg_color #FFFFFF;
+@define-color window_bg_color #161C27;
+@define-color view_bg_color #1E2634;
+@define-color headerbar_bg_color #161C27;
+@define-color sidebar_bg_color #121823;
+@define-color card_bg_color #1E2634;
+@define-color popover_bg_color #1E2634;
+@define-color dialog_bg_color #1A2130;
+
+/* barre e menu senza linee dure */
+menubar, .menubar { background: #161C27; box-shadow: none; border-bottom: 1px solid #2B3546; padding: 2px 6px; }
+menubar > menuitem { border-radius: 8px; padding: 4px 10px; }
+menubar > menuitem:hover { background: #1F3C66; color: #CFE2FF; box-shadow: none; }
+toolbar, .toolbar { background: #161C27; border: none; }
+headerbar { background: #161C27; border-bottom: 1px solid #2B3546; box-shadow: none; }
+statusbar { color: #A5B0C2; border-top: 1px solid #2B3546; }
+
+/* campi e pulsanti morbidi come nella shell */
+entry { border-radius: 12px; border-color: #2B3546; background: #1E2634; min-height: 32px; }
+entry:focus { border-color: #1F7CF0; box-shadow: inset 0 0 0 1px #1F7CF0; }
+button { border-radius: 10px; }
+button.flat:hover, toolbar button:hover { background: #273142; }
+
+/* barra laterale (Thunar: Posizioni / Dispositivi) */
+.sidebar, placessidebar, .thunar .sidebar, .shortcuts-pane { background: #121823; border-right: 1px solid #2B3546; }
+.sidebar row, placessidebar row { border-radius: 10px; margin: 1px 6px; }
+.sidebar row:selected, placessidebar row:selected { background: #1F3C66; color: #CFE2FF; }
+.sidebar row:selected image, placessidebar row:selected image { color: #1F7CF0; }
+
+/* elenchi e griglie di file */
+.view:selected, iconview:selected, treeview.view:selected, flowboxchild:selected { background: #1F3C66; color: #CFE2FF; border-radius: 10px; }
+scrollbar slider { border-radius: 8px; min-width: 6px; background: rgba(233, 238, 246, 0.25); }
+tooltip { border-radius: 10px; }

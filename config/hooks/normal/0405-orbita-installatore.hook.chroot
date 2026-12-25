@@ -1,0 +1,47 @@
+#!/bin/sh
+# L'installatore (Calamares) con il volto di Orbita, e il nome del sistema.
+set -e
+C=/etc/calamares; A=/usr/share/applications/calamares-install-debian.desktop; H=/usr/share/calamares/helpers
+if [ -f $C/settings.conf ] && [ -f $A ]; then
+  sed -i 's/^branding:.*/branding: orbita/' $C/settings.conf
+  # la voce resta nel file del pacchetto: a installazione finita se ne va insieme a lui
+  sed -i -e 's/^Name=.*/Name=Install Orbita/' -e 's/^GenericName=.*/GenericName=Installer/' \
+    -e 's/^Comment=.*/Comment=Install Orbita on this computer/' -e 's/^Icon=.*/Icon=orbita-installa/' $A
+  # con Secure Boot il GRUB firmato cerca i suoi file solo in EFI/debian
+  grep -q '^efiBootloaderId' $C/modules/bootloader.conf || printf '\nefiBootloaderId: "debian"\n' >> $C/modules/bootloader.conf
+  sed -i 's/^\( *\)- bluetooth$/&\n\1- docker\n\1- wireshark/' $C/modules/users.conf
+  sed -i "s/^\( *\)- 'calamares-settings-debian'/&\n\1- 'calamares'/" $C/modules/packages.conf
+  # sorgenti finali: anche contrib e non-free; i backports hanno già il loro file
+  sed -i -e 's/main non-free-firmware/main contrib non-free non-free-firmware/' -e '/backports/d' \
+    $H/calamares-sources-final
+  # l'installatore scrive "Orbita" come nome in /etc/default/grub: gli aggiornamenti di GRUB vogliono "Debian" (il menu usa grub.d/orbita.cfg)
+  sed -i '/^exit 0/d' $H/calamares-sources-final
+  cat >> $H/calamares-sources-final <<'X'
+sed -i "s/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR='Debian'/" "$CHROOT/etc/default/grub"
+# togliendo i pacchetti della live, Debian rimette il suo nome
+cp --remove-destination "$CHROOT/usr/share/orbita/os-release" "$CHROOT/etc/os-release"
+rm -rf "$CHROOT/etc/calamares"
+exit 0
+X
+  # senza rete la ricerca degli aggiornamenti non deve far aspettare minuti
+  sed -i 's/apt-get update/apt-get -o Acquire::Retries=0 -o Acquire::http::Timeout=8 -o Acquire::https::Timeout=8 update/' $H/calamares-sources-media
+fi
+
+# nel menu di avvio "Orbita"; per gli script di Debian il nome interno resta quello che si aspettano
+mkdir -p /etc/default/grub.d
+cat > /etc/default/grub.d/orbita.cfg <<'X'
+case "$0" in *grub-mkconfig*) GRUB_DISTRIBUTOR="Orbita" ;; esac
+X
+# il menu di avvio è nascosto (orbita-silenzioso.cfg), ma se c'è anche un altro sistema si deve poter scegliere
+cat > /etc/grub.d/35_orbita <<'X'
+#!/bin/sh
+[ "${GRUB_DISABLE_OS_PROBER:-true}" = false ] && command -v os-prober >/dev/null 2>&1 && [ -n "$(os-prober 2>/dev/null)" ] || exit 0
+printf 'set timeout_style=menu\nset timeout=8\n'
+X
+chmod 0755 /etc/grub.d/35_orbita
+
+# il nome del sistema; ID resta debian, così i programmi continuano a riconoscerlo
+sed -e 's|^PRETTY_NAME=.*|PRETTY_NAME="Orbita OS"|' -e 's|^HOME_URL=.*|HOME_URL="https://github.com/nexusstartup1-create/orbita-os"|' \
+  -e '/^SUPPORT_URL=/d' -e 's|^BUG_REPORT_URL=.*|BUG_REPORT_URL="https://github.com/nexusstartup1-create/orbita-os/issues"|' /etc/os-release > /tmp/os-release
+grep -v '^IMAGE_ID=\|^BUILD_ID=' /tmp/os-release > /usr/share/orbita/os-release
+rm -f /etc/os-release; install -m 0644 /tmp/os-release /etc/os-release; rm /tmp/os-release

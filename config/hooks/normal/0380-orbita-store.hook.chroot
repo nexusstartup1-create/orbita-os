@@ -1,0 +1,21 @@
+#!/bin/sh
+# Store delle app: aggiunge Flathub per tutto il sistema, così "Installa app" (GNOME Software)
+# e il comando `installa` trovano subito migliaia di app. Senza rete la build continua:
+# Flathub verrà aggiunto al primo avvio da orbita-session-setup.
+set -e
+if command -v flatpak >/dev/null 2>&1; then
+  flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo \
+    || echo "[orbita] avviso: Flathub non aggiunto ora, lo farà il primo avvio"
+fi
+# Le app Flatpak installate compaiono nel launcher (Quickshell legge XDG_DATA_DIRS)
+mkdir -p /etc/environment.d
+cat > /etc/environment.d/60-orbita-flatpak.conf <<'X'
+XDG_DATA_DIRS=/var/lib/flatpak/exports/share:/usr/local/share:/usr/share
+X
+# Nome chiaro per lo store nel menu
+if [ -f /usr/share/applications/org.gnome.Software.desktop ]; then
+  sed -i 's/^Name\[it\]=.*/Name[it]=Installa app/' /usr/share/applications/org.gnome.Software.desktop
+  grep -q '^Name\[it\]=' /usr/share/applications/org.gnome.Software.desktop \
+    || sed -i '0,/^Name=/s//Name[it]=Installa app\n&/' /usr/share/applications/org.gnome.Software.desktop
+fi
+exit 0

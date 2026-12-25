@@ -1,0 +1,34 @@
+#!/bin/bash
+# orbita-audio-mac — fa uscire l'audio sui Mac Intel con chip Cirrus CS8409 (es. iMac 2017).
+#   orbita-audio-mac           installa il driver (DKMS: si ricompila da solo con i nuovi kernel), poi riavvia
+#   orbita-audio-mac rimuovi   lo toglie e rimette il driver originale
+#   orbita-audio-mac stato     dice se serve e se è installato
+set -e
+SRC=/usr/lib/orbita/audio-mac/driver
+DST=/usr/src/snd_hda_macbookpro-0.1
+K=${KVER:-$(uname -r)}
+serve() { grep -qs "Codec: Cirrus Logic CS8409" /proc/asound/card*/codec#* && grep -qs "Subsystem Id: 0x106b" /proc/asound/card*/codec#*; }
+installato() { dkms status snd_hda_macbookpro 2>/dev/null | grep -q installed; }
+case "${1:-installa}" in
+  stato)
+    if serve; then echo "Questo Mac ha il chip CS8409: serve il driver."; else echo "Questo computer non ne ha bisogno."; fi
+    if installato; then echo "Il driver è installato:"; dkms status snd_hda_macbookpro; else echo "Il driver non è installato."; fi ;;
+  rimuovi)
+    [ "$(id -u)" = 0 ] || { echo "Serve sudo."; exit 1; }
+    dkms remove snd_hda_macbookpro/0.1 --all 2>/dev/null || true
+    rm -rf "$DST"; depmod -a
+    echo "Tolto. Riavvia per tornare al driver originale." ;;
+  installa)
+    [ "$(id -u)" = 0 ] || { echo "Serve sudo: sudo orbita-audio-mac"; exit 1; }
+    if ! serve && [ -z "${FORZA:-}" ]; then echo "Questo computer non ha il chip audio dei Mac (CS8409): non serve."; exit 0; fi
+    echo "==> Strumenti per compilare il driver"
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -q dkms build-essential patch wget xz-utils linux-headers-amd64 "linux-headers-$K"
+    echo "==> Driver audio per Mac (compila per il kernel $K; scarica il sorgente di Linux da kernel.org)"
+    dkms remove snd_hda_macbookpro/0.1 --all >/dev/null 2>&1 || true
+    rm -rf "$DST"; cp -r "$SRC" "$DST"
+    dkms add -m snd_hda_macbookpro -v 0.1
+    dkms build -m snd_hda_macbookpro -v 0.1 -k "$K"
+    dkms install -m snd_hda_macbookpro -v 0.1 -k "$K" --force
+    echo "Fatto: riavvia il computer e l'audio esce dagli altoparlanti (le cuffie si riconoscono da sole)." ;;
+  *) sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac

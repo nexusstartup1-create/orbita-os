@@ -1,0 +1,19 @@
+#!/bin/sh
+# Apre VS Code. Se non c'è lo installa, chiedendo prima: Microsoft non permette di metterlo già dentro la ISO.
+[ "$1" = --installa ] || { command -v code >/dev/null 2>&1 && exec code "$@"; exec orbita-terminal "$0" --installa; }
+case "${LANG:-}" in
+  it*) A="VS Code non è ancora installato."; B="Lo scarico da Microsoft, alle sue condizioni: https://code.visualstudio.com/license"; C="Lo installo? [s/N] "; D="Fatto."; E="Non è andata: controlla la connessione e riprova." ;;
+  *) A="VS Code is not installed yet."; B="It will be downloaded from Microsoft, under its own terms: https://code.visualstudio.com/license"; C="Install it? [y/N] "; D="Done."; E="That did not work: check your connection and try again." ;;
+esac
+printf '\n  \033[1m%s\033[0m\n  %s\n\n  %s' "$A" "$B" "$C"
+read -r r; case "$r" in s|S|si|sì|y|Y|yes) ;; *) exit 0 ;; esac
+if sudo sh -ec '
+  K=/etc/apt/keyrings/packages.microsoft.gpg; T=$(mktemp); trap "rm -f $T" EXIT
+  command -v gpg >/dev/null || { apt-get update; apt-get install -y gnupg; }
+  install -d -m 0755 /etc/apt/keyrings
+  curl -fsSL --retry 3 https://packages.microsoft.com/keys/microsoft.asc -o "$T"
+  gpg --dearmor --yes -o "$K" "$T"; chmod 644 "$K"
+  [ -e /etc/apt/sources.list.d/vscode.sources ] || echo "deb [arch=$(dpkg --print-architecture) signed-by=$K] https://packages.microsoft.com/repos/code stable main" > /etc/apt/sources.list.d/vscode.list
+  apt-get update; apt-get install -y code'
+then printf '\n  %s\n' "$D"; setsid code >/dev/null 2>&1 </dev/null & sleep 2
+else printf '\n  %s\n' "$E"; read -r _; fi

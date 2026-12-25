@@ -1,0 +1,245 @@
+#!/usr/bin/python3 -I
+"""Motore degli aggiornamenti di Orbita (lo chiamano orbita-aggiorna, con pkexec, e installa.sh).
+
+Ogni versione è descritta da versione.json, firmato con la chiave di chi prepara Orbita. Qui si controllano,
+nell'ordine: firma, che la versione sia più nuova, impronta di ogni file. Se qualcosa non torna non si installa.
+Prima di installare si fa una copia di tutto quello che cambia: "indietro" la rimette al suo posto."""
+import hashlib, json, os, pwd, re, shutil, subprocess, sys, tarfile, tempfile, time
+
+ETC = "/etc/orbita"
+CONF, PUB, VER = f"{ETC}/aggiornamenti.conf", f"{ETC}/aggiornamenti.pub", f"{ETC}/versione"
+OLD = "/var/lib/orbita/precedente"
+RUN = "/run/orbita-aggiorna"
+LOG = "/var/log/orbita-aggiornamento.log"
+# cartelle dell'utente che un aggiornamento può toccare
+HOME_DIRS = [".config/quickshell/orbita", ".config/hypr", ".config/gtk-3.0", ".config/gtk-4.0", ".config/qt5ct", ".config/qt6ct", ".config/orbita/tema-app", ".zprofile", ".bash_profile"]
+
+
+def read(p, d=""):
+    try:
+        with open(p, encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return d
+
+
+def num(v):
+    return [int(x) for x in re.findall(r"\d+", v)][:4]
+
+
+def urls():
+    return [u.strip().rstrip("/") for u in read(CONF).splitlines() if re.match(r"^(https?|file)://", u.strip())]
+
+
+def fetch(url, dest, secs):
+    return subprocess.run(["curl", "-fsSL", "--proto", "=http,https,file", "--proto-redir", "=https", "--max-filesize", "400000000", "-m", str(secs), "--connect-timeout", "4", "-o", dest, url],
+                          capture_output=True).returncode == 0
+
+
+def latest(tmp):
+    """→ (indirizzo, dati) della versione più nuova firmata bene fra tutti gli indirizzi, oppure (motivo, None)"""
+    why, best = "irraggiungibile", None
+    for u in urls():
+        j, s = os.path.join(tmp, "v.json"), os.path.join(tmp, "v.firma")
+        if not (fetch(u + "/versione.json", j, 10) and fetch(u + "/versione.json.firma", s, 10)):
+            continue
+        if subprocess.run(["openssl", "dgst", "-sha256", "-verify", PUB, "-signature", s, j], capture_output=True).returncode != 0:
+            why = "firma"
+            continue
+        with open(j, encoding="utf-8") as f:
+            d = json.load(f)
+        if best is None or num(d["versione"]) > num(best[1]["versione"]):
+            best = (u, d)
+    return best or (why, None)
+
+
+def check():
+    here = read(VER, "0.5.0")
+    out = {"installata": here, "precedente": read(f"{OLD}/versione")}
+    with tempfile.TemporaryDirectory() as t:
+        u, d = latest(t)
+    if d is None:
+        out["stato"] = u
+    else:
+        out["stato"] = "nuovo" if num(d["versione"]) > num(here) else "aggiornato"
+        out.update(versione=d["versione"], data=d.get("data", ""), novita=d.get("novita", []), novita_en=d.get("novita_en", []))
+    print(json.dumps(out, ensure_ascii=False))
+
+
+def step(phase, text, n=0, tot=6):
+    os.makedirs(RUN, exist_ok=True)
+    with open(f"{RUN}/.s", "w", encoding="utf-8") as f:
+        json.dump({"fase": phase, "testo": text, "passo": n, "tot": tot, "ora": int(time.time())}, f, ensure_ascii=False)
+    os.chmod(f"{RUN}/.s", 0o644)
+    os.replace(f"{RUN}/.s", f"{RUN}/stato.json")
+
+
+def user():
+    uid = os.environ.get("PKEXEC_UID") or os.environ.get("SUDO_UID")
+    if os.environ.get("SUDO_USER"):
+        return pwd.getpwnam(os.environ["SUDO_USER"])
+    return pwd.getpwuid(int(uid)) if uid else sys.exit("non so per quale utente")
+
+
+def install():
+    who = user()
+    step("scarico", "Scarico l'aggiornamento")
+    box = "/var/cache/orbita/pacchetto"
+    shutil.rmtree(box, ignore_errors=True)
+    os.makedirs(box, mode=0o700)
+    u, d = latest(box)
+    if d is None:
+        step("errore", "Non riesco a raggiungere il server degli aggiornamenti." if u == "irraggiungibile" else "La firma non è valida: non installo niente.")
+        sys.exit(1)
+    if num(d["versione"]) <= num(read(VER, "0.5.0")):
+        step("fatto", "Orbita è già aggiornato.")
+        return
+    for name, sha in d["file"].items():
+        p = os.path.join(box, os.path.basename(name))
+        if not fetch(f"{u}/{name}", p, 900):
+            step("errore", "Il download si è interrotto: riprova.")
+            sys.exit(1)
+        h = hashlib.sha256()
+        with open(p, "rb") as f:
+            for b in iter(lambda: f.read(1 << 20), b""):
+                h.update(b)
+        if h.hexdigest() != sha:
+            step("errore", "Il pacchetto è rovinato: non installo niente.")
+            sys.exit(1)
+    env = {"PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", "HOME": "/root", "LANG": "C.UTF-8",
+           "SUDO_USER": who.pw_name, "SRV": "file://" + box, "ORBITA_VERSIONE": d["versione"]}
+    with open(LOG, "w", encoding="utf-8") as log:
+        p = subprocess.Popen(["bash", f"{box}/installa.sh"], env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+        for line in p.stdout:
+            log.write(line)
+            log.flush()
+            m = re.search(r"==>\S* (\d)/(\d) (.*)", line)
+            if m:
+                step("installo", m[3].strip(), int(m[1]), int(m[2]))
+    shutil.rmtree(box, ignore_errors=True)
+    if p.wait() == 3:
+        step("errore", "La nuova versione non partiva: ho rimesso quella di prima. Non hai perso niente.")
+        sys.exit(1)
+    if p.returncode != 0:
+        step("errore", "L'installazione si è fermata. Puoi tornare alla versione di prima da qui.")
+        sys.exit(1)
+    step("fatto", "La versione nuova è installata.", 6)
+
+
+def snapshot(package):
+    """copia di prima: i file di sistema che il pacchetto sostituisce, l'elenco di quelli nuovi, le cartelle dell'utente"""
+    who = user()
+    new = OLD + ".nuovo"
+    shutil.rmtree(new, ignore_errors=True)
+    os.makedirs(new, mode=0o755)
+    fresh = []
+    with tarfile.open(package) as t:
+        names = [m.name.lstrip("./") for m in t if not m.isdir()]
+    with tarfile.open(f"{new}/sistema.tar.gz", "w:gz", compresslevel=3) as t:
+        for n in names:
+            if os.path.lexists("/" + n):
+                t.add("/" + n, n, recursive=False)
+            else:
+                fresh.append(n)
+    with tarfile.open(f"{new}/utente.tar.gz", "w:gz", compresslevel=3) as t:
+        for d in HOME_DIRS:
+            if os.path.lexists(os.path.join(who.pw_dir, d)):
+                t.add(os.path.join(who.pw_dir, d), d)
+    os.chmod(f"{new}/utente.tar.gz", 0o600)
+    for name, text in (("nuovi.txt", "\n".join(fresh)), ("versione", read(VER, "0.5.0")), ("utente", who.pw_name)):
+        with open(f"{new}/{name}", "w", encoding="utf-8") as f:
+            f.write(text + "\n")
+    shutil.rmtree(OLD, ignore_errors=True)
+    os.rename(new, OLD)
+
+
+def swap_in(package, base):
+    """Rimette i file uno a uno, scambiandoli in un colpo solo: riscrivere sul posto un file in uso
+    (il plugin caricato da Hyprland, hyprland.conf) fa chiudere la sessione con tutte le finestre."""
+    with tarfile.open(package) as t:
+        for m in t:
+            dest = os.path.join(base, m.name)
+            if m.name.startswith("/") or ".." in m.name.split("/"):
+                continue
+            if m.isdir():
+                os.makedirs(dest, exist_ok=True)
+                continue
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            m.name = m.name + ".orbita-nuovo"
+            t.extract(m, base, filter="tar")
+            os.replace(dest + ".orbita-nuovo", dest)
+
+
+def back_home():
+    """(come utente, l'archivio arriva da stdin) le cartelle di prima; quello che hai aggiunto tu resta"""
+    home = os.environ["HOME"]
+    with tempfile.TemporaryDirectory(dir=os.path.join(home, ".config")) as tmp:
+        with tarfile.open(fileobj=sys.stdin.buffer, mode="r|gz") as t:
+            t.extractall(tmp, filter="tar")
+        shell = ".config/quickshell/orbita"
+        if os.path.isdir(os.path.join(tmp, shell)):     # la shell si scambia intera
+            if os.path.isdir(os.path.join(home, shell)):
+                os.rename(os.path.join(home, shell), os.path.join(tmp, "via"))
+            os.rename(os.path.join(tmp, shell), os.path.join(home, shell))
+        shutil.rmtree(os.path.join(tmp, "via"), ignore_errors=True)
+        for d, _, files in os.walk(tmp):
+            to = os.path.join(home, os.path.relpath(d, tmp))
+            os.makedirs(to, exist_ok=True)
+            for f in files:
+                if f == "personale.conf" and os.path.exists(os.path.join(to, f)):
+                    continue                             # le tue modifiche a Hyprland
+                os.replace(os.path.join(d, f), os.path.join(to, f))
+
+
+def back():
+    if not os.path.isfile(f"{OLD}/sistema.tar.gz"):
+        step("errore", "Non c'è una versione di prima da rimettere.")
+        sys.exit(1)
+    who = pwd.getpwnam(read(f"{OLD}/utente"))
+    v = read(f"{OLD}/versione")
+    step("installo", "Rimetto la versione di prima", 3)
+    for n in read(f"{OLD}/nuovi.txt").splitlines():
+        if n and ".." not in n.split("/"):
+            try:
+                os.remove("/" + n)
+            except OSError:
+                pass
+    swap_in(f"{OLD}/sistema.tar.gz", "/")
+    # le cartelle dell'utente le tocca l'utente stesso, non root
+    with open(f"{OLD}/utente.tar.gz", "rb") as f:
+        subprocess.run(["runuser", "-u", who.pw_name, "--", "env", f"HOME={who.pw_dir}", "python3", "-I", os.path.abspath(__file__), "utente"], stdin=f, check=True)
+    with open(VER, "w", encoding="utf-8") as f:
+        f.write(v + "\n")
+    step("installo", "Sistemo l'avvio", 5)
+    subprocess.run(["systemctl", "daemon-reload"], capture_output=True)
+    for c in (["update-initramfs", "-u"], ["update-grub"]):
+        if shutil.which(c[0]):
+            subprocess.run(c, capture_output=True)
+    shutil.rmtree(OLD + ".usata", ignore_errors=True)
+    os.rename(OLD, OLD + ".usata")
+    subprocess.run(["pkill", "-u", who.pw_name, "-x", "qs|quickshell"])
+    if not os.path.exists(os.path.join(who.pw_dir, ".config/quickshell/orbita/Password.qml")):
+        # le versioni fino alla 0.5 non chiedono la password da sole: si riaccende chi lo fa
+        subprocess.run(["systemctl", "--user", "-M", f"{who.pw_name}@", "start", "hyprpolkitagent"], capture_output=True)
+    step("fatto", "Sei tornato alla versione di prima.", 6)
+
+
+def main():
+    c = sys.argv[1] if len(sys.argv) > 1 else ""
+    if c == "controlla":
+        return check()
+    if c == "utente":
+        return back_home()
+    if os.geteuid() != 0:
+        sys.exit("serve root")
+    if c == "installa":
+        install()
+    elif c == "fotografa" and len(sys.argv) == 3:
+        snapshot(sys.argv[2])
+    elif c == "indietro":
+        back()
+    else:
+        sys.exit("uso: orbita-aggiorna-root controlla|installa|indietro")
+
+
+main()

@@ -1,0 +1,17 @@
+#compdef scudo chi rete controlla gabbia sentinella segreti password cripta decripta pulisci distruggi panico sito esamina traffico autopsia falle registro
+# completamento con Tab dei comandi di sicurezza di Orbita
+case $service in
+  scudo) _values 'scudo' 'ripara[sistema quello che non va, chiedendo prima]' 'comandi[elenco di tutti i comandi]' ;;
+  chi) _values 'chi' 'dal-vivo[le connessioni mentre nascono]' ;;
+  rete) _values 'rete' 'vicini[chi altro è collegato]' 'ok[il router nuovo va bene]' ;;
+  sentinella) _values 'sentinella' 'ok[accetta i cambiamenti]' 'ogni-giorno[controlla da sola]' 'basta[smette di controllare da sola]' ;;
+  password) _values 'password' 'nuova[ne crea una]' ;;
+  panico) _values 'panico' 'fine[riaccende la rete]' ;;
+  decripta) _files -g '*.age' ;;
+  gabbia) (( CURRENT == 2 )) && _alternative 'o:opzioni:((--rete\:con\ internet --finestre\:può\ aprire\ finestre))' 'c:programma:_command_names -e' 'f:file:_files' || _files ;;
+  segreti) _files -/ ;;
+  sito|esamina) _hosts ;;
+  registro) _values 'giorni' 1 7 30 90 ;;
+  traffico|falle) ;;
+  *) _files ;;
+esac

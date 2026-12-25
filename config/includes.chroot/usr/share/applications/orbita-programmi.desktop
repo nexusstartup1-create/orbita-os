@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Programmi Windows
+Comment=Apri e installa programmi .exe e .msi
+Exec=orbita-windows %f
+Icon=orbita-programmi
+StartupWMClass=orbita-programmi
+Categories=System;Emulator;
+Keywords=exe;msi;windows;wine;setup;
+MimeType=application/x-ms-dos-executable;application/vnd.microsoft.portable-executable;application/x-msdownload;application/x-dosexec;application/x-msi;application/x-bat;application/x-ms-shortcut;

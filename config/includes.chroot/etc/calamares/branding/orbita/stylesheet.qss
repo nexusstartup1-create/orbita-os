@@ -1,0 +1,21 @@
+* { font-family: "Manrope"; }
+QWidget { color: #13203F; background-color: #F4F8FF; }
+#sidebarApp, #sidebarApp QWidget { background-color: #0A1638; color: #9DB7EE; border: 0; }
+QPushButton { background-color: #FFFFFF; border: 1px solid #C9D8F5; border-radius: 10px; padding: 7px 18px; min-height: 18px; }
+QPushButton:hover { background-color: #E6EEFF; }
+QPushButton:pressed { background-color: #D3E0FC; }
+QPushButton:disabled { color: #9AA8C4; background-color: #EDF2FB; }
+#view-button-next { background-color: #2F6FF0; border-color: #2F6FF0; color: #FFFFFF; font-weight: 700; }
+#view-button-next:hover { background-color: #1F5FE0; }
+#view-button-next:disabled { background-color: #A9C2F5; border-color: #A9C2F5; color: #F4F8FF; }
+QLineEdit, QComboBox { background-color: #FFFFFF; border: 1px solid #C9D8F5; border-radius: 9px; padding: 6px 10px; min-height: 18px; selection-background-color: #2F6FF0; }
+QLineEdit:focus, QComboBox:focus { border-color: #2F6FF0; }
+QComboBox::drop-down { border: 0; width: 24px; }
+QListView, QTreeView { background-color: #FFFFFF; border: 1px solid #C9D8F5; border-radius: 9px; }
+QListView::item:selected { background-color: #2F6FF0; color: #FFFFFF; }
+QProgressBar { border: 0; border-radius: 7px; background-color: #D9E5FD; text-align: center; min-height: 14px; max-height: 14px; font-size: 11px; }
+QProgressBar::chunk { border-radius: 7px; background-color: #2F6FF0; }
+QToolTip { background-color: #0A1638; color: #F4F8FF; border: 0; padding: 4px 8px; }
+#sidebarApp QPushButton, #sidebarApp QPushButton:hover { background-color: transparent; color: #9DB7EE; border: 0; }
+/* su Orbita la password si scrive sempre nella schermata di blocco: questa scelta non farebbe nulla */
+#checkBoxDoAutoLogin { max-width: 0px; max-height: 0px; }

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Suona un suono di sistema di Orbita:  orbita-suono sblocco|notifica|volume|errore|cestino|camion|retromarcia
+# Si spengono dalle impostazioni rapide (file ~/.config/orbita/suoni-spenti).
+[ -e "$HOME/.config/orbita/suoni-spenti" ] && exit 0
+case "$1" in *[!a-z]*|"") exit 1 ;; esac
+f="/usr/share/sounds/orbita/$1.wav"
+[ -f "$f" ] || exit 1
+command -v pw-play >/dev/null 2>&1 && exec pw-play --media-role=Notification "$f"
+command -v paplay >/dev/null 2>&1 && exec paplay "$f"
+exit 0

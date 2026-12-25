@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Aggiornamenti
+Comment=Cerca e installa le versioni nuove di Orbita
+Exec=qs -c orbita ipc call orbita aggiornamenti
+Icon=orbita-aggiornamenti
+Keywords=aggiorna;versione;novità;

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Cattura
+Comment=Fotografa o registra lo schermo
+Exec=qs -c orbita ipc call orbita cattura
+Icon=orbita-cattura
+Keywords=foto;schermo;screenshot;registra;video;schermata;

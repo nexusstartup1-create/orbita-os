@@ -1,0 +1,10 @@
+#!/bin/sh
+# orbita-firewall status|on|off|toggle — firewall (ufw): blocca le connessioni in entrata
+state() { grep -q '^ENABLED=yes' /etc/ufw/ufw.conf 2>/dev/null && echo on || echo off; }
+case "$1" in
+  status) state ;;
+  on)     pkexec ufw enable ;;
+  off)    pkexec ufw disable ;;
+  toggle) if [ "$(state)" = on ]; then pkexec ufw disable; else pkexec ufw enable; fi ;;
+  *) echo "uso: orbita-firewall status|on|off|toggle" >&2; exit 1 ;;
+esac

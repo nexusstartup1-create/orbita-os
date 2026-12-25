@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Impostazioni
+Comment=Rete, audio, schermo, aspetto, utente e tutto il resto
+Exec=orbita-impostazioni
+Icon=orbita-impostazioni
+StartupWMClass=orbita-impostazioni
+Categories=Settings;
+Keywords=wifi;rete;bluetooth;audio;volume;schermo;risoluzione;tema;tastiera;mouse;password;utente;ora;preferenze;

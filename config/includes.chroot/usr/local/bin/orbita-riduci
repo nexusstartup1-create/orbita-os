@@ -1,0 +1,9 @@
+#!/bin/sh
+# Riduce a icona la finestra attiva, come su macOS: la shell la fotografa e la fa scendere nel dock,
+# accanto al cestino (spazio speciale "ridotte"). Si riapre cliccandola nel dock o cliccando la sua app.
+info=$(hyprctl activewindow -j 2>/dev/null)
+case "$info" in
+  *'"address"'*) qs -c orbita ipc call orbita riduci "$info" >/dev/null 2>&1 && exit 0 ;;
+esac
+# senza la shell: la finestra va via senza animazione
+exec hyprctl dispatch movetoworkspacesilent special:ridotte

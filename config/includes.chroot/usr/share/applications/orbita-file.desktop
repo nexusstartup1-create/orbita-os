@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=File
+Comment=Cartelle, file e dischi
+Exec=orbita-file %f
+Icon=orbita-file
+StartupWMClass=orbita-file
+Categories=System;FileManager;
+Keywords=cartelle;documenti;dischi;esplora;
+MimeType=inode/directory;

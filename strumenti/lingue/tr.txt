@@ -1,0 +1,647 @@
+Hoş geldin, %1
+Orbita'ya hoş geldin
+Her şey hazır. Bir şeyi değiştirmek istersen Ayarlar'da bulursun.
+Uygulamalar ve arama
+Hızlı ayarlar
+Kopyalananlar
+Orbita'yı kullanmaya başla
+Dilini seç
+Klavyeni seç
+İnternete bağlan
+Adın ne?
+Tarzını seç
+Orbita onu hemen, her yerde kullanır.
+Tuşların doğru olup olmadığını görmek için bir şey yaz.
+İki Shift tuşu birlikte alfabeyi değiştirir.
+Ağını seç. Kablo kullanıyorsan devam edebilirsin.
+Kilit ekranında ve selamlamalarda görünür.
+Her şey gözünün önünde değişir.
+Ara
+Burada dene
+Bağlanıyor…
+Bağlan
+Ağlar aranıyor…
+İnternete bağlı
+Wi-Fi ağı bulunamadı.
+Yanlış parola, yeniden dene
+Adın
+Açık
+Koyu
+Otomatik
+Geri
+Daha sonra
+Devam
+Ayarlar
+Ağ ve Wi-Fi
+Ses
+Ekran
+Görünüm
+Modlar
+Klavye ve fare
+Dil
+Kullanıcı
+Tarih ve saat
+Bu bilgisayar
+Dosyalar
+Notlar
+Resimler
+Müzik
+Videolar
+Belgeler
+İndirilenler
+Masaüstü
+Çöp kutusu
+Hesap makinesi
+Terminal
+Uygulama yükle
+Windows programları
+Aç
+Kopyala
+Kes
+Yapıştır
+Yeniden adlandır
+Çöp kutusuna taşı
+Yeni klasör
+Liste
+Izgara
+Ad
+Boyut
+Değiştirilme
+Boş klasör
+Çöp kutusu boş
+Çöp kutusunu boşalt
+Bugün
+Dün
+Bu hafta
+Daha önce
+Yeni not
+Notlarda ara
+Vazgeç
+Kapat
+Kaydet
+Yeniden dene
+Bitti
+Ekle
+Düzenle
+Ses düzeyi
+Parlaklık
+Pil
+Bildirimler
+Bildirim yok
+Tümünü temizle
+Rahatsız etme
+Açık
+Kapalı
+Tema
+Mikrofon
+Çalışma
+Dinlenme
+Sinema
+Oyun
+Kilitle
+Yeniden başlat
+Kapat
+Güncellemeler
+Çıkar
+Takvim
+Zamanlayıcı
+Yapılacaklar
+Bilgisayar
+Uygulama, dosya, ayar ara ya da hesap yap
+Tüm ayarlar
+Dil ara
+---
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Bu adda uygulama yok
+
+
+
+
+
+Diğer
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Wi-Fi ağları
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Yeni uygulamalar yükle
+
+
+
+
+
+
+
+Öneriler
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Gece sessizliği
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Sen
+
+Kişiselleştir
+Bağlantı
+Gizlilik ve güvenlik
+
+Kapalı
+
+Açık
+
+
+Sesler
+Açık
+Kapalı
+Pencereler
+Tümünü gör
+Diğer ayarlar
+
+
+Bluetooth aygıtları
+
+
+
+
+
+
+
+
+
+%1 öğe
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Ay
+
+
+
+
+
+
+
+
+
+
+
+
+Bir hatırlatma yaz
+
+
+
+
+
+
+
+başlat
+
+
+
+
+
+
+
+
+
+
+Yapılacak ekle
+
+Sessizlik
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Duvar kâğıdı
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Önizleme
+Son kullanılanlar
+
+
+
+Projeler
+Yeni proje
+Başlat
+Yükle

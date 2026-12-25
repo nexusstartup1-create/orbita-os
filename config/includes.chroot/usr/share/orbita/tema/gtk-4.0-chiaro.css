@@ -1,0 +1,28 @@
+/* Orbita OS · le app GTK4/libadwaita con i colori della shell (Theme.qml):
+   superfici chiare e azzurrine, testo inchiostro, accento blu orbita. */
+@define-color accent_color #1F7CF0;
+@define-color accent_bg_color #1F7CF0;
+@define-color accent_fg_color #FFFFFF;
+@define-color window_bg_color #F4F8FD;
+@define-color window_fg_color #131A26;
+@define-color view_bg_color #FFFFFF;
+@define-color view_fg_color #131A26;
+@define-color headerbar_bg_color #F4F8FD;
+@define-color headerbar_fg_color #131A26;
+@define-color headerbar_backdrop_color #F4F8FD;
+@define-color headerbar_shade_color rgba(19, 26, 38, 0.06);
+@define-color sidebar_bg_color #EAF2FC;
+@define-color sidebar_fg_color #131A26;
+@define-color secondary_sidebar_bg_color #F0F6FD;
+@define-color card_bg_color #FFFFFF;
+@define-color card_fg_color #131A26;
+@define-color popover_bg_color #FFFFFF;
+@define-color popover_fg_color #131A26;
+@define-color dialog_bg_color #F8FBFF;
+@define-color dialog_fg_color #131A26;
+@define-color borders rgba(19, 26, 38, 0.10);
+@define-color destructive_color #EC4C4C;
+@define-color destructive_bg_color #EC4C4C;
+@define-color success_color #16A05A;
+@define-color warning_color #D98900;
+@define-color error_color #EC4C4C;

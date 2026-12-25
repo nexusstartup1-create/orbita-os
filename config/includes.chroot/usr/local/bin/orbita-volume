@@ -1,0 +1,13 @@
+#!/bin/sh
+# Tasti del volume: orbita-volume su|giu|muto  (con un piccolo suono per sentire il livello)
+S=@DEFAULT_AUDIO_SINK@
+case "$1" in
+  su)   wpctl set-mute $S 0; wpctl set-volume -l 1 $S 5%+ ;;
+  giu)  wpctl set-volume $S 5%- ;;
+  muto) wpctl set-mute $S toggle ;;
+  *) exit 1 ;;
+esac
+# tenendo premuto il tasto non si accavallano: uno alla volta
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/orbita-volume.lock"
+flock -n 9 || exit 0
+exec orbita-suono volume

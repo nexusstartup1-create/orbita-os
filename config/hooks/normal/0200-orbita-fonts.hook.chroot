@@ -1,0 +1,19 @@
+#!/bin/sh
+# Scarica Roboto Flex (SIL OFL) e Roboto Mono (Apache 2.0) dal repository di Google Fonts,
+# più Geist come riserva. Se il download fallisce restano Inter e JetBrains Mono.
+set -e
+DEST=/usr/share/fonts/truetype/orbita
+mkdir -p "$DEST"
+BASE=https://github.com/google/fonts/raw/main
+
+fetch() {
+  curl -fsSL --retry 3 -o "$DEST/$2" "$BASE/$1" \
+    && echo "[orbita] scaricato $2" \
+    || { echo "[orbita] avviso: impossibile scaricare $2, uso i font di riserva"; rm -f "$DEST/$2"; }
+}
+
+fetch "ofl/robotoflex/RobotoFlex%5BGRAD%2CXOPQ%2CXTRA%2CYOPQ%2CYTAS%2CYTDE%2CYTFI%2CYTLC%2CYTUC%2Copsz%2Cslnt%2Cwdth%2Cwght%5D.ttf" "RobotoFlex.ttf"
+fetch "apache/robotomono/RobotoMono%5Bwght%5D.ttf" "RobotoMono[wght].ttf"
+fetch "ofl/geist/Geist%5Bwght%5D.ttf" "Geist[wght].ttf"
+
+fc-cache -f >/dev/null 2>&1 || true

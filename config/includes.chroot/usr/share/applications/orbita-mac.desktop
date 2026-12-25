@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=App per Mac
+Comment=Spiega cosa si può fare con i file .dmg e .pkg
+Exec=orbita-mac %f
+Icon=orbita-mac
+StartupWMClass=orbita-mac
+Categories=System;
+Keywords=dmg;mac;
+MimeType=application/x-apple-diskimage;application/vnd.apple.installer+xml;
+NoDisplay=true

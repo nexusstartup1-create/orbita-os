@@ -1,0 +1,5 @@
+Font inclusi in Orbita OS
+- Roboto Flex (variabile, sottoinsieme latino) — SIL Open Font License 1.1 — Google / Font Bureau
+- Roboto Mono 400/500/700 (sottoinsieme latino) — Apache License 2.0 — Google
+Convertiti in TTF dai pacchetti Fontsource (@fontsource-variable/roboto-flex, @fontsource/roboto-mono).
+- Bebas Neue Bold — SIL Open Font License 1.1 — Ryoichi Tsunekawa (dal pacchetto Debian fonts-bebas-neue; licenza in BebasNeue-LICENZA.txt). Usato per le cifre del widget dell'ora.

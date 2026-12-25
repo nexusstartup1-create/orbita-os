@@ -1,0 +1,14 @@
+name: Something does not work
+description: Qualcosa non funziona
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened, description: "What you did, what you expected, what you saw. A photo of the screen helps. / Cosa hai fatto, cosa ti aspettavi, cosa hai visto." }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Computer, placeholder: "ThinkPad T480, iMac 2017, VirtualBox 7…" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Orbita version, description: "Run: cat /etc/orbita/versione" }
+  - type: textarea
+    attributes: { label: Log, description: "The end of ~/.cache/orbita-shell.log, if the desktop is involved. Remove anything private.", render: text }

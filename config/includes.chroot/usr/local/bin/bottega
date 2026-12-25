@@ -1,0 +1,343 @@
+#!/usr/bin/python3 -I
+"""bottega — i tuoi progetti di programmazione, con un comando solo.
+  bottega                     il progetto in cui ti trovi (o l'elenco di tutti)
+  bottega nuovo TIPO NOME     crea un progetto pronto: web · python · node · react · c · go · rust · vuoto
+  bottega avvia               lo fa partire, capendo da solo come (npm, python, cargo, go, make, docker, sito…)
+  bottega prova               lancia i suoi test
+  bottega apri [NOME]         lo apre nell'editor
+  bottega elenco              tutti i progetti, dal più recente
+  bottega porte               chi sta ascoltando sulle porte, e da quale cartella
+  bottega libera PORTA        chiude il programma che occupa una porta
+  bottega db [TIPO [spegni]]  un database in un contenitore: postgres · mysql · redis · mongo
+  bottega attrezzi [NOME…]    linguaggi e strumenti: cosa c'è, cosa manca, e li installa
+  bottega pulisci             trova node_modules, target e simili, e ti dice quanto spazio ridanno
+I progetti si cercano in ~/Progetti e nelle cartelle più usate; altre si aggiungono in ~/.config/orbita/bottega.json."""
+import json, os, re, secrets, shutil, signal, subprocess, sys, time
+
+CASA = os.path.expanduser("~"); CONF = os.path.join(os.environ.get("XDG_CONFIG_HOME") or CASA + "/.config", "orbita", "bottega.json")
+DIR = "Progetti"
+COL = sys.stdout.isatty() and "NO_COLOR" not in os.environ
+def c(rgb, t, b=False): return f"\033[{'1;' if b else ''}38;2;{rgb}m{t}\033[0m" if COL else str(t)
+BLU, CIELO, ARA, VER, ROS, GRI = "90;160;255", "143;211;240", "255;154;46", "120;214;160", "255;138;126", "122;136;162"
+def fine(m, k=1): print(c(ROS if k else VER, m), file=sys.stderr if k else sys.stdout); sys.exit(k)
+def out(*a, cwd=None, t=6):
+    try: r = subprocess.run(a, cwd=cwd, capture_output=True, text=True, timeout=t, errors="replace"); return r.stdout if r.returncode == 0 else ""
+    except (OSError, subprocess.TimeoutExpired): return ""
+def leggi(p):
+    try:
+        with open(p, encoding="utf-8", errors="replace") as f: return f.read(400_000)
+    except OSError: return ""
+def chiedi(q):
+    if not sys.stdin.isatty(): return False
+    try: return input(c(ARA, q + " [s/N] ")).strip().lower() in ("s", "si", "sì", "y", "yes")
+    except (EOFError, KeyboardInterrupt): print(); return False
+def ha(n): return shutil.which(n) is not None
+
+# ── i progetti ──
+SEGNI = (("package.json", "JavaScript", "F7DF1E"), ("Cargo.toml", "Rust", "DE7A4A"), ("go.mod", "Go", "4FC3E8"), ("pyproject.toml", "Python", "4B8BD8"), ("requirements.txt", "Python", "4B8BD8"), ("manage.py", "Python", "4B8BD8"),
+         ("pom.xml", "Java", "E07A3E"), ("build.gradle", "Java", "E07A3E"), ("build.gradle.kts", "Kotlin", "A97BFF"), ("pubspec.yaml", "Dart", "3FA9F5"), ("composer.json", "PHP", "8892BF"), ("Gemfile", "Ruby", "D8453C"), ("Package.swift", "Swift", "F05138"),
+         ("CMakeLists.txt", "C / C++", "6D8FC9"), ("Makefile", "C / C++", "6D8FC9"), ("main.py", "Python", "4B8BD8"), ("index.html", "Web", "FF7A2E"), ("compose.yaml", "Docker", "2A96EE"), ("docker-compose.yml", "Docker", "2A96EE"), ("Dockerfile", "Docker", "2A96EE"))
+VIA = {"node_modules", "target", ".venv", "venv", "dist", "build", "__pycache__", "vendor", "Library", "snap", "go", "Games", "Android"}
+def linguaggio(d):
+    n = set(os.listdir(d)) if os.path.isdir(d) else set()
+    if "package.json" in n:
+        p = leggi(d + "/package.json"); t = "tsconfig.json" in n
+        for k, v in (("next", "Next.js"), ("nuxt", "Nuxt"), ("svelte", "Svelte"), ("vue", "Vue"), ("react", "React"), ("electron", "Electron")):
+            if f'"{k}"' in p: return v, {"Vue": "41B883", "Nuxt": "41B883", "Svelte": "FF5A2E"}.get(v, "55C5F0")
+        return ("TypeScript", "3E86DB") if t else ("JavaScript", "F7DF1E")
+    for f, l, k in SEGNI:
+        if f in n: return l, k
+    return "", "8A96AC"
+def progetto(d): return os.path.isdir(d + "/.git") or os.path.isfile(d + "/.git") or any(os.path.isfile(os.path.join(d, f)) for f, *_ in SEGNI[:13])
+def radici():
+    try: altre = [os.path.expanduser(x) for x in json.loads(leggi(CONF) or "{}").get("cartelle", [])]
+    except (ValueError, AttributeError, TypeError): altre = []
+    r = [(os.path.join(CASA, n), 3) for n in (DIR, "Projects", "Code", "code", "dev", "src", "Sviluppo", "git", "repos", "workspace", "PycharmProjects", "IdeaProjects")]
+    return r + [(x, 3) for x in altre] + [(os.path.join(CASA, n), 2) for n in ("Scrivania", "Desktop", "Documenti", "Documents")] + [(CASA, 1)]
+def trova():
+    visti, res = set(), []; T = time.monotonic()
+    def giu(d, k):
+        if time.monotonic() - T > 6: return
+        try: voci = [e for e in os.scandir(d) if e.is_dir(follow_symlinks=False)]
+        except OSError: return
+        for e in voci:
+            if e.name.startswith(".") or e.name in VIA: continue
+            r = os.path.realpath(e.path)
+            if r in visti: continue
+            visti.add(r)
+            if progetto(e.path): res.append(e.path)
+            elif k > 1: giu(e.path, k - 1)
+    for d, k in radici():
+        if os.path.isdir(d): giu(d, k)
+    return res
+def git(d):
+    r = {"ramo": "", "cambiati": 0, "avanti": 0, "indietro": 0, "ultimo": "", "git": os.path.exists(d + "/.git")}
+    if not r["git"]: return r
+    for l in out("git", "--no-optional-locks", "status", "--porcelain=v2", "--branch", cwd=d).splitlines():
+        if l.startswith("# branch.head "): r["ramo"] = l[14:]
+        elif l.startswith("# branch.ab "): a, b = l[12:].split(); r["avanti"], r["indietro"] = int(a), -int(b)
+        elif not l.startswith("#"): r["cambiati"] += 1
+    r["ultimo"] = out("git", "log", "-1", "--format=%s", cwd=d).strip()[:120]
+    return r
+def ora_di(d):
+    t = 0
+    for f in (".git/index", ".git/HEAD", "."):
+        try: t = max(t, os.path.getmtime(os.path.join(d, f)))
+        except OSError: pass
+    return int(t)
+def scheda(d):
+    l, k = linguaggio(d); a = comando(d)
+    return {"nome": os.path.basename(d), "cartella": d, "lingua": l, "colore": "#" + k, "ora": ora_di(d), "avvia": " ".join(a[0]) if a else "", **git(d)}
+def tutti():
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(8) as p: return sorted(p.map(scheda, trova()), key=lambda x: -x["ora"])
+def qui():
+    d = os.getcwd()
+    while d not in ("/", CASA):
+        if progetto(d): return d
+        d = os.path.dirname(d)
+    return None
+def quando(t):
+    s = time.time() - t
+    return "adesso" if s < 90 else f"{int(s // 60)} min fa" if s < 3600 else f"{int(s // 3600)} h fa" if s < 86400 else "ieri" if s < 172800 else f"{int(s // 86400)} giorni fa" if s < 86400 * 60 else time.strftime("%d/%m/%Y", time.localtime(t))
+def stato_git(p):
+    if not p["git"]: return c(GRI, "senza git")
+    return c(CIELO, p["ramo"] or "?") + (c(ARA, f" ●{p['cambiati']}") if p["cambiati"] else c(VER, " ✓")) + (c(BLU, f" ↑{p['avanti']}") if p["avanti"] else "") + (c(BLU, f" ↓{p['indietro']}") if p["indietro"] else "")
+
+# ── farlo partire ──
+def comando(d, prove=False):
+    """→ (comando, spiegazione) oppure None"""
+    e = lambda f: os.path.isfile(os.path.join(d, f)); py = next((os.path.join(d, v, "bin/python") for v in (".venv", "venv") if os.path.isfile(os.path.join(d, v, "bin/python"))), "python3")
+    if e("package.json"):
+        g = "pnpm" if e("pnpm-lock.yaml") else "yarn" if e("yarn.lock") else "bun" if e("bun.lockb") or e("bun.lock") else "npm"
+        try: s = json.loads(leggi(d + "/package.json")).get("scripts") or {}
+        except (ValueError, AttributeError): s = {}
+        for k in (("test",) if prove else ("dev", "start", "serve")):
+            if k in s: return [g, "run", k], s[k]
+        if not prove and e("index.js"): return ["node", "index.js"], ""
+    if e("Cargo.toml"): return ["cargo", "test" if prove else "run"], ""
+    if e("go.mod"): return ["go", "test", "./..."] if prove else ["go", "run", "."], ""
+    if e("manage.py"): return [py, "manage.py", "test" if prove else "runserver"], ""
+    if prove and (e("pyproject.toml") or e("requirements.txt") or os.path.isdir(d + "/tests")): return ([py, "-m", "pytest"] if os.path.isdir(d + "/tests") and out(py, "-c", "import pytest") is not None and subprocess.run([py, "-c", "import pytest"], capture_output=True).returncode == 0 else [py, "-m", "unittest", "discover"]), ""
+    if not prove:
+        for f in ("main.py", "app.py", "src/main.py"):
+            if e(f): return [py, f], ""
+    if e("Makefile"):
+        m = leggi(d + "/Makefile")
+        for k in (("test", "check") if prove else ("run", "avvia", "dev", "start")):
+            if re.search(rf"^{k}\s*:", m, re.M): return ["make", k], ""
+    if not prove:
+        if any(e(f) for f in ("compose.yaml", "compose.yml", "docker-compose.yml", "docker-compose.yaml")): return ["docker", "compose", "up"], ""
+        if e("index.html"): return ["python3", "-m", "http.server", "--bind", "127.0.0.1", str(porta_libera(8000))], "sito"
+        if e("Makefile"): return ["make"], ""
+    return None
+def porta_libera(p):
+    import socket
+    while p < 65000:
+        with socket.socket() as s:
+            try: s.bind(("127.0.0.1", p)); return p
+            except OSError: p += 1
+def lancia(d, prove=False):
+    a = comando(d, prove)
+    if not a: fine("Non capisco come " + ("provarlo" if prove else "farlo partire") + ": manca un package.json, un main.py, un Makefile…")
+    a, sp = a
+    if a[0] in ("npm", "pnpm", "yarn", "bun") and not os.path.isdir(d + "/node_modules") and ha(a[0]) and re.search(r'"(devD|d)ependencies"', leggi(d + "/package.json")):
+        print(c(GRI, f"Prima installo i pacchetti ({a[0]} install)…")); r = subprocess.run([a[0], "install"], cwd=d).returncode
+        if r: sys.exit(r)
+    if not ha(a[0]) and not os.path.isfile(a[0]):
+        k = next((n for n, v in ATTREZZI.items() if a[0] in v[1]), None); fine(f"Manca «{a[0]}»." + (f" Si installa con:  bottega attrezzi {k}" if k else ""))
+    print(c(BLU, "▶ ", True) + c(CIELO, " ".join(a)) + (c(GRI, "   " + sp) if sp and sp != "sito" else ""))
+    if sp == "sito":
+        u = f"http://127.0.0.1:{a[-1]}"; print(c(GRI, f"  {u}   (Ctrl+C per fermarlo)"))
+        if os.environ.get("WAYLAND_DISPLAY"): subprocess.Popen(["sh", "-c", 'sleep 0.6; exec xdg-open "$1"', "sh", u], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    sys.stdout.flush(); os.chdir(d); os.execvp(a[0], a)
+
+# ── crearne uno ──
+IGN = {"python": ".venv/\n__pycache__/\n*.pyc\n.env\n", "node": "node_modules/\ndist/\n.env\n", "c": "programma\n*.o\n", "go": "bin/\n", "rust": "target/\n", "web": ".DS_Store\n", "vuoto": ".env\n"}
+def modelli(t, n):
+    h = f"# {n}\n\n    bottega avvia     lo fa partire\n    bottega prova     lancia i test\n"
+    if t == "web": return {"README.md": h, "index.html": f'<!doctype html>\n<html lang="it">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>{n}</title>\n  <link rel="stylesheet" href="stile.css">\n</head>\n<body>\n  <main>\n    <h1>{n}</h1>\n    <p>Si parte da qui.</p>\n    <button id="conta">0</button>\n  </main>\n  <script src="codice.js"></script>\n</body>\n</html>\n',
+        "stile.css": ":root { color-scheme: light dark; font-family: system-ui, sans-serif; }\nbody { margin: 0; min-height: 100vh; display: grid; place-items: center; }\nmain { text-align: center; }\nbutton { font: inherit; padding: .6em 1.4em; border: 0; border-radius: 99px; background: #2468ee; color: white; cursor: pointer; }\n",
+        "codice.js": 'const tasto = document.querySelector("#conta");\nlet n = 0;\ntasto.addEventListener("click", () => { tasto.textContent = ++n; });\n'}
+    if t == "python": return {"README.md": h, "main.py": 'def saluta(nome: str) -> str:\n    return f"Ciao, {nome}!"\n\n\nif __name__ == "__main__":\n    print(saluta("mondo"))\n', "tests/__init__.py": "", "tests/test_main.py": 'import unittest\n\nfrom main import saluta\n\n\nclass Prove(unittest.TestCase):\n    def test_saluta(self):\n        self.assertEqual(saluta("Orbita"), "Ciao, Orbita!")\n', "requirements.txt": ""}
+    if t == "node": return {"README.md": h, "package.json": json.dumps({"name": re.sub(r"[^a-z0-9._-]+", "-", n.lower()).strip("-._") or "progetto", "version": "0.1.0", "private": True, "type": "module", "scripts": {"dev": "node --watch index.js", "start": "node index.js", "test": "node --test"}}, indent=2) + "\n",
+        "index.js": 'import { createServer } from "node:http";\n\nconst porta = Number(process.env.PORT ?? 3000);\ncreateServer((_, risposta) => {\n  risposta.setHeader("content-type", "text/plain; charset=utf-8");\n  risposta.end("Ciao, mondo!\\n");\n}).listen(porta, "127.0.0.1", () => console.log(`http://127.0.0.1:${porta}`));\n', "somma.js": "export const somma = (a, b) => a + b;\n", "somma.test.js": 'import test from "node:test";\nimport assert from "node:assert/strict";\nimport { somma } from "./somma.js";\n\ntest("somma", () => assert.equal(somma(2, 3), 5));\n'}
+    if t == "c": return {"README.md": h, "main.c": '#include <stdio.h>\n\nint main(void) {\n    puts("Ciao, mondo!");\n    return 0;\n}\n', "Makefile": "CFLAGS = -Wall -Wextra -O2 -g\n\nprogramma: main.c\n\t$(CC) $(CFLAGS) -o $@ $^\n\nrun: programma\n\t./programma\n\ntest: programma\n\t./programma | grep -q Ciao && echo ok\n\nclean:\n\trm -f programma\n.PHONY: run test clean\n"}
+    if t == "go": m = re.sub(r"[^a-z0-9._-]+", "-", n.lower()).strip("-._") or "progetto"; return {"README.md": h, "go.mod": f"module {m}\n\ngo 1.22\n", "main.go": 'package main\n\nimport "fmt"\n\nfunc Saluta(nome string) string { return "Ciao, " + nome + "!" }\n\nfunc main() { fmt.Println(Saluta("mondo")) }\n', "main_test.go": 'package main\n\nimport "testing"\n\nfunc TestSaluta(t *testing.T) {\n\tif Saluta("Orbita") != "Ciao, Orbita!" {\n\t\tt.Fatal("saluto sbagliato")\n\t}\n}\n'}
+    if t == "rust": m = re.sub(r"[^a-z0-9_-]+", "-", n.lower()).strip("-_") or "progetto"; m = "p-" + m if m[0].isdigit() else m; return {"README.md": h, "Cargo.toml": f'[package]\nname = "{m}"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\n', "src/main.rs": 'fn saluta(nome: &str) -> String {\n    format!("Ciao, {nome}!")\n}\n\nfn main() {\n    println!("{}", saluta("mondo"));\n}\n\n#[test]\nfn prova_saluto() {\n    assert_eq!(saluta("Orbita"), "Ciao, Orbita!");\n}\n'}
+    return {"README.md": f"# {n}\n"}
+TIPI = ("web", "python", "node", "react", "c", "go", "rust", "vuoto")
+def nuovo(a):
+    if len(a) != 2 or a[0] not in TIPI: fine("Si usa così:  bottega nuovo TIPO NOME\nTipi: " + " · ".join(TIPI))
+    t, n = a; n = n.strip()
+    if not n or "/" in n or n.startswith((".", "-")) or len(n) > 80 or any(ord(x) < 32 for x in n): fine("Questo nome non va bene per una cartella.")
+    d = os.path.join(CASA, DIR, n)
+    if os.path.lexists(d): fine(f"C'è già: {d}")
+    os.makedirs(os.path.dirname(d), exist_ok=True)
+    if t == "react":
+        if not ha("npm"): fine("Per React serve Node. Si installa con:  bottega attrezzi node")
+        m = re.sub(r"[^a-z0-9_-]+", "-", n.lower()).strip("-_") or "progetto"; d = os.path.join(CASA, DIR, m)
+        if os.path.lexists(d): fine(f"C'è già: {d}")
+        if subprocess.run(["npm", "create", "--yes", "vite@latest", m, "--", "--template", "react-ts", "--no-interactive"], cwd=os.path.dirname(d)).returncode or not os.path.isdir(d): fine("Vite non ha creato il progetto.")
+    else:
+        for f, x in {**modelli(t, n), ".gitignore": IGN[t]}.items():
+            p = os.path.join(d, f); os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, "w", encoding="utf-8") as h: h.write(x)
+        if t == "python" and subprocess.run([sys.executable, "-m", "venv", os.path.join(d, ".venv")], capture_output=True).returncode: shutil.rmtree(os.path.join(d, ".venv"), ignore_errors=True)
+    if ha("git") and not os.path.exists(d + "/.git"): subprocess.run(["git", "init", "-q", "-b", "main", d], capture_output=True)
+    print(c(VER, "✓ ", True) + f"Creato {c(CIELO, d.replace(CASA, '~', 1))}\n" + c(GRI, f"  cd {'~' + d[len(CASA):] if ' ' not in d else repr(d)} && bottega avvia")); return d
+
+# ── porte ──
+def ascolto():
+    """chi ascolta in TCP: [{porta, indirizzo, pid, programma, cartella}] — senza sudo si vedono i nomi solo dei propri programmi"""
+    r = {}
+    for l in out("ss", "-Hltnp").splitlines():
+        f = l.split()
+        if len(f) < 4: continue
+        ind, _, porta = f[3].rpartition(":"); m = re.search(r'\(\("([^"]+)",pid=(\d+)', l); k = (int(porta), m and m[2])
+        if k in r: r[k]["fuori"] |= not re.match(r"(127\.|\[::1\])", ind); continue
+        d = ""
+        if m:
+            try: d = os.readlink(f"/proc/{m[2]}/cwd")
+            except OSError: pass
+        r[k] = {"porta": int(porta), "pid": int(m[2]) if m else 0, "programma": m[1] if m else "", "cartella": d if d != "/" else "", "fuori": not re.match(r"(127\.|\[::1\])", ind)}
+    nomi = {p for p, i in r if i}
+    return sorted((v for (p, i), v in r.items() if i or p not in nomi), key=lambda x: (not x["pid"], x["porta"]))
+def libera(a, sicuro=False):
+    if len(a) != 1 or not a[0].isdigit(): fine("Si usa così:  bottega libera 3000")
+    v = [x for x in ascolto() if x["porta"] == int(a[0])]
+    if not v: fine(f"Sulla porta {a[0]} non c'è nessuno.", 0)
+    for x in v:
+        if not x["pid"]: fine(f"La porta {a[0]} è di un programma del sistema: non la tocco.")
+        if not sicuro and not chiedi(f"Chiudo «{x['programma']}» (pid {x['pid']}, {x['cartella'].replace(CASA, '~', 1) or 'cartella sconosciuta'})?"): fine("Lasciato com'è.", 0)
+        try:
+            os.kill(x["pid"], signal.SIGTERM)
+            for _ in range(30):
+                time.sleep(0.1); os.kill(x["pid"], 0)
+            os.kill(x["pid"], signal.SIGKILL)
+        except ProcessLookupError: pass
+        except PermissionError: fine("Non è un tuo programma: non posso chiuderlo.")
+    print(c(VER, f"✓ La porta {a[0]} è libera."))
+
+# ── attrezzi ── nome: (che cosa, comandi che devono esserci, pacchetti Debian)
+ATTREZZI = {
+    "base": ("compilatore, git, debugger", ("gcc", "make", "git", "gdb"), "build-essential git gdb cmake pkg-config"),
+    "terminale": ("cerca, salta fra cartelle, git a colori", ("rg", "fdfind", "zoxide", "delta", "lazygit", "btop", "jq", "direnv"), "ripgrep fd-find bat eza fzf zoxide git-delta lazygit btop jq direnv tealdeer hyperfine entr"),
+    "node": ("JavaScript e TypeScript", ("node", "npm"), "nodejs npm"),
+    "python": ("ambienti virtuali e pacchetti", ("python3", "pipx"), "python3-venv python3-pip python3-dev pipx python3-pytest"),
+    "go": ("Go", ("go",), "golang-go"),
+    "rust": ("Rust e cargo", ("cargo", "rustc"), "cargo rustc rustfmt rust-clippy"),
+    "java": ("Java (JDK) e Maven", ("javac", "mvn"), "default-jdk-headless maven"),
+    "php": ("PHP e Composer", ("php", "composer"), "php-cli php-mbstring php-xml php-curl composer"),
+    "docker": ("contenitori", ("docker",), "docker.io docker-compose"),
+    "github": ("GitHub dal terminale", ("gh",), "gh"),
+    "neovim": ("editor nel terminale", ("nvim", "tmux"), "neovim tmux"),
+    "database": ("client per SQLite, Postgres, Redis", ("sqlite3", "psql", "redis-cli"), "sqlite3 postgresql-client redis-tools"),
+}
+def attrezzi():
+    return [{"nome": n, "cosa": v[0], "ci": sum(map(ha, v[1])), "su": len(v[1]), "manca": [x for x in v[1] if not ha(x)]} for n, v in ATTREZZI.items()]
+def installa(a):
+    ko = [x for x in a if x not in ATTREZZI and x != "tutto"]
+    if ko: fine(f"Non conosco «{ko[0]}». Ci sono: " + " · ".join(ATTREZZI))
+    p = " ".join(ATTREZZI[x][2] for x in (ATTREZZI if "tutto" in a else a)).split()
+    ok = [x for x in dict.fromkeys(p) if re.search(r"Candidate: (?!\(none\))", out("env", "LC_ALL=C", "apt-cache", "policy", x))]
+    if not ok: print(c(GRI, "Aggiorno prima l'elenco dei pacchetti…")); subprocess.run(["sudo", "apt-get", "update", "-q"]); ok = p
+    print(c(GRI, "Installo: " + " ".join(ok))); r = subprocess.run(["sudo", "apt-get", "install", "-y", "--no-install-recommends", *ok]).returncode
+    if r: fine("L'installazione non è riuscita: leggi qui sopra.", r)
+    if "docker" in a and "docker" not in out("id", "-nG").split(): print(c(GRI, "Per usare docker senza sudo:  sudo usermod -aG docker $USER   (dà a questo utente i poteri di amministratore; poi esci e rientra)"))
+    print(c(VER, "✓ Fatto."))
+
+# ── database ──
+DB = {"postgres": ("postgres:17", 5432, ["-e", "POSTGRES_PASSWORD=PW"], "/var/lib/postgresql/data", "postgres://postgres:PW@127.0.0.1:5432/postgres"), "mysql": ("mysql:8.4", 3306, ["-e", "MYSQL_ROOT_PASSWORD=PW"], "/var/lib/mysql", "mysql://root:PW@127.0.0.1:3306"),
+      "redis": ("redis:7", 6379, [], "/data", "redis://127.0.0.1:6379"), "mongo": ("mongo:8", 27017, ["-e", "MONGO_INITDB_ROOT_USERNAME=root", "-e", "MONGO_INITDB_ROOT_PASSWORD=PW"], "/data/db", "mongodb://root:PW@127.0.0.1:27017")}
+def db(a):
+    if not ha("docker"): fine("Serve docker:  bottega attrezzi docker")
+    D = ["docker"] if os.access("/var/run/docker.sock", os.W_OK) else ["sudo", "docker"]
+    if not a:
+        s = subprocess.run([*D, "ps", "-a", "--filter", "label=orbita.bottega", "--format", "{{.Names}}\t{{.Status}}"], capture_output=True, text=True).stdout.strip()
+        print(s or c(GRI, "Nessun database acceso.")); print(c(GRI, "Accendine uno:  bottega db postgres   ·   ci sono: " + " ".join(DB))); return
+    if a[0] not in DB: fine("Ci sono: " + " · ".join(DB))
+    im, porta, env, vol, url = DB[a[0]]; n = "bottega-" + a[0]; f = os.path.join(os.path.dirname(CONF), "bottega-db.json")
+    if a[1:] == ["spegni"]: r = subprocess.run([*D, "stop", n], capture_output=True, text=True); fine("Spento. I dati restano: si riaccende con  bottega db " + a[0], 0) if r.returncode == 0 else fine(r.stderr.strip() or "Non era acceso.")
+    try: pw = json.loads(leggi(f) or "{}")
+    except ValueError: pw = {}
+    c_e = subprocess.run([*D, "inspect", n], capture_output=True).returncode == 0
+    if not c_e and a[0] not in pw or a[0] not in pw:
+        pw[a[0]] = secrets.token_urlsafe(12); os.makedirs(os.path.dirname(f), exist_ok=True)
+        with os.fdopen(os.open(f, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as h: json.dump(pw, h)
+    r = subprocess.run([*D, "start", n] if c_e else [*D, "run", "-d", "--name", n, "--label", "orbita.bottega=1", "-p", f"127.0.0.1:{porta}:{porta}", "-v", f"{n}:{vol}", *[x.replace("PW", pw[a[0]]) for x in env], im])
+    if r.returncode: fine("Il database non è partito.")
+    print(c(VER, "✓ Acceso, solo per questo computer:  ") + c(CIELO, url.replace("PW", pw[a[0]])))
+
+# ── spazio ──
+PESI = {"node_modules": "package.json", "target": "Cargo.toml", ".venv": None, "__pycache__": None, ".next": "package.json", ".pytest_cache": None, ".gradle": "build.gradle"}
+def peso(d):
+    n = 0
+    for r, _, fs in os.walk(d):
+        for f in fs:
+            try: n += os.lstat(os.path.join(r, f)).st_blocks * 512
+            except OSError: pass
+    return n
+def mb(n): return f"{n / 1e9:.1f} GB" if n > 1e9 else f"{n / 1e6:.0f} MB"
+def pulisci():
+    v = []
+    for p in trova():
+        for r, ds, _ in os.walk(p):
+            for d in list(ds):
+                if d == ".git": ds.remove(d)
+                elif d in PESI and not os.path.islink(os.path.join(r, d)) and (PESI[d] is None or os.path.isfile(os.path.join(r, PESI[d]))) and (d != ".venv" or os.path.isfile(os.path.join(r, d, "pyvenv.cfg"))): ds.remove(d); v.append(os.path.join(r, d))
+    v = sorted(((peso(x), x) for x in v), reverse=True); v = [x for x in v if x[0] > 1e6]
+    if not v: fine("Non c'è niente di pesante da togliere.", 0)
+    print(c(GRI, "Si rifanno da sole la prossima volta che lanci il progetto (npm install, cargo build…):"))
+    for n, d in v[:30]: print(f"  {c(ARA, mb(n).rjust(8))}  {d.replace(CASA, '~', 1)}")
+    if not chiedi(f"Tolgo queste {len(v)} cartelle ({mb(sum(x[0] for x in v))})?"): fine("Lasciato tutto com'è.", 0)
+    for _, d in v: shutil.rmtree(d, ignore_errors=True)
+    print(c(VER, "✓ Fatto."))
+
+def apri(d):
+    e = next((x for x in ("code", "codium", "code-oss", "zed", "nvim", "vim", "nano") if ha(x)), None)
+    if not e: fine("Non trovo un editor.")
+    os.chdir(d); os.execvp(e, [e, "."])
+def per_nome(n):
+    v = [d for d in trova() if os.path.basename(d).lower() == n.lower()] or [d for d in trova() if n.lower() in os.path.basename(d).lower()]
+    return v[0] if v else fine(f"Nessun progetto si chiama «{n}».")
+def elenco():
+    v = tutti()
+    if not v: print("Nessun progetto ancora. Creane uno:  " + c(CIELO, "bottega nuovo web il-mio-sito")); return
+    w = min(30, max(len(p["nome"]) for p in v))
+    for p in v[:40]: r = int(p["colore"][1:3], 16), int(p["colore"][3:5], 16), int(p["colore"][5:], 16); print(f"  {c('%d;%d;%d' % r, '●')} {c(BLU, p['nome'][:w].ljust(w), True)}  {c(GRI, (p['lingua'] or '—').ljust(11))} {c(GRI, quando(p['ora']).ljust(14))} {stato_git(p)}")
+
+def main(a):
+    js = "--json" in a; a = [x for x in a if x != "--json"]; k, r = (a[0], a[1:]) if a else ("", [])
+    if k in ("aiuto", "-h", "--help", "help"): print(__doc__)
+    elif js and k in ("elenco", "porte", "attrezzi"): print(json.dumps({"elenco": tutti, "porte": ascolto, "attrezzi": attrezzi}[k](), ensure_ascii=False))
+    elif k == "nuovo": nuovo(r)
+    elif k in ("avvia", "prova"): lancia(per_nome(r[0]) if r else qui() or os.getcwd(), k == "prova")
+    elif k == "apri": apri(per_nome(r[0]) if r else qui() or os.getcwd())
+    elif k == "elenco": elenco()
+    elif k == "porte":
+        v = ascolto()
+        for x in v: print(f"  {c(BLU, str(x['porta']).rjust(5), True)}  {(x['programma'] or c(GRI, 'sistema')).ljust(18)} {c(ARA, 'visibile in rete ') if x['fuori'] else c(GRI, 'solo da qui      ')} {c(GRI, x['cartella'].replace(CASA, '~', 1))}")
+        if not v: print(c(GRI, "Nessuno in ascolto."))
+    elif k == "libera": libera([x for x in r if x != "--si"], "--si" in r)
+    elif k == "db": db(r)
+    elif k == "attrezzi":
+        if r: installa(r)
+        else:
+            for x in attrezzi(): print(f"  {c(VER, '●') if x['ci'] == x['su'] else c(ARA, '◐') if x['ci'] else c(GRI, '○')} {c(BLU, x['nome'].ljust(11), True)} {x['cosa']}" + (c(GRI, "   manca: " + " ".join(x["manca"])) if x["ci"] and x["manca"] else ""))
+            print(c(GRI, "\n  Installa con:  bottega attrezzi node python …   (o  tutto)"))
+    elif k == "pulisci": pulisci()
+    elif k == "":
+        d = qui()
+        if not d: elenco(); print(c(GRI, "\n  bottega aiuto   per tutti i comandi")); return
+        p = scheda(d); print(f"\n  {c(BLU, p['nome'], True)}  {c(GRI, p['lingua'])}   {stato_git(p)}")
+        if p["ultimo"]: print(c(GRI, "  ultimo: ") + p["ultimo"])
+        if p["avvia"]: print(c(GRI, "  avvia:  ") + p["avvia"])
+        qp = [x for x in ascolto() if x["cartella"].startswith(d)]
+        for x in qp: print(c(GRI, "  acceso: ") + c(VER, f"http://127.0.0.1:{x['porta']}") + c(GRI, f"  ({x['programma']})"))
+        print()
+    else: fine(f"Non conosco «{k}».\n\n" + __doc__)
+if __name__ == "__main__":
+    try: main(sys.argv[1:])
+    except KeyboardInterrupt: print(); sys.exit(130)
+    except BrokenPipeError: os._exit(0)

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Motore di Cometa dai backports: quello di Debian 13 è del 2024 e i siti lo segnalano come vecchio
+set -e
+export DEBIAN_FRONTEND=noninteractive
+apt-get install -y --no-install-recommends -t trixie-backports libqt6webenginecore6 libqt6webenginequick6 libqt6webenginecore6-bin \
+  libqt6webengine6-data qml6-module-qtwebengine || echo "[orbita] avviso: Cometa resta col motore di Debian 13"

@@ -1,0 +1,175 @@
+#!/usr/bin/python3 -I
+"""Ricorda le finestre aperte e all'accensione le rimette com'erano: app, cartella o file, posizione, spazio di lavoro.
+  orbita-sessione segui     lo lancia orbita-session-setup con la sessione
+  orbita-sessione elenco    cosa riaprirebbe
+Si spegne da Impostazioni → Aspetto (~/.config/orbita/non-riaprire)."""
+import glob, json, os, re, shlex, signal, socket, subprocess, sys, time
+
+HOME = os.path.expanduser("~")
+RUN = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+STATE = os.path.join(HOME, ".local/state/orbita"); FILE = os.path.join(STATE, "sessione.json"); TRY = os.path.join(STATE, "riapertura-in-corso")
+OFF = os.path.join(HOME, ".config/orbita/non-riaprire")
+# finestrelle di servizio: riaprirle non ha senso
+SKIP = re.compile(r"pavucontrol|nm-connection|blueman|polkit|pinentry|gcr-|xdg-desktop-portal|calamares|\.exe$|^wine|zenity|orbita-(programmi|mac|cattura|backup|aggiornamenti)", re.I)
+
+
+def hypr(cmd):
+    """parla direttamente con Hyprland, senza lanciare hyprctl ogni volta"""
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+        s.settimeout(3); s.connect(f"{RUN}/hypr/{os.environ['HYPRLAND_INSTANCE_SIGNATURE']}/.socket.sock"); s.sendall(cmd.encode()); out = b""
+        while b := s.recv(65536): out += b
+    return out.decode(errors="replace")
+
+
+def ask(what): return json.loads(hypr("j/" + what))
+def do(*a): return hypr("dispatch " + " ".join(a))
+
+
+def read(p):
+    try:
+        with open(p, "rb") as f: return f.read().decode(errors="replace")
+    except OSError: return ""
+
+
+def shell_dir(pid):
+    """la cartella in cui sta lavorando il terminale"""
+    for k in read(f"/proc/{pid}/task/{pid}/children").split():
+        try:
+            d = os.readlink(f"/proc/{k}/cwd")
+            if os.path.isdir(d): return d
+        except OSError: pass
+    return HOME
+
+
+def entry(cls):
+    """il comando del programma, dal suo file .desktop"""
+    dirs = [os.path.join(HOME, ".local/share")] + (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":") + [os.path.join(HOME, ".local/share/flatpak/exports/share"), "/var/lib/flatpak/exports/share"]
+    c = cls.lower(); best = None
+    for d in dict.fromkeys(dirs):
+        for f in glob.glob(os.path.join(d, "applications", "**", "*.desktop"), recursive=True):
+            n = os.path.basename(f)[:-8].lower()
+            if n != c and best: continue
+            t = read(f).split("\n[Desktop Action")[0]
+            w = re.search(r"^StartupWMClass=(.+)$", t, re.M); x = re.search(r"^Exec=(.+)$", t, re.M)
+            if not x or not (n == c or n.split(".")[-1] == c or (w and w[1].strip().lower() == c)): continue
+            try: cmd = [a for a in shlex.split(x[1]) if not re.fullmatch(r"%\w|@@u?", a)]
+            except ValueError: continue
+            if not cmd or os.path.basename(cmd[0]) in ("true", "false"): continue          # un doppione che serve solo a nascondere l'app dal launcher
+            if n == c: return cmd
+            best = cmd
+    return best
+
+
+def files_of(pid):
+    """i documenti con cui era stato aperto"""
+    a = read(f"/proc/{pid}/cmdline").split("\0")[1:]
+    return [x for x in a if x.startswith("/") and os.path.isfile(x) and not x.startswith(("/usr/", "/opt/", "/app/", "/proc/", "/tmp/"))][:5]
+
+
+def command(w, cache={}):
+    """[comando], cartella — oppure None se è una finestra da lasciar perdere"""
+    cls, pid = w.get("class") or "", w.get("pid", 0)
+    if not cls or SKIP.search(cls): return None
+    if m := re.fullmatch(r"orbita-(\w+)", cls):
+        h = read(os.path.join(RUN, "orbita-app", str(pid)))
+        if m[1] == "ritocca" and not h: return None
+        return ["orbita-app", m[1]] + ([h] if h else []), HOME
+    if cls in ("kitty", "foot"): return ["orbita-terminal"], shell_dir(pid)
+    if cls == "cometa": return ["cometa"], HOME
+    if cls not in cache: cache[cls] = entry(cls)
+    return (cache[cls] + files_of(pid), HOME) if cache[cls] else None
+
+
+def look():
+    out, seen = [], set()
+    for w in sorted(ask("clients"), key=lambda w: -w.get("focusHistoryID", 0)):          # l'ultima usata per ultima: torna davanti
+        if not w.get("mapped", True) or (c := command(w)) is None: continue
+        cmd, d = c; many = cmd[0] in ("orbita-app", "orbita-terminal"); key = json.dumps([cmd, d])
+        if not many and key in seen: continue          # le altre finestre le riapre il programma da sé
+        seen.add(key); ws = w.get("workspace") or {}
+        out.append({"classe": w["class"], "cmd": cmd, "dir": d, "x": w["at"][0], "y": w["at"][1], "w": w["size"][0], "h": w["size"][1], "spazio": ws.get("id", 1) if ws.get("id", 1) > 0 else 1,
+                    "ridotta": ws.get("name") == "special:ridotte", "piena": int(w.get("fullscreen") or 0) == 1})
+    return out[-24:]
+
+
+def save(l):
+    os.makedirs(STATE, mode=0o700, exist_ok=True); t = FILE + ".tmp"
+    with open(t, "w", encoding="utf-8") as f: json.dump({"finestre": l}, f, ensure_ascii=False); f.flush(); os.fsync(f.fileno())
+    os.chmod(t, 0o600); os.replace(t, FILE)
+
+
+def load():
+    try: return [w for w in json.loads(read(FILE))["finestre"] if isinstance(w, dict) and w.get("cmd")]
+    except (ValueError, KeyError, TypeError): return []
+
+
+def place(w, a, mon):
+    """rimette una finestra al suo posto, senza uscire dallo schermo (potrebbe essere un altro)"""
+    a = "address:" + a; k = mon.get("scale") or 1; W, H = mon["width"] / k, mon["height"] / k
+    if mon.get("transform", 0) % 2: W, H = H, W
+    ww, hh = min(w["w"], int(W) - 20), min(w["h"], int(H) - 60); x = max(mon["x"] - ww + 160, min(w["x"], mon["x"] + int(W) - 160)); y = max(mon["y"] + 34, min(w["y"], mon["y"] + int(H) - 120))      # può sporgere, ma la barra resta raggiungibile
+    if len(MONS) > 1: x, y = w["x"], w["y"]
+    do("resizewindowpixel", f"exact {ww} {hh},{a}"); do("movewindowpixel", f"exact {x} {y},{a}")
+    if w["spazio"] != 1: do("movetoworkspacesilent", f"{w['spazio']},{a}")
+    if w["ridotta"]: do("movetoworkspacesilent", f"special:ridotte,{a}")
+    elif w["piena"]: do("focuswindow", a); do("fullscreen", "1")
+
+
+MONS = []
+
+
+def reopen():
+    global MONS
+    todo = load()
+    if os.path.exists(OFF) or not todo: return
+    if os.path.exists(TRY):          # l'ultima volta non ha finito: forse una di quelle app blocca il computer
+        os.remove(TRY); subprocess.Popen(["notify-send", "-a", "Orbita", "Stavolta non ho riaperto le app", "L'ultima accensione si era interrotta mentre le riaprivo."]); return
+    open(TRY, "w").close(); MONS = ask("monitors"); mon = MONS[0]
+    old = {c["address"] for c in ask("clients")}; env = dict(os.environ)
+    for w in todo:
+        try: subprocess.Popen(w["cmd"], cwd=w["dir"] if os.path.isdir(w.get("dir") or "") else HOME, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        except OSError: w["no"] = True; continue
+        end = time.monotonic() + 9          # una alla volta, così ognuna prende il posto giusto e l'ordine resta quello
+        while time.monotonic() < end:
+            time.sleep(.2); new = [c for c in ask("clients") if c["address"] not in old and c.get("mapped", True)]
+            mine = [c for c in new if c.get("class") == w["classe"] or (w["classe"] in ("kitty", "foot") and c.get("class") in ("kitty", "foot"))]
+            old |= {c["address"] for c in mine}
+            if mine: time.sleep(.15); place(w, mine[0]["address"], mon); break
+    os.path.exists(TRY) and os.remove(TRY)
+
+
+def closing():
+    """il computer si sta spegnendo: le finestre spariscono da sole, non le ha chiuse nessuno"""
+    return os.path.exists("/run/nologin") or subprocess.run(["systemctl", "is-system-running"], capture_output=True, text=True).stdout.strip() == "stopping"
+
+
+def follow():
+    signal.signal(signal.SIGTERM, lambda *_: os._exit(0)); flag = os.path.join(RUN, "orbita-sessione")
+    try: fd = os.open(flag + ".pid", os.O_CREAT | os.O_RDWR, 0o600); import fcntl; fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError: return          # ce n'è già uno
+    if not os.path.exists(flag + "-fatta"):          # una volta per accensione, non a ogni riavvio della grafica
+        open(flag + "-fatta", "w").close(); time.sleep(2.5)
+        try: reopen()
+        except (OSError, ValueError, KeyError, IndexError) as e: print(e, file=sys.stderr)
+    saved = None; fewer = 0; fails = 0
+    while True:
+        time.sleep(4)
+        try: now = look(); fails = 0
+        except (OSError, ValueError, KeyError):
+            fails += 1
+            if fails > 5: return
+            continue
+        if now == saved: fewer = 0; continue
+        if saved is not None and len(now) < len(saved):          # ne manca qualcuna: si aspetta un giro, potrebbe essere lo spegnimento
+            fewer += 1
+            if fewer < 2 or closing(): continue
+        fewer = 0
+        try: save(now); saved = now
+        except OSError: pass
+
+
+if __name__ == "__main__":
+    a = sys.argv[1] if len(sys.argv) > 1 else ""
+    if a == "segui": follow()
+    elif a == "elenco": print(json.dumps(look(), ensure_ascii=False, indent=1))
+    else: sys.exit(__doc__)

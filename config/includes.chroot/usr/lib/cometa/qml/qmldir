@@ -1,0 +1,9 @@
+singleton P 1.0 P.qml
+Ic 1.0 Ic.qml
+TabPage 1.0 TabPage.qml
+NewTab 1.0 NewTab.qml
+TorPage 1.0 TorPage.qml
+TorPanel 1.0 TorPanel.qml
+TorBridge 1.0 TorBridge.qml
+TorChoice 1.0 TorChoice.qml
+TorBtn 1.0 TorBtn.qml

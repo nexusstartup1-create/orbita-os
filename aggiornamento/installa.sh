@@ -1,0 +1,167 @@
+#!/bin/bash
+# Aggiornamento di Orbita. Lo lancia il pannello Aggiornamenti (dopo aver controllato la firma), oppure a mano:
+#   curl -fsSL https://github.com/nexusstartup1-create/orbita-os/releases/latest/download/installa.sh | sudo bash
+# Prima di toccare qualcosa fa una copia della versione di adesso; se la shell nuova non parte la rimette (uscita 3).
+set -euo pipefail
+SRV="${SRV:-https://github.com/nexusstartup1-create/orbita-os/releases/latest/download}"
+U="${SUDO_USER:-}"
+[ "$(id -u)" = 0 ] || { echo "Serve sudo: curl -fsSL $SRV/installa.sh | sudo bash"; exit 1; }
+[ -n "$U" ] && [ "$U" != root ] || { echo "Lancialo con sudo dal tuo utente, non da root."; exit 1; }
+# è solo per chi ha già Orbita: su un altro Linux mancherebbe tutto il resto
+[ -x /usr/local/bin/orbita-shell ] || { echo "Questo comando aggiorna Orbita OS, non lo installa. / This updates an existing Orbita OS, it does not install it."; exit 1; }
+H=$(getent passwd "$U" | cut -d: -f6); UID_U=$(id -u "$U"); cfg="$H/.config"; K=/etc/skel/.config
+say() { printf '\n\033[1;34m==>\033[0m %s\n' "$*"; }
+asu() { runuser -u "$U" -- env HOME="$H" XDG_RUNTIME_DIR="/run/user/$UID_U" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$UID_U/bus" "$@" </dev/null; }
+export DEBIAN_FRONTEND=noninteractive
+
+main() {
+say "1/6 Scarico e controllo il pacchetto"
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+curl -fsSL "$SRV/orbita.tar.gz" -o "$T/o.tgz"
+curl -fsSL "$SRV/orbita.tar.gz.sha256" -o "$T/o.sha"
+( cd "$T" && echo "$(cat o.sha)  o.tgz" | sha256sum -c --quiet ) || { echo "Pacchetto rovinato, riprova."; exit 1; }
+
+say "2/6 Installo i componenti che mancano"
+need=""
+for p in python3-pyside6.qtwebenginequick python3-pyside6.qtwebenginecore python3-pyside6.qtquick python3-pyside6.qtqml \
+  python3-pyside6.qtgui python3-pyside6.qtcore python3-pyside6.qtnetwork qml6-module-qtwebengine qml6-module-qtqml-models \
+  qml6-module-qtquick-dialogs qml6-module-qtquick-effects qml6-module-qtquick-shapes qml6-module-qtquick-layouts \
+  qml6-module-qtquick-controls qml6-module-qtquick-templates qml6-module-qtquick-window qml6-module-qt-labs-folderlistmodel \
+  qt6-svg-plugins curl plymouth plymouth-label qt5ct qt6ct rsync udisks2 openssl pkexec avahi-daemon libnss-mdns 7zip unzip \
+  wl-clipboard grim slurp wf-recorder pciutils ntfs-3g exfatprogs dosfstools \
+  tor tor-geoipdb bubblewrap snowflake-client obfs4proxy debsecan bind9-dnsutils systemd-zram-generator \
+  fonts-noto-core fonts-noto-cjk locales-all \
+  zoxide ripgrep fd-find git-delta direnv lazygit btop jq; do
+  dpkg -s "$p" 2>/dev/null | grep -q '^Status: install ok installed' || need="$need $p"
+done
+if [ -n "$need" ]; then
+  apt-get update -q </dev/null
+  # shellcheck disable=SC2086
+  apt-get install -y -q --no-install-recommends $need </dev/null
+else echo "Ci sono già tutti."; fi
+# il tor di sistema non serve: la finestra Tor di Cometa ne avvia uno suo. Chi l'aveva già acceso lo tiene.
+case " $need " in *" tor "*) systemctl disable --now tor >/dev/null 2>&1 || true;; esac
+# il motore di Cometa: quello di Debian 13 è del 2024, nei backports c'è quello recente con le correzioni di sicurezza
+if ! dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libqt6webenginecore6 2>/dev/null || echo 0)" ge 6.10; then
+  echo "Aggiorno il motore di Cometa…"
+  grep -rqsE "^[^#]*trixie-backports" /etc/apt/sources.list /etc/apt/sources.list.d || echo "deb https://deb.debian.org/debian trixie-backports main" > /etc/apt/sources.list.d/orbita-backports.list
+  { apt-get update -q && apt-get install -y -q --no-install-recommends -t trixie-backports libqt6webenginecore6 libqt6webenginequick6 libqt6webenginecore6-bin libqt6webengine6-data qml6-module-qtwebengine; } </dev/null \
+    || echo "Il motore nuovo non si è scaricato: Cometa funziona con quello di prima, ci riprovo al prossimo aggiornamento."
+fi
+
+say "3/6 Metto da parte la versione di adesso"
+mkdir -p "$T/x"; tar -xzf "$T/o.tgz" -C "$T/x" usr/local/sbin/orbita-aggiorna-root
+SUDO_USER="$U" python3 -I "$T/x/usr/local/sbin/orbita-aggiorna-root" fotografa "$T/o.tgz"
+
+say "4/6 Copio la versione nuova"
+tar -xzf "$T/o.tgz" -C / --no-same-owner --no-overwrite-dir; sync   # sul disco subito: se manca la corrente adesso non restano file vuoti
+chmod 755 /usr/local/bin/orbita-* /usr/local/bin/cometa /usr/local/sbin/orbita-*
+# nel sistema
+fc-cache -f /usr/share/fonts/truetype/orbita-bundled >/dev/null 2>&1 || true
+gtk-update-icon-cache -q -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
+update-desktop-database -q >/dev/null 2>&1 || true
+update-alternatives --install /usr/share/icons/default/index.theme x-cursor-theme /usr/share/icons/Orbita/cursor.theme 95 >/dev/null 2>&1 || true
+systemctl daemon-reload 2>/dev/null || true
+sysctl -q --system >/dev/null 2>&1 || true
+systemd-tmpfiles --create --boot /etc/tmpfiles.d/orbita-memoria.conf >/dev/null 2>&1 || true
+systemctl start systemd-zram-setup@zram0.service >/dev/null 2>&1 || true
+sh /usr/lib/orbita/leggero.sh || true
+# Ross è stato tolto, ma i suoi programmi (ascolto dal microfono compreso) partivano ancora a ogni accesso
+if [ -e /etc/systemd/user/ovos.target ] || [ -e /etc/systemd/user/ross-cervello.service ]; then
+  echo "Spengo i programmi vocali di Ross, che erano rimasti accesi."
+  systemctl --global disable ovos.target ross-cervello.service >/dev/null 2>&1 || true
+  asu systemctl --user stop ovos.target ovos-listener.service ovos-skills.service ovos-audio.service ovos-messagebus.service ross-cervello.service >/dev/null 2>&1 || true
+  rm -f /etc/systemd/user/ovos.target /etc/systemd/user/ovos-{listener,skills,audio,messagebus}.service /etc/systemd/user/ross-cervello.service
+  rm -f /etc/systemd/user/*.wants/ovos* /etc/systemd/user/*.wants/ross*
+  asu systemctl --user daemon-reload >/dev/null 2>&1 || true
+fi
+sh /usr/lib/cometa/setup-sistema.sh || echo "(lista dei tracker non aggiornata: ci riprovo la prossima volta)"
+# nella cartella dell'utente: la shell si prepara tutta da parte, lo scambio è al passo 6
+stamp=$(date +%Y%m%d-%H%M%S)
+QS='qs|quickshell'                           # dopo un crash Quickshell si rilancia col nome intero
+QS_ON=0; pgrep -u "$U" -x "$QS" >/dev/null 2>&1 && QS_ON=1
+mkdir -p "$cfg/quickshell" "$cfg/hypr" "$cfg/gtk-3.0" "$cfg/gtk-4.0" "$cfg/qt5ct" "$cfg/qt6ct" "$cfg/orbita"
+rm -rf "$cfg/quickshell/orbita.nuova" "$cfg/quickshell/orbita.vecchia"
+cp -r "$K/quickshell/orbita" "$cfg/quickshell/orbita.nuova"
+for f in personale.conf impostazioni.conf; do [ -f "$cfg/hypr/$f" ] || cp "$K/hypr/$f" "$cfg/hypr/$f"; done
+for f in hypr/hyprland.conf hypr/hyprlock.conf gtk-3.0/settings.ini gtk-4.0/settings.ini gtk-3.0/gtk.css gtk-4.0/gtk.css qt5ct/qt5ct.conf qt6ct/qt6ct.conf; do
+  if ! cmp -s "$K/$f" "$cfg/$f"; then
+    [ "$f" = hypr/hyprland.conf ] && [ -f "$cfg/$f" ] && cp -p "$cfg/$f" "$cfg/$f.prima-del-$stamp"
+    cp "$K/$f" "$cfg/$f.nuovo"; mv "$cfg/$f.nuovo" "$cfg/$f"
+  fi
+done
+cp "$K/kitty/tab_bar.py" "$cfg/kitty/tab_bar.py" 2>/dev/null && chown "$U": "$cfg/kitty/tab_bar.py" || true
+# i colori nuovi del terminale, solo a chi non ha mai cambiato quei file
+for f in kitty/kitty.conf foot/foot.ini; do
+  case "$(sha256sum "$cfg/$f" 2>/dev/null | cut -c1-16)" in 9cb33e288800be87|b2a028689a459ec1|de4d4d490c11e8a8) cp -p "$cfg/$f" "$cfg/$f.prima-del-$stamp"; cp "$K/$f" "$cfg/$f"; chown "$U": "$cfg/$f" "$cfg/$f.prima-del-$stamp";; esac
+done
+# all'accensione niente testo prima della schermata di blocco (si cambia solo la riga che avvia Hyprland)
+for f in .zprofile .bash_profile; do
+  [ -f "$H/$f" ] && sed -i -E 's|^( *exec (start-hyprland\|Hyprland))$|\1 >"$HOME/.cache/hyprland-avvio.log" 2>\&1|' "$H/$f"
+done
+asu python3 -I /usr/lib/orbita/benvenuto.py "$H/.zshrc" /usr/lib/orbita/benvenuto.zsh || true
+asu sh -c 'mkdir -p "$HOME/.cache"; [ -e "$HOME/.hushlogin" ] || : > "$HOME/.hushlogin"'
+rm -f "$cfg/orbita/tema-app"                 # così orbita-tema rimette chiaro/scuro e colore d'accento
+chown -R "$U": "$cfg/quickshell" "$cfg/hypr" "$cfg/gtk-3.0" "$cfg/gtk-4.0" "$cfg/qt5ct" "$cfg/qt6ct" "$cfg/orbita"
+for a in file immagini note programmi mac; do     # i tipi di file aperti dalle app di Orbita
+  # shellcheck disable=SC2046
+  asu xdg-mime default orbita-$a.desktop $(sed -n 's/^MimeType=//p' /usr/share/applications/orbita-$a.desktop | tr ';' ' ') 2>/dev/null || true
+done
+asu xdg-mime default cometa.desktop x-scheme-handler/http x-scheme-handler/https text/html application/xhtml+xml 2>/dev/null || true
+SIG=$(ls -t "/run/user/$UID_U/hypr" 2>/dev/null | head -1 || true)
+if [ -n "$SIG" ]; then
+  asu env HYPRLAND_INSTANCE_SIGNATURE="$SIG" orbita-tema >/dev/null 2>&1 || true
+  # prima un altro tema: con lo stesso nome Hyprland terrebbe in memoria i disegni vecchi
+  asu env HYPRLAND_INSTANCE_SIGNATURE="$SIG" hyprctl setcursor Adwaita 24 >/dev/null 2>&1 || true
+  asu env HYPRLAND_INSTANCE_SIGNATURE="$SIG" orbita-cursore >/dev/null 2>&1 || true
+  asu systemctl --user daemon-reload >/dev/null 2>&1 || true
+  asu systemctl --user start orbita-backup.timer >/dev/null 2>&1 || true
+fi
+
+say "5/6 Preparo l'avvio con il logo"
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then plymouth-set-default-theme orbita >/dev/null 2>&1 || true; fi
+if command -v update-initramfs >/dev/null 2>&1 && ! update-initramfs -u >/dev/null 2>&1; then
+  echo "Il logo all'avvio non si è potuto preparare: resta l'avvio di prima."
+  sed -i 's/ splash / /' /etc/default/grub.d/orbita-silenzioso.cfg 2>/dev/null || true
+fi
+if command -v update-grub >/dev/null 2>&1; then update-grub >/dev/null 2>&1 || true; fi
+# audio dei Mac (chip Cirrus CS8409): il driver va ricompilato quando cambia il kernel
+if grep -qs "Codec: Cirrus Logic CS8409" /proc/asound/card*/codec#* && grep -qs "Subsystem Id: 0x106b" /proc/asound/card*/codec#* \
+   && ! dkms status snd_hda_macbookpro 2>/dev/null | grep -q "$(uname -r).*installed"; then
+  echo "Compilo il driver audio dei Mac (qualche minuto)…"
+  orbita-audio-mac </dev/null || echo "Il driver audio non si è compilato: il resto funziona lo stesso."
+fi
+
+say "6/6 Riavvio la scrivania e controllo che parta"
+scambia() {
+  [ -d "$cfg/quickshell/orbita" ] && mv "$cfg/quickshell/orbita" "$cfg/quickshell/orbita.vecchia"
+  mv "$cfg/quickshell/orbita.nuova" "$cfg/quickshell/orbita"
+  rm -rf "$cfg/quickshell/orbita.vecchia"    # la copia è in /var/lib/orbita/precedente
+}
+if [ "$QS_ON" = 1 ]; then
+  WD=$(basename "$(ls -t /run/user/$UID_U/wayland-? 2>/dev/null | head -1)")
+  # schermo bloccato proprio adesso: la scrivania nuova deve riprendere il blocco
+  if asu env WAYLAND_DISPLAY="$WD" timeout 3 qs -c orbita ipc call orbita stato 2>/dev/null | grep -q '"blocco":true'; then
+    printf 0 | asu tee "/run/user/$UID_U/orbita-avviato" >/dev/null || true
+  fi
+  # la scrivania vecchia si ferma PRIMA dello scambio: se vede cambiare i suoi file si ricarica da sola e può cadere
+  trap 'pkill -CONT -u "$U" -x "$QS" 2>/dev/null; rm -rf "$T"' EXIT
+  pkill -STOP -u "$U" -x "$QS" 2>/dev/null || true
+  scambia
+  pkill -KILL -u "$U" -x "$QS" 2>/dev/null || true
+  ok=0; WD=$(basename "$(ls -t /run/user/$UID_U/wayland-? 2>/dev/null | head -1)")
+  for _ in $(seq 40); do
+    sleep 1
+    if asu env WAYLAND_DISPLAY="$WD" timeout 3 qs -c orbita ipc call orbita stato 2>/dev/null | grep -q '"launcher"'; then ok=1; break; fi
+  done
+  if [ "$ok" = 0 ]; then
+    echo "La scrivania nuova non è partita: rimetto la versione di prima."
+    python3 -I "$T/x/usr/local/sbin/orbita-aggiorna-root" indietro || true
+    exit 3
+  fi
+  echo "La scrivania nuova è partita."
+else scambia; fi
+sync
+echo "Fatto: Orbita $(cat /etc/orbita/versione). Riavvia quando vuoi per vedere il logo all'avvio e il cursore nuovo ovunque."
+}
+main "$@"

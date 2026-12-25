@@ -1,0 +1,7 @@
+#!/bin/sh
+# Apre il launcher; se è già aperto lo chiude (così Super funziona come interruttore).
+if pgrep -x fuzzel >/dev/null 2>&1; then
+  pkill -x fuzzel
+else
+  exec fuzzel
+fi

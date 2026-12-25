@@ -1,0 +1,647 @@
+Mirë se erdhe, %1
+Mirë se erdhe në Orbita
+Gjithçka është gati. Nëse do të ndryshosh diçka, e gjen te Cilësimet.
+Aplikacione dhe kërkim
+Cilësime të shpejta
+Të kopjuara
+Fillo të përdorësh Orbita
+Zgjidh gjuhën
+Zgjidh tastierën
+Lidhu me internetin
+Si quhesh?
+Zgjidh stilin tënd
+Orbita e përdor menjëherë, kudo.
+Shkruaj diçka për të parë nëse tastet janë të sakta.
+Dy tastet Shift bashkë ndryshojnë alfabetin.
+Zgjidh rrjetin tënd. Nëse je me kabllo, mund të vazhdosh.
+Do ta shohësh në ekranin e kyçjes dhe te përshëndetjet.
+Gjithçka ndryshon para syve të tu.
+Kërko
+Provo këtu
+Duke u lidhur…
+Lidhu
+Duke kërkuar rrjete…
+I lidhur me internetin
+Nuk u gjet asnjë rrjet Wi-Fi.
+Fjalëkalim i gabuar, provo përsëri
+Emri yt
+E çelët
+E errët
+Automatike
+Prapa
+Më vonë
+Vazhdo
+Cilësimet
+Rrjeti dhe Wi-Fi
+Zëri
+Ekrani
+Pamja
+Mënyrat
+Tastiera dhe miu
+Gjuha
+Përdoruesi
+Data dhe ora
+Ky kompjuter
+Skedarët
+Shënimet
+Figurat
+Muzika
+Videot
+Dokumentet
+Shkarkimet
+Tryeza
+Koshi
+Makina llogaritëse
+Terminali
+Instalo aplikacione
+Programe Windows
+Hap
+Kopjo
+Prit
+Ngjit
+Riemërto
+Zhvendos në kosh
+Dosje e re
+Listë
+Rrjetë
+Emri
+Madhësia
+Ndryshuar
+Dosje bosh
+Koshi është bosh
+Zbraz koshin
+Sot
+Dje
+Këtë javë
+Më parë
+Shënim i ri
+Kërko te shënimet
+Anulo
+Mbyll
+Ruaj
+Provo përsëri
+U krye
+Shto
+Ndrysho
+Volumi
+Ndriçimi
+Bateria
+Njoftimet
+Asnjë njoftim
+Pastro të gjitha
+Mos shqetëso
+Ndezur
+Fikur
+Tema
+Mikrofoni
+Punë
+Pushim
+Kinema
+Lojë
+Kyç
+Rinis
+Fik
+Përditësimet
+Nxirr
+Kalendari
+Kohëmatësi
+Për të bërë
+Kompjuteri
+Kërko aplikacione, skedarë, cilësime ose bëj një llogaritje
+Të gjitha cilësimet
+Kërko një gjuhë
+---
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Asnjë aplikacion me këtë emër
+
+
+
+
+
+Të tjera
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Rrjetet Wi-Fi
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Instalo aplikacione të reja
+
+
+
+
+
+
+
+Sugjerime
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Heshtje nate
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Ti
+
+Personalizo
+Lidhja
+Privatësia dhe siguria
+
+Fikur
+
+Ndezur
+
+
+Tingujt
+Ndezur
+Fikur
+Dritaret
+Shihi të gjitha
+Më shumë cilësime
+
+
+Pajisjet Bluetooth
+
+
+
+
+
+
+
+
+
+%1 elemente
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Hëna
+
+
+
+
+
+
+
+
+
+
+
+
+Shkruaj një kujtesë
+
+
+
+
+
+
+
+nis
+
+
+
+
+
+
+
+
+
+
+Shto diçka për të bërë
+
+Heshtje
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Sfondi
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Parapamje
+Së fundi
+
+
+
+Projektet
+Projekt i ri
+Nis
+Instalo

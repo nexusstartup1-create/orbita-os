@@ -1,0 +1,55 @@
+#!/usr/bin/python3 -I
+"""La lingua di Orbita.   orbita-lingua            dice qual è
+                       orbita-lingua elenco     tutte quelle che ci sono
+                       orbita-lingua CODICE [tastiera]   la cambia (con "tastiera" anche i tasti)
+                       orbita-lingua tasti DISPOSIZIONE [VARIANTE]   solo i tasti
+Orbita cambia subito; i programmi degli altri dal prossimo accesso."""
+import importlib.util, os, re, shutil, subprocess, sys
+
+sp = importlib.util.spec_from_file_location("lingua", "/usr/lib/orbita/lingua.py"); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+
+
+def scrivi(n, t):
+    os.makedirs(m.CONF, exist_ok=True); p = os.path.join(m.CONF, n)
+    with open(p + ".nuovo", "w", encoding="utf-8") as f: f.write(t + "\n")
+    os.replace(p + ".nuovo", p)
+
+
+LATINE = "us it gb fr de es latam pt br ch nl be se dk no fi pl cz sk hu ro al hr si tr vn is ee lv lt ie".split()
+
+
+def tasti(l, var):
+    """mette la tastiera. Con gli alfabeti diversi dal nostro resta anche quella americana: i due Maiusc insieme passano dall'una all'altra"""
+    if not re.fullmatch(r"[a-z]{2,8}", l) or not re.fullmatch(r"[\w-]*", var): return
+    sp = importlib.util.spec_from_file_location("sistema", "/usr/lib/orbita/app/sistema.py"); s = importlib.util.module_from_spec(sp)
+    due = l not in LATINE
+    try:
+        sp.loader.exec_module(s); s.a_tastiera("kb_options", "grp:shifts_toggle" if due else "")
+        s.a_tastiera("layout", "us," + l if due else l, "," + var if due else var)
+        if due: s.sh("hyprctl", "switchxkblayout", "all", "1")
+    except Exception as x: print("tastiera:", x, file=sys.stderr)
+    scrivi("tastiera", l + "," + var)
+
+
+def main():
+    a = sys.argv[1:]
+    if not a: print(m.codice(), "·", m.voce(m.codice())[1]); return 0
+    if a[0] == "elenco":
+        for l in m.elenco(): print(f"{l[0]:8} {l[1]}" + ("" if l[5] == 2 else "  (date e tastiera, scritte in inglese)" if not l[5] else ""))
+        return 0
+    if a[0] == "tasti" and len(a) > 1: tasti(a[1], a[2] if len(a) > 2 else ""); return 0
+    v = next((l for l in m.elenco() if l[0] == a[0]), None)
+    if not v: print(__doc__, file=sys.stderr); return 2
+    scrivi("lingua", v[0])
+    # quello che leggono gli altri programmi: .bash_profile lo carica all'accesso, se il sistema conosce quella lingua
+    try: c = {x.lower().replace("utf-8", "utf8") for x in subprocess.run(["locale", "-a"], capture_output=True, text=True, timeout=10).stdout.split()}
+    except (OSError, subprocess.TimeoutExpired): c = set()
+    loc = next((x for x in (v[2], "en_US", "C") if x.lower() + ".utf8" in c), "")
+    scrivi("lingua-sistema", f'export LANG={loc}.UTF-8 LANGUAGE={v[0]}:en' if loc else "")
+    if "tastiera" in a[1:] and v[3]: tasti(v[3], v[4])
+    # dillo alla scrivania, se è accesa
+    subprocess.run(["qs", "-c", "orbita", "ipc", "call", "orbita", "lingua", v[0]], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) if shutil.which("qs") else None
+    return 0
+
+
+sys.exit(main())

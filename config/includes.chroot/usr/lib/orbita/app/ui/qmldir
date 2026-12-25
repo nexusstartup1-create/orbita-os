@@ -1,0 +1,12 @@
+singleton Ui 1.0 Ui.qml
+Ic 1.0 Ic.qml
+Btn 1.0 Btn.qml
+IconBtn 1.0 IconBtn.qml
+Field 1.0 Field.qml
+Ask 1.0 Ask.qml
+Menu 1.0 Menu.qml
+Toggle 1.0 Toggle.qml
+Bar 1.0 Bar.qml
+Group 1.0 Group.qml
+Line 1.0 Line.qml
+Pick 1.0 Pick.qml

@@ -1,0 +1,59 @@
+# Orbita OS: il logo (immagini fatte da strumenti/logo.py), con la luna che gira sulla sua orbita. Stessi colori della schermata di blocco,
+# così il passaggio non si nota. Se il disco è cifrato compare il campo della password.
+Window.SetBackgroundTopColor(0.020, 0.039, 0.094);
+Window.SetBackgroundBottomColor(0.063, 0.129, 0.290);
+W = Window.GetWidth(); H = Window.GetHeight();
+CX = Window.GetX() + W / 2; CY = Window.GetY() + H / 2;
+S = Math.Min(W, H) / 1080; if (S < 0.5) S = 0.5;
+
+fun load(name) { local.i = Image(name); return i.Scale(Math.Int(i.GetWidth() * S), Math.Int(i.GetHeight() * S)); }
+fun put(img, x, y, z) { local.s = Sprite(img); s.SetPosition(Math.Int(x - img.GetWidth() / 2), Math.Int(y - img.GetHeight() / 2), z); return s; }
+
+stars.img = Image("stelle.png").Scale(W, H);
+stars.sprite = Sprite(stars.img); stars.sprite.SetPosition(Window.GetX(), Window.GetY(), -100);
+ring.img = load("orbita.png"); ring.sprite = put(ring.img, CX, CY, 1);
+planet.img = load("pianeta.png"); planet.sprite = put(planet.img, CX, CY, 2);
+moon.img = load("luna.png"); moon.sprite = put(moon.img, CX, CY, 3);
+name.img = load("nome.png"); name.sprite = put(name.img, CX, CY + 262 * S, 1);
+
+# La luna parte dall'apertura della O, fa un giro intero sull'orbita e ci si riappoggia: il logo si ricompone a ogni giro.
+t = 0; asking = 0; REST = 0.7853982; LAP = 150; STOP = 45;     # 50 volte al secondo: 3 secondi di giro, 0,9 di pausa
+fun refresh() {
+    t++;
+    k = t % (LAP + STOP); if (k > LAP) k = LAP;
+    u = k / LAP; e = u * u * u * (u * (u * 6 - 15) + 10);       # parte e si ferma con dolcezza
+    a = REST + e * 6.2831853;
+    moon.sprite.SetX(Math.Int(CX + 140 * S * Math.Sin(a) - moon.img.GetWidth() / 2));
+    moon.sprite.SetY(Math.Int(CY - 140 * S * Math.Cos(a) - moon.img.GetHeight() / 2));
+    v = t / 24; if (v > 1) v = 1;                               # compare piano
+    w = (t - 16) / 30; if (w < 0) w = 0; if (w > 1) w = 1; if (asking) w = 0;
+    stars.sprite.SetOpacity(v); ring.sprite.SetOpacity(v); planet.sprite.SetOpacity(v); moon.sprite.SetOpacity(v); name.sprite.SetOpacity(w);
+}
+Plymouth.SetRefreshFunction(refresh);
+
+# ── password del disco (solo se cifrato) ──
+box.img = load("campo.png"); dot = load("punto.png");
+fun password(prompt, bullets) {
+    global.asking = 1;
+    if (!box.sprite) { box.sprite = put(box.img, CX, CY + 330 * S, 10); }
+    box.sprite.SetOpacity(1);
+    label.img = Image.Text("Password del disco", 1, 1, 1); label.sprite = put(label.img, CX, CY + 255 * S, 10);
+    n = bullets; if (n > 18) n = 18;
+    for (i = 0; i < 18; i++) {
+        if (!dots[i]) dots[i] = Sprite(dot);
+        dots[i].SetPosition(Math.Int(CX + (i - n / 2) * 24 * S), Math.Int(CY + 330 * S - dot.GetHeight() / 2), 11);
+        if (i < n) dots[i].SetOpacity(1); else dots[i].SetOpacity(0);
+    }
+}
+fun normal() {
+    global.asking = 0;
+    if (box.sprite) box.sprite.SetOpacity(0);
+    if (label.sprite) label.sprite.SetOpacity(0);
+    for (i = 0; i < 18; i++) if (dots[i]) dots[i].SetOpacity(0);
+}
+Plymouth.SetDisplayPasswordFunction(password);
+Plymouth.SetDisplayNormalFunction(normal);
+
+# messaggi di sistema (controllo del disco, aggiornamenti)
+fun message(text) { msg.img = Image.Text(text, 0.75, 0.82, 0.95); msg.sprite = put(msg.img, CX, CY + 420 * S, 12); }
+Plymouth.SetMessageFunction(message);

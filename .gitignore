@@ -1,0 +1,21 @@
+# built things
+*.iso
+*.iso.*
+build.log
+/aggiornamento/pronto/
+/aggiornamento/pubblico/
+/iso/
+
+# test output
+/prove/uscita/
+/anteprime/
+
+# never: signing keys and secrets
+*.pem
+*.key
+.env*
+
+.DS_Store
+__pycache__/
+*.pyc
+*.blend1

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Menu di sistema: blocca, esci, riavvia, spegni.
+choice=$(printf 'Blocca\nRiposo\nEsci\nRiavvia\nSpegni\n' | fuzzel --dmenu --prompt "  " --lines 5 --width 22)
+case "$choice" in
+  Blocca)  loginctl lock-session ;;
+  Riposo)  systemctl suspend ;;
+  Esci)    hyprctl dispatch exit ;;
+  Riavvia) systemctl reboot ;;
+  Spegni)  systemctl poweroff ;;
+esac

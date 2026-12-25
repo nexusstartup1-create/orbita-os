@@ -1,0 +1,647 @@
+Chào mừng, %1
+Chào mừng đến với Orbita
+Mọi thứ đã sẵn sàng. Muốn thay đổi gì, hãy vào Cài đặt.
+Ứng dụng và tìm kiếm
+Cài đặt nhanh
+Mục đã sao chép
+Bắt đầu dùng Orbita
+Chọn ngôn ngữ
+Chọn bàn phím
+Kết nối Internet
+Bạn tên là gì?
+Chọn phong cách của bạn
+Orbita dùng ngay, ở mọi nơi.
+Gõ thử để kiểm tra các phím.
+Nhấn cùng lúc hai phím Shift để đổi bảng chữ.
+Chọn mạng của bạn. Nếu dùng cáp, bạn có thể tiếp tục.
+Tên sẽ hiện trên màn hình khóa và lời chào.
+Mọi thứ thay đổi ngay trước mắt bạn.
+Tìm
+Thử tại đây
+Đang kết nối…
+Kết nối
+Đang tìm mạng…
+Đã kết nối Internet
+Không tìm thấy mạng Wi-Fi.
+Sai mật khẩu, hãy thử lại
+Tên của bạn
+Sáng
+Tối
+Tự động
+Quay lại
+Để sau
+Tiếp tục
+Cài đặt
+Mạng và Wi-Fi
+Âm thanh
+Màn hình
+Giao diện
+Chế độ
+Bàn phím và chuột
+Ngôn ngữ
+Người dùng
+Ngày và giờ
+Máy tính này
+Tệp
+Ghi chú
+Hình ảnh
+Nhạc
+Video
+Tài liệu
+Tải về
+Bàn làm việc
+Thùng rác
+Máy tính bỏ túi
+Dòng lệnh
+Cài ứng dụng
+Chương trình Windows
+Mở
+Sao chép
+Cắt
+Dán
+Đổi tên
+Chuyển vào thùng rác
+Thư mục mới
+Danh sách
+Lưới
+Tên
+Kích thước
+Đã sửa
+Thư mục trống
+Thùng rác trống
+Dọn sạch thùng rác
+Hôm nay
+Hôm qua
+Tuần này
+Trước đó
+Ghi chú mới
+Tìm trong ghi chú
+Hủy
+Đóng
+Lưu
+Thử lại
+Xong
+Thêm
+Sửa
+Âm lượng
+Độ sáng
+Pin
+Thông báo
+Không có thông báo
+Xóa tất cả
+Không làm phiền
+Bật
+Tắt
+Chủ đề
+Micrô
+Làm việc
+Nghỉ ngơi
+Rạp phim
+Trò chơi
+Khóa
+Khởi động lại
+Tắt máy
+Cập nhật
+Đẩy ra
+Lịch
+Hẹn giờ
+Việc cần làm
+Máy tính
+Tìm ứng dụng, tệp, cài đặt hoặc tính toán
+Tất cả cài đặt
+Tìm ngôn ngữ
+---
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Không có ứng dụng tên này
+
+
+
+
+
+Khác
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Mạng Wi-Fi
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Cài ứng dụng mới
+
+
+
+
+
+
+
+Gợi ý
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Im lặng ban đêm
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Bạn
+
+Tùy chỉnh
+Kết nối
+Quyền riêng tư và bảo mật
+
+Tắt
+
+Bật
+
+
+Âm báo
+Bật
+Tắt
+Cửa sổ
+Xem tất cả
+Cài đặt khác
+
+
+Thiết bị Bluetooth
+
+
+
+
+
+
+
+
+
+%1 mục
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Trăng
+
+
+
+
+
+
+
+
+
+
+
+
+Viết lời nhắc
+
+
+
+
+
+
+
+bắt đầu
+
+
+
+
+
+
+
+
+
+
+Thêm việc cần làm
+
+Im lặng
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Hình nền
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Xem trước
+Gần đây
+
+
+
+Dự án
+Dự án mới
+Bắt đầu
+Cài đặt

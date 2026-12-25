@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Calcolatrice
+Comment=Calcolatrice in pixel art
+Exec=orbita-calcolatrice
+Icon=orbita-calcolatrice
+StartupWMClass=orbita-calcolatrice
+Categories=Utility;Calculator;
+Keywords=conti;calcolo;numeri;

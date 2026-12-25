@@ -1,0 +1,4 @@
+#!/bin/sh
+# Cometa, il browser di Orbita: lista dei tracker extra e browser predefinito.
+# Lo stesso script serve anche per aggiornare un Orbita già installato.
+exec sh /usr/lib/cometa/setup-sistema.sh

@@ -1,0 +1,13 @@
+#!/bin/sh
+# orbita-accento <#RRGGBB> · porta il colore d'accento scelto anche nelle app GTK (File, store, ecc.)
+# Il colore della shell lo legge Quickshell da ~/.config/orbita/accento.
+new="$1"
+case "$new" in \#[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]) ;; *) exit 1 ;; esac
+state="$HOME/.config/orbita/accento-gtk"
+old=$(cat "$state" 2>/dev/null || echo "#1F7CF0")
+for f in "$HOME/.config/gtk-3.0/gtk.css" "$HOME/.config/gtk-4.0/gtk.css"; do
+  [ -f "$f" ] && sed -i "s/$old/$new/gI" "$f"
+done
+printf %s "$new" > "$state"
+# bordo della finestra attiva in Hyprland
+hyprctl keyword general:col.active_border "rgb(${new#\#})" >/dev/null 2>&1 || true

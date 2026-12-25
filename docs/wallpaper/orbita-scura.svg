@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <!-- Sfondo scuro di Orbita, per la schermata di blocco: stessa geometria di orbita.svg
+       (centro 720,1860; orbite 1700 e 1500; pianeta 1300; luna sull'orbita interna), di notte. -->
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#03060F"/>
+      <stop offset="0.6" stop-color="#07112A"/>
+      <stop offset="1" stop-color="#0B1B44"/>
+    </linearGradient>
+    <!-- bagliore dell'atmosfera sopra il pianeta -->
+    <radialGradient id="alone" gradientUnits="userSpaceOnUse" cx="720" cy="1860" r="1420">
+      <stop offset="0.9" stop-color="#2F7BFF" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#2F7BFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pianeta" gradientUnits="userSpaceOnUse" x1="0" y1="560" x2="0" y2="900">
+      <stop offset="0" stop-color="#3C8CFF"/>
+      <stop offset="0.25" stop-color="#1A55D6"/>
+      <stop offset="0.65" stop-color="#0D2C86"/>
+      <stop offset="1" stop-color="#050F33"/>
+    </linearGradient>
+  </defs>
+  <rect width="1440" height="900" fill="url(#cielo)"/>
+  <!-- poche stelle, discrete -->
+  <g fill="#FFFFFF">
+    <circle cx="118" cy="92" r="1.1" opacity="0.7"/>
+    <circle cx="262" cy="188" r="0.8" opacity="0.5"/>
+    <circle cx="431" cy="64" r="1" opacity="0.6"/>
+    <circle cx="566" cy="152" r="0.7" opacity="0.45"/>
+    <circle cx="884" cy="78" r="1.2" opacity="0.7"/>
+    <circle cx="1012" cy="196" r="0.8" opacity="0.5"/>
+    <circle cx="1178" cy="110" r="1" opacity="0.6"/>
+    <circle cx="1326" cy="60" r="0.8" opacity="0.5"/>
+    <circle cx="1384" cy="232" r="1.1" opacity="0.55"/>
+    <circle cx="72" cy="286" r="0.8" opacity="0.4"/>
+    <circle cx="690" cy="40" r="0.9" opacity="0.5"/>
+    <circle cx="1240" cy="300" r="0.7" opacity="0.4"/>
+    <circle cx="196" cy="420" r="0.7" opacity="0.35"/>
+    <circle cx="1100" cy="380" r="0.8" opacity="0.35"/>
+  </g>
+  <g fill="none" stroke="#FFFFFF" stroke-width="1.5">
+    <circle cx="720" cy="1860" r="1700" stroke-opacity="0.22"/>
+    <circle cx="720" cy="1860" r="1500" stroke-opacity="0.38"/>
+  </g>
+  <circle cx="367.84" cy="401.92" r="11" fill="#2F7BFF" stroke="#FFFFFF" stroke-width="2"/>
+  <circle cx="720" cy="1860" r="1420" fill="url(#alone)"/>
+  <circle cx="720" cy="1860" r="1300" fill="url(#pianeta)" stroke="#9CC4FF" stroke-opacity="0.8" stroke-width="1.5"/>
+</svg>

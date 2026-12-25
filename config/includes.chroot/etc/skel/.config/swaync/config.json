@@ -1,0 +1,37 @@
+{
+  "positionX": "center",
+  "positionY": "top",
+  "layer": "overlay",
+  "control-center-layer": "overlay",
+  "cssPriority": "user",
+  "notification-window-width": 440,
+  "control-center-positionX": "right",
+  "control-center-positionY": "bottom",
+  "control-center-margin-bottom": 70,
+  "control-center-margin-right": 14,
+  "control-center-width": 404,
+  "control-center-height": 620,
+  "fit-to-screen": false,
+  "timeout": 6,
+  "timeout-low": 4,
+  "timeout-critical": 0,
+  "image-visibility": "when-available",
+  "hide-on-clear": true,
+  "widgets": ["buttons-grid", "volume", "mpris", "title", "dnd", "notifications"],
+  "widget-config": {
+    "title": { "text": "Notifiche", "clear-all-button": true, "button-text": "Cancella tutto" },
+    "dnd": { "text": "Non disturbare" },
+    "volume": { "label": "Volume" },
+    "mpris": { "image-size": 56, "image-radius": 14 },
+    "buttons-grid": {
+      "actions": [
+        { "label": "Wi-Fi", "command": "nm-connection-editor" },
+        { "label": "Bluetooth", "command": "blueman-manager" },
+        { "label": "Audio", "command": "pavucontrol" },
+        { "label": "Blocca", "command": "loginctl lock-session" },
+        { "label": "Esci", "command": "hyprctl dispatch exit" },
+        { "label": "Spegni", "command": "orbita-powermenu" }
+      ]
+    }
+  }
+}

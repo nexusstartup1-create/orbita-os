@@ -1,0 +1,32 @@
+#!/bin/sh
+# Installa Hyprland, i suoi strumenti e Quickshell da trixie-backports.
+# "-t trixie-backports" fa sì che anche le dipendenze più recenti arrivino dai backports.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+
+apt-get update
+
+# Indispensabili: se mancano, la build si ferma.
+apt-get install -y -t trixie-backports hyprland hyprlock hypridle
+
+# Utili ma non indispensabili: se uno manca, si prosegue.
+for pkg in xdg-desktop-portal-hyprland hyprpolkitagent hyprland-guiutils; do
+  apt-get install -y -t trixie-backports "$pkg" || echo "[orbita] avviso: $pkg non disponibile, salto"
+done
+
+# Shell di Orbita (island, barra, widget, launcher, blocco schermo) con Quickshell.
+# Se non si installa, all'avvio parte la riserva Waybar + SwayNC.
+if apt-get install -y -t trixie-backports quickshell; then
+  for pkg in qml6-module-qtquick-shapes qml6-module-qtquick-effects qml6-module-qtquick-controls \
+             qml6-module-qtquick-layouts qml6-module-qtquick-window qml6-module-qtqml-workerscript \
+             qml6-module-qt-labs-folderlistmodel upower; do
+    apt-get install -y -t trixie-backports "$pkg" || echo "[orbita] avviso: $pkg non disponibile, salto"
+  done
+else
+  echo "[orbita] avviso: quickshell non disponibile, la sessione userà Waybar + SwayNC"
+fi
+
+# start-hyprland (Hyprland >= 0.53) avvia con recupero dai crash; se non c'è usiamo Hyprland.
+if ! command -v start-hyprland >/dev/null 2>&1; then
+  echo "[orbita] start-hyprland non trovato: la sessione userà Hyprland direttamente"
+fi

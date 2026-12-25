@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Terminale
+Comment=Riga di comando di Orbita
+Exec=orbita-terminal
+Icon=utilities-terminal
+Categories=System;TerminalEmulator;
+Keywords=shell;prompt;command;comandi;terminal;kitty;foot;
+StartupNotify=false

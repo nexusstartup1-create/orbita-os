@@ -1,0 +1,52 @@
+#!/bin/sh
+# Foto e video dello schermo. La foto finisce negli appunti e in Immagini/Screenshot; la scrivania mostra la miniatura.
+#   orbita-screenshot [zona]        si sceglie una zona trascinando
+#   orbita-screenshot full          tutto lo schermo
+#   orbita-screenshot finestra      la finestra in primo piano
+#   orbita-screenshot video [zona] [audio]   comincia a registrare; di nuovo "video" (o "ferma") finisce
+run="${XDG_RUNTIME_DIR:-/tmp}/orbita-registra"
+ipc() { qs -c orbita ipc call orbita "$@" >/dev/null 2>&1; }
+zona() { slurp -d -b 050A1870 -c 3F97F7FF -s 00000000 -w 2 -F Manrope; }
+schermo() { hyprctl -j monitors 2>/dev/null | python3 -Ic 'import json,sys
+print(next(m["name"] for m in json.load(sys.stdin) if m["focused"]))' 2>/dev/null; }
+cartella() { d="$(xdg-user-dir "$1" 2>/dev/null)"; [ -n "$d" ] && [ "$d" != "$HOME" ] || d="$HOME/$2"; d="$d/$3"; mkdir -p "$d" || exit 1; printf %s "$d"; }
+vivo() { [ -s "$run" ] && kill -0 "$(head -1 "$run")" 2>/dev/null; }
+
+case "$1" in
+video|ferma)
+  if vivo; then
+    p=$(head -1 "$run"); kill -INT "$p"; for _ in $(seq 50); do kill -0 "$p" 2>/dev/null || break; sleep 0.1; done
+    exit 0       # il resto lo fa chi aveva cominciato
+  fi
+  [ "$1" = ferma ] && { ipc registra false; exit 0; }
+  command -v wf-recorder >/dev/null || { notify-send -a Cattura "Manca wf-recorder" "Installa l'ultimo aggiornamento di Orbita per registrare lo schermo."; exit 1; }
+  shift; dir=$(cartella VIDEOS Video Registrazioni) || exit 1; f="$dir/Registrazione $(date '+%Y-%m-%d %H.%M.%S').mp4"
+  area=""; suono=""
+  for a in "$@"; do case "$a" in zona) area=$(zona) || exit 0 ;; audio) suono=1 ;; esac; done
+  poster="${XDG_RUNTIME_DIR:-/tmp}/orbita-registra.png"
+  if [ -n "$area" ]; then grim -g "$area" "$poster"; set -- -g "$area"; else o=$(schermo); grim ${o:+-o "$o"} "$poster"; set -- ${o:+-o "$o"}; fi
+  # quello che si sente dal computer, non il microfono
+  if [ -n "$suono" ]; then s=$(pw-dump 2>/dev/null | python3 -Ic 'import json,sys
+for o in json.load(sys.stdin):
+    for m in o.get("metadata") or []:
+        if m.get("key") == "default.audio.sink": print(m["value"]["name"]); raise SystemExit' 2>/dev/null); [ -n "$s" ] && set -- "$@" "--audio=$s.monitor"; fi
+  # sh fa ignorare Ctrl+C ai comandi in sottofondo: qui serve, è così che la registrazione si chiude bene
+  env --default-signal=INT wf-recorder -y "$@" -c libx264 -x yuv420p -p preset=veryfast -p crf=23 -F 'scale=trunc(iw/2)*2:trunc(ih/2)*2' -f "$f" >"$run.log" 2>&1 & p=$!
+  echo "$p" > "$run"; ipc registra true
+  wait "$p"; rm -f "$run"; ipc registra false
+  if [ -s "$f" ]; then ipc foto "$f" "$poster" || notify-send -a Cattura "Video salvato" "$(basename "$f")"
+  else rm -f "$f"; notify-send -a Cattura "La registrazione non è partita" "Riprova, oppure registra senza audio."; exit 1; fi
+  exit 0 ;;
+esac
+
+dir=$(cartella PICTURES Immagini Screenshot) || exit 1
+f="$dir/Foto $(date '+%Y-%m-%d %H.%M.%S').png"
+case "$1" in
+full) o=$(schermo); grim ${o:+-o "$o"} "$f" || exit 1 ;;
+finestra) g=$(orbita-appunti finestra); [ -n "$g" ] || { notify-send -a Cattura "Nessuna finestra aperta" "Aprine una, oppure fotografa una zona."; exit 0; }
+  grim -g "$g" "$f" || exit 1 ;;
+*) area=$(zona) || exit 0; grim -g "$area" "$f" || exit 1 ;;
+esac
+wl-copy -t image/png < "$f"
+orbita-suono foto 2>/dev/null &
+ipc foto "$f" "$f" || notify-send -a Cattura "Foto salvata" "È anche negli appunti · $(basename "$f")"

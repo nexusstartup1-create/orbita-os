@@ -1,0 +1,47 @@
+#!/usr/bin/python3 -I
+"""Cerca file e cartelle nella cartella personale per il launcher:  orbita-cerca PAROLE...
+Stampa JSON [{nome, percorso, dove, dir}], i migliori per primi. Si ferma da solo dopo poco più di un secondo."""
+import json, os, sys, time, unicodedata
+
+HOME = os.path.expanduser("~")
+SKIP = {"node_modules", "__pycache__", "venv", "site-packages", "target", "Trash", "lost+found"}
+
+
+def norm(s):
+    return "".join(c for c in unicodedata.normalize("NFD", s.lower()) if not unicodedata.combining(c))
+
+
+def main():
+    words = norm(" ".join(sys.argv[1:])).split()
+    if not words:
+        return print("[]")
+    end, out, level = time.monotonic() + 1.2, [], [(HOME, 0)]
+    while level and time.monotonic() < end and len(out) < 400:   # per livelli: prima le cose più vicine
+        d, depth = level.pop(0)
+        try:
+            it = list(os.scandir(d))
+        except OSError:
+            continue
+        for e in it:
+            if e.name.startswith(".") or e.name in SKIP:
+                continue
+            try:
+                isdir = e.is_dir(follow_symlinks=False)
+            except OSError:
+                continue
+            n = norm(e.name)
+            if all(w in n for w in words):
+                try:
+                    mt = e.stat(follow_symlinks=False).st_mtime
+                except OSError:
+                    mt = 0
+                score = (0 if n.rsplit(".", 1)[0] == words[0] else 1 if n.startswith(words[0]) else 2 if any(p.startswith(words[0]) for p in n.replace("-", " ").replace("_", " ").split()) else 3)
+                out.append((score, depth, -mt, e.name, e.path, isdir))
+            if isdir and depth < 7:
+                level.append((e.path, depth + 1))
+    out.sort()
+    print(json.dumps([{"nome": o[3], "percorso": o[4], "dir": o[5],
+                       "dove": "Home" if os.path.dirname(o[4]) == HOME else os.path.dirname(o[4]).replace(HOME + "/", "", 1)} for o in out[:8]], ensure_ascii=False))
+
+
+main()

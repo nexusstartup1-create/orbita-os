@@ -1,0 +1,7 @@
+#!/bin/sh
+# orbita-tor status|toggle — avvia o ferma Tor. Con Tor attivo:  torsocks <programma>
+case "$1" in
+  status) systemctl is-active --quiet tor && echo on || echo off ;;
+  toggle) if systemctl is-active --quiet tor; then pkexec systemctl stop tor; else pkexec systemctl start tor; fi ;;
+  *) echo "uso: orbita-tor status|toggle" >&2; exit 1 ;;
+esac

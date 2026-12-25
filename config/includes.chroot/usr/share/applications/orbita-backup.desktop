@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Backup
+Comment=Copia i tuoi file su un disco esterno e ripristinali
+Exec=qs -c orbita ipc call orbita backup
+Icon=orbita-backup
+Keywords=copia;ripristina;disco;
