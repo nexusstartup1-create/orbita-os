@@ -3,3 +3,5 @@ la Hyprland 0.55.2 dei trixie-backports con gli header di hyprutils 0.13.1, aqua
 hyprgraphics 0.5.1 (le versioni con cui è compilata quella Hyprland).
 Lo carica /usr/local/bin/orbita-barre. Se Hyprland viene aggiornata e il plugin non si carica più,
 le finestre restano semplicemente senza barra: va ricompilato per la nuova versione.
+Dentro c'è anche il vetro liquido del dock (vetro.cpp e vetro.frag.inc, in strumenti/barre/orbita.patch): se il plugin manca,
+il dock torna da solo al vetro sfocato.

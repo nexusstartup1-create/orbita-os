@@ -38,6 +38,10 @@ Barra, launcher, widget, notifiche, schermata di blocco e prima configurazione s
 </tr>
 </table>
 
+<img src="docs/img/dock.webp" alt="Il dock che piega la finestra che gli passa dietro" width="100%">
+
+Il dock è di vetro liquido. Non è una sfocatura: un piccolo plugin di Hyprland legge quello che c'è davvero dietro, finestre comprese, e lo piega come il bordo di una lente spessa.
+
 ## Gli aggiornamenti decollano
 
 <img src="docs/img/updates.webp" alt="La finestra degli aggiornamenti: un razzo passa accanto a un pianeta con gli anelli" width="100%">

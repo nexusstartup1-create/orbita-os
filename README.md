@@ -38,6 +38,10 @@ The bar, the launcher, the widgets, the notifications, the lock screen and the f
 </tr>
 </table>
 
+<img src="docs/img/dock.webp" alt="The dock bending the window that passes behind it" width="100%">
+
+The dock is liquid glass. It is not a blur: a small Hyprland plugin reads what is really behind it, windows included, and bends it like the edge of a thick lens.
+
 ## Updates take off
 
 <img src="docs/img/updates.webp" alt="The update window: a rocket flying past a ringed planet at 50%" width="100%">

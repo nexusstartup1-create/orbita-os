@@ -1,3 +1,6 @@
+Dock: it is now liquid glass. It really bends what is behind it, windows included, and the highlight follows the mouse (visible after a restart)
+Updates: new animation. A countdown, the rocket rolling at every stop, and a landing with its flag
+Updates: the window stays open to the very end, it used to vanish just before finishing
 Macs with M1 and M2 chips: Orbita now installs there too, next to macOS. It is experimental
 First-run setup: pressing Enter after your name no longer skips the choice of style
 Widgets: if you open an app after typing in a widget, the keyboard moves to the app right away

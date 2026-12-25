@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Services.UPower
@@ -146,6 +147,22 @@ PanelWindow {
         NumberAnimation { target: win; property: "rise"; from: 0; to: 1; duration: 700; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
     }
 
+    // vetro liquido: lo disegna il compositore sotto questa finestra (strumenti/barre/vetro.cpp), così piega davvero
+    // quello che c'è dietro, finestre comprese. Se il plugin non risponde resta il vetro sfocato di sempre.
+    property bool liquid: false
+    property int liquidTries: 0
+    readonly property string liquidCmd: shown ? "mostra " + Theme.barHeight + " " + Theme.barRadius + " " + Theme.glass.toFixed(2) + " " + (Theme.dark ? 1 : 0) : "nascondi"
+    function pour() { liquidTries = 0; liquidAsk.running = false; liquidAsk.running = true; }
+    onLiquidCmdChanged: Qt.callLater(pour)
+    Process {
+        id: liquidAsk
+        command: ["hyprctl", "dispatch", "orbita:vetro", win.liquidCmd]
+        running: true
+        stdout: StdioCollector { onStreamFinished: { if (text.trim() === "ok") { win.liquid = true; win.liquidTries = 99; } } }
+    }
+    // all'accensione il plugin arriva poco dopo la shell
+    Timer { interval: 1000; repeat: true; running: !win.liquid && win.liquidTries < 30; onTriggered: { win.liquidTries++; liquidAsk.running = true; } }
+
     component Slot: Item {
         id: slot
         required property var modelData
@@ -193,6 +210,7 @@ PanelWindow {
     Glass {
         id: bar
         variant: "dark"
+        clear: win.liquid
         transform: Translate { y: (1 - win.rise) * (Theme.barHeight + 40) }
         opacity: Math.min(1, win.rise * 1.5)
         anchors.left: parent.left

@@ -35,7 +35,24 @@ PanelWindow {
         Quickshell.execDetached(["setsid", "-f", "orbita-aggiorna", what]);
     }
     function cancelled() { asked = false; shell.openSheet("updates"); }
-    onVisibleChanged: if (visible) check()
+    // dopo l'ultimo passo il razzo atterra: resta lì finché non si chiude la finestra
+    property bool arrivo: false
+    // la scrivania si riavvia a metà lavoro: quella nuova riapre la finestra e continua il viaggio, ma non se l'avevi chiusa tu
+    readonly property string segno: Quickshell.env("XDG_RUNTIME_DIR") + "/orbita-volo-chiuso"
+    property bool prima: true
+    onVisibleChanged: {
+        if (visible) { check(); if (working && !asked) Quickshell.execDetached(["rm", "-f", segno]); }
+        else { if (working && !asked) Quickshell.execDetached(["touch", segno]); arrivo = false; }
+    }
+    function riprendi(j) {
+        ripresa.passo = j.passo; ripresa.running = true;
+    }
+    Process {
+        id: ripresa
+        property int passo: 0
+        command: ["test", "-e", up.segno]
+        onExited: code => { if (code === 0) { Quickshell.execDetached(["rm", "-f", up.segno]); up.arrivo = false; return; } scena.riprendi(passo); up.shell.openSheet("updates"); }
+    }
 
     Process {
         id: checker
@@ -62,7 +79,11 @@ PanelWindow {
                 const j = JSON.parse(text());
                 if (up.asked && j.ora < Math.floor(up.askedAt)) return;       // è lo stato di un lavoro di prima
                 if (up.asked) { up.asked = false; up.shell.openSheet("updates"); }   // password giusta: si vede l'avanzamento
-                const ended = j.fase === "fatto" && up.job.fase !== "fatto";
+                const ended = j.fase === "fatto" && up.job.fase !== "fatto", eta = Date.now() / 1000 - j.ora;
+                if (up.prima) {
+                    up.prima = false;
+                    if (j.passo >= 5 && ((j.fase === "installo" && eta < 600) || (j.fase === "fatto" && eta < 40))) { up.arrivo = j.fase === "fatto"; up.riprendi(j); }
+                } else if (ended && up.visible && j.passo >= j.tot) up.arrivo = true;
                 up.job = j;
                 if (ended) up.check();
             } catch (e) {}
@@ -70,8 +91,8 @@ PanelWindow {
     }
     Timer { interval: 800; repeat: true; running: up.working; onTriggered: stato.reload() }
 
+    readonly property bool inviaggio: working || (arrivo && !scena.arrivato)      // finché il razzo non ha toccato terra
     readonly property bool recente: !working && (job.fase === "fatto" || job.fase === "errore") && Date.now() / 1000 - job.ora < 3600
-    readonly property real passo: working ? Math.min(1, (job.passo || 0) / (job.tot || 6)) : 0
     // un oggetto per ogni novità, secondo di cosa parla
     function cosa(t) {
         t = String(t).toLowerCase();
@@ -89,12 +110,14 @@ PanelWindow {
         Behavior on scale { NumberAnimation { duration: 320; easing.type: Easing.OutBack; easing.overshoot: 1.1 } }
 
         Volo {
+            id: scena
             anchors.fill: parent
             attiva: up.visible
-            fase: up.working ? "volo" : up.checking && !up.available ? "cerca" : up.recente && up.job.fase === "errore" ? "guasto" : up.available ? "pronto" : up.info.stato === "aggiornato" ? "fermo" : "guasto"
-            passo: up.passo
+            attesa: up.asked
+            fase: up.arrivo ? "arrivo" : up.working ? "volo" : up.checking && !up.available ? "cerca" : up.recente && up.job.fase === "errore" ? "guasto" : up.available ? "pronto" : up.info.stato === "aggiornato" ? "fermo" : "guasto"
+            passo: up.job.passo || 0
             tappe: up.job.tot || 6
-            scritta: up.working ? Math.round(up.passo * 100) + "%" : up.available ? (up.info.versione || "") : (up.info.installata || "")
+            versione: up.available && !up.arrivo ? (up.info.versione || "") : (up.info.installata || "")
         }
 
         // chiudi
@@ -107,14 +130,14 @@ PanelWindow {
 
         // in alto: dove siamo
         Text {
-            x: 50; y: 40; text: up.available || up.working ? Tr.t("Aggiornamenti") : "Orbita"
+            x: 50; y: 40; text: up.available || up.working || up.arrivo ? Tr.t("Aggiornamenti") : "Orbita"
             color: Qt.rgba(1, 1, 1, 0.75); font.family: Theme.fontUi; font.pixelSize: 17; font.weight: Font.DemiBold
         }
 
         // ── le novità ──
         Rectangle {
             id: novita
-            readonly property bool si: up.available && !up.working && (up.info.novita || []).length > 0
+            readonly property bool si: up.available && !up.working && !up.arrivo && (up.info.novita || []).length > 0
             visible: opacity > 0; opacity: si ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 260 } }
             width: Math.min(352, parent.width * 0.37); anchors.right: parent.right; anchors.rightMargin: si ? 18 : -40; y: 66
             Behavior on anchors.rightMargin { NumberAnimation { duration: 420; easing.type: Easing.OutCubic } }
@@ -154,32 +177,32 @@ PanelWindow {
 
         // ── in basso a sinistra: come va, e cosa si può fare ──
         Column {
-            x: 48; anchors.bottom: parent.bottom; anchors.bottomMargin: up.working ? 74 : 34; spacing: 16
-            width: up.working ? parent.width * 0.34 : Math.min(320, parent.width * 0.30)
+            x: 48; anchors.bottom: parent.bottom; anchors.bottomMargin: up.inviaggio ? 74 : 34; spacing: 16
+            width: up.inviaggio || up.arrivo ? parent.width * 0.36 : Math.min(320, parent.width * 0.30)
             Text {
                 horizontalAlignment: Text.AlignLeft; width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 5; elide: Text.ElideRight
                 visible: text !== ""
                 text: up.working ? (Tr.t(up.job.testo || "") || Tr.t("Aspetto la tua password…"))
-                    : up.recente ? Tr.t(up.job.testo || "")
+                    : up.recente || up.arrivo ? Tr.t(up.job.testo || "")
                     : up.available ? Tr.t("Hai Orbita %1", up.info.installata || "")
                     : up.checking ? Tr.t("Controllo se c'è una versione nuova…")
                     : up.info.stato === "aggiornato" ? Tr.t("Hai già l'ultima versione.")
                     : up.info.stato === "firma" ? Tr.t("Ho trovato un aggiornamento con la firma sbagliata: non lo installo.")
                     : Tr.t("Non trovo il server degli aggiornamenti. Deve essere acceso e sulla stessa rete di questo computer.")
-                color: "white"; font.family: Theme.fontUi; font.pixelSize: up.working ? 22 : 17; font.weight: Font.DemiBold; lineHeight: 1.08
+                color: "white"; font.family: Theme.fontUi; font.pixelSize: up.working || up.arrivo ? 22 : 17; font.weight: Font.DemiBold; lineHeight: 1.08
                 style: Text.Raised; styleColor: Qt.rgba(0.02, 0.06, 0.22, 0.35)
             }
-            Text { visible: up.working; topPadding: -10; text: Tr.t("Non spegnere il computer"); color: "#C3D2F2"; font.family: Theme.fontUi; font.pixelSize: 14 }
+            Text { visible: up.inviaggio; topPadding: -10; text: Tr.t("Non spegnere il computer"); color: "#C3D2F2"; font.family: Theme.fontUi; font.pixelSize: 14 }
             Rectangle {
                 id: goBtn
-                visible: up.available && !up.working
+                visible: up.available && !up.working && !up.arrivo
                 width: goT.implicitWidth + 56; height: 54; radius: 27; color: goMa.containsMouse ? "#FFFFFF" : "#F1F6FF"
                 scale: goMa.pressed ? 0.96 : 1; Behavior on scale { NumberAnimation { duration: 120 } }
                 Text { id: goT; anchors.centerIn: parent; text: Tr.t("Aggiorna adesso"); color: "#0B2A7A"; font.family: Theme.fontUi; font.pixelSize: 16; font.weight: Font.Bold }
                 MouseArea { id: goMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: up.go("installa") }
             }
             Row {
-                visible: !up.working; spacing: 8
+                visible: !up.working && !up.inviaggio; spacing: 8
                 Velo { text: Tr.t("Controlla di nuovo"); enabled: !up.checking; onClicked: up.check() }
                 Velo { visible: (up.info.precedente || "") !== ""; property bool ask: false; text: ask ? Tr.t("Sì, torna indietro") : Tr.t("Torna a %1", up.info.precedente); pericolo: ask
                        onClicked: { if (ask) up.go("indietro"); ask = !ask; } }

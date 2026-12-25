@@ -1,3 +1,6 @@
+Dock: ora è di vetro liquido. Piega davvero quello che ha dietro, finestre comprese, e il riflesso segue il mouse (si vede dopo il riavvio)
+Aggiornamenti: animazione rifatta. Conto alla rovescia, il razzo che gira su sé stesso a ogni tappa, l'atterraggio con la bandierina
+Aggiornamenti: la finestra resta aperta fino in fondo, prima spariva poco prima della fine
 Mac con chip M1 e M2: Orbita ora si installa anche lì, accanto a macOS. È sperimentale
 Configurazione iniziale: Invio dopo il nome non salta più la scelta dello stile
 Widget: se apri un'app dopo aver scritto in un widget, la tastiera passa subito all'app

@@ -1,7 +1,7 @@
 """Il mondo attorno al razzo degli aggiornamenti: la base di lancio e quello che si incontra per strada.
-  Blender -b -P strumenti/app3d-scena.py -- USCITA [base gigante satellite asteroide]      (trasparenti, con l'ombra propria)"""
+  Blender -b -P strumenti/app3d-scena.py -- USCITA [base braccio arrivo gigante satellite asteroide]      (trasparenti, con l'ombra propria)"""
 import os, sys, math, random
-_q = os.path.dirname(os.path.abspath(__file__)); QUALI = sys.argv[sys.argv.index("--") + 2:] or ["base", "gigante", "satellite", "asteroide"]
+_q = os.path.dirname(os.path.abspath(__file__)); QUALI = sys.argv[sys.argv.index("--") + 2:] or ["base", "braccio", "arrivo", "gigante", "satellite", "asteroide"]
 exec(open(os.path.join(_q, "app3d.py")).read().split("for n in ONLY or TUTTI:")[0])
 VERDINO = lambda: V("4FC3A1"); SABBIA = lambda: V("F2D6A8")
 def nome(x, y, z=0): return (x, y, z)
@@ -26,7 +26,6 @@ def base():
     for i in range(n):
         ya, yb = (y0 + .10 + (y1 - y0 - .14) * k / n for k in (i, i + 1)); s_ = 1 if i % 2 else -1; tube([(x - s_ * w, ya), (x + s_ * w, yb)], .014, b, .09)
     lastra(x - .20, y1 - .02, x + .20, y1 + .09, .04, -.2, .36, BLU(), .03); tube([(x, y1 + .08), (x, y1 + .20)], .014, b, 0); ball((x, y1 + .21, 0), .036, a)
-    for yy in (.28, -.18): lastra(x + w, yy - .035, -.36, yy + .035, .03, -.05, .08, a, .02); ball((-.35, yy, -.01), .055, NOTTE())
     def cupola(x, r, m=None, finestre=2):
         y = g(x); ball((x, y - .02, -.05), r, m or BIANCO()); lastra(x - r * 1.12, y - .06, x + r * 1.12, y + .03, .03, -.05 - r, r * 2, NEVE(), .02)
         for i in range(finestre): ball((x + (i - (finestre - 1) / 2) * r * .72, y + r * .30, r * .82 - .05), r * .15, luce)
@@ -39,6 +38,25 @@ def base():
     for x in (-1.18, -2.05, -2.32, -2.75, .84, 1.98, 2.7, 3.05, -3.2):
         k = random.uniform(.75, 1.15); y = g(x); z = random.uniform(-.25, .25); tube([(x, y - .04), (x, y + .14 * k)], .02, NOTTE(), z)
         for i, (dy, r) in enumerate(((.20, .10), (.31, .078), (.40, .052))): bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=r * k, radius2=.012, depth=.15 * k, location=(x, y + dy * k, z), rotation=(math.radians(-90), 0, 0)); o = bpy.context.object; bpy.ops.object.shade_smooth(); o.data.materials.append(VERDINO()); sotto(o, "BEVEL", width=.012, segments=3)
+def braccio():
+    """i due bracci che tengono il razzo: a parte, perché prima di partire rientrano nella torre"""
+    for yy in (.28, -.18): lastra(-1.3, yy - .035, -.36, yy + .035, .03, -.05, .08, ARANCIO(), .02); ball((-.35, yy, -.01), .055, NOTTE())
+def arrivo():
+    """il pianeta nuovo: chiaro, con la piazzola d'atterraggio, i boschi arancioni e le case blu"""
+    R = 5.2; Y = T - R + .03; mondo(R, V("EAF2FF"), V("A9CFFF"), 11.4, .62, .06, Y); g = lambda x: Y + math.sqrt(R * R - x * x)
+    def disco(r, h, y, m, b=.025): bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=r, depth=h, location=(0, y, 0), rotation=(math.radians(90), 0, 0)); o = bpy.context.object; o.data.materials.append(m); sotto(o, "BEVEL", width=b, segments=4)
+    disco(.72, .10, T + .01, BLU()); disco(.60, .05, T + .07, BIANCO()); disco(.44, .02, T + .10, ARANCIO(), .008); disco(.35, .02, T + .108, BIANCO(), .008)
+    luce = V("FFC46B")
+    for i in range(10): q = math.tau * (i + .5) / 10; ball((.66 * math.cos(q), T + .075, .66 * math.sin(q)), .028, luce)
+    def casa_(x, r, n):
+        y = g(x); ball((x, y - .02, -.05), r, BLU()); lastra(x - r * 1.12, y - .06, x + r * 1.12, y + .03, .03, -.05 - r, r * 2, BIANCO(), .02)
+        for i in range(n): ball((x + (i - (n - 1) / 2) * r * .72, y + r * .30, r * .82 - .05), r * .15, luce)
+    casa_(-1.42, .24, 2); casa_(-1.86, .15, 1); casa_(2.0, .20, 2)
+    x = 1.66; y = g(x); tube([(x, y - .03), (x, y + .62)], .03, BIANCO(), -.1); lastra(x - .17, y + .60, x + .17, y + .70, .04, -.2, .22, BLU(), .03); ball((x, y + .79, -.1), .075, luce)
+    random.seed(9); chiome = [ARANCIO, lambda: V("FFB35C"), ARANCIO]
+    for i, x in enumerate((-1.08, -2.2, -2.5, -2.95, 1.38, 2.36, 2.62, 2.95, 3.2, -3.25)):
+        k = random.uniform(.8, 1.2); y = g(x); z = random.uniform(-.25, .25); tube([(x, y - .04), (x, y + .2 * k)], .022, NOTTE(), z); m = chiome[i % 3]()
+        for dx, dy, r in ((0, .34, .12), (-.09, .25, .085), (.09, .26, .08)): ball((x + dx * k, y + dy * k, z + (.03 if dx else 0)), r * k, m)
 def gigante():
     m = [V(c) for c in ("FFB05C", "FFD9A6", "FF8A1E", "FFE9CB")]; r = .52
     for i in range(9):      # fasce di colore, impilate
@@ -67,9 +85,10 @@ def asteroide():
             d = n.angle(c) / r
             if d < 1.35: h += r * (-.13 * (1 - d * d) if d < 1 else .035 * (1 - abs(d - 1.12) / .23) if d < 1.35 else 0)
         v.co = n * h
+PIANI = ("base", "braccio", "arrivo")
 for n in QUALI:
-    camera(ombra=False, alto=12 if n == "base" else 17); s = bpy.context.scene
-    if n == "base":
+    camera(ombra=False, alto=12 if n in PIANI else 17); s = bpy.context.scene
+    if n in PIANI:
         s.render.resolution_x, s.render.resolution_y = 1800, 760; s.camera.data.ortho_scale = 6.4; s.camera.location.y += -.02; s.camera.location.z += 6; s.camera.location.y += 6 * math.tan(math.radians(12))
         for l in [o for o in s.collection.objects if o.type == "LIGHT"]: l.location *= 1.6; l.data.energy *= 2.6
     globals()[n]() ; s.render.filepath = os.path.join(OUT, n + ".png"); bpy.ops.render.render(write_still=True)
