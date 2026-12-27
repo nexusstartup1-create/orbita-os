@@ -1,3 +1,8 @@
+Presenta and Scrivi become graphic design tools: a new tab with designed pages, four complete styles and magazine blocks. One click restyles the whole document
+Animations and slide transitions, photos inside shapes, gradients, shadows, transparency, tilt
+Fogli is clearer: a dashboard with key figures and a chart in one click, cell styles, data bars and colours that make numbers speak, a total row
+Astro lays things out with the same hand: animated presentations, reports like a magazine, sheets with a dashboard. It picks the style from the topic, or you tell it: “in poster style”
+The drop is redesigned: inside it is sunrise seen from space, with stars and an aurora that rises with your voice
 Astro works like an office colleague: presentations, documents and spreadsheets made with method, and proofread before opening
 New presentations: more sources, captioned photos, key dates, real charts and speaker notes. Every line is checked against its source
 “Write a report about photosynthesis for school”: a document with cover, table of contents, footnotes and sources. It can prepare letters too

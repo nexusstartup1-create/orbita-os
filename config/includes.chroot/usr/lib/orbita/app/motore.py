@@ -148,19 +148,52 @@ class Motore:
     def salva(s, percorso, fmt, opz=""): return bool(s.d("saveAs", I, B("file://" + _q(percorso)), B(fmt), B(opz) if opz else None))
 
     def diapositiva(s, n, w, h):
-        """una diapositiva com'è davvero in proiezione (senza riquadri vuoti), a strati → [(byte, w, h)]"""
+        """una diapositiva com'è davvero in proiezione (senza riquadri vuoti), a strati → ([(byte, w, h, oggetto, dove)], {strato: come entra}, com'è il passaggio)"""
         inf = json.loads(s.d.testo("getPresentationInfo") or "{}"); v = inf.get("slides", [])
-        if n >= len(v): return []
+        if n >= len(v): return [], {}, ""
         a, b = U(w), U(h)
-        if not s.d("createSlideRenderer", Z, B(v[n]["hash"]), I(n), C.byref(a), C.byref(b), Z(True), Z(True)): return []
+        if not s.d("createSlideRenderer", Z, B(v[n]["hash"]), I(n), C.byref(a), C.byref(b), Z(True), Z(True)): return [], {}, ""
         out = []
-        for _ in range(200):
+        for _ in range(400):
             buf = (C.c_ubyte * (a.value * b.value * 4))(); bit, sc, js = Z(False), C.c_double(1), P()
-            fine = s.d("renderNextSlideLayer", Z, buf, C.byref(bit), C.byref(sc), C.byref(js))
-            if js.value: libc.free(js)
-            if bit.value: out.append((buf, a.value, b.value))
+            fine = s.d("renderNextSlideLayer", Z, buf, C.byref(bit), C.byref(sc), C.byref(js)); q = {}
+            if js.value:
+                try: q = json.loads(C.string_at(js.value).decode("utf-8", "replace"))
+                except ValueError: pass
+                libc.free(js)
+            if bit.value:
+                x = q.get("content") or {}; r = x.get("bounds"); W, H = max(1, inf.get("docWidth", 1)), max(1, inf.get("docHeight", 1))
+                out.append((buf, a.value, b.value, x.get("hash", "") if q.get("type") == "animated" else "", (r["x"] / W, r["y"] / H, r["width"] / W, r["height"] / H) if r else None))
             if fine: break
-        s.d("postSlideshowCleanup", None); return out
+        s.d("postSlideshowCleanup", None); return out, entrate(v[n]), v[n].get("transitionType", "")
+
+
+def _secondi(t):
+    try: return float(str(t).rstrip("s"))
+    except ValueError: return 0.
+
+
+def entrate(d):
+    """dall'albero delle animazioni: per ogni oggetto che entra, a quale clic (0 = da solo), dopo quanto, per quanto e come"""
+    v = {}; radice = (d.get("animations") or {}).get("root") or {}; clic = 0
+    for seq in radice.get("children", []):
+        if seq.get("nodeType") != "MainSequence": continue
+        for passo in seq.get("children", []):
+            if passo.get("begin") not in ("0s", "0", 0): clic += 1               # parte con un clic
+            def gira(n, t, fine):                                                 # → quando finisce
+                t += _secondi(n.get("begin", 0))
+                if n.get("presetClass"):
+                    if n["presetClass"] != "Entrance": return t
+                    dur = max([_secondi(x.get("dur", 0)) for x in n.get("children", [])] or [0]); nome = n.get("presetId", "").replace("ooo-entrance-", ""); verso = n.get("presetSubType", "") or ""
+                    for x in n.get("children", []):
+                        if x.get("targetElement"): v.setdefault(x["targetElement"], {"clic": clic, "dopo": round(t * 1000), "dura": round(min(3, max(.2, dur)) * 1000), "come": nome, "verso": verso}); break
+                    return t + dur
+                e = t
+                for c in n.get("children", []): e = max(e, gira(c, t, e))
+                return e
+            t = 0.
+            for gruppo in passo.get("children", []): t = max(t, gira(gruppo, 0. if "s" in str(gruppo.get("begin", "")) and _secondi(gruppo["begin"]) else t, t))
+    return v
 
 
 def _q(p):

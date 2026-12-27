@@ -1,7 +1,7 @@
 """Scrivi, Fogli e Presenta: quello che sta tra l'interfaccia (Ufficio.qml) e il motore dei documenti (motore.py)."""
 import ctypes as C, fcntl, getpass, hashlib, importlib.util, json, os, pwd, re, shutil, sys, tempfile, threading, time, urllib.parse
 from collections import OrderedDict
-from PySide6.QtCore import Property, QBuffer, QByteArray, QIODevice, QMimeData, QObject, QPointF, QRectF, QTimer, Qt, Signal, Slot
+from PySide6.QtCore import Property, QBuffer, QByteArray, QIODevice, QMimeData, QObject, QPointF, QRect, QRectF, QTimer, Qt, Signal, Slot
 from PySide6.QtGui import QGuiApplication, QImage, QInputMethodEvent, QPainter
 from PySide6.QtQml import qmlRegisterType
 from PySide6.QtQuick import QQuickImageProvider, QQuickItem, QQuickPaintedItem
@@ -401,6 +401,38 @@ class Ufficio(QObject):
     @Slot(str)
     def immagine(s, p): s.uno("InsertGraphic", {"FileName": ("string", url(p))}); s._toccato()
 
+    # ── foto dentro le forme: si taglia al centro con le proporzioni dell'oggetto, così non si schiaccia mai ──
+    @Slot(str)
+    def fotoDentro(s, p): s._nellaforma(p, "")
+    @Slot(str)
+    def ritaglia(s, forma): s._nellaforma("", forma)
+    def _nellaforma(s, p, forma):
+        r = s._ogg.get("w", 0) / max(1, s._ogg.get("h", 0))
+        if not r: return
+        def go():
+            import tempfile
+            from PySide6.QtGui import QImage, QImageReader
+            with tempfile.TemporaryDirectory(prefix="orbita-foto") as d:
+                f = p
+                if not f:                                    # la foto che c'è già; una forma senza foto cambia solo sagoma
+                    f = d + "/ora.png"; s.m.macro("EstraiFoto", f)
+                    if not os.path.exists(f) or not os.path.getsize(f): s.m.macro("Vesti", "forma", forma); return
+                l = QImageReader(f); l.setAutoTransform(True); i = l.read()
+                if i.isNull(): return
+                if max(i.width(), i.height()) > 2600: i = i.scaled(2600, 2600, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+                w, h = i.width(), i.height(); a, b = (round(h * r), h) if w / h > r else (w, round(w / r)); i = i.copy((w - a) // 2, (h - b) // 2, max(1, a), max(1, b))
+                t = d + ("/foto.png" if i.hasAlphaChannel() else "/foto.jpg"); i.save(t, None, 90); s.m.macro("FotoIn", t, forma, os.path.splitext(os.path.basename(p))[0] if p else "")
+        s.m.fai(go); s._toccato()
+
+    @Slot(result=str)
+    def stileDelFile(s):
+        """lo stile grafico di un documento fatto qui o da Astro: lo dice il carattere dei titoli"""
+        import zipfile
+        try:
+            with zipfile.ZipFile(s._perc or s._modello) as z: t = b"".join(z.read(n)[:400000] for n in z.namelist() if n in ("ppt/theme/theme1.xml", "ppt/slides/slide1.xml", "word/styles.xml", "word/document.xml")).decode("utf-8", "replace")
+        except (OSError, zipfile.BadZipFile, KeyError): return ""
+        return next((k for k, c in (("manifesto", "Bebas Neue"), ("rivista", "Noto Serif Display"), ("notte", "Inter Display"), ("orbita", "Space Grotesk")) if c in t), "")
+
     # ── menu del tasto destro: dal motore si prende solo quello che serve, con le nostre parole ──
     def _menu(s, p):
         try: j = json.loads(p)
@@ -470,7 +502,11 @@ class Ufficio(QObject):
         def go():
             w, h = s.m.misure()
             if n >= s.m.d("getParts", C.c_int) or w < 1: return
-            pw = round(200 * max(1, s.dpr)); ph = round(pw * h / w); b = s.m.dipingi(n, pw, ph, 0, 0, w, h); i = QImage(b, pw, ph, pw * 4, QImage.Format.Format_ARGB32_Premultiplied).copy()
+            tieni = s._ogg and not s._vis and n != s._parte      # dipingere un'altra diapositiva fa perdere al motore l'oggetto scelto: glielo si ridà
+            if tieni: s.m.macro("Ricorda")
+            pw = round(200 * max(1, s.dpr)); ph = round(pw * h / w); b = s.m.dipingi(n, pw, ph, 0, 0, w, h)
+            if tieni: s.m.macro("Ritorna")
+            i = QImage(b, pw, ph, pw * 4, QImage.Format.Format_ARGB32_Premultiplied).copy()
             f = QImage(i.size(), QImage.Format.Format_RGB32); f.fill(Qt.GlobalColor.white); q = QPainter(f); q.drawImage(0, 0, i); q.end()
             def su(): s.strati.d[f"mini{n}"] = f; s._ver[n] = s._ver.get(n, 0) + 1; s.miniaturaPronta.emit(n, s._ver[n])
             s._poi.emit(su)
@@ -480,12 +516,25 @@ class Ufficio(QObject):
     def proietta(s, n, w, h):
         """prepara la diapositiva n per lo schermo intero"""
         def go():
-            st = s.m.diapositiva(n, w, h)
+            st, entra, cambio = s.m.diapositiva(n, w, h)
             if not st: return
-            f = QImage(st[0][1], st[0][2], QImage.Format.Format_RGB32); f.fill(Qt.GlobalColor.white); q = QPainter(f)
-            for b, a, c in st: q.drawImage(0, 0, QImage(b, a, c, a * 4, QImage.Format.Format_ARGB32_Premultiplied))
-            q.end()
-            def su(): k = f"schermo{n}"; s.strati.d[k] = f; s._ver[k] = s._ver.get(k, 0) + 1; s.fotogramma.emit(n, f"image://ufficio/{k}?{s._ver[k]}")
+            img = lambda b, a, c: QImage(b, a, c, a * 4, QImage.Format.Format_ARGB32_Premultiplied); pezzi = []; f = QImage(st[0][1], st[0][2], QImage.Format.Format_RGB32); f.fill(Qt.GlobalColor.white); q = None
+            for b, a, c, chi, dove in st:
+                e = entra.get(chi)
+                if e:                                    # un pezzo che entra: solo il suo rettangolo, così lo schermo muove poca roba
+                    if q: q.end(); q = None
+                    i = img(b, a, c); r = QRect(int(dove[0] * a) - 40, int(dove[1] * c) - 40, int(dove[2] * a) + 81, int(dove[3] * c) + 81).intersected(i.rect()) if dove else i.rect(); pezzi.append((i.copy(r), r, e)); f = None; continue
+                if f is None: f = QImage(a, c, QImage.Format.Format_ARGB32_Premultiplied); f.fill(Qt.GlobalColor.transparent)
+                if q is None: q = QPainter(f); pezzi.append((f, QRect(0, 0, a, c), None))
+                q.drawImage(0, 0, img(b, a, c))
+            if q: q.end()
+            L, A = st[0][1], st[0][2]
+            def su():
+                k = f"schermo{n}"; s._ver[k] = s._ver.get(k, 0) + 1; v = []
+                for x in [x for x in s.strati.d if x.startswith("schermo") and abs(int(x[7:].split("_")[0]) - n) not in (1, 2)]: s.strati.d.pop(x)      # restano solo quelle vicine: a tutto schermo pesano
+                for j, (i, r, e) in enumerate(pezzi):
+                    s.strati.d[f"{k}_{j}"] = i; v.append({"u": f"image://ufficio/{k}_{j}?{s._ver[k]}", "x": r.x() / L, "y": r.y() / A, "w": r.width() / L, "h": r.height() / A, **(e or {"clic": -1, "dopo": 0, "dura": 0, "come": "", "verso": ""})})
+                s.fotogramma.emit(n, json.dumps({"forma": L / A, "cambio": cambio, "passi": max([x["clic"] for x in v] + [0]), "strati": v}))
             s._poi.emit(su)
         s.m.fai(go)
 

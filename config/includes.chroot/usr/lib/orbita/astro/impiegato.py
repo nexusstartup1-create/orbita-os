@@ -459,7 +459,7 @@ def presentazione(c, chiedi, di, via, cartella, lingua="it", cerca=None):
         tutte = _pagine([y for x in dia for y in x["fonti"]]); testi = [((a + (" (CC BY-SA 4.0)" if a.startswith("Wikipedia") else "")), u) for a, u in tutte] + [(s["nome"] + ": " + s["titolo"], s["url"]) for s in siti if s["url"] not in [u for _, u in tutte]]
         sotto = (_corte([re.sub(r"\s*\([^()]*\)", "", f["capitoli"][0]["testo"][0][0])], 1, 150) or [""])[0]
         os.makedirs(cartella, exist_ok=True); passo("Apro Presenta", "", .98)
-        return D.scrivi(nome_libero(cartella, v["titolo"], ".pptx"), v["titolo"], sotto, dia, testi + crediti([cop] + foto, lingua), lingua, cop)
+        return D.scrivi(nome_libero(cartella, v["titolo"], ".pptx"), v["titolo"], sotto, dia, testi + crediti([cop] + foto, lingua), lingua, cop, c.get("stile") or D.adatto(f["capitoli"][0]["testo"][0][0]))
 
 
 # ── Word ──
@@ -471,25 +471,25 @@ def documento(c, chiedi, di, via, cartella, lingua="it", cerca=None):
     passo("Cerco le immagini giuste", "", .87); cop, foto = scegli_foto(f, cap, [x["titolo"] + " " + " ".join(r[0] for r in x["righe"]) for x in fatto]); fonti = []; oggi = datetime.date.today().strftime("%d/%m/%Y")
     def cita(a, u): (a, u) in fonti or fonti.append((a, u)); return (a, u)
     with tempfile.TemporaryDirectory(prefix="astro-") as tmp:
-        passo("Scarico le foto", "", .91); cop, *foto = scarica([cop] + foto, tmp, via); passo("Impagino il documento", "", .96); P = [("indice",), ("h1", "In sintesi" if it else "Summary"), ("lista", punti)]
+        passo("Scarico le foto", "", .91); cop, *foto = scarica([cop] + foto, tmp, via); passo("Impagino il documento", "", .96); P = [("indice",)] + ([("schede", "I dati principali" if it else "Key facts", sch[:6])] if sch else []) + [("sintesi", "In sintesi" if it else "Summary", punti)]
         for x in [cop] + foto:
             if x: x["dice"] = x.get("didascalia", "")
         if cop: cop["dice"] = ""
         for i, (x, g) in enumerate(zip(fatto, foto)):
-            P.append(("h1", v["titolo"] if i == 0 else x["titolo"])); r = x["righe"]; blocchi = [r[k:k + 3] for k in range(0, len(r), 3)]
-            if len(blocchi) > 1 and len(blocchi[-1]) == 1: blocchi[-2:] = [blocchi[-2] + blocchi[-1]]
-            for k, b in enumerate(blocchi):
-                note = [cita(*y) for y in dict.fromkeys([z[2] for z in b] + [y for z in b for y in conferme(z[0], siti)][:1])]; P.append(("p", " ".join(z[0] for z in b), note))
-                if k == 0 and g: P.append(("foto", g, g["didascalia"] or v["titolo"]))
-            if i == 0 and sch: P.append(("tabella", "I dati principali" if it else "Key facts", sch))
-        if li: P += [("h1", "Cronologia" if it else "Timeline"), ("tabella", "Le date da sapere" if it else "Key dates", [(a, t) for a, t, _ in li])]; [cita(*x[2]) for x in li]
+            r = x["righe"]; blocchi = [r[:1]] + [r[k:k + 3] for k in range(1, len(r), 3)]                                                # la prima frase apre il capitolo, in grande
+            if len(blocchi) > 2 and len(blocchi[-1]) == 1: blocchi[-2:] = [blocchi[-2] + blocchi[-1]]
+            testi = [(" ".join(z[0] for z in b), [cita(*y) for y in dict.fromkeys([z[2] for z in b] + [y for z in b for y in conferme(z[0], siti)][:1])]) for b in blocchi if b]
+            if len(testi) > 1: testi[0] = (testi[0][0], [y for y in testi[0][1] if y not in testi[1][1]])                                    # la stessa fonte due volte di fila: basta una nota
+            P.append(("capitolo", v["titolo"] if i == 0 else x["titolo"], g, (g or {}).get("didascalia") or "", testi))
+        if li: P += [("date", "Cronologia" if it else "Timeline", [(a, t) for a, t, _ in li])]; [cita(*x[2]) for x in li]
         t = next((o for o in (R.ordina_tabella(y, v["lingua"]) for y in v["tabelle"]) if o and R.da_grafico(o) and 3 <= len(o["righe"]) <= 40), None)
         if t:
             cifra = lambda y, k: "" if y is None else y if isinstance(y, str) else str(int(y)) if t["colonne"][k]["anno"] else (f"{y:,.0f}" if y == int(y) else f"{y:,.2f}").replace(",", "_").replace(".", "," if it else ".").replace("_", "." if it else ",")
-            P += [("h1", "I numeri" if it else "The figures"), ("tabella", t["titolo"], [[z["nome"] for z in t["colonne"][:5]]] + [[cifra(y, k) for k, y in enumerate(z[:5])] for z in t["righe"][:15]], True), ("p", ("Fonte: " if it else "Source: ") + "Wikipedia, " + v["titolo"] + ".", [cita("Wikipedia, " + v["titolo"], v["url"])])]
-        P += [("salto",), ("h1", "Fonti" if it else "Sources"), ("p", f"Consultate il {oggi}. I testi di Wikipedia hanno licenza CC BY-SA 4.0. Relazione preparata da Astro: rileggila prima di consegnarla." if it else f"Accessed on {oggi}. Wikipedia texts are licensed CC BY-SA 4.0. Report prepared by Astro: read it through before handing it in."), ("fonti", _pagine(fonti) + [(s["nome"] + ", " + s["titolo"], s["url"]) for s in siti if s["url"] not in [u for _, u in fonti]] + crediti([cop] + foto, lingua))]
+            gr = dati_grafico(v["tabelle"], v["lingua"])
+            P += [("h1", "I numeri" if it else "The figures")] + ([("grafico", gr)] if gr else []) + [("tabella", t["titolo"], [[z["nome"] for z in t["colonne"][:5]]] + [[cifra(y, k) for k, y in enumerate(z[:5])] for z in (t["righe"][-11:] if t["colonne"][0]["anno"] else t["righe"][:11] if gr else t["righe"][:20])], True), ("p", ("Fonte: " if it else "Source: ") + "Wikipedia, " + v["titolo"] + ".", [cita("Wikipedia, " + v["titolo"], v["url"])], True)]
+        P += [("salto",), ("h1", "Fonti" if it else "Sources"), ("p", f"Consultate il {oggi}. I testi di Wikipedia hanno licenza CC BY-SA 4.0. Relazione preparata da Astro: rileggila prima di consegnarla." if it else f"Accessed on {oggi}. Wikipedia texts are licensed CC BY-SA 4.0. Report prepared by Astro: read it through before handing it in.", [], True), ("fonti", _pagine(fonti) + [(s["nome"] + ", " + s["titolo"], s["url"]) for s in siti if s["url"] not in [u for _, u in fonti]] + crediti([cop] + foto, lingua))]
         sotto = (_corte([re.sub(r"\s*\([^()]*\)", "", f["capitoli"][0]["testo"][0][0])], 1, 150) or [""])[0]; os.makedirs(cartella, exist_ok=True); passo("Apro Scrivi", "", .98)
-        return W.scrivi(nome_libero(cartella, v["titolo"], ".docx"), v["titolo"], sotto, P, lingua, cop, {"relazione": "Relazione", "ricerca": "Ricerca", "tesina": "Tesina"}.get(c.get("nome", ""), "Relazione") if it else "Report")
+        return W.scrivi(nome_libero(cartella, v["titolo"], ".docx"), v["titolo"], sotto, P, lingua, cop, {"relazione": "Relazione", "ricerca": "Ricerca", "tesina": "Tesina"}.get(c.get("nome", ""), "Relazione") if it else "Report", stile=c.get("stile") or D.adatto(f["capitoli"][0]["testo"][0][0]))
 
 
 LETTERA = {"it": "Sei un impiegato che scrive lettere impeccabili in italiano formale. Scrivi la lettera chiesta, pronta da stampare, in 90-180 parole. Struttura, ogni parte su una riga: mittente, destinatario, luogo e data, «Oggetto: …», saluto, due o tre paragrafi, saluti finali, firma. Ogni dato che non conosci (nomi, indirizzi, date, numeri di contratto) scrivilo così: [DA COMPLETARE: che cosa]. Non inventare dati, leggi o articoli. Rispondi solo con la lettera.",
@@ -524,40 +524,63 @@ MODELLI = [  # (che cosa chiede, nome, spiegazione, colonne, righe già scritte,
 ]
 
 
+def _riquadri(v, largo=2):
+    """i numeri che contano, in fila: [(nome, formula o valore, tipo, risultato)] → (riga dei nomi, riga dei numeri, unioni) dalla riga 4; il primo è scuro"""
+    n, c, u = [], [], []
+    for i, (t, f, tp, ris) in enumerate(v):
+        b = "forte_" if i == 0 else "kpi_"; n += [(t, "kpi_scuro" if i == 0 else "kpi")] * 1 + [("", "kpi_scuro" if i == 0 else "kpi")] * (largo - 1); c += [(f, b + tp, ris)] + [("", b + "testo")] * (largo - 1); a, z = X.lettera(i * largo), X.lettera(i * largo + largo - 1); u += [f"{a}4:{z}4", f"{a}5:{z}5"] if largo > 1 else []
+    return n, c, u
+
+
 def _modello(titolo, sotto, col, riepilogo, lingua, righe=60):
-    """un foglio da riempire: totali in alto (così si può aggiungere sotto), scelte già pronte, riepilogo e grafico per categoria"""
-    k = 0 if lingua == "it" else 1; s = lambda x: x[k] if isinstance(x, tuple) else x; n = len(col); da, a = 7, 6 + righe; L = X.lettera
-    media = lambda c: re.search(r"vot|grade|prezzo unit|unit price|oraria|rate|sconto|iva|vat|discount|scorta|minimum|prezzo$|price$", s(c["nome"]), re.I); tot = [None] * n; tot[0] = ("Totale" if k == 0 else "Total", "tot_testo")
+    """un foglio da riempire: numeri chiave in alto (così si può aggiungere sotto), scelte già pronte; poi il riepilogo per categoria e mese per mese"""
+    k = 0 if lingua == "it" else 1; s = lambda x: x[k] if isinstance(x, tuple) else x; n = len(col); da, a = 8, 7 + righe; L = X.lettera; T = lambda x, y: y if k else x; voto = lambda c: bool(re.search(r"vot|grade", s(c["nome"]), re.I))
+    media = lambda c: re.search(r"vot|grade|prezzo unit|unit price|oraria|rate|sconto|iva|vat|discount|scorta|minimum|prezzo$|price$", s(c["nome"]), re.I); et = [None] * n; tot = [None] * n; z = lambda i: f"{L(i)}{da}:{L(i)}{a}"
+    chi = next((i for i, c in enumerate(col) if c["tipo"] == "testo" and not c["formula"] and c["largo"] >= 20), 0); et[0] = (T("Righe scritte", "Rows filled"), "kpi_scuro"); tot[0] = (f"=COUNTA({z(chi)})", "forte_int", 0); parole = []
     for i, c in enumerate(col):
-        if i and c["tipo"] in ("euro", "dec", "int"): z = f"{L(i)}{da}:{L(i)}{a}"; vm = re.search(r"vot|grade", s(c["nome"]), re.I); tot[i] = (f'=IF(COUNT({z})=0,"",AVERAGE({z}))' if vm else "" if media(c) else f"=SUM({z})", "tot_" + c["tipo"], None)
-        elif i: tot[i] = ("", "tot_testo")
-    if any(re.search(r"vot|grade", s(c["nome"]), re.I) for c in col): tot[0] = ("Media" if k == 0 else "Average", "tot_testo")
-    R_ = [[(titolo, "titolo")], [(sotto, "sotto")], [], tot, [], [(s(c["nome"]), "testa") for c in col]]
+        if i and c["tipo"] in ("euro", "dec", "int") and (voto(c) or not media(c)): et[i] = ((T("Media", "Average") if voto(c) else s(c["nome"]) + T(" in tutto", ", total")), "kpi"); tot[i] = ((f'=IF(COUNT({z(i)})=0,0,AVERAGE({z(i)}))' if voto(c) else f"=SUM({z(i)})"), "kpi_" + c["tipo"], 0)
+        elif i and c["formula"] and re.search(r"riordinare|reorder", s(c["formula"]), re.I): p = T("Da riordinare", "Reorder"); et[i] = (p, "kpi"); tot[i] = (f'=COUNTIF({z(i)},"{p}")', "kpi_int", 0); parole += [(z(i), p, False), (z(i), T("A posto", "OK"), True)]
+    R_ = [[(titolo, "titolo")], [(sotto + T(" In blu quello che scrivi tu, in nero quello che calcola il foglio.", " Blue is what you type, black is what the sheet works out."), "sotto")], [], et, tot, [], [(s(c["nome"]), "testa_s" if c["tipo"] in ("testo", "data") else "testa_d") for c in col]]
     for r in range(da, a + 1): R_.append([((s(c["formula"]).replace("{r}", str(r)), "testo" if c["tipo"] == "testo" else c["tipo"], None) if c["formula"] else ("", "entra_" + c["tipo"])) for c in col])
-    v = {"nome": titolo, "larghe": [c["largo"] for c in col], "righe": R_, "ferma": "A7", "filtro": f"A6:{L(n - 1)}{a}", "unite": [f"A1:{L(n - 1)}1", f"A2:{L(n - 1)}2"], "alte": {1: 38, 2: 34, 4: 24, 6: 30}, "scelte": [(f"{L(i)}{da}:{L(i)}{a}", s(c["scelte"])) for i, c in enumerate(col) if c["scelte"]], "rosse": []}; fogli = [v]
+    v = {"nome": titolo, "larghe": [max(c["largo"], 16 if et[i] else 0) for i, c in enumerate(col)], "righe": R_, "ferma": f"A{da}", "filtro": f"A7:{L(n - 1)}{a}", "unite": [f"A1:{L(n - 1)}1", f"A2:{L(n - 1)}2"], "alte": {1: 40, 2: 34, 3: 8, 4: 22, 5: 34, 6: 12, 7: 30}, "scelte": [(z(i), s(c["scelte"])) for i, c in enumerate(col) if c["scelte"]], "parole": parole, "rosse": [z(i) for i, c in enumerate(col) if c["formula"] and c["tipo"] == "int"]}; fogli = [v]
     if riepilogo:
-        g, m = riepilogo; q = "'" + X._pulito(titolo, set()) + "'!"; voci = s(col[g]["scelte"]).split(",") if col[g]["scelte"] else []; vm = re.search(r"vot|grade", s(col[m]["nome"]), re.I)
+        g, m = riepilogo; q = "'" + X._pulito(titolo, set()) + "'!"; voci = s(col[g]["scelte"]).split(",") if col[g]["scelte"] else []; vm = voto(col[m]); tp = col[m]["tipo"]; nm = s(col[m]["nome"])
         if voci:
-            zg, zm = f"{q}${L(g)}${da}:${L(g)}${a}", f"{q}${L(m)}${da}:${L(m)}${a}"; f = lambda r: f'=IFERROR(AVERAGEIF({zg},A{r},{zm}),0)' if vm else f"=SUMIF({zg},A{r},{zm})"
-            fogli.append({"nome": "Riepilogo" if k == 0 else "Summary", "una": True, "larghe": [22, 17, 4] + [12] * 7, "alte": {1: 38, 3: 26}, "righe": [[(("Riepilogo" if k == 0 else "Summary"), "titolo")], [], [(s(col[g]["nome"]), "testa"), (s(col[m]["nome"]), "testa")]] + [[(x, "etichetta"), (f(4 + i), col[m]["tipo"], 0)] for i, x in enumerate(voci)] + ([] if vm else [[("Totale" if k == 0 else "Total", "tot_testo"), (f"=SUM(B4:B{3 + len(voci)})", "tot_" + col[m]["tipo"], 0)]]),
-                          "grafico": {"tipo": "barre", "titolo": s(col[m]["nome"]), "nomi": voci, "serie": [(s(col[m]["nome"]), [0] * len(voci))], "rif": (f"A4:A{3 + len(voci)}", [f"B4:B{3 + len(voci)}"], ["B3"]), "da": (3, 2), "a": (10, 20), "num": "#,##0.0" if vm else "#,##0"}})
+            Z = lambda i: f"{q}${L(i)}${da}:${L(i)}${a}"; zg, zm = Z(g), Z(m); f = lambda r: f'=IFERROR(AVERAGEIF({zg},A{r},{zm}),0)' if vm else f"=SUMIF({zg},A{r},{zm})"; p = 8; u = p + len(voci) - 1; tr = u + 1; gd = next((i for i, c in enumerate(col) if c["tipo"] == "data"), None)
+            alta = f'=IF(MAX(B{p}:B{u})=0,"–",INDEX(A{p}:A{u},MATCH(MAX(B{p}:B{u}),B{p}:B{u},0)))'
+            et, nu, un = _riquadri([(T("Media", "Average"), f"=IFERROR(AVERAGE({zm}),0)", tp, 0), (T("Quanti", "Count"), f"=COUNT({zm})", "int", 0), (T("Il più alto", "Highest"), f"=MAX({zm})", tp, 0), (T("Dove vai meglio", "Best"), alta, "testo", "–")] if vm else [(nm + T(" in tutto", ", total"), f"=B{tr}", tp, 0), (T("Quanti", "Count"), f"=COUNT({zm})", "int", 0), (T("In media", "Average"), f"=IFERROR(AVERAGE({zm}),0)", tp, 0), (T("La voce più alta", "Biggest item"), alta, "testo", "–")])
+            righe = [[(titolo + T(": il riepilogo", ": summary"), "titolo")], [(T("Si aggiorna da solo mentre scrivi nell'altro foglio.", "It updates by itself while you fill in the other sheet."), "sotto")], [], et, nu, [], [(s(col[g]["nome"]), "testa_s"), (nm, "testa_d")] + ([] if vm else [(T("Quota", "Share"), "testa_d")])]
+            righe += [[(x, "testo"), (f(p + i), tp, 0)] + ([] if vm else [(f"=IF($B${tr}=0,0,B{p + i}/$B${tr})", "perc", 0)]) for i, x in enumerate(voci)] + ([[]] if vm else [[(T("Totale", "Total"), "tot_testo"), (f"=SUM(B{p}:B{u})", "tot_" + tp, 0), (f"=SUM(C{p}:C{u})", "tot_perc", 0)]])
+            num = "#,##0.0" if vm else "#,##0"; giu = max(tr + 1, 20); gr = [{"tipo": "barre", "titolo": nm + T(" per ", " by ") + s(col[g]["nome"]).lower(), "nomi": voci, "serie": [(nm, [0] * len(voci))], "rif": (f"A{p}:A{u}", [f"B{p}:B{u}"], ["B7"]), "da": (3, 6), "a": (8, giu), "num": num, "rientro": 180000}]; alte = {1: 40, 2: 24, 3: 8, 4: 22, 5: 36, 6: 12, 7: 30}
+            if gd is not None and not vm:                                     # e l'anno, mese per mese
+                righe += [[] for _ in range(giu + 1 - len(righe))]; y = giu + 2; ms = T("Gen Feb Mar Apr Mag Giu Lug Ago Set Ott Nov Dic", "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec").split(); zd = Z(gd)
+                righe += [[(T("Mese per mese", "Month by month"), "sezione"), (datetime.date.today().year, "entra_intero")], [(T("Mese", "Month"), "testa_s"), (nm, "testa_d"), (T("Sul mese prima", "Vs. previous"), "testa_d")]] + [[(x, "testo"), (f'=SUMIFS({zm},{zd},">="&DATE($B${y},{i},1),{zd},"<"&DATE($B${y},{i + 1},1))', tp, 0), ("", "testo") if i == 1 else (f"=IF(OR(B{y + i}=0,B{y + 1 + i}=0),0,B{y + 1 + i}/B{y + i}-1)", "perc", 0)] for i, x in enumerate(ms, 1)]
+                alte[y] = 30; alte[y + 1] = 30; gr.append({"tipo": "colonne", "titolo": nm + T(" mese per mese", " by month"), "nomi": ms, "serie": [(nm, [0] * 12)], "rif": (f"A{y + 2}:A{y + 13}", [f"B{y + 2}:B{y + 13}"], [f"B{y + 1}"]), "da": (3, y - 1), "a": (8, y + 13), "num": num, "rientro": 180000})
+            fogli.append({"nome": T("Riepilogo", "Summary"), "una": True, "linguetta": X.NOTTE, "larghe": [18] * 8, "alte": alte, "unite": un, "righe": righe, "barre": [(f"B{p}:B{u}", 10)] if vm else [(f"C{p}:C{u}", 1)], "grafico": gr})
     return fogli
 
 
 def _rata(g, lingua):
     """il piano di un mutuo o di un prestito, con i numeri detti a voce se ci sono"""
-    it = lingua == "it"; t = re.sub(r"(?<=\d)\.(?=\d{3})", "", g.lower()).replace("mila", "000").replace(" 000", "000"); m = re.search(r"(\d{4,8})", t); cap = int(m[1]) if m else 100000; m = re.search(r"(\d{1,2}(?:[.,]\d+)?) ?(?:%|per ?cento|percent)", t); tas = float(m[1].replace(",", ".")) if m else 3.0; m = re.search(r"(\d{1,2}) (?:anni|years)", t); anni = min(40, int(m[1])) if m else 20
-    n = anni * 12; i = tas / 1200; rata = cap * i / (1 - (1 + i) ** -n) if i else cap / n; T = lambda a, b: a if it else b; r = [[(T("Piano del mutuo", "Loan plan"), "titolo")], [(T("Cambia i tre numeri in blu: tutto il piano si ricalcola. È un calcolo a rata fissa, non un'offerta della banca.", "Change the three blue figures and the whole plan updates. Fixed-rate estimate, not a bank offer."), "sotto")], []]
-    r += [[(T("Capitale", "Amount"), "etichetta"), (cap, "entra_euro")], [(T("Tasso annuo", "Yearly rate"), "etichetta"), (tas / 100, "entra_perc")], [(T("Anni", "Years"), "etichetta"), (anni, "entra_int")], [(T("Rata mensile", "Monthly payment"), "tot_testo"), ("=IF(B5=0,B4/(B6*12),-PMT(B5/12,B6*12,B4))", "tot_euro", round(rata, 2))], [(T("Interessi in tutto", "Total interest"), "tot_testo"), ("=B7*B6*12-B4", "tot_euro", round(rata * n - cap, 2))], [], [(x, "testa") for x in T(("Mese", "Rata", "Interessi", "Capitale", "Resta da pagare"), ("Month", "Payment", "Interest", "Principal", "Balance"))]]
-    res = cap
-    for k in range(1, 481):
-        q = 10 + k; pr = "$B$4" if k == 1 else f"E{q - 1}"; ok = f"{k}<=$B$6*12"
+    it = lingua == "it"; t = re.sub(r"(?<=\d)\.(?=\d{3})", "", g.lower()).replace("mila", "000").replace(" 000", "000"); m = re.search(r"(\d{4,8})", t); cap = int(m[1]) if m else 100000; m = re.search(r"(\d{1,2}(?:[.,]\d+)?) ?(?:%|per ?cento|percent)", t); tas = float(m[1].replace(",", ".")) if m else 3.0; m = re.search(r"(\d{1,2}) (?:anni|years)", t); anni = max(1, min(40, int(m[1]))) if m else 20
+    n = anni * 12; i = tas / 1200; rata = cap * i / (1 - (1 + i) ** -n) if i else cap / n; T = lambda a, b: a if it else b; P = "'" + T("Mese per mese", "Month by month") + "'!"; N = T("Quadro", "Overview"); Q = f"'{N}'!"; res = cap; mesi = []; fin = max(360, n)
+    for k in range(1, fin + 1):
+        q = 4 + k; pr = Q + "$B$8" if k == 1 else f"E{q - 1}"; ok = f"{k}<={Q}$B$10*12"
         if k <= n: inte = res * i; quota = rata - inte; res = max(0, res - quota); v = (round(rata, 2), round(inte, 2), round(quota, 2), round(res, 2))
         else: v = ("",) * 4
-        r.append([(f"=IF({k}<=$B$6*12,{k},\"\")", "int", k if k <= n else ""), (f'=IF({ok},$B$7,"")', "euro", v[0]), (f'=IF({ok},{pr}*$B$5/12,"")', "euro", v[1]), (f'=IF({ok},B{q}-C{q},"")', "euro", v[2]), (f'=IF({ok},MAX(0,{pr}-D{q}),"")', "euro", v[3])])
-        if k >= n and k % 12 == 0 and k >= n: 
-            if k >= max(n, 360): break
-    fine = 10 + n; return T("Piano del mutuo", "Loan plan"), [{"nome": T("Piano", "Plan"), "larghe": [20, 18, 16, 16, 19, 4] + [11] * 8, "righe": r, "ferma": "A11", "stampa": f"A1:N{fine}", "unite": ["A1:E1", "A2:E2"], "alte": {1: 38, 2: 36, 10: 28}, "grafico": {"tipo": "linea", "titolo": T("Quanto resta da pagare", "Balance"), "nomi": [str(k) for k in range(1, n + 1)], "serie": [(T("Resta da pagare", "Balance"), [x[4][2] for x in r[10:10 + n]])], "rif": (f"A11:A{fine}", [f"E11:E{fine}"], ["E10"]), "da": (6, 2), "a": (14, 20)}}]
+        mesi.append([(f'=IF({ok},{k},"")', "ordine", k if k <= n else ""), (f'=IF({ok},{Q}$A$5,"")', "euro", v[0]), (f'=IF({ok},{pr}*{Q}$B$9/12,"")', "euro", v[1]), (f'=IF({ok},B{q}-C{q},"")', "euro", v[2]), (f'=IF({ok},MAX(0,{pr}-D{q}),"")', "euro", v[3])])
+    ann = []
+    for y in range(1, fin // 12 + 1):
+        a, b = 5 + (y - 1) * 12, 4 + y * 12; d = [x for x in mesi[(y - 1) * 12:y * 12] if x[0][2] != ""]; ok = f"{y}<=$B$10"; S = lambda j: round(sum(x[j][2] for x in d), 2) if d else ""
+        ann.append([(f'=IF({ok},{y},"")', "ordine", y if d else ""), (f'=IF({ok},SUM({P}D{a}:D{b}),"")', "altro_euro", S(3)), (f'=IF({ok},SUM({P}C{a}:C{b}),"")', "altro_euro", S(2)), (f'=IF({ok},{P}E{b},"")', "altro_euro", d[-1][4][2] if d else "")])
+    tot = rata * n; et, nu, un = _riquadri([(T("Rata al mese", "Monthly payment"), "=IF(B9=0,B8/(B10*12),-PMT(B9/12,B10*12,B8))", "euro", round(rata, 2)), (T("Interessi in tutto", "Total interest"), "=A5*B10*12-B8", "euro0", round(tot - cap, 2)), (T("Quanto restituisci", "You pay back"), "=A5*B10*12", "euro0", round(tot, 2)), (T("Interessi ogni 100 €", "Interest per €100"), "=C5/B8*100", "euro", round((tot - cap) / cap * 100, 2))])
+    r = [[(T("Piano del mutuo", "Loan plan"), "titolo")], [(T("Cambia i tre numeri in blu: tutto si ricalcola. È un conto a rata fissa, non un'offerta della banca.", "Change the three blue figures and everything updates. Fixed-rate estimate, not a bank offer."), "sotto")], [], et, nu, [], [(T("I tuoi numeri", "Your figures"), "sezione")], [(T("Quanto chiedi", "Amount"), "etichetta"), (cap, "entra_euro0")], [(T("Tasso all'anno", "Yearly rate"), "etichetta"), (tas / 100, "entra_perc")], [(T("Anni", "Years"), "etichetta"), (anni, "entra_int")], [], [(x, h) for x, h in zip(T(("Anno", "Capitale", "Interessi", "Resta da pagare"), ("Year", "Principal", "Interest", "Balance")), ("testa_s", "testa_d", "testa_d", "testa_d"))]] + ann
+    f = 12 + anni; nomi = [str(k) for k in range(1, anni + 1)]
+    quadro = {"nome": N, "linguetta": X.NOTTE, "larghe": [20, 17, 17, 18, 17, 17, 17, 17], "righe": r, "una": True, "stampa": f"A1:H{max(f, 43)}", "unite": un, "alte": {1: 40, 2: 24, 3: 8, 4: 22, 5: 36, 6: 12, 7: 28, 12: 30}, "scelte": [], "grafico": [
+        {"tipo": "impilate", "titolo": T("Che cosa paghi, anno per anno", "What you pay each year"), "nomi": nomi, "serie": [(T("Capitale", "Principal"), [x[1][2] for x in ann[:anni]]), (T("Interessi", "Interest"), [x[2][2] for x in ann[:anni]])], "rif": (f"A13:A{f}", [f"B13:B{f}", f"C13:C{f}"], ["B12", "C12"]), "da": (4, 6), "a": (8, 24), "rientro": 180000},
+        {"tipo": "linea", "titolo": T("Quanto resta da pagare", "Balance"), "nomi": nomi, "serie": [(T("Resta da pagare", "Balance"), [x[3][2] for x in ann[:anni]])], "rif": (f"A13:A{f}", [f"D13:D{f}"], ["D12"]), "da": (4, 25), "a": (8, 43), "rientro": 180000}]}
+    piano = {"nome": T("Mese per mese", "Month by month"), "larghe": [12, 18, 18, 18, 20], "righe": [[(T("Mese per mese", "Month by month"), "titolo")], [(T("Tutte le rate, una per riga. I numeri si cambiano nel Quadro.", "Every payment, one per row. Change the figures in the Overview."), "sotto")], [], [(x, "testa_d" if j else "testa_s") for j, x in enumerate(T(("Mese", "Rata", "Interessi", "Capitale", "Resta da pagare"), ("Month", "Payment", "Interest", "Principal", "Balance")))]] + mesi, "ferma": "A5", "stampa": f"A1:E{4 + n}", "alte": {1: 40, 2: 24, 3: 8, 4: 30}}
+    return T("Piano del mutuo", "Loan plan"), [quadro, piano]
 
 
 COLONNE = {"it": "Progetta un foglio di calcolo per la richiesta. Scrivi solo le colonne, da 4 a 8, una per riga: nome | tipo. I tipi possibili: testo, data, numero, euro, percentuale, scelta(opzione1/opzione2/opzione3). Nomi brevi. Nient'altro.\nEsempio per «gestire gli abbonati di una palestra»\nNome | testo\nIscritto dal | data\nAbbonamento | scelta(Mensile/Trimestrale/Annuale)\nQuota | euro",
@@ -641,18 +664,26 @@ def _dati(g, tr, lingua):
     def tipo(i): c = col[i]; return "perc" if c["perc"] else "intero" if c["anno"] else "int" if c["numeri"] and all(x[i] is None or x[i] == int(x[i]) for x in r) else "dec" if c["numeri"] else "testo"
     tp = [tipo(i) for i in range(n)]; fine = 5 + len(r); larghe = [max(12, min(38, max([len(col[i]["nome"]) * .75] + [len(f"{x[i]:,.0f}" if isinstance(x[i], float) else str(x[i] or "")) for x in r[:80]]) + 4)) for i in range(n)]
     val = lambda i, x: None if x is None else (x / 100 if tp[i] == "perc" else int(x) if tp[i] in ("int", "intero") else x) if col[i]["numeri"] else x
-    F = {"nome": T("Dati", "Data"), "larghe": larghe, "ferma": "A6", "filtro": f"A5:{L(n - 1)}{fine}", "alte": {1: 38, 5: 34}, "righe": [[(tit, "titolo")], [(T(f"Fonte: {nome}{", tabella «" + o["titolo"][:60] + "»" if o["titolo"] else ""}, letta il {datetime.date.today():%d/%m/%Y}", f"Source: {nome}{', table "' + o["titolo"][:60] + '"' if o["titolo"] else ""}, read on {datetime.date.today():%d/%m/%Y}"), "nota")], [(url, "fonte")], [], [(c["nome"], "testa") for c in col]] + [[(val(i, y), tp[i]) if y not in (None, "") else ("", "testo") for i, y in enumerate(x)] for x in r]}; F["righe"][1] = [(F["righe"][1][0][0], "")]
-    fogli = [F]; num = [i for i in range(n) if col[i]["numeri"] and not col[i]["anno"]][:5]
-    if num:
-        q = "'" + T("Dati", "Data") + "'!"; z = lambda i: f"{q}{L(i)}6:{L(i)}{fine}"; somma = lambda i: (tp[i] == "int" or bool(re.search(r"superfic|area|import|spes|valor|euro|€|total|produz|export", col[i]["nome"], re.I))) and tp[i] != "perc" and not re.search(r"alt[ei]|altitud|height|elevat|\bet[àa]\b|\bage\b|temperat|\bvot[oi]|densit|velocit|speed|distan|lunghezz|length|profond|depth|punteggio|score", col[i]["nome"], re.I) and not re.search(r"densit|medi[ao]|per |/|indice|index|average|rate|tasso|raggio|temperatur|gravit|period|altitud", col[i]["nome"], re.I); u = [[x[i] for x in r if x[i] is not None] for i in num]; u = [[val(i, y) for y in w] for i, w in zip(num, u)]
-        righe = [[(T("Riassunto", "Summary"), "titolo")], [], [("", "testa")] + [(col[i]["nome"], "testa") for i in num], [(T("Quanti", "Count"), "etichetta")] + [(f"=COUNT({z(i)})", "int", len(w)) for i, w in zip(num, u)], [(T("Somma", "Sum"), "etichetta")] + [(f"=SUM({z(i)})", tp[i], sum(w)) if somma(i) else ("", "testo") for i, w in zip(num, u)],
-                 [(T("Media", "Average"), "etichetta")] + [(f"=AVERAGE({z(i)})", "perc" if tp[i] == "perc" else "dec", sum(w) / len(w)) for i, w in zip(num, u)], [(T("Il più alto", "Highest"), "etichetta")] + [(f"=MAX({z(i)})", tp[i], max(w)) for i, w in zip(num, u)]] + ([[(T("di chi è", "who"), "etichetta")] + [(f"=INDEX({z(0)},MATCH(MAX({z(i)}),{z(i)},0))", "detto", str(next(x[0] for x in r if val(i, x[i]) == max(w)))) for i, w in zip(num, u)]] if 0 not in num and not col[0]["numeri"] else []) + [[(T("Il più basso", "Lowest"), "etichetta")] + [(f"=MIN({z(i)})", tp[i], min(w)) for i, w in zip(num, u)]]
-        righe = [x for x in righe if len(x) < 2 or x[0][1] != "etichetta" or any(y[0] != "" for y in x[1:])]
-        S = {"nome": T("Riassunto", "Summary"), "larghe": [18] + [19] * len(num) + [12] * 5, "alte": {1: 38, 3: 34}, "righe": righe, "una": True}
-        if gg:
-            m = min(len(r), 14 if anni else 10); d0 = 6 + (len(r) - m if anni else 0); a, b = gg; rr = r[d0 - 6:d0 - 6 + m]
-            S["grafico"] = {"tipo": "linea" if anni else "barre", "titolo": (col[b]["nome"] if anni else T("I primi {}: ", "Top {}: ").format(m) + col[b]["nome"][:1].lower() + col[b]["nome"][1:] if len(r) > m else col[b]["nome"]), "nomi": [str(int(x[a])) if anni else str(x[a]) for x in rr], "serie": [(col[b]["nome"], [val(b, x[b]) for x in rr])], "rif": (f"{L(a)}{d0}:{L(a)}{d0 + m - 1}", [f"{L(b)}{d0}:{L(b)}{d0 + m - 1}"], [f"{L(b)}5"]), "foglio": 0, "da": (0, len(righe) + 1), "a": (max(4, len(num) + 1), len(righe) + 20), "num": "0.0%" if tp[b] == "perc" else "#,##0" if tp[b] == "int" else "#,##0.0"}
-        fogli.append(S)
+    F = {"nome": T("Dati", "Data"), "larghe": larghe, "ferma": "A6", "filtro": f"A5:{L(n - 1)}{fine}", "alte": {1: 38, 5: 34}, "righe": [[(tit, "titolo")], [(T(f"Fonte: {nome}{", tabella «" + o["titolo"][:60] + "»" if o["titolo"] else ""}, letta il {datetime.date.today():%d/%m/%Y}", f"Source: {nome}{', table "' + o["titolo"][:60] + '"' if o["titolo"] else ""}, read on {datetime.date.today():%d/%m/%Y}"), "nota")], [(url, "fonte")], [], [(c["nome"], "testa_d" if c["numeri"] and j else "testa_s") for j, c in enumerate(col)]] + [[(val(i, y), "ordine" if i == 0 and tp[0] == "intero" else tp[i]) if y not in (None, "") else ("", "testo") for i, y in enumerate(x)] for x in r]}; F["righe"][1] = [(F["righe"][1][0][0], "")]
+    num = [i for i in range(n) if col[i]["numeri"] and not col[i]["anno"]][:5]
+    if not num: return tit, [F]
+    q = "'" + T("Dati", "Data") + "'!"; z = lambda i: f"{q}${L(i)}$6:${L(i)}${fine}"; somma = lambda i: (tp[i] == "int" or bool(re.search(r"superfic|area|import|spes|valor|euro|€|total|produz|export", col[i]["nome"], re.I))) and tp[i] != "perc" and not re.search(r"alt[ei]|altitud|height|elevat|\bet[àa]\b|\bage\b|temperat|\bvot[oi]|densit|velocit|speed|distan|lunghezz|length|profond|depth|punteggio|score", col[i]["nome"], re.I) and not re.search(r"densit|medi[ao]|per |/|indice|index|average|rate|tasso|raggio|temperatur|gravit|period|altitud", col[i]["nome"], re.I); b = gg[1] if gg else num[0]; F["barre"] = [(f"{L(b)}6:{L(b)}{fine}", 0)] if all(x[b] is None or x[b] >= 0 for x in r) else []
+    if b not in num: num = [b] + num[:4]
+    u = {i: [val(i, x[i]) for x in r if x[i] is not None] for i in num}; w = u[b]; di = lambda i, f: str(next(int(x[0]) if col[0]["anno"] and x[0] is not None else x[0] for x in r if val(i, x[i]) == f(u[i]))); chi = lambda i, f: f"INDEX({z(0)},MATCH({f}({z(i)}),{z(i)},0))"; nm = col[b]["nome"]; ha = b != 0 and (not col[0]["numeri"] or col[0]["anno"])
+    est = lambda f, t: (f'="{t}"&": "&{chi(b, f)}', "kpi", f"{t}: {di(b, max if f == 'MAX' else min)}") if ha else (t, "kpi")
+    et, nu, un = _riquadri([(T("Righe", "Rows"), f"=COUNTA({z(0)})", "int", len(r)), (nm + T(", in tutto", ", total"), f"=SUM({z(b)})", tp[b], sum(w)) if somma(b) else (nm + T(", in media", ", average"), f"=AVERAGE({z(b)})", "perc" if tp[b] == "perc" else "dec", sum(w) / len(w)), ("", f"=MAX({z(b)})", tp[b], max(w)), ("", f"=MIN({z(b)})", tp[b], min(w))]); et[4] = est("MAX", T("Il più alto", "Highest")); et[6] = est("MIN", T("Il più basso", "Lowest"))
+    righe = [[(tit, "titolo")], [F["righe"][1][0]], [], et, nu, []]; S = {"nome": T("Quadro", "Overview"), "linguetta": X.NOTTE, "larghe": [20] + [18] * 7, "alte": {1: 40, 2: 24, 3: 8, 4: 22, 5: 36, 6: 12}, "unite": un, "righe": righe, "una": True}
+    if gg:
+        m = min(len(r), 20 if anni else 12); d0 = 6 + (len(r) - m if anni else 0); a = gg[0]; rr = r[d0 - 6:d0 - 6 + m]; alto = 26 if not anni and m > 8 else 24; righe += [[] for _ in range(alto - 6)]
+        S["grafico"] = {"tipo": "linea" if anni else "barre", "titolo": (nm if anni else T("I primi {}: ", "Top {}: ").format(m) + nm[:1].lower() + nm[1:] if len(r) > m else nm), "nomi": [str(int(x[a])) if anni else str(x[a]) for x in rr], "serie": [(nm, [val(b, x[b]) for x in rr])], "rif": (f"{L(a)}{d0}:{L(a)}{d0 + m - 1}", [f"{L(b)}{d0}:{L(b)}{d0 + m - 1}"], [f"{L(b)}5"]), "foglio": 1, "da": (0, 6), "a": (8, alto - 1), "num": "0.0%" if tp[b] == "perc" else "#,##0" if tp[b] == "int" else "#,##0.0"}
+    S["alte"][len(righe) + 1] = 28; S["alte"][len(righe) + 2] = 34
+    righe += [[(T("Tutte le colonne", "Every column"), "sezione")], [("", "testa_s")] + [(col[i]["nome"], "testa_d") for i in num], [(T("Quanti", "Count"), "etichetta")] + [(f"=COUNT({z(i)})", "altro_int", len(u[i])) for i in num]]
+    if any(somma(i) for i in num): righe.append([(T("Somma", "Sum"), "etichetta")] + [(f"=SUM({z(i)})", "altro_" + tp[i], sum(u[i])) if somma(i) else ("", "testo") for i in num])
+    righe.append([(T("Media", "Average"), "etichetta")] + [(f"=AVERAGE({z(i)})", "altro_perc" if tp[i] == "perc" else "altro_dec", sum(u[i]) / len(u[i])) for i in num])
+    for f, g_, t in ((max, "MAX", T("Il più alto", "Highest")), (min, "MIN", T("Il più basso", "Lowest"))):
+        righe.append([(t, "etichetta")] + [(f"={g_}({z(i)})", "altro_" + tp[i], f(u[i])) for i in num])
+        if ha: righe.append([(T("di chi è", "who") if not anni else T("in che anno", "which year"), "etichetta")] + [("=" + chi(i, g_), "detto", di(i, f)) for i in num])
+    fogli = [S, F]
     return tit, fogli
 
 

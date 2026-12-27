@@ -1207,3 +1207,109 @@ Baixando as fotos
 Escrevendo e conferindo: %1
 Escrevendo a carta
 Não encontrei dados sobre “%1”
+No meio
+A cada clique
+Adicionar a linha de totais
+Adicionar um bloco
+Adicionar um slide pronto
+Animar o slide inteiro
+Animação
+Aparece
+Chega
+Barras
+Bloco: %1
+Letra capitular
+Comparação
+Contorno
+Capa
+Criar o painel
+Cresce
+Para preencher
+Sozinha
+De outra planilha
+De cima
+Da tabela em que você está: números principais e gráfico em uma nova planilha que se atualiza sozinha.
+Data de hoje
+De lado
+Slide pronto: %1
+Depois
+Duplicados
+Reto
+Duas colunas
+Exportar em PDF
+Destacar: %1
+Faça os números falarem
+Faixa no topo
+Foto dentro de uma forma
+Foto inteira
+Design
+Ver
+Os 3 maiores
+Os 3 menores
+O maior
+O menor
+O título do documento
+O título do slide
+Em cima
+Embaixo
+Em resumo
+Na diagonal
+Inclinação
+Juntos
+Cabeçalho
+Grandes ideias se dizem com palavras pequenas.
+Leve
+Linha do tempo
+Cartaz
+Médio
+Coloque uma foto aqui
+Colocar uma foto aqui dentro
+Mosaico
+Nenhuma
+Nenhum
+Nome e sobrenome
+Nota de rodapé
+Número-chave
+Número da página
+Número gigante
+Objeto escolhido
+Sombra
+Transição do slide
+Primeiro escolha um objeto no slide.
+Profunda
+Ponto-chave
+Painel
+Painel de resumo
+Linhas
+Revista
+Sobe
+Escala de azul
+Revela
+Escreva aqui duas linhas sobre o tema da página.
+Escreva aqui duas linhas curtas e claras que expliquem o título.
+Selecionar tudo
+Separador
+Esmaece
+Gradiente
+Revela-se
+Fino
+Abaixo de zero
+Grosso
+Empurra
+Estilo de célula: %1
+Estilo gráfico
+Estilo gráfico: %1
+Estilo: %1
+Estilos de célula
+Remover as cores automáticas
+Limpar formatação
+Total
+Transparência
+Três colunas
+Três pontos
+Slide inteiro
+Uma coluna
+Usar em todos
+Aplicar a toda a apresentação
+Aplicar a todo o documento
+no total

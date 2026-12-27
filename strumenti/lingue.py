@@ -16,7 +16,7 @@ EREDITA = {"pt": "pt_BR"}        # quello che manca lo prende da qui, prima che 
 
 def usati():
     k = set()
-    for p in glob.glob(R + "/etc/skel/.config/quickshell/orbita/*.qml") + glob.glob(R + "/usr/lib/orbita/app/**/*.qml", recursive=True): k |= {json.loads(m) for m in re.findall(r'(?:Tr|Ui)\.t\(("(?:[^"\\]|\\.)*")', open(p, encoding="utf-8").read())}
+    for p in glob.glob(R + "/etc/skel/.config/quickshell/orbita/*.qml") + glob.glob(R + "/usr/lib/orbita/app/**/*.qml", recursive=True): k |= {json.loads(m) for m in re.findall(r'(?:(?:Tr|Ui)\.t|\bT)\(("(?:[^"\\]|\\.)*")', open(p, encoding="utf-8").read())}
     for p in glob.glob(R + "/usr/lib/orbita/app/*.py"): k |= {m for m in re.findall(r'\bT\("((?:[^"\\]|\\.)*)"', open(p, encoding="utf-8").read())}
     return k
 

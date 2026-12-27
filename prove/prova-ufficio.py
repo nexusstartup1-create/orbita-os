@@ -1,6 +1,6 @@
 """Prove di Scrivi, Fogli e Presenta con la finestra vera e il motore vero.
    dentro un contenitore con LibreOffice, PySide6, python3-docx, python3-openpyxl, python-pptx, msoffcrypto e uno schermo (Xvfb):
-   python3 prove/prova-ufficio.py CASO [CARTELLA_FOTO]     casi: word excel powerpoint password modelli mouse oggetti chiusura grande insieme veloce-scrivi veloce-fogli aspetto-scrivi aspetto-fogli aspetto-presenta"""
+   python3 prove/prova-ufficio.py CASO [CARTELLA_FOTO]     casi: word excel powerpoint proiezione password modelli mouse oggetti chiusura grande insieme veloce-scrivi veloce-fogli aspetto-scrivi aspetto-fogli aspetto-presenta grafica-presenta grafica-scrivi grafica-fogli"""
 import io, json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 caso = sys.argv[1]; FOTO = sys.argv[2] if len(sys.argv) > 2 else "/tmp"
@@ -89,6 +89,20 @@ if caso == "powerpoint":
     fo = []; u.fotogramma.connect(lambda n, s: fo.append(s)); u.proietta(1, 1280, 720); B.calma(); ok(fo, "proiezione")
     m = u.modelli()[0]["file"]; u.apri(m, True); B.aspetta(lambda: u._pronto, 15); B.calma(); u.macro("Forma", ["ellipse", 0xFF8A2A]); ok(salvato(B), "modello salvato"); col = {str(s.fill.fore_color.rgb) if s.fill.fore_color.type == 1 else "TEMA" for q in pptx.Presentation(u._perc).slides for s in q.shapes if s.shape_type in (1, 5) and s.fill.type == 1}; ok(col == {"1F7CF0", "FF8A2A", "1B3C94"}, "i colori delle forme restano i loro in PowerPoint", col); fine(B)
 
+if caso == "proiezione":
+    # la presentazione di Astro, a tutto schermo: ogni pezzo entra al suo momento, si va avanti e indietro
+    B = apri("presenta", sys.argv[3]); ok(B.pronto(), "si apre", B.esiti); u = B.u; pr = B.w.findChild(b.QObject, "proiezione"); g = lambda o, n: P.read(o, n)
+    def quadro(): return g(pr, "suo")
+    def scatto(n): pr.grabWindow().save(f"{FOTO}/pro-{n}.png")
+    b.QMetaObject.invokeMethod(pr, "parti", b.Q_ARG("QVariant", 0)); ok(B.aspetta(lambda: g(quadro(), "via"), 15), "parte"); B.pausa(.25); scatto("0a"); B.pausa(1.6); scatto("0b")
+    vai = lambda d: b.QMetaObject.invokeMethod(pr, "vai", b.Q_ARG("QVariant", d))
+    for i in range(1, len(u._parti)):
+        vai(1); ok(g(pr, "ora") == i, f"diapositiva {i + 1}", g(pr, "ora")); B.aspetta(lambda: g(quadro(), "via"), 10)
+        if i == 3:
+            for k in range(6): scatto(f"3{k}"); B.pausa(.12)
+        B.pausa(1.9); scatto(f"{i}z")
+    vai(-1); B.aspetta(lambda: g(quadro(), "via"), 10); B.pausa(.8); scatto("indietro"); vai(1); vai(1); B.pausa(.3); ok(not g(pr, "visible"), "alla fine si chiude"); fine(B)
+
 if caso == "password":
     import docx, msoffcrypto
     d = docx.Document(); d.add_paragraph("Segreto"); f = T + "/chiaro.docx"; d.save(f); g = T + "/Chiuso.docx"; o = msoffcrypto.OfficeFile(open(f, "rb"))
@@ -121,6 +135,41 @@ if caso == "chiusura":
     import docx
     B = apri("scrivi"); B.pronto(); u = B.u; B.scrivi("Prima versione"); ok(salvato(B), "salvato"); f = u._perc; d = docx.Document(f); d.add_paragraph("cambiato da un altro programma"); time.sleep(1.1); d.save(f); di = []; u.dici.connect(di.append); B.scrivi(" e poi"); salvato(B); print("file:", os.listdir(os.path.dirname(f)), di); ok(any("altro programma" in p.text for p in docx.Document(f).paragraphs) or len(os.listdir(os.path.dirname(f))) > 1, "non cancella quello che ha scritto un altro", os.listdir(os.path.dirname(f)))
     n = "Città & co"; u.rinomina(n); B.calma(); ok(os.path.basename(u._perc) == n + ".docx" and os.path.exists(u._perc), "rinomina", u._perc); salvato(B); B.tasto(K.Key_End, C); B.scrivi(" ultima"); g = u._perc; u.chiudi(); ok("ultima" in "".join(p.text for p in docx.Document(g).paragraphs), "chiudere un istante dopo aver scritto salva tutto", [p.text for p in docx.Document(g).paragraphs]); ok(not [x for x in os.listdir(os.path.dirname(g)) if x.startswith(".")], "niente file nascosti lasciati in giro", os.listdir(os.path.dirname(g))); fine(B)
+
+if caso.startswith("grafica"):                                       # grafica-presenta, grafica-scrivi, grafica-fogli: gli strumenti di disegno, dal pannello al file salvato
+    n = caso.split("-")[1]; f = f"{T}/foto.jpg"; open(f, "wb").write(immagine((40, 90, 160), (900, 500)).read())
+    B = apri(n); B.pronto(); u = B.u; pan = P.read(B.w, "tuttoPannello"); P.write(pan, "scheda", 2); g = P.read(pan, "grafica"); B.pausa(.6); B.foto(FOTO + f"/{n}-1.png")
+    fai = lambda nome, *a: (b.QMetaObject.invokeMethod(g, nome, *[b.Q_ARG("QVariant", x) for x in a]), B.calma(), B.pausa(.35))
+    if n == "presenta":
+        import zipfile
+        for k in ("copertina", "foto", "tre", "citazione"): fai("pagina", k)
+        ok(len(u._parti) == 4, "la prima vuota viene usata, poi se ne aggiungono", len(u._parti)); B.foto(FOTO + "/presenta-2.png")
+        P.write(g, "chi", "tutto"); fai("anima", "sale"); fai("m", "Cambio", ["dissolvi", "0.8", "tutte"])
+        u.macro("Forma", ["ellipse", 0x1F7CF0]); B.calma(); ok(u._ogg.get("w", 0) > 1000, "forma scelta", u._ogg); u.fotoDentro(f); B.calma(); B.pausa(.5); u.ritaglia("hexagon"); B.calma(); u.macro("Vesti", ["ombra", "3"]); u.macro("Vesti", ["gira", "8"]); B.calma(); B.pausa(.6); P.write(pan, "scheda", 0); B.pausa(.4); B.foto(FOTO + "/presenta-3.png")
+        P.write(pan, "scheda", 2); u.macro("Forma", ["rectangle", 0xFF8A2A]); B.calma(); u.macro("Sfuma", [0x1F7CF0, 0x0C1F52, 45]); B.calma(); P.write(g, "chi", "scelto"); P.write(g, "quando", "clic"); fai("anima", "cresce")
+        P.write(g, "stile", "rivista"); fai("vestiTutto"); B.pausa(1); B.foto(FOTO + "/presenta-4.png"); ok(salvato(B), "salvato", u._salv)
+        z = zipfile.ZipFile(u._perc); x = [z.read(f"ppt/slides/slide{i}.xml").decode() for i in range(1, 5)]; w = next(i for i in x if "hexagon" in i)
+        ok("blipFill" in w and "outerShdw" in w and 'rot="' in w, "foto nell'esagono, con ombra e girata"); ok("gradFill" in w, "sfumatura"); ok(w.count('presetClass="entr"') >= 4 and 'nodeType="clickEffect"' in w, "animazioni: da sole e al clic", w.count('presetClass="entr"'))
+        ok(all("<p:transition" in i for i in x), "passaggi"); ok("A8281C" in "".join(x) and "Noto Serif Display" in "".join(x) and "0C1F52" not in x[0], "lo stile cambia colore per colore"); ok("1E1916" in x[0], "la copertina resta scura"); ok(u.stileDelFile() == "rivista", "riconosce lo stile", u.stileDelFile())
+        import shutil; shutil.copy(u._perc, FOTO + "/grafica.pptx")
+    elif n == "scrivi":
+        import docx, shutil
+        B.scrivi("Una riga di testo che comincia il documento e va avanti ancora un poco, così il capolettera ha qualcosa intorno a cui stare: due, tre, quattro righe bastano per vedere se tutto torna al suo posto, e se il testo gira bene intorno alla lettera grande."); B.calma(); fai("blocco", "capolettera"); B.foto(FOTO + "/scrivi-2.png")
+        for k in ("citazione", "numero", "riquadro", "capitolo", "copertina"): fai("blocco", k)
+        fai("vestiTutto"); B.pausa(1); B.foto(FOTO + "/scrivi-3.png"); u.vaiPagina(1) if hasattr(u, "vaiPagina") else None; ok(salvato(B), "salvato"); d = docx.Document(u._perc); t = [p.text for p in d.paragraphs]
+        ok("Il titolo del documento" in t[0], "copertina in testa", t[:3]); ok("72%" in t and "01" in t and "In breve" in t, "i blocchi ci sono", t); ok(any(p.style.name == "Heading 1" for p in d.paragraphs), "il capitolo è un titolo vero"); shutil.copy(u._perc, FOTO + "/grafica.docx")
+        import glob; f1 = [x for x in B.lista("titoli")]; ok(f1, "e sta nella struttura", f1)
+    else:
+        import openpyxl, shutil
+        for r in ("Mese\tEntrate\tUscite", "Gennaio\t12500\t8200", "Febbraio\t9800\t9100", "Marzo\t15200\t8700", "Aprile\t11100\t11900"):
+            for i, c in enumerate(r.split("\t")): B.scrivi(c); B.tasto(K.Key_Tab)
+            B.tasto(K.Key_Down); [B.tasto(K.Key_Left) for _ in range(3)]
+        cel = lambda c: (u.uno("GoToCell", {"ToPoint": ["string", c]}), B.calma())
+        cel("A1:C1"); fai("cella", "testa"); cel("B3"); fai("segnale", "barre"); cel("C3"); fai("segnale", "alti"); cel("B3"); fai("totali"); B.foto(FOTO + "/fogli-2.png"); cel("B3"); fai("quadro"); B.pausa(1); B.foto(FOTO + "/fogli-3.png"); ok(salvato(B), "salvato")
+        d = openpyxl.load_workbook(u._perc); v = openpyxl.load_workbook(u._perc, data_only=True); ok(d.sheetnames[0] == "Quadro" and len(d.sheetnames) == 2, "foglio nuovo davanti", d.sheetnames); s = d[d.sheetnames[1]]; q = v["Quadro"]
+        ok(s["B6"].value == "=SUM(B2:B5)" and v[d.sheetnames[1]]["B6"].value == 48600, "totale", s["B6"].value); ok(q["A4"].value == 4 and q["C4"].value == 48600 and q["E4"].value == 15200 and "Marzo" in str(q["E3"].value), "numeri chiave", [q[c].value for c in ("A4", "C4", "E3", "E4", "G3")]); ok(len(d["Quadro"]._charts) == 1, "grafico"); ok(len(s.conditional_formatting) == 2, "barrette e i più alti", s.conditional_formatting)
+        shutil.copy(u._perc, FOTO + "/grafica.xlsx")
+    fine(B)
 
 if caso.startswith("aspetto"):                                       # aspetto-fogli, aspetto-presenta… : pagina iniziale, documento vuoto, scuro, finestra piccola
     n = caso.split("-")[1]; B = b.Banco(n); B.pausa(1.2); B.foto(FOTO + f"/{n}-inizio.png"); P.write(B.w, "inizio", False); B.u.apri("", True); B.pronto(); B.foto(FOTO + f"/{n}-vuoto.png")

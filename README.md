@@ -42,16 +42,16 @@ The bar, the launcher, the widgets, the notifications, the lock screen and the f
 
 Hold Super+D and talk. Astro opens apps, works inside them, answers questions, and takes on whole jobs:
 
-- **"Create a presentation about Napoleon."** Astro reads up on the topic, picks captioned pictures from Wikimedia Commons, adds real charts and key dates when there are some, writes speaker notes and opens the slides, editable, with every source and photo credit on the last page.
-- **"Write a report on photosynthesis for school."** A document with a cover, a table of contents, footnotes and sources. Letters too.
-- **"Make an Excel sheet with the population of the Italian regions."** It finds the table, writes the formulas and draws the chart. Household budgets, quotes, work hours and loans too.
+- **"Create a presentation about Napoleon."** Astro reads up on the topic, picks captioned pictures from Wikimedia Commons, adds real charts and key dates when there are some, designs each slide in one of four styles, animates it, writes speaker notes and opens it all, editable, with every source and photo credit on the last page.
+- **"Write a report on photosynthesis for school."** A document laid out like a magazine, with a cover, a table of contents, footnotes and sources. Letters too.
+- **"Make an Excel sheet with the population of the Italian regions."** It finds the table, writes the formulas and builds a dashboard with key figures and a chart. Household budgets, quotes, work hours and loans too.
 - **"Write a prompt for Claude to build a website for the restaurant Brandi in Naples."** Astro searches the web, reads the restaurant's own site, collects address, phone and history with their sources, lists what is missing, and leaves the prompt in Claude for you to send.
 
-<img src="docs/img/astro.webp" alt="Six slides about Napoleon made by Astro from one spoken sentence, with paintings and sources" width="100%">
+<img src="docs/img/astro.webp" alt="The same presentation about Napoleon in the four styles Astro can use: Orbita, magazine, poster and night" width="100%">
 
-Those slides came from one sentence. The speech recognition and the language model run on your computer: no account, no subscription, no voice in the cloud. Only the words to search for go out. Every line is checked against the sentence it came from, and numbers or names that are not there are thrown away. It is a small model, so read things through before you present them.
+One sentence is enough for a presentation like these. Say "in poster style" to choose the look yourself. The speech recognition and the language model run on your computer: no account, no subscription, no voice in the cloud. Only the words to search for go out. Every line is checked against the sentence it came from, and numbers or names that are not there are thrown away. It is a small model, so read things through before you present them.
 
-Astro looks like a drop of liquid glass: a small Hyprland plugin reads what is really behind it, windows included, and bends it like the edge of a thick lens.
+Astro looks like a drop of glass with a sunrise seen from space inside it. When you talk, an aurora rises from the planet with your voice. A small Hyprland plugin draws it, and its edge bends what is really behind, windows included.
 
 ## Updates take off
 
@@ -69,7 +69,7 @@ Each step of the installation is a stop on the route. Behind the rocket:
 |---|---|
 | **Cometa** | A Chromium-based browser that opens each page as a card, blocks trackers and has a separate window over the Tor network |
 | **Astro** | Hold Super+D and say what to do, inside apps too and several things at once ("open Calculator and do two times three", "run a random command in the terminal", "search Cometa for quick recipes"), or Super+Shift+D to dictate into any app. English and Italian. Recognition runs on the computer and needs one 510 MB download |
-| **Office** | Write, Sheets and Present: documents, spreadsheets and slides with Orbita's own interface on the LibreOffice engine. They open and save Word, Excel and PowerPoint files, and save by themselves |
+| **Office** | Write, Sheets and Present: documents, spreadsheets and slides with Orbita's own interface on the LibreOffice engine. Designed pages, four complete styles, animations, photos inside shapes, one-click dashboards. They open and save Word, Excel and PowerPoint files, and save by themselves |
 | **Orbita apps** | Files, Notes, Images, Calculator, Settings, Projects, screenshots with annotations, clipboard history, backup |
 | **Apps for everyone** | Flathub in the dock, or `installa gimp` in the terminal. Windows programs open through Wine |
 | **For developers** | Docker that starts only when you use it, git, ripgrep, fzf, zoxide, lazygit, direnv. VS Code is one click away |

@@ -1207,3 +1207,109 @@ Scarico le foto
 Scrivo e controllo: %1
 Scrivo la lettera
 Non ho trovato dati su «%1»
+A metà
+A ogni clic
+Aggiungi la riga dei totali
+Aggiungi un blocco
+Aggiungi una diapositiva composta
+Anima tutta la diapositiva
+Animazione
+Appare
+Arriva
+Barrette
+Blocco: %1
+Capolettera
+Confronto
+Contorno
+Copertina
+Crea il quadro d'insieme
+Cresce
+Da scrivere
+Da sola
+Da un altro foglio
+Dall'alto
+Dalla tabella dove ti trovi: numeri chiave e grafico in un foglio nuovo, che si aggiorna da solo.
+Data di oggi
+Di lato
+Diapositiva composta: %1
+Dopo
+Doppioni
+Dritto
+Due colonne
+Esporta in PDF
+Evidenzia: %1
+Fai parlare i numeri
+Fascia in alto
+Foto dentro una forma
+Foto piena
+Grafica
+Guarda
+I 3 più alti
+I 3 più bassi
+Il più alto
+Il più basso
+Il titolo del documento
+Il titolo della diapositiva
+In alto
+In basso
+In breve
+In diagonale
+Inclinazione
+Insieme
+Intestazione
+Le idee grandi si dicono con parole piccole.
+Leggera
+Linea del tempo
+Manifesto
+Medio
+Metti qui una foto
+Metti una foto qui dentro
+Mosaico
+Nessuna
+Nessuno
+Nome e cognome
+Nota a piè di pagina
+Numero chiave
+Numero di pagina
+Numero gigante
+Oggetto scelto
+Ombra
+Passaggio alla diapositiva
+Prima scegli un oggetto nella diapositiva.
+Profonda
+Punto chiave
+Quadro
+Quadro d'insieme
+Righe
+Rivista
+Sale
+Scala di blu
+Scopre
+Scrivi qui due righe che spiegano il tema della pagina.
+Scrivi qui due righe che spiegano il titolo, brevi e chiare.
+Seleziona tutto
+Separatore
+Sfuma
+Sfumatura
+Si scopre
+Sottile
+Sotto zero
+Spesso
+Spinge
+Stile di cella: %1
+Stile grafico
+Stile grafico: %1
+Stile: %1
+Stili di cella
+Togli i colori automatici
+Togli la formattazione
+Totale
+Trasparenza
+Tre colonne
+Tre punti
+Tutta la diapositiva
+Una colonna
+Usa questo per tutte
+Vesti tutta la presentazione
+Vesti tutto il documento
+in tutto

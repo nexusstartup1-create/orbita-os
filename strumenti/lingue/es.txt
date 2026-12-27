@@ -1207,3 +1207,109 @@ Descargo las fotos
 Escribo y compruebo: %1
 Escribo la carta
 No he encontrado datos sobre «%1»
+A la mitad
+Con cada clic
+Añadir la fila de totales
+Añadir un bloque
+Añadir una diapositiva diseñada
+Animar toda la diapositiva
+Animación
+Aparece
+Llega
+Barras
+Bloque: %1
+Letra capital
+Comparación
+Contorno
+Portada
+Crear el panel de resumen
+Crece
+Para rellenar
+Sola
+De otra hoja
+Desde arriba
+De la tabla en la que estás: cifras clave y gráfico en una hoja nueva que se actualiza sola.
+Fecha de hoy
+De lado
+Diapositiva diseñada: %1
+Después
+Duplicados
+Recto
+Dos columnas
+Exportar a PDF
+Resaltar: %1
+Haz hablar a los números
+Banda superior
+Foto dentro de una forma
+Foto completa
+Diseño
+Ver
+Los 3 más altos
+Los 3 más bajos
+El más alto
+El más bajo
+El título del documento
+El título de la diapositiva
+Arriba
+Abajo
+En breve
+En diagonal
+Inclinación
+Juntos
+Encabezado
+Las grandes ideas se dicen con palabras pequeñas.
+Ligera
+Línea de tiempo
+Cartel
+Medio
+Pon aquí una foto
+Poner una foto dentro
+Mosaico
+Ninguna
+Ninguno
+Nombre y apellido
+Nota al pie
+Cifra clave
+Número de página
+Número gigante
+Objeto elegido
+Sombra
+Transición de la diapositiva
+Primero elige un objeto en la diapositiva.
+Profunda
+Punto clave
+Resumen
+Panel de resumen
+Filas
+Revista
+Sube
+Escala de azul
+Descubre
+Escribe aquí dos líneas sobre el tema de la página.
+Escribe aquí dos líneas breves y claras que expliquen el título.
+Seleccionar todo
+Separador
+Fundido
+Degradado
+Se descubre
+Fino
+Bajo cero
+Grueso
+Empuja
+Estilo de celda: %1
+Estilo gráfico
+Estilo gráfico: %1
+Estilo: %1
+Estilos de celda
+Quitar los colores automáticos
+Quitar el formato
+Total
+Transparencia
+Tres columnas
+Tres puntos
+Toda la diapositiva
+Una columna
+Usar esta para todas
+Vestir toda la presentación
+Vestir todo el documento
+en total

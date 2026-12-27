@@ -1,7 +1,7 @@
 """Il banco di prova di Scrivi, Fogli e Presenta: apre la finestra vera e la guida da qui.  Lo usa prova-ufficio.py (dentro il contenitore)."""
 import importlib.util, os, sys, time
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); APP = os.path.join(R, "config/includes.chroot/usr/lib/orbita/app")
-from PySide6.QtCore import QEvent, QObject, QPoint, QPointF, QUrl, Qt
+from PySide6.QtCore import Q_ARG, QEvent, QMetaObject, QObject, QPoint, QPointF, QUrl, Qt
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine, QQmlProperty
 from PySide6.QtTest import QTest

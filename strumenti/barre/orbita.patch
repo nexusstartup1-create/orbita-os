@@ -473,7 +473,7 @@ new file mode 100644
 index 0000000..256e46c
 --- /dev/null
 +++ b/hyprbars/goccia.frag.inc
-@@ -0,0 +1,95 @@
+@@ -0,0 +1,121 @@
 +R"#(#version 300 es
 +precision highp float;
 +in vec2 v_texcoord;
@@ -538,33 +538,59 @@ index 0000000..256e46c
 +        col = mix(col, satinato(spinta, 3.5, sp), .35 + .4 * k);
 +    }
 +
-+    // l'orizzonte di Orbita: sopra è notte, sotto l'aria si accende
-+    float t = tempo, x = c.x;
-+    float curva = mix(.50, .86, pieno) + mix(.11, .05, pieno) * x * x;
-+    float mossa = voce * exp(-x * x * 3.2) * (sin(x * 5.6 - onda) * .62 + sin(x * 8.8 - onda * 1.37 + 1.) * .24 + sin(x * 3.1 - onda * .61 + 2.) * .45) * .13;
-+    float y = alto - curva + mossa - voce * .05 * exp(-x * x * 5.) ;
-+    float ampio = exp(-pow(abs(x) / mix(.72, .8, pieno), 2.6));      // la luce muore verso i lati
++    // dentro la goccia c'è l'alba vista dallo spazio: la notte con le stelle, il bordo del pianeta che si accende, la terra che scende verso il fondo
++    float t = tempo, x = c.x, calma = 1. - pieno;
++    float curva = mix(.60, .90, pieno) + mix(.17, .05, pieno) * x * x;
++    float mossa = voce * exp(-x * x * 3.2) * (sin(x * 5.6 - onda) * .62 + sin(x * 8.8 - onda * 1.37 + 1.) * .24 + sin(x * 3.1 - onda * .61 + 2.) * .45) * .055 * calma;
++    float y = alto - curva + mossa, px = y * misura.y;               // distanza dal bordo del pianeta, in punti: sopra negativa
++    float ampio = exp(-pow(abs(x) / mix(.80, .8, pieno), 2.8));
++    float sole = mix(0., .60 * sin(t * 2.6), penso), vicino = exp(-pow((x - sole) / mix(.34, .24, penso), 2.));
++    vec3 cielo = mix(tinta, vec3(.42, .78, 1.), .5), caldo = vec3(1., .55, .27);
 +
-+    float notte = 1. - smoothstep(-.02, mix(.30, .06, pieno), y);
-+    notte = mix(notte, 1., pieno * .96);
-+    vec3 blu = vec3(.012, .022, .05);
-+    col = mix(col, blu, notte * mix(.985, .93, pieno));
++    float corpo = mix(mix(.80, .97, smoothstep(.0, .5, alto)), .955, pieno);           // in alto resta vetro, dove c'è il pianeta è pieno
++    vec3 notte = mix(vec3(.010, .018, .046), tinta * .16 + vec3(.004, .010, .03), smoothstep(.1, .9, alto) * calma);
++    float stelle = 0.;
++    if (lento < .5) { vec2 g = p / 9., q = floor(g); float h = fract(sin(dot(q, vec2(41.3, 289.1))) * 43758.5); vec2 s = fract(g) - .5 - .3 * vec2(cos(h * 40.), sin(h * 71.));
++        stelle = step(.80, h) * exp(-dot(s, s) * 150.) * (.55 + .45 * sin(t * (1. + 2. * h) + h * 60.)) * smoothstep(6., 26., -px) * calma; }
++    vec3 dentroCol = notte + vec3(.80, .90, 1.) * stelle * .8;
 +
-+    // il sole dietro il pianeta: fermo al centro quando ascolta, gira quando pensa
-+    float sole = mix(0., .62 * sin(t * 3.1), penso), vicino = exp(-pow((x - sole) / mix(.30, .22, penso), 2.));
-+    float px = y * misura.y;                                         // distanza dalla linea, in punti
-+    float filo = exp(-pow(px / mix(1.5, 1.1, pieno), 2.)), alone = exp(-abs(px) / 9.) * (px > 0. ? 1. : .55), aria = exp(-max(px, 0.) / 34.) * step(0., px);
-+    float viva = mix(.75 + .55 * voce + .08 * sin(t * 1.7), .55, pieno);
-+    vec3 cielo = mix(tinta, vec3(.45, .80, 1.), .45), caldo = vec3(1., .52, .34);
-+    vec3 luce = mix(cielo, vec3(1.), .35) * filo * 1.25 + cielo * alone * .62 + tinta * aria * .40 * (1. - pieno);
-+    luce += (vec3(1., .93, .84) * filo * 1.1 + caldo * alone * .95) * vicino;
-+    col += luce * ampio * viva;
++    // l'aurora: tre veli di luce che salgono dal pianeta quando si parla
++    float forte = clamp(voce * 1.15, 0., 1.) * calma + penso * .22 * calma;
++    if (forte > .01 && px < 6.) {
++        for (int k = 0; k < 3; k++) {
++            float q = float(k), base = (10. + 12. * q) * forte * (.62 + .38 * sin(x * (3.1 + q * 1.3) - onda * (.62 + .21 * q) + q * 2.1));
++            float su = -px - base * .55, lungo = 10. + 34. * forte * (.55 + .45 * sin(x * (4.6 - q) + onda * .47 + q * 4.));
++            float raggi = .72 + .28 * sin(x * (21. + 9. * q) + onda * (.9 - .5 * q) + 3. * sin(x * 5. + q));
++            float velo = (su > 0. ? exp(-su / lungo) : exp(su / 3.2)) * raggi * exp(-x * x * (1.7 + .5 * q));
++            vec3 tono = q < .5 ? cielo : q < 1.5 ? tinta * 1.15 : mix(vec3(.55, .92, 1.), vec3(1.), .2);
++            dentroCol += tono * velo * forte * (.50 - .08 * q);
++        }
++    }
 +
-+    // il vetro: un filo di luce sul bordo di sotto e una virgola in alto
-+    float ex = exp(-pow((-d - 1.1) / 1.2, 2.)), ampioB = smoothstep(.35, 1., alto);
-+    col += vec3(.92, .97, 1.) * ex * (.12 + .75 * ampioB * (.45 + .55 * abs(n.x)) ) * mix(1., .35, pieno);
-+    col += vec3(.85, .94, 1.) * pow(f, 9.) * ampioB * .20 * (1. - pieno);
-+    col *= 1. - .28 * exp(-pow((f - .80) / .09, 2.)) * ampioB * (1. - pieno);
++    // la terra: opaca, liscia, più chiara sotto il sole
++    float terra = smoothstep(-.6, .8, px), giuP = clamp(px / (misura.y * .40), 0., 1.);
++    vec3 suolo = mix(tinta * .62 + vec3(.02, .06, .10), vec3(.010, .035, .12), pow(giuP, .55));
++    suolo += (tinta * .30 + caldo * .16) * vicino * exp(-max(px, 0.) / 15.);
++    suolo += tinta * .10 * smoothstep(.2, 1., sin(x * 7. + giuP * 5. + sin(x * 3. + t * .12) * 2. + t * .15) * .5 + .5) * (1. - giuP) * calma;      // correnti appena accennate
++    dentroCol = mix(dentroCol, mix(suolo, vec3(.012, .022, .05), pieno), terra);
++    float respiro = 1. + .06 * sin(t * 1.7) + .5 * voce;
++    float filo = exp(-pow(px / mix(1.25, 1.1, pieno), 2.)), su = max(-px, 0.);
++    dentroCol += (mix(cielo, vec3(1.), .45) * filo * 1.05 + cielo * exp(-su / 4.5) * step(px, 0.) * .55 + tinta * exp(-su / 17.) * step(px, 0.) * .50) * ampio * respiro * (1. - .55 * vicino * calma) * mix(1., .55, pieno);
++    dentroCol += (vec3(1., .86, .68) * filo * .9 + caldo * exp(-abs(px) / 8.) * .80) * vicino * ampio * mix(1., .55, pieno);
++    vec2 vs = vec2((x - sole) * misura.x * .5, px); dentroCol += (vec3(1., .93, .80) * exp(-dot(vs, vs) / 24.) + vec3(1., .50, .20) * exp(-length(vs) / 17.) * .62) * mix(1., .0, pieno);       // il sole che spunta
++
++    // il corpo della goccia: verso il bordo il vetro torna trasparente e fa vedere piegato quello che ha dietro
++    float vetro = smoothstep(.80, 1., f) * mix(.62, .30, pieno);
++    col = mix(col, dentroCol, corpo * (1. - vetro));
++
++    // volume: ombra dentro il bordo, luce raccolta sul fondo come in una goccia vera, riflesso in alto a sinistra
++    vec2 l1 = normalize(vec2(-.55, -.84)); float versoLuce = max(dot(n, l1), 0.), versoFondo = max(dot(n, -l1), 0.), dd = -d;
++    col *= 1. - .34 * exp(-pow((dd - 9.) / 7., 2.)) * (1. - .55 * versoFondo) * mix(1., .4, pieno);
++    float sottile = exp(-pow((dd - .9) / .95, 2.));
++    col += vec3(.93, .97, 1.) * sottile * (.16 + .80 * pow(versoLuce, 2.2) + .62 * pow(versoFondo, 2.6)) * mix(1., .55, pieno);
++    col += mix(cielo, vec3(1.), .30) * exp(-pow((dd - 6.5) / 4.2, 2.)) * pow(versoFondo, 3.) * .55 * calma;
++    float falce = exp(-pow((dd - 12.) / 3.6, 2.)) * smoothstep(.80, .97, versoLuce);                   // la finestra riflessa: una falce che segue la curva
++    col += vec3(.90, .96, 1.) * falce * .34 * calma;
 +
 +    colore = vec4(clamp(col, 0., 1.) * dentro, dentro + ombra * (1. - dentro)) * forza;
 +}

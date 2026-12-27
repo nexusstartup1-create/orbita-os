@@ -1207,3 +1207,109 @@ Fotos werden geladen
 Schreiben und prüfen: %1
 Der Brief wird geschrieben
 Keine Daten zu „%1“ gefunden
+Mittig
+Bei jedem Klick
+Summenzeile hinzufügen
+Block hinzufügen
+Gestaltete Folie hinzufügen
+Ganze Folie animieren
+Animation
+Erscheinen
+Einfliegen
+Datenbalken
+Block: %1
+Initiale
+Vergleich
+Kontur
+Titelseite
+Übersicht erstellen
+Wachsen
+Eingabe
+Von selbst
+Aus anderem Blatt
+Von oben
+Aus der aktuellen Tabelle: Kennzahlen und Diagramm auf einem neuen Blatt, das sich selbst aktualisiert.
+Heutiges Datum
+Von der Seite
+Gestaltete Folie: %1
+Nachher
+Duplikate
+Gerade
+Zwei Spalten
+Als PDF exportieren
+Hervorheben: %1
+Zahlen sprechen lassen
+Band oben
+Foto in einer Form
+Vollbild-Foto
+Design
+Ansehen
+Die 3 höchsten
+Die 3 niedrigsten
+Höchster Wert
+Niedrigster Wert
+Der Titel des Dokuments
+Der Titel der Folie
+Oben
+Unten
+Kurz gesagt
+Diagonal
+Neigung
+Zusammen
+Kopfzeile
+Große Ideen sagt man mit kleinen Worten.
+Leicht
+Zeitachse
+Plakat
+Mittel
+Hier ein Foto einfügen
+Foto hier einfügen
+Mosaik
+Keiner
+Keiner
+Vor- und Nachname
+Fußnote
+Kennzahl
+Seitenzahl
+Riesenzahl
+Gewähltes Objekt
+Schatten
+Folienübergang
+Wähle zuerst ein Objekt auf der Folie.
+Tief
+Kernpunkt
+Übersicht
+Übersicht
+Zeilen
+Magazin
+Aufsteigen
+Blauskala
+Aufdecken
+Schreib hier zwei Zeilen zum Thema der Seite.
+Schreib hier zwei kurze, klare Zeilen, die den Titel erklären.
+Alles auswählen
+Trennlinie
+Überblenden
+Verlauf
+Aufdecken
+Dünn
+Unter null
+Dick
+Schieben
+Zellstil: %1
+Designstil
+Designstil: %1
+Stil: %1
+Zellstile
+Automatische Farben entfernen
+Formatierung entfernen
+Summe
+Transparenz
+Drei Spalten
+Drei Punkte
+Ganze Folie
+Eine Spalte
+Für alle verwenden
+Ganze Präsentation gestalten
+Ganzes Dokument gestalten
+insgesamt

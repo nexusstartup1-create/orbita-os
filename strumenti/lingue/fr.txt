@@ -1207,3 +1207,109 @@ Je télécharge les photos
 J'écris et je vérifie : %1
 J'écris la lettre
 Je n'ai pas trouvé de données sur « %1 »
+Au milieu
+À chaque clic
+Ajouter la ligne des totaux
+Ajouter un bloc
+Ajouter une diapositive composée
+Animer toute la diapositive
+Animation
+Apparaît
+Arrive
+Barres
+Bloc : %1
+Lettrine
+Comparaison
+Contour
+Couverture
+Créer le tableau de bord
+Grandit
+À saisir
+Toute seule
+D'une autre feuille
+Du haut
+Depuis le tableau où vous êtes : chiffres clés et graphique dans une nouvelle feuille qui se met à jour toute seule.
+Date du jour
+De côté
+Diapositive composée : %1
+Après
+Doublons
+Droit
+Deux colonnes
+Exporter en PDF
+Mettre en évidence : %1
+Faites parler les chiffres
+Bandeau en haut
+Photo dans une forme
+Photo pleine page
+Design
+Regarder
+Les 3 plus hauts
+Les 3 plus bas
+Le plus haut
+Le plus bas
+Le titre du document
+Le titre de la diapositive
+En haut
+En bas
+En bref
+En diagonale
+Inclinaison
+Ensemble
+En-tête
+Les grandes idées se disent avec de petits mots.
+Légère
+Frise chronologique
+Affiche
+Moyen
+Mettez une photo ici
+Mettre une photo dedans
+Mosaïque
+Aucune
+Aucun
+Prénom et nom
+Note de bas de page
+Chiffre clé
+Numéro de page
+Chiffre géant
+Objet choisi
+Ombre
+Transition de la diapositive
+Choisissez d'abord un objet dans la diapositive.
+Profonde
+Point clé
+Tableau de bord
+Tableau de bord
+Lignes
+Magazine
+Monte
+Échelle de bleu
+Découvre
+Écrivez ici deux lignes sur le sujet de la page.
+Écrivez ici deux lignes courtes et claires qui expliquent le titre.
+Tout sélectionner
+Séparateur
+Fondu
+Dégradé
+Se dévoile
+Fin
+Sous zéro
+Épais
+Pousse
+Style de cellule : %1
+Style graphique
+Style graphique : %1
+Style : %1
+Styles de cellule
+Retirer les couleurs automatiques
+Effacer la mise en forme
+Total
+Transparence
+Trois colonnes
+Trois points
+Toute la diapositive
+Une colonne
+Utiliser pour toutes
+Habiller toute la présentation
+Habiller tout le document
+au total

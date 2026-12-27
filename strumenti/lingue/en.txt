@@ -1207,3 +1207,109 @@ Downloading the photos
 Writing and checking: %1
 Writing the letter
 I found no data about “%1”
+Middle
+On each click
+Add a total row
+Add a block
+Add a designed slide
+Animate the whole slide
+Animation
+Fade in
+Fly in
+Data bars
+Block: %1
+Drop cap
+Comparison
+Outline
+Cover
+Create the dashboard
+Grow
+Input
+By itself
+From another sheet
+From the top
+From the table you are in: key figures and a chart on a new sheet that updates by itself.
+Today's date
+From the side
+Designed slide: %1
+After
+Duplicates
+Straight
+Two columns
+Export as PDF
+Highlight: %1
+Make the numbers speak
+Top band
+Photo inside a shape
+Full photo
+Design
+Preview
+Top 3
+Bottom 3
+Highest
+Lowest
+The document title
+The slide title
+Top
+Bottom
+In short
+Diagonal
+Tilt
+Together
+Header
+Big ideas are said with small words.
+Light
+Timeline
+Poster
+Medium
+Put a photo here
+Put a photo inside
+Mosaic
+None
+None
+First and last name
+Footnote
+Key figure
+Page number
+Giant number
+Selected object
+Shadow
+Slide transition
+First pick an object on the slide.
+Deep
+Key point
+Dashboard
+Dashboard
+Rows
+Magazine
+Rise
+Blue scale
+Uncover
+Write two lines here about what this page is about.
+Write two short, clear lines here that explain the title.
+Select all
+Divider
+Fade
+Gradient
+Wipe in
+Thin
+Below zero
+Thick
+Push
+Cell style: %1
+Design style
+Design style: %1
+Style: %1
+Cell styles
+Remove automatic colors
+Clear formatting
+Total
+Transparency
+Three columns
+Three points
+Whole slide
+One column
+Use this for all
+Restyle the whole presentation
+Restyle the whole document
+in total

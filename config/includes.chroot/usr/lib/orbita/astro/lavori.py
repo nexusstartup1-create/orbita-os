@@ -7,7 +7,7 @@ import importlib.util, os, re, urllib.parse
 
 
 def _carica(n): s = importlib.util.spec_from_file_location("astro_" + n, os.path.join(os.path.dirname(os.path.abspath(__file__)), n + ".py")); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
-R, D, I = _carica("ricerca"), _carica("diapositive"), _carica("impiegato"); I.R, I.D, I.X, I.W = R, D, _carica("foglio"), _carica("documento"); D.X = I.X
+R, D, I = _carica("ricerca"), _carica("diapositive"), _carica("impiegato"); I.R, I.D, I.X, I.W = R, D, _carica("foglio"), _carica("documento"); D.X = I.X; I.W.D, I.W.X = D, I.X
 Fermo, Male, vero, fedele, frasi, _corte, _nome_libero = I.Fermo, I.Male, I.vero, I.fedele, I.frasi, I._corte, I.nome_libero
 presentazione, documento, foglio = I.presentazione, I.documento, I.foglio
 
@@ -50,7 +50,24 @@ def _tema(t):
 _INGLESE = re.compile(r"(?:(?:hey |ok )?astro,? )?(?:can you |could you |please )?(?:create|make|write|prepare|build|work out|calculate|do|give|draft|generate)\b", re.I)      # chi lo chiede in inglese lo vuole in inglese
 
 
+# "in stile rivista", "con grafica scura", "in dark style"
+_STILE = {k: n for n, l in (("orbita", "orbita pulito pulita moderno moderna semplice clean modern minimal minimalista"), ("rivista", "rivista elegante classico classica magazine editoriale giornale elegant classic"), ("manifesto", "manifesto audace sportivo sportiva forte poster bold deciso"), ("notte", "notte scuro scura nero nera dark cinema cinematografico night buio")) for k in l.split()}
+_IN = re.compile(r",?\s*\b(?:(?:in|con|with|using)\s+(?:un[oa]? |a |an |la |lo )?(?:(?:stile|tema|look|grafica)\s+(?P<a>\w+)|(?P<b>\w+)\s+(?:style|look|theme)))\b", re.I)
+
+
+def _stile(t):
+    m = _IN.search(t); n = _STILE.get((m["a"] or m["b"] or "").lower()) if m else None
+    return (t[:m.start()] + t[m.end():], n) if n else (t, "")
+
+
 def capisci(testo, lingua="it"):
+    c = _capisci(testo, lingua); t, n = _stile(" ".join(testo.split()))
+    if not n or (c and c["che"] == "prompt"): return c                          # in un prompt lo stile lo deve leggere l'altra intelligenza
+    c = _capisci(t, lingua)
+    return {**c, "stile": n} if c else c
+
+
+def _capisci(testo, lingua):
     t = " ".join(testo.split()).strip(" .!?;"); t = _STORTO.sub("fai un prompt per claude ", t, count=1); m = _PRO.match(t); fatto = lambda **k: {"fai": "lavoro", "n": None, "frase": t, "conferma": False, "libero": True, "lingua": "en" if _INGLESE.match(t) else lingua, **k}
     if m:
         a = (m["d0"] or m["d1"] or "").lower(); g = m["g"]

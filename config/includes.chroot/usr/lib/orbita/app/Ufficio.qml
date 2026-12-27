@@ -18,6 +18,7 @@ Window {
     readonly property string n: Uff.nome
     readonly property var st: Uff.stato
     property bool inizio: true
+    readonly property alias tuttoPannello: pannello
     readonly property bool stretta: width < 1130
     onStrettaChanged: { lato = !stretta; indice = !stretta; }      // poco posto: i pannelli si ripiegano, e tornano con il posto
     property bool lato: true                                    // pannello a destra
@@ -30,6 +31,8 @@ Window {
     function num(c) { return parseInt(c.slice(1), 16); }
     function str(v) { return ["string", v]; }
     function dici(t) { toast.text = t; toastT.restart(); }
+    function fotoDentro() { foto.dentro = true; foto.open(); }
+    function proietta(k) { proiezione.parti(k); }
     function torna() { tela.tasti.forceActiveFocus(); }
     function uno(c, a) { if (a) Uff.uno(c, a); else Uff.uno(c); torna(); }
     function apri(p, nuovo) { inizio = false; Uff.apri(p, !!nuovo); }
@@ -113,7 +116,7 @@ Window {
     Repeater { model: 4; Item { id: sc; required property int index; Shortcut { sequence: "Ctrl+Alt+" + sc.index; enabled: win.n === "scrivi"; onActivated: Uff.stile(sc.index === 0 ? "Text body" : "Heading " + sc.index) } } }
 
     FileDialog { id: scegli; title: Ui.t("Apri un file"); nameFilters: [win.nomi[win.n] + " (" + ({ scrivi: "*.docx *.doc *.odt *.rtf *.txt", fogli: "*.xlsx *.xls *.ods *.csv", presenta: "*.pptx *.ppt *.odp" })[win.n] + ")"]; onAccepted: { const p = Sys.path(String(selectedFile)); if (Uff.pronto) Sys.openWith("orbita-" + win.n, p); else win.apri(p); } }
-    FileDialog { id: foto; title: Ui.t("Scegli un'immagine"); nameFilters: [Ui.t("Immagini") + " (*.png *.jpg *.jpeg *.webp *.svg *.gif *.bmp)"]; onAccepted: { Uff.immagine(Sys.path(String(selectedFile))); win.torna(); } }
+    FileDialog { id: foto; title: Ui.t("Scegli un'immagine"); nameFilters: [Ui.t("Immagini") + " (*.png *.jpg *.jpeg *.webp *.svg *.gif *.bmp)"]; onAccepted: { const f = Sys.path(String(selectedFile)); if (dentro) Uff.fotoDentro(f); else Uff.immagine(f); dentro = false; win.torna(); } property bool dentro: false; onRejected: dentro = false }
 
     // ── la pagina iniziale ──
     Loader { anchors.fill: parent; active: win.inizio; sourceComponent: Inizio { app: win; onSfoglia: scegli.open() } }
@@ -263,7 +266,7 @@ Window {
                 Text { width: 44; horizontalAlignment: Text.AlignHCenter; anchors.verticalCenter: parent.verticalCenter; text: Math.round(3840 / Uff.passo * 100) + "%"; color: Ui.muted; font.family: Ui.font; font.pixelSize: 12; font.weight: Font.Bold; MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { tela.adatta = true; tela.sistema(); } } }
                 IconBtn { width: 28; height: 28; radius: 9; icon: "plus"; onClicked: tela.zoomMano(tela.zoom * 1.15, tela.width / 2, tela.height / 2) } }
         }
-        DropArea { anchors.fill: parent; onDropped: d => { for (const u of d.urls) { const p = Sys.path(String(u)); if (/\.(png|jpe?g|webp|svg|gif|bmp)$/i.test(p)) Uff.immagine(p); else Sys.open(p); } } }
+        DropArea { anchors.fill: parent; onDropped: d => { for (const u of d.urls) { const p = Sys.path(String(u)); if (/\.(png|jpe?g|webp|svg|gif|bmp)$/i.test(p)) { if (n !== "fogli" && Uff.oggetto.w > 0) Uff.fotoDentro(p); else Uff.immagine(p); } else Sys.open(p); } } }
     }
 
     // tabella: si sceglie quanto grande passandoci sopra

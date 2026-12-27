@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import QtQuick.Controls.Basic as C
 import "../ui"
 
@@ -29,17 +30,17 @@ Scheda {
     Serie {
         id: sch
         x: 16; y: 14; width: parent.width - 32
-        voci: [["0", p.ogg ? Ui.t("Oggetto") : p.n === "fogli" ? Ui.t("Cella") : Ui.t("Testo"), "", p.scheda === 0, "t"], ["1", p.n === "fogli" ? Ui.t("Dati") : p.n === "presenta" ? Ui.t("Diapositiva") : Ui.t("Documento"), "", p.scheda === 1, "t"]]
+        voci: [["0", p.ogg ? Ui.t("Oggetto") : p.n === "fogli" ? Ui.t("Cella") : Ui.t("Testo"), "", p.scheda === 0, "t"], ["1", p.n === "fogli" ? Ui.t("Dati") : p.n === "presenta" ? Ui.t("Diapositiva") : Ui.t("Documento"), "", p.scheda === 1, "t"], ["2", p.n === "fogli" ? Ui.t("Evidenzia") : Ui.t("Grafica"), "", p.scheda === 2, "t"]]
         onScelto: v => p.scheda = parseInt(v)
     }
 
     Flickable {
         id: fl
-        x: 16; y: 62; width: parent.width - 32; height: parent.height - y - 10; contentHeight: col.implicitHeight + 28; clip: true; boundsBehavior: Flickable.StopAtBounds
+        x: 16; y: 62; width: parent.width - 20; height: parent.height - y - 10; contentHeight: col.implicitHeight + 28; clip: true; boundsBehavior: Flickable.StopAtBounds
         C.ScrollBar.vertical: C.ScrollBar { visible: size < 1; contentItem: Rectangle { implicitWidth: 5; radius: 3; color: Ui.alpha(Ui.ink, 0.2) } }
         Column {
             id: col
-            width: parent.width; spacing: 22
+            width: parent.width - 12; spacing: 22
 
             // ── stili del testo ──
             Sezione {
@@ -71,7 +72,48 @@ Scheda {
                 visible: p.scheda === 0 && p.ogg; titolo: Ui.t("Posizione")
                 Row { spacing: 8; Btn { text: Ui.t("Davanti"); onClicked: p.app.uno("BringToFront") } Btn { text: Ui.t("Dietro"); onClicked: p.app.uno("SendToBack") } }
                 Serie { visible: p.n === "presenta"; voci: [["ObjectAlignLeft", "sinistra", Ui.t("A sinistra")], ["AlignCenter", "centro", Ui.t("Al centro")], ["ObjectAlignRight", "destra", Ui.t("A destra")]]; onScelto: v => p.app.uno(v) }
+                Serie { visible: p.n === "presenta"; voci: [["AlignUp", Ui.t("In alto"), "", false, "t"], ["AlignMiddle", Ui.t("A metà"), "", false, "t"], ["AlignDown", Ui.t("In basso"), "", false, "t"]]; onScelto: v => p.app.uno(v) }
+                Text { text: Ui.t("Inclinazione"); color: Ui.subtle; font.family: Ui.font; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Serie { voci: [["-8", "−8°", "", false, "t"], ["0", Ui.t("Dritto"), "", false, "t"], ["8", "8°", "", false, "t"], ["90", "90°", "", false, "t"]]; onScelto: v => p.vesti("Vesti", ["gira", v]) }
                 Btn { text: Ui.t("Elimina"); icon: "trash"; onClicked: p.app.uno("Delete") }
+            }
+
+            // ── vestire l'oggetto ──
+            Sezione {
+                visible: p.scheda === 0 && p.ogg; titolo: Ui.t("Sfumatura")
+                Row {
+                    width: parent.width; spacing: 6
+                    Repeater {
+                        model: [["#1F7CF0", "#0C1F52"], ["#7AB8FF", "#1F7CF0"], ["#FFB36B", "#EC4C4C"], ["#3FC48A", "#0C6B3E"], ["#F6F1E7", "#D9CDBB"], ["#2A3753", "#050812"]]
+                        Rectangle { id: sf; required property var modelData; width: (parent.width - 30) / 6; height: 30; radius: 9; border.width: fm.containsMouse ? 2 : 1; border.color: fm.containsMouse ? Ui.accent : Ui.line
+                            gradient: Gradient { orientation: p.angolo === 90 ? Gradient.Horizontal : Gradient.Vertical; GradientStop { position: 0; color: sf.modelData[0] } GradientStop { position: 1; color: sf.modelData[1] } }
+                            MouseArea { id: fm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: p.vesti("Sfuma", [p.app.num(sf.modelData[0]), p.app.num(sf.modelData[1]), p.angolo]) } }
+                    }
+                }
+                Serie { voci: [["0", Ui.t("Dall'alto"), "", p.angolo === 0, "t"], ["90", Ui.t("Di lato"), "", p.angolo === 90, "t"], ["45", Ui.t("In diagonale"), "", p.angolo === 45, "t"]]; onScelto: v => p.angolo = parseInt(v) }
+            }
+            Sezione {
+                visible: p.scheda === 0 && p.ogg; titolo: Ui.t("Foto dentro una forma")
+                Row {
+                    width: parent.width; spacing: 6
+                    Repeater {
+                        model: [["rectangle", 0], ["round-rectangle", 0.24], ["ellipse", 0.5], ["hexagon", -6], ["diamond", -4], ["parallelogram", -5]]
+                        Rectangle { id: fo; required property var modelData; width: (parent.width - 30) / 6; height: 40; radius: 11; color: om.containsMouse ? Ui.hover : Ui.side
+                            Shape { anchors.centerIn: parent; width: 24; height: 20; preferredRendererType: Shape.CurveRenderer
+                                ShapePath { fillColor: Ui.accent; strokeColor: "transparent"; PathSvg { path: ({ rectangle: "M0 0H24V20H0z", "round-rectangle": "M6 0H18A6 6 0 0 1 24 6V14A6 6 0 0 1 18 20H6A6 6 0 0 1 0 14V6A6 6 0 0 1 6 0z", ellipse: "M12 0A12 10 0 0 1 12 20A12 10 0 0 1 12 0z", hexagon: "M6 0H18L24 10L18 20H6L0 10z", diamond: "M12 0L24 10L12 20L0 10z", parallelogram: "M6 0H24L18 20H0z" })[fo.modelData[0]] } } }
+                            MouseArea { id: om; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { Uff.ritaglia(fo.modelData[0]); p.app.torna(); } } }
+                    }
+                }
+                Btn { text: Ui.t("Metti una foto qui dentro"); icon: "plus"; onClicked: p.app.fotoDentro() }
+            }
+            Sezione {
+                visible: p.scheda === 0 && p.ogg; titolo: Ui.t("Ombra")
+                Serie { voci: [["0", Ui.t("Nessuna"), "", false, "t"], ["1", Ui.t("Leggera"), "", false, "t"], ["3", Ui.t("Profonda"), "", false, "t"]]; onScelto: v => p.vesti("Vesti", ["ombra", v]) }
+                Text { text: Ui.t("Trasparenza"); color: Ui.subtle; font.family: Ui.font; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Serie { voci: ["0", "25", "50", "75"].map(v => [v, v + "%", "", false, "t"]); onScelto: v => p.vesti("Vesti", ["velo", v]) }
+                Text { text: Ui.t("Contorno"); color: Ui.subtle; font.family: Ui.font; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Tinte { nessuno: true; colori: ["#FFFFFF", "#1F7CF0", "#12348C", "#FF8A2A", "#131A26"]; onScelto: c => p.vesti("Vesti", ["contorno", c === "" ? "" : p.app.num(c)]) }
+                Serie { voci: [["35", Ui.t("Sottile"), "", false, "t"], ["120", Ui.t("Medio"), "", false, "t"], ["280", Ui.t("Spesso"), "", false, "t"]]; onScelto: v => p.vesti("Vesti", ["spessore", v]) }
             }
 
             // ── carattere ──
@@ -130,6 +172,9 @@ Scheda {
                 visible: p.scheda === 0 && p.n === "fogli" && !p.ogg; titolo: Ui.t("Sfondo della cella")
                 Tinte { nessuno: true; ora: { const v = parseInt(p.st.BackgroundColor); return isNaN(v) ? -2 : v; } colori: ["#EDF4FD", "#CFE5FF", "#C9F2D9", "#FFF1A8", "#FFD9BF", "#FFD0D6", "#12348C"]; onScelto: c => p.app.uno("BackgroundColor", { "BackgroundColor.Color": ["long", c === "" ? -1 : p.app.num(c)] }) }
             }
+
+            // ── terza scheda: la grafica ──
+            Grafica { id: gra; visible: p.scheda === 2; width: parent.width; app: p.app }
 
             // ── seconda scheda ──
             Sezione {
@@ -260,6 +305,10 @@ Scheda {
             }
         }
     }
+    property int angolo: 0
+    readonly property alias grafica: gra
+    function vesti(m, a) { Uff.macro(m, a); app.torna(); }
+    onSchedaChanged: fl.contentY = 0
     function misura(v) { if (v >= 2 && v <= 400) app.uno("FontHeight", { "FontHeight.Height": ["float", v] }); }
     function foglio() { let m = { A4: [21000, 29700], A5: [14800, 21000], Lettera: [21590, 27940] }[fmt.v]; if (ori.largo) m = [m[1], m[0]]; Uff.macro("Pagina", [m[0], m[1], mar.v * 100, mar.v * 100]); app.torna(); }
 }
