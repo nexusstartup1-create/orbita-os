@@ -1,7 +1,9 @@
 #!/usr/bin/python3 -I
 """bottega — i tuoi progetti di programmazione, con un comando solo.
   bottega                     il progetto in cui ti trovi (o l'elenco di tutti)
-  bottega nuovo TIPO NOME     crea un progetto pronto: web · python · node · react · c · go · rust · vuoto
+  bottega nuovo TIPO NOME     crea un progetto pronto: web · python · node · react · c · go · rust · gioco · vuoto
+  bottega clona INDIRIZZO     scarica un progetto da GitHub, GitLab… (basta anche utente/progetto)
+  bottega chi [NOME POSTA]    chi sei per git · «chi chiave» prepara la chiave per GitHub
   bottega avvia               lo fa partire, capendo da solo come (npm, python, cargo, go, make, docker, sito…)
   bottega prova               lancia i suoi test
   bottega apri [NOME]         lo apre nell'editor
@@ -54,6 +56,24 @@ def radici():
     except (ValueError, AttributeError, TypeError): altre = []
     r = [(os.path.join(CASA, n), 3) for n in (DIR, "Projects", "Code", "code", "dev", "src", "Sviluppo", "git", "repos", "workspace", "PycharmProjects", "IdeaProjects")]
     return r + [(x, 3) for x in altre] + [(os.path.join(CASA, n), 2) for n in ("Scrivania", "Desktop", "Documenti", "Documents")] + [(CASA, 1)]
+def recenti():
+    """le cartelle aperte con VS Code, ovunque siano: compaiono fra i progetti da sole"""
+    import sqlite3, urllib.parse
+    for n in ("Code", "VSCodium", "Code - OSS"):
+        f = os.path.join(CASA, ".config", n, "User/globalStorage/state.vscdb")
+        if not os.path.isfile(f): continue
+        try:
+            d = sqlite3.connect("file:" + urllib.parse.quote(f) + "?mode=ro", uri=True, timeout=1); r = d.execute("select value from ItemTable where key = 'history.recentlyOpenedPathsList'").fetchone(); d.close()
+            for e in json.loads(r[0] if r else "{}").get("entries", []):
+                u = e.get("folderUri", "")
+                if u.startswith("file:///"): yield urllib.parse.unquote(u[7:]).rstrip("/")
+        except (sqlite3.Error, ValueError, AttributeError, TypeError): pass
+def vscode_pronto():
+    """la prima volta: quello che si crea o si scarica con VS Code nasce in ~/Progetti. Le scelte già fatte non si toccano"""
+    f = os.path.join(CASA, ".config/Code/User/settings.json"); os.makedirs(os.path.join(CASA, DIR), exist_ok=True)
+    if os.path.exists(f): return
+    os.makedirs(os.path.dirname(f), exist_ok=True)
+    with open(f, "w") as h: json.dump({"git.defaultCloneDirectory": os.path.join(CASA, DIR), "files.dialog.defaultPath": os.path.join(CASA, DIR), "telemetry.telemetryLevel": "off"}, h, indent=2)
 def trova():
     visti, res = set(), []; T = time.monotonic()
     def giu(d, k):
@@ -69,6 +89,9 @@ def trova():
             elif k > 1: giu(e.path, k - 1)
     for d, k in radici():
         if os.path.isdir(d): giu(d, k)
+    for d in recenti():
+        r = os.path.realpath(d)
+        if os.path.isdir(d) and r not in {os.path.realpath(x) for x in res} and r not in (os.path.realpath(CASA), "/", os.path.realpath(os.path.join(CASA, DIR))): res.append(d)
     return res
 def git(d):
     r = {"ramo": "", "cambiati": 0, "avanti": 0, "indietro": 0, "ultimo": "", "git": os.path.exists(d + "/.git")}
@@ -153,12 +176,85 @@ def lancia(d, prove=False):
     sys.stdout.flush(); os.chdir(d); os.execvp(a[0], a)
 
 # ── crearne uno ──
-IGN = {"python": ".venv/\n__pycache__/\n*.pyc\n.env\n", "node": "node_modules/\ndist/\n.env\n", "c": "programma\n*.o\n", "go": "bin/\n", "rust": "target/\n", "web": ".DS_Store\n", "vuoto": ".env\n"}
+IGN = {"python": ".venv/\n__pycache__/\n*.pyc\n.env\n", "node": "node_modules/\ndist/\n.env\n", "c": "programma\n*.o\n", "go": "bin/\n", "rust": "target/\n", "gioco": ".DS_Store\n", "web": ".DS_Store\n", "vuoto": ".env\n"}
+GIOCO_JS = '''// Un gioco piccolo ma intero: cambia i numeri qui sotto e ricarica la pagina.
+const VELOCITA = 320, LUNE = 5, ASTEROIDI = 4;
+
+const tela = document.querySelector("canvas"), d = tela.getContext("2d");
+let L, A, nave, lune, sassi, punti, record = 0, finita;
+const tasti = new Set();
+addEventListener("keydown", e => tasti.add(e.key));
+addEventListener("keyup", e => tasti.delete(e.key));
+addEventListener("resize", misura);
+
+function misura() { L = tela.width = innerWidth; A = tela.height = innerHeight; }
+function caso(a, b) { return a + Math.random() * (b - a); }
+function luna() { return { x: caso(30, L - 30), y: caso(30, A - 30), r: 10 }; }
+function sasso() {
+  const verso = caso(0, Math.PI * 2);
+  return { x: Math.random() < 0.5 ? 0 : L, y: caso(0, A), r: caso(16, 34), vx: Math.cos(verso) * 120, vy: Math.sin(verso) * 120 };
+}
+function ricomincia() {
+  nave = { x: L / 2, y: A / 2, r: 16 };
+  lune = Array.from({ length: LUNE }, luna);
+  sassi = Array.from({ length: ASTEROIDI }, sasso);
+  punti = 0;
+  finita = false;
+}
+
+// tastiera e controller danno la stessa cosa: una direzione e un tasto
+function comandi() {
+  const giu = (...k) => k.some(t => tasti.has(t));
+  let x = giu("ArrowRight", "d") - giu("ArrowLeft", "a"), y = giu("ArrowDown", "s") - giu("ArrowUp", "w"), ok = giu(" ", "Enter");
+  for (const c of navigator.getGamepads()) {
+    if (!c) continue;
+    if (Math.hypot(c.axes[0], c.axes[1]) > 0.2) { x = c.axes[0]; y = c.axes[1]; }
+    ok ||= c.buttons[0].pressed;
+  }
+  const n = Math.max(1, Math.hypot(x, y));
+  return { x: x / n, y: y / n, ok };
+}
+const tocca = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r;
+
+function muovi(t) {
+  const c = comandi();
+  if (finita) { if (c.ok) ricomincia(); return; }
+  nave.x = Math.min(L - nave.r, Math.max(nave.r, nave.x + c.x * VELOCITA * t));
+  nave.y = Math.min(A - nave.r, Math.max(nave.r, nave.y + c.y * VELOCITA * t));
+  for (const s of sassi) {
+    s.x = (s.x + s.vx * t + L) % L;
+    s.y = (s.y + s.vy * t + A) % A;
+    if (tocca(s, nave)) { finita = true; record = Math.max(record, punti); }
+  }
+  lune = lune.map(l => {
+    if (!tocca(l, nave)) return l;
+    if (++punti % 5 === 0) sassi.push(sasso());
+    return luna();
+  });
+}
+function cerchio(o, colore) { d.fillStyle = colore; d.beginPath(); d.arc(o.x, o.y, o.r, 0, Math.PI * 2); d.fill(); }
+function scrivi(t, y, g) { d.fillStyle = "white"; d.font = `700 ${g}px system-ui, sans-serif`; d.textAlign = "center"; d.fillText(t, L / 2, y); }
+function disegna() {
+  d.clearRect(0, 0, L, A);
+  lune.forEach(l => cerchio(l, "#ffd37a"));
+  sassi.forEach(s => cerchio(s, "#6a7690"));
+  cerchio(nave, "#ff8a1e");
+  scrivi(punti, 56, 36);
+  if (finita) { scrivi("Record: " + record, A / 2, 44); scrivi("Invio o A per ricominciare", A / 2 + 44, 20); }
+}
+
+let prima = performance.now();
+function giro(ora) { muovi(Math.min(0.05, (ora - prima) / 1000)); prima = ora; disegna(); requestAnimationFrame(giro); }
+misura();
+ricomincia();
+requestAnimationFrame(giro);
+'''
 def modelli(t, n):
     h = f"# {n}\n\n    bottega avvia     lo fa partire\n    bottega prova     lancia i test\n"
     if t == "web": return {"README.md": h, "index.html": f'<!doctype html>\n<html lang="it">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>{n}</title>\n  <link rel="stylesheet" href="stile.css">\n</head>\n<body>\n  <main>\n    <h1>{n}</h1>\n    <p>Si parte da qui.</p>\n    <button id="conta">0</button>\n  </main>\n  <script src="codice.js"></script>\n</body>\n</html>\n',
         "stile.css": ":root { color-scheme: light dark; font-family: system-ui, sans-serif; }\nbody { margin: 0; min-height: 100vh; display: grid; place-items: center; }\nmain { text-align: center; }\nbutton { font: inherit; padding: .6em 1.4em; border: 0; border-radius: 99px; background: #2468ee; color: white; cursor: pointer; }\n",
         "codice.js": 'const tasto = document.querySelector("#conta");\nlet n = 0;\ntasto.addEventListener("click", () => { tasto.textContent = ++n; });\n'}
+    if t == "gioco": return {"README.md": h + "\nSi gioca con le frecce o con un controller: raccogli le lune, evita gli asteroidi.\n", "index.html": f'<!doctype html>\n<html lang="it">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>{n}</title>\n  <style>html, body {{ margin: 0; height: 100%; background: #0b1636; }} canvas {{ display: block; width: 100%; height: 100%; }}</style>\n</head>\n<body>\n  <canvas></canvas>\n  <script src="gioco.js"></script>\n</body>\n</html>\n', "gioco.js": GIOCO_JS}
     if t == "python": return {"README.md": h, "main.py": 'def saluta(nome: str) -> str:\n    return f"Ciao, {nome}!"\n\n\nif __name__ == "__main__":\n    print(saluta("mondo"))\n', "tests/__init__.py": "", "tests/test_main.py": 'import unittest\n\nfrom main import saluta\n\n\nclass Prove(unittest.TestCase):\n    def test_saluta(self):\n        self.assertEqual(saluta("Orbita"), "Ciao, Orbita!")\n', "requirements.txt": ""}
     if t == "node": return {"README.md": h, "package.json": json.dumps({"name": re.sub(r"[^a-z0-9._-]+", "-", n.lower()).strip("-._") or "progetto", "version": "0.1.0", "private": True, "type": "module", "scripts": {"dev": "node --watch index.js", "start": "node index.js", "test": "node --test"}}, indent=2) + "\n",
         "index.js": 'import { createServer } from "node:http";\n\nconst porta = Number(process.env.PORT ?? 3000);\ncreateServer((_, risposta) => {\n  risposta.setHeader("content-type", "text/plain; charset=utf-8");\n  risposta.end("Ciao, mondo!\\n");\n}).listen(porta, "127.0.0.1", () => console.log(`http://127.0.0.1:${porta}`));\n', "somma.js": "export const somma = (a, b) => a + b;\n", "somma.test.js": 'import test from "node:test";\nimport assert from "node:assert/strict";\nimport { somma } from "./somma.js";\n\ntest("somma", () => assert.equal(somma(2, 3), 5));\n'}
@@ -166,7 +262,7 @@ def modelli(t, n):
     if t == "go": m = re.sub(r"[^a-z0-9._-]+", "-", n.lower()).strip("-._") or "progetto"; return {"README.md": h, "go.mod": f"module {m}\n\ngo 1.22\n", "main.go": 'package main\n\nimport "fmt"\n\nfunc Saluta(nome string) string { return "Ciao, " + nome + "!" }\n\nfunc main() { fmt.Println(Saluta("mondo")) }\n', "main_test.go": 'package main\n\nimport "testing"\n\nfunc TestSaluta(t *testing.T) {\n\tif Saluta("Orbita") != "Ciao, Orbita!" {\n\t\tt.Fatal("saluto sbagliato")\n\t}\n}\n'}
     if t == "rust": m = re.sub(r"[^a-z0-9_-]+", "-", n.lower()).strip("-_") or "progetto"; m = "p-" + m if m[0].isdigit() else m; return {"README.md": h, "Cargo.toml": f'[package]\nname = "{m}"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\n', "src/main.rs": 'fn saluta(nome: &str) -> String {\n    format!("Ciao, {nome}!")\n}\n\nfn main() {\n    println!("{}", saluta("mondo"));\n}\n\n#[test]\nfn prova_saluto() {\n    assert_eq!(saluta("Orbita"), "Ciao, Orbita!");\n}\n'}
     return {"README.md": f"# {n}\n"}
-TIPI = ("web", "python", "node", "react", "c", "go", "rust", "vuoto")
+TIPI = ("web", "python", "node", "react", "c", "go", "rust", "gioco", "vuoto")
 def nuovo(a):
     if len(a) != 2 or a[0] not in TIPI: fine("Si usa così:  bottega nuovo TIPO NOME\nTipi: " + " · ".join(TIPI))
     t, n = a; n = n.strip()
@@ -186,6 +282,45 @@ def nuovo(a):
         if t == "python" and subprocess.run([sys.executable, "-m", "venv", os.path.join(d, ".venv")], capture_output=True).returncode: shutil.rmtree(os.path.join(d, ".venv"), ignore_errors=True)
     if ha("git") and not os.path.exists(d + "/.git"): subprocess.run(["git", "init", "-q", "-b", "main", d], capture_output=True)
     print(c(VER, "✓ ", True) + f"Creato {c(CIELO, d.replace(CASA, '~', 1))}\n" + c(GRI, f"  cd {'~' + d[len(CASA):] if ' ' not in d else repr(d)} && bottega avvia")); return d
+
+# ── prendere un progetto da internet, e farsi riconoscere ──
+def clona(a):
+    if not 1 <= len(a) <= 2: fine("Si usa così:  bottega clona INDIRIZZO [NOME]\nVanno bene anche i nomi di GitHub:  bottega clona utente/progetto")
+    u = a[0].strip()
+    if re.fullmatch(r"[A-Za-z0-9][\w-]*/[\w.-]+", u): u = "https://github.com/" + u
+    elif re.match(r"[A-Za-z0-9][\w-]*(\.[\w-]+)+/\S", u): u = "https://" + u
+    # solo indirizzi normali: git ne accetta anche di quelli che eseguono comandi
+    if not re.fullmatch(r"(https?://|ssh://|git@)[^\s-][^\s]*", u): fine("Questo indirizzo non mi convince: deve cominciare con https://, ssh:// o git@.")
+    n = (a[1] if len(a) > 1 else re.sub(r"\.git$", "", re.split(r"[/:]", u.rstrip("/"))[-1])).strip()
+    if not n or "/" in n or n.startswith((".", "-")) or len(n) > 80 or any(ord(x) < 32 for x in n): fine("Questo nome non va bene per una cartella.")
+    d = os.path.join(CASA, DIR, n)
+    if os.path.lexists(d): fine(f"C'è già: {d}")
+    if not ha("git"): fine("Serve git:  bottega attrezzi base")
+    os.makedirs(os.path.dirname(d), exist_ok=True); t = sys.stdin.isatty()
+    r = subprocess.run(["git", "clone", "--", u, d], env=dict(os.environ, **({} if t else {"GIT_TERMINAL_PROMPT": "0", "GIT_SSH_COMMAND": "ssh -oBatchMode=yes -oStrictHostKeyChecking=accept-new"})))
+    if r.returncode: fine("Non sono riuscito a scaricarlo. Se è privato, prima presentati:  bottega chi")
+    print(c(VER, "✓ ", True) + f"Scaricato in {c(CIELO, d.replace(CASA, '~', 1))}\n" + c(GRI, "  bottega avvia lo fa partire")); return d
+CHIAVE = os.path.join(CASA, ".ssh", "id_ed25519")
+def identita():
+    g = lambda k: out("git", "config", "--global", k).strip() if ha("git") else ""
+    p = next((f for f in (CHIAVE + ".pub", CASA + "/.ssh/id_ecdsa.pub", CASA + "/.ssh/id_rsa.pub") if os.path.isfile(f)), "")
+    return {"nome": g("user.name"), "email": g("user.email"), "chiave": leggi(p).strip()}
+def chi(a):
+    if a and a[0] == "chiave":
+        if not identita()["chiave"]:
+            if not ha("ssh-keygen"): fine("Serve ssh:  sudo apt install openssh-client")
+            os.makedirs(os.path.dirname(CHIAVE), mode=0o700, exist_ok=True)
+            if subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-f", CHIAVE, "-N", "", "-C", "orbita"]).returncode: fine("La chiave non si è creata.")
+        k = identita()["chiave"]; print(k)
+        if COL: print(c(GRI, "\nÈ la parte pubblica: si può dare a chi vuoi. Quella segreta resta in ~/.ssh.\nSu GitHub si incolla qui:  https://github.com/settings/ssh/new"))
+        return
+    if len(a) == 2:
+        if not a[0].strip() or not re.fullmatch(r"[^\s@]+@[^\s@]+", a[1]): fine("Si usa così:  bottega chi \"Il tuo nome\" indirizzo@posta")
+        for k, v in (("user.name", a[0].strip()), ("user.email", a[1])):
+            if subprocess.run(["git", "config", "--global", k, v]).returncode: fine("Git non ha salvato.")
+        if not out("git", "config", "--global", "init.defaultBranch").strip(): subprocess.run(["git", "config", "--global", "init.defaultBranch", "main"])
+    elif a: fine("Si usa così:  bottega chi [\"Il tuo nome\" indirizzo@posta]   ·   bottega chi chiave")
+    i = identita(); print(f"  {c(GRI, 'Nome   ')} {i['nome'] or c(ARA, 'manca')}\n  {c(GRI, 'Posta  ')} {i['email'] or c(ARA, 'manca')}\n  {c(GRI, 'Chiave ')} {c(VER, 'pronta') if i['chiave'] else c(ARA, 'manca:  bottega chi chiave')}")
 
 # ── porte ──
 def ascolto():
@@ -229,6 +364,9 @@ ATTREZZI = {
     "rust": ("Rust e cargo", ("cargo", "rustc"), "cargo rustc rustfmt rust-clippy"),
     "java": ("Java (JDK) e Maven", ("javac", "mvn"), "default-jdk-headless maven"),
     "php": ("PHP e Composer", ("php", "composer"), "php-cli php-mbstring php-xml php-curl composer"),
+    "clang": ("Clang, analisi del codice e LLDB", ("clang", "clangd", "lldb", "ninja"), "clang clangd clang-tidy clang-format lldb ninja-build"),
+    "giochi": ("motori per fare giochi: Godot e LÖVE", ("godot3", "love"), "godot3 love"),
+    "vscode": ("Visual Studio Code, dal deposito di Microsoft", ("code",), ""),
     "docker": ("contenitori", ("docker",), "docker.io docker-compose"),
     "github": ("GitHub dal terminale", ("gh",), "gh"),
     "neovim": ("editor nel terminale", ("nvim", "tmux"), "neovim tmux"),
@@ -239,6 +377,12 @@ def attrezzi():
 def installa(a):
     ko = [x for x in a if x not in ATTREZZI and x != "tutto"]
     if ko: fine(f"Non conosco «{ko[0]}». Ci sono: " + " · ".join(ATTREZZI))
+    if "vscode" in a or "tutto" in a:
+        if not ha("code"):
+            if subprocess.run(["sudo", "/usr/local/sbin/orbita-vscode-root"]).returncode: fine("VS Code non si è installato: leggi qui sopra.")
+            vscode_pronto()
+        a = [x for x in a if x != "vscode"]
+        if not a: print(c(VER, "✓ VS Code è pronto.") + c(GRI, "   Dentro un progetto:  bottega apri")); return
     p = " ".join(ATTREZZI[x][2] for x in (ATTREZZI if "tutto" in a else a)).split()
     ok = [x for x in dict.fromkeys(p) if re.search(r"Candidate: (?!\(none\))", out("env", "LC_ALL=C", "apt-cache", "policy", x))]
     if not ok: print(c(GRI, "Aggiorno prima l'elenco dei pacchetti…")); subprocess.run(["sudo", "apt-get", "update", "-q"]); ok = p
@@ -310,8 +454,10 @@ def elenco():
 def main(a):
     js = "--json" in a; a = [x for x in a if x != "--json"]; k, r = (a[0], a[1:]) if a else ("", [])
     if k in ("aiuto", "-h", "--help", "help"): print(__doc__)
-    elif js and k in ("elenco", "porte", "attrezzi"): print(json.dumps({"elenco": tutti, "porte": ascolto, "attrezzi": attrezzi}[k](), ensure_ascii=False))
+    elif js and k in ("elenco", "porte", "attrezzi", "chi"): print(json.dumps({"chi": identita, "elenco": tutti, "porte": ascolto, "attrezzi": attrezzi}[k](), ensure_ascii=False))
     elif k == "nuovo": nuovo(r)
+    elif k == "clona": clona(r)
+    elif k == "chi": chi(r)
     elif k in ("avvia", "prova"): lancia(per_nome(r[0]) if r else qui() or os.getcwd(), k == "prova")
     elif k == "apri": apri(per_nome(r[0]) if r else qui() or os.getcwd())
     elif k == "elenco": elenco()

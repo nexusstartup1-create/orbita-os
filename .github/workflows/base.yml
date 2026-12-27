@@ -1,0 +1,26 @@
+# Once a week: has Debian published newer versions of Hyprland, Quickshell or their libraries?
+# Orbita keeps them still (docs/PACKAGES.md), so somebody has to be told. It only opens an issue, it changes nothing.
+name: base
+on:
+  schedule: [{ cron: "17 6 * * 1" }]
+  workflow_dispatch:
+permissions: { contents: read, issues: write }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", TITLE: "Newer versions of the desktop base" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          r=0; python3 pacchetti/base.py cerca > news.txt || r=$?
+          cat news.txt
+          n=$(gh issue list --state open --limit 200 --json number,title --jq '[.[] | select(.title == env.TITLE)][0].number // empty')
+          case $r in
+            0) [ -z "$n" ] || gh issue close "$n" --comment "The list matches Debian again." ; exit 0 ;;
+            3) ;;
+            *) exit "$r" ;;
+          esac
+          { echo "Debian has versions that Orbita has not been tested with yet. Computers with Orbita stay on the old ones, security fixes included, until the list is updated."
+            echo; echo '```'; grep -- '->' news.txt; echo '```'; echo
+            echo "What to do: [the four steps](https://github.com/$GH_REPO/blob/HEAD/docs/PACKAGES.md#the-base)."; } > body.md
+          if [ -n "$n" ]; then gh issue edit "$n" --body-file body.md; else gh issue create --title "$TITLE" --body-file body.md; fi

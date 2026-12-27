@@ -40,13 +40,13 @@
     "format-ethernet": "Rete",
     "format-disconnected": "Offline",
     "tooltip-format-wifi": "{essid} · {signalStrength}%",
-    "on-click": "nm-connection-editor"
+    "on-click": "orbita-impostazioni rete"
   },
 
   "pulseaudio": {
     "format": "Vol {volume}%",
     "format-muted": "Muto",
-    "on-click": "pavucontrol"
+    "on-click": "orbita-impostazioni audio"
   },
 
   "battery": {

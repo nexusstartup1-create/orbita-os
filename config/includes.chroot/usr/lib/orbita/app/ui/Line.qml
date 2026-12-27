@@ -12,12 +12,12 @@ Item {
     default property alias trailing: tail.data
     signal clicked()
     width: parent ? parent.width : 0; height: sub !== "" ? 62 : 52
-    Rectangle { visible: !l.first; x: l.icon !== "" ? 54 : 18; width: parent.width - x; height: 1; color: Ui.line }
+    Rectangle { visible: !l.first; x: l.icon !== "" ? 58 : 18; width: parent.width - x; height: 1; color: Ui.line }
     Rectangle { visible: ma.containsMouse; anchors.fill: parent; anchors.margins: 4; radius: 14; color: Ui.hover; opacity: 0.7 }
     MouseArea { id: ma; anchors.fill: parent; enabled: l.press; hoverEnabled: l.press; cursorShape: l.press ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: l.clicked() }
-    Ic { visible: l.icon !== ""; x: 18; anchors.verticalCenter: parent.verticalCenter; name: l.icon; size: 20; color: l.strong ? Ui.accent : Ui.muted }
+    Rectangle { visible: l.icon !== ""; x: 12; width: 34; height: 34; radius: 11; anchors.verticalCenter: parent.verticalCenter; color: l.strong ? Ui.accent : Ui.alpha(Ui.accent, 0.12); Behavior on color { ColorAnimation { duration: 160 } } Ic { anchors.centerIn: parent; name: l.icon; size: 19; color: l.strong ? "white" : Ui.accent } }
     Column {
-        x: l.icon !== "" ? 54 : 18; anchors.verticalCenter: parent.verticalCenter
+        x: l.icon !== "" ? 58 : 18; anchors.verticalCenter: parent.verticalCenter
         width: parent.width - x - tail.width - 30; spacing: 2
         Text { horizontalAlignment: Text.AlignLeft; width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: l.title; color: Ui.ink; font.family: Ui.font; font.pixelSize: 14; font.weight: l.strong ? Font.Bold : Font.DemiBold }
         Text { horizontalAlignment: Text.AlignLeft; visible: l.sub !== ""; width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: l.sub; color: Ui.muted; font.family: Ui.font; font.pixelSize: 12 }

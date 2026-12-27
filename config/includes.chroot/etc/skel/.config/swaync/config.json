@@ -25,9 +25,9 @@
     "mpris": { "image-size": 56, "image-radius": 14 },
     "buttons-grid": {
       "actions": [
-        { "label": "Wi-Fi", "command": "nm-connection-editor" },
-        { "label": "Bluetooth", "command": "blueman-manager" },
-        { "label": "Audio", "command": "pavucontrol" },
+        { "label": "Wi-Fi", "command": "orbita-impostazioni rete" },
+        { "label": "Bluetooth", "command": "orbita-impostazioni bluetooth" },
+        { "label": "Audio", "command": "orbita-impostazioni audio" },
         { "label": "Blocca", "command": "loginctl lock-session" },
         { "label": "Esci", "command": "hyprctl dispatch exit" },
         { "label": "Spegni", "command": "orbita-powermenu" }

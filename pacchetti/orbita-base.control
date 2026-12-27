@@ -1,0 +1,4 @@
+Depends: curl, openssl, pkexec, python3, ca-certificates
+Description: Orbita OS - settings of the system and signed updates
+ System settings, first start, the engine that installs signed updates and
+ puts the previous version back, and the key of the Orbita archive.

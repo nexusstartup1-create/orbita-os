@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Fogli
+Comment=Conti, tabelle e grafici
+Exec=orbita-fogli %f
+Icon=orbita-fogli
+StartupWMClass=orbita-fogli
+Categories=Office;Spreadsheet;
+Keywords=excel;tabella;conti;calcolo;foglio;bilancio;fattura;xlsx;csv;ufficio;office;
+MimeType=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.openxmlformats-officedocument.spreadsheetml.template;application/vnd.ms-excel.sheet.macroenabled.12;application/vnd.ms-excel;application/vnd.oasis.opendocument.spreadsheet;application/vnd.oasis.opendocument.spreadsheet-template;text/csv;text/tab-separated-values;

@@ -3,12 +3,16 @@
 
 Ogni versione è descritta da versione.json, firmato con la chiave di chi prepara Orbita. Qui si controllano,
 nell'ordine: firma, che la versione sia più nuova, impronta di ogni file. Se qualcosa non torna non si installa.
-Prima di installare si fa una copia di tutto quello che cambia: "indietro" la rimette al suo posto."""
+Prima di installare si fa una copia di tutto quello che cambia: "indietro" la rimette al suo posto.
+Dalla 0.9.35 Orbita è fatto di pacchetti (orbita-*): si aggiornano da qui e non con "apt upgrade", che non fa la copia."""
 import hashlib, json, os, pwd, re, shutil, subprocess, sys, tarfile, tempfile, time
 
 ETC = "/etc/orbita"
 CONF, PUB, VER = f"{ETC}/aggiornamenti.conf", f"{ETC}/aggiornamenti.pub", f"{ETC}/versione"
 OLD = "/var/lib/orbita/precedente"
+DEBS = "/var/lib/orbita/pacchetti"          # i pacchetti della versione installata adesso: servono per tornarci
+# file che non stanno in un pacchetto ma che un aggiornamento scrive
+EXTRA = ["etc/plymouth/plymouthd.conf", "etc/apt/sources.list.d/orbita.sources"]
 RUN = "/run/orbita-aggiorna"
 LOG = "/var/log/orbita-aggiornamento.log"
 # cartelle dell'utente che un aggiornamento può toccare
@@ -94,7 +98,10 @@ def install():
     if num(d["versione"]) <= num(read(VER, "0.5.0")):
         step("fatto", "Orbita è già aggiornato.")
         return
+    other = {"amd64": "_arm64.deb", "arm64": "_amd64.deb"}.get(out("dpkg", "--print-architecture").strip(), "_")
     for name, sha in d["file"].items():
+        if name.endswith(other):
+            continue
         p = os.path.join(box, os.path.basename(name))
         if not fetch(f"{u}/{name}", p, 900):
             step("errore", "Il download si è interrotto: riprova.")
@@ -126,17 +133,37 @@ def install():
     step("fatto", "La versione nuova è installata.", 6)
 
 
-def snapshot(package):
-    """copia di prima: i file di sistema che il pacchetto sostituisce, l'elenco di quelli nuovi, le cartelle dell'utente"""
+def out(*c):
+    return subprocess.run(c, capture_output=True, text=True, errors="replace").stdout
+
+
+def ours():
+    """→ {nome: versione} dei pacchetti di Orbita installati"""
+    rows = [r.split() for r in out("dpkg-query", "-W", "-f", "${Package} ${Version} ${db:Status-Status}\n", "orbita-*").splitlines()]
+    return {r[0]: r[1] for r in rows if len(r) == 3 and r[2] != "not-installed" and r[2] != "config-files"}
+
+
+def files_in(deb):
+    with subprocess.Popen(["dpkg-deb", "--fsys-tarfile", deb], stdout=subprocess.PIPE) as p:
+        with tarfile.open(fileobj=p.stdout, mode="r|") as t:
+            return [m.name.removeprefix("./") for m in t if not m.isdir()]
+
+
+def snapshot(packages):
+    """copia di prima: i file di sistema che i pacchetti sostituiscono, l'elenco di quelli nuovi, le cartelle dell'utente"""
     who = user()
     new = OLD + ".nuovo"
     shutil.rmtree(new, ignore_errors=True)
     os.makedirs(new, mode=0o755)
     fresh = []
-    with tarfile.open(package) as t:
-        names = [m.name.lstrip("./") for m in t if not m.isdir()]
+    names = set(EXTRA)
+    for p in packages:
+        names.update(files_in(p))
+    # anche quelli dei pacchetti di adesso: un file tolto dalla versione nuova va rimesso tornando indietro
+    if ours():
+        names.update(n[1:] for n in out("dpkg", "-L", *ours()).splitlines() if n.startswith("/") and (os.path.islink(n) or not os.path.isdir(n)))
     with tarfile.open(f"{new}/sistema.tar.gz", "w:gz", compresslevel=3) as t:
-        for n in names:
+        for n in sorted(names):
             if os.path.lexists("/" + n):
                 t.add("/" + n, n, recursive=False)
             else:
@@ -149,8 +176,32 @@ def snapshot(package):
     for name, text in (("nuovi.txt", "\n".join(fresh)), ("versione", read(VER, "0.5.0")), ("utente", who.pw_name)):
         with open(f"{new}/{name}", "w", encoding="utf-8") as f:
             f.write(text + "\n")
+    if cached(DEBS) == ours() != {}:
+        shutil.copytree(DEBS, f"{new}/pacchetti", copy_function=os.link)
     shutil.rmtree(OLD, ignore_errors=True)
     os.rename(new, OLD)
+
+
+def cached(d):
+    """→ {nome: versione} dei pacchetti messi da parte in una cartella"""
+    if not os.path.isdir(d):
+        return {}
+    return dict(f.split("_")[:2] for f in os.listdir(d) if f.endswith(".deb"))
+
+
+def packages_back():
+    """L'elenco dei pacchetti di Debian torna d'accordo con i file di prima. Se quelli di prima ci sono si reinstallano;
+    se la versione di prima era senza pacchetti (fino alla 0.9.34) si tolgono, e i file li rimette swap_in."""
+    env = dict(os.environ, DEBIAN_FRONTEND="noninteractive", NEEDRESTART_SUSPEND="1", LC_ALL="C.UTF-8", PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin")
+    run = lambda *c: subprocess.run(["dpkg", *c], env=env, stdin=subprocess.DEVNULL).returncode == 0
+    old = f"{OLD}/pacchetti"
+    if cached(old) and run("--force-confold", "--force-depends", "-i", *(os.path.join(old, f) for f in sorted(os.listdir(old)))):
+        shutil.rmtree(DEBS, ignore_errors=True)
+        shutil.copytree(old, DEBS, copy_function=os.link)
+        return
+    if ours():
+        run("--force-depends", "--force-remove-reinstreq", "--purge", *sorted(ours()))
+    shutil.rmtree(DEBS, ignore_errors=True)
 
 
 def swap_in(package, base):
@@ -198,6 +249,7 @@ def back():
     who = pwd.getpwnam(read(f"{OLD}/utente"))
     v = read(f"{OLD}/versione")
     step("installo", "Rimetto la versione di prima", 3)
+    packages_back()
     for n in read(f"{OLD}/nuovi.txt").splitlines():
         if n and ".." not in n.split("/"):
             try:
@@ -234,8 +286,8 @@ def main():
         sys.exit("serve root")
     if c == "installa":
         install()
-    elif c == "fotografa" and len(sys.argv) == 3:
-        snapshot(sys.argv[2])
+    elif c == "fotografa" and len(sys.argv) > 2:
+        snapshot(sys.argv[2:])
     elif c == "indietro":
         back()
     else:

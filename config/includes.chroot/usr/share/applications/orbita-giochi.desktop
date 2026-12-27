@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Giochi
+Comment=Tutti i tuoi giochi in un posto solo
+Exec=orbita-giochi
+Icon=orbita-giochi
+StartupWMClass=orbita-giochi
+Categories=Game;
+Keywords=giochi;gioco;steam;controller;joystick;gamepad;epic;games;

@@ -12,14 +12,22 @@ U="${SUDO_USER:-}"
 H=$(getent passwd "$U" | cut -d: -f6); UID_U=$(id -u "$U"); cfg="$H/.config"; K=/etc/skel/.config
 say() { printf '\n\033[1;34m==>\033[0m %s\n' "$*"; }
 asu() { runuser -u "$U" -- env HOME="$H" XDG_RUNTIME_DIR="/run/user/$UID_U" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$UID_U/bus" "$@" </dev/null; }
-export DEBIAN_FRONTEND=noninteractive
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1
 
 main() {
 say "1/6 Scarico e controllo il pacchetto"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-curl -fsSL "$SRV/orbita.tar.gz" -o "$T/o.tgz"
-curl -fsSL "$SRV/orbita.tar.gz.sha256" -o "$T/o.sha"
-( cd "$T" && echo "$(cat o.sha)  o.tgz" | sha256sum -c --quiet ) || { echo "Pacchetto rovinato, riprova."; exit 1; }
+case "$SRV" in
+  file://*) ;;                               # l'ha già controllato orbita-aggiorna-root: firma e impronta di ogni file
+  *) curl -fsSL "$SRV/versione.json" -o "$T/v.json"; curl -fsSL "$SRV/versione.json.firma" -o "$T/v.firma"
+     openssl dgst -sha256 -verify /etc/orbita/aggiornamenti.pub -signature "$T/v.firma" "$T/v.json" >/dev/null 2>&1 || { echo "La firma non è valida: non installo niente."; exit 1; } ;;
+esac
+curl -fsSL "$SRV/pacchetti.txt" -o "$T/pacchetti.txt"
+[ ! -f "$T/v.json" ] || grep -q "\"pacchetti.txt\": \"$(sha256sum "$T/pacchetti.txt" | cut -d' ' -f1)\"" "$T/v.json" || { echo "Pacchetto rovinato, riprova."; exit 1; }
+mkdir "$T/deb"; A=$(dpkg --print-architecture)
+grep -E "^[0-9a-f]{64}  orbita-[a-z]+_[0-9.]+_($A|all)\.deb$" "$T/pacchetti.txt" > "$T/miei"
+while read -r _ f; do curl -fsSL "$SRV/$f" -o "$T/deb/$f"; done < "$T/miei"
+( cd "$T/deb" && sha256sum -c --quiet ../miei ) || { echo "Pacchetto rovinato, riprova."; exit 1; }
 
 say "2/6 Installo i componenti che mancano"
 need=""
@@ -28,9 +36,13 @@ for p in python3-pyside6.qtwebenginequick python3-pyside6.qtwebenginecore python
   qml6-module-qtquick-dialogs qml6-module-qtquick-effects qml6-module-qtquick-shapes qml6-module-qtquick-layouts \
   qml6-module-qtquick-controls qml6-module-qtquick-templates qml6-module-qtquick-window qml6-module-qt-labs-folderlistmodel \
   qt6-svg-plugins curl plymouth plymouth-label qt5ct qt6ct rsync udisks2 openssl pkexec avahi-daemon libnss-mdns 7zip unzip \
-  wl-clipboard grim slurp wf-recorder pciutils ntfs-3g exfatprogs dosfstools \
+  wl-clipboard wtype pipewire-bin grim slurp wf-recorder pciutils ntfs-3g exfatprogs dosfstools \
   tor tor-geoipdb bubblewrap snowflake-client obfs4proxy debsecan bind9-dnsutils systemd-zram-generator \
   fonts-noto-core fonts-noto-cjk locales-all \
+  libreoffice-writer-nogui libreoffice-calc-nogui libreoffice-impress-nogui libreoffice-math-nogui \
+  libreoffice-uiconfig-writer libreoffice-uiconfig-calc libreoffice-uiconfig-impress libreoffice-uiconfig-draw \
+  mesa-vulkan-drivers libvulkan1 libgomp1 libreoffice-uiconfig-math libreoffice-l10n-it hunspell-it hunspell-en-us hunspell-fr hunspell-es hunspell-de-de \
+  hunspell-pt-br fonts-crosextra-carlito fonts-crosextra-caladea fonts-liberation \
   zoxide ripgrep fd-find git-delta direnv lazygit btop jq; do
   dpkg -s "$p" 2>/dev/null | grep -q '^Status: install ok installed' || need="$need $p"
 done
@@ -39,6 +51,14 @@ if [ -n "$need" ]; then
   # shellcheck disable=SC2086
   apt-get install -y -q --no-install-recommends $need </dev/null
 else echo "Ci sono già tutti."; fi
+# per chi gioca: se uno non si può mettere (per esempio c'è già il pacchetto di Steam di Valve) si va avanti lo stesso
+gio=""; for p in libsdl3-0 gamemode mangohud power-profiles-daemon steam-devices; do
+  dpkg -s "$p" 2>/dev/null | grep -q '^Status: install ok installed' && continue
+  [ "$p" = steam-devices ] && dpkg -s steam-launcher >/dev/null 2>&1 && continue
+  [ "$p" = power-profiles-daemon ] && dpkg -s tlp >/dev/null 2>&1 && continue
+  gio="$gio $p"
+done
+if [ -n "$gio" ]; then [ -n "$need" ] || apt-get update -q </dev/null || true; for p in $gio; do apt-get install -y -q --no-install-recommends --no-remove "$p" </dev/null || echo "($p non si è installato: lo puoi mettere dall'app Giochi)"; done; fi
 # il tor di sistema non serve: la finestra Tor di Cometa ne avvia uno suo. Chi l'aveva già acceso lo tiene.
 case " $need " in *" tor "*) systemctl disable --now tor >/dev/null 2>&1 || true;; esac
 # il motore di Cometa: quello di Debian 13 è del 2024, nei backports c'è quello recente con le correzioni di sicurezza
@@ -50,18 +70,27 @@ if ! dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libqt6webenginecor
 fi
 
 say "3/6 Metto da parte la versione di adesso"
-mkdir -p "$T/x"; tar -xzf "$T/o.tgz" -C "$T/x" usr/local/sbin/orbita-aggiorna-root
-SUDO_USER="$U" python3 -I "$T/x/usr/local/sbin/orbita-aggiorna-root" fotografa "$T/o.tgz"
+mkdir -p "$T/x"; dpkg-deb -x "$T"/deb/orbita-base_*.deb "$T/x"
+SUDO_USER="$U" python3 -I "$T/x/usr/local/sbin/orbita-aggiorna-root" fotografa "$T"/deb/*.deb
 
 say "4/6 Copio la versione nuova"
-tar -xzf "$T/o.tgz" -C / --no-same-owner --no-overwrite-dir; sync   # sul disco subito: se manca la corrente adesso non restano file vuoti
-chmod 755 /usr/local/bin/orbita-* /usr/local/bin/cometa /usr/local/sbin/orbita-*
+# i file che Orbita aveva già messo passano ai pacchetti; le impostazioni di sicurezza cambiate da te restano
+if ! apt-get install -y -q --reinstall --no-install-recommends --allow-downgrades -o Dpkg::Options::=--force-confold "$T"/deb/*.deb </dev/null; then
+  echo "I pacchetti non si sono installati: rimetto la versione di prima."
+  python3 -I "$T/x/usr/local/sbin/orbita-aggiorna-root" indietro || true
+  exit 1
+fi
+# tenuti da parte per poter tornare a questa versione
+mkdir -p /var/lib/orbita/pacchetti; find /var/lib/orbita/pacchetti -name '*.deb' -delete; cp "$T"/deb/*.deb /var/lib/orbita/pacchetti/
+/usr/local/sbin/orbita-archivio || echo "L'archivio di Orbita non risponde ancora: si collega da solo quando risponde."
+sync   # sul disco subito: se manca la corrente adesso non restano file vuoti
 # nel sistema
 fc-cache -f /usr/share/fonts/truetype/orbita-bundled >/dev/null 2>&1 || true
 gtk-update-icon-cache -q -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
 update-desktop-database -q >/dev/null 2>&1 || true
 update-alternatives --install /usr/share/icons/default/index.theme x-cursor-theme /usr/share/icons/Orbita/cursor.theme 95 >/dev/null 2>&1 || true
 systemctl daemon-reload 2>/dev/null || true
+systemctl start orbita-archivio.timer >/dev/null 2>&1 || true
 sysctl -q --system >/dev/null 2>&1 || true
 systemd-tmpfiles --create --boot /etc/tmpfiles.d/orbita-memoria.conf >/dev/null 2>&1 || true
 systemctl start systemd-zram-setup@zram0.service >/dev/null 2>&1 || true
@@ -90,6 +119,8 @@ for f in hypr/hyprland.conf hypr/hyprlock.conf gtk-3.0/settings.ini gtk-4.0/sett
     cp "$K/$f" "$cfg/$f.nuovo"; mv "$cfg/$f.nuovo" "$cfg/$f"
   fi
 done
+# le password con i colori di Orbita, solo a chi non le ha mai aperte
+[ -e "$cfg/keepassxc" ] || { cp -r "$K/keepassxc" "$cfg/keepassxc" && chown -R "$U": "$cfg/keepassxc"; } || true
 cp "$K/kitty/tab_bar.py" "$cfg/kitty/tab_bar.py" 2>/dev/null && chown "$U": "$cfg/kitty/tab_bar.py" || true
 # i colori nuovi del terminale, solo a chi non ha mai cambiato quei file
 for f in kitty/kitty.conf foot/foot.ini; do
@@ -125,14 +156,15 @@ if command -v update-initramfs >/dev/null 2>&1 && ! update-initramfs -u >/dev/nu
   sed -i 's/ splash / /' /etc/default/grub.d/orbita-silenzioso.cfg 2>/dev/null || true
 fi
 if command -v update-grub >/dev/null 2>&1; then update-grub >/dev/null 2>&1 || true; fi
-# audio dei Mac (chip Cirrus CS8409): il driver va ricompilato quando cambia il kernel
+# audio dei Mac (chip Cirrus CS8409): il driver va ricompilato quando cambia il kernel o il driver stesso
 if grep -qs "Codec: Cirrus Logic CS8409" /proc/asound/card*/codec#* && grep -qs "Subsystem Id: 0x106b" /proc/asound/card*/codec#* \
-   && ! dkms status snd_hda_macbookpro 2>/dev/null | grep -q "$(uname -r).*installed"; then
+   && ! orbita-audio-mac aggiornato; then
   echo "Compilo il driver audio dei Mac (qualche minuto)…"
-  orbita-audio-mac </dev/null || echo "Il driver audio non si è compilato: il resto funziona lo stesso."
+  orbita-audio-mac </dev/null && AUDIO=1 || echo "Il driver audio non si è compilato: il resto funziona lo stesso."
 fi
 
 say "6/6 Riavvio la scrivania e controllo che parta"
+[ -z "$SIG" ] || asu env HYPRLAND_INSTANCE_SIGNATURE="$SIG" timeout 20 orbita-barre rinnova >/dev/null 2>&1 || true      # barre e vetro nuovi, a sessione aperta
 scambia() {
   [ -d "$cfg/quickshell/orbita" ] && mv "$cfg/quickshell/orbita" "$cfg/quickshell/orbita.vecchia"
   mv "$cfg/quickshell/orbita.nuova" "$cfg/quickshell/orbita"
@@ -163,5 +195,6 @@ if [ "$QS_ON" = 1 ]; then
 else scambia; fi
 sync
 echo "Fatto: Orbita $(cat /etc/orbita/versione). Riavvia quando vuoi per vedere il logo all'avvio e il cursore nuovo ovunque."
+[ -z "${AUDIO:-}" ] || echo "RIAVVIA per accendere il driver audio nuovo."
 }
 main "$@"

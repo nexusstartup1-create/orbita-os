@@ -34,13 +34,15 @@ PanelWindow {
     readonly property string rest: mode === "app" || mode === "path" ? query : query.substring(1).trim()
 
     // Si vedono tutte: fuori restano solo i pezzi di altre app, che da soli non aprono niente di utile
-    readonly property var hiddenIds: ["foot-server", "footclient", "kdesystemsettings", "thunar-bulk-rename", "thunar-volman-settings", "debian-uxterm"]
+    readonly property var hiddenIds: ["foot-server", "footclient", "kdesystemsettings", "thunar-bulk-rename", "thunar-volman-settings", "debian-uxterm",
+        // quello che facevano questi lo fanno il Negozio, il Monitor, le Impostazioni e i comandi del terminale
+        "org.gnome.Software", "btop", "htop", "foot", "kitty", "vim", "blueman-manager", "blueman-adapters", "nm-connection-editor", "org.pulseaudio.pavucontrol", "pavucontrol", "qt5ct", "qt6ct", "systemsettings", "thunar-settings", "lynis", "xterm", "debian-xterm", "uxterm"]
     // Nomi chiari al posto di quelli dei pacchetti
     readonly property var renames: ({
         "org.gnome.eog": Tr.t("Immagini"), "thunar": Tr.t("File"), "calamares-install-debian": Tr.t("Installa Orbita"),
-        "org.pulseaudio.pavucontrol": Tr.t("Audio"), "com.microsoft.VSCode": "VS Code", "code": "VS Code",
-        "firefox-esr": "Firefox", "cometa": "Cometa", "blueman-manager": "Bluetooth", "lynis": "Lynis",
-        "org.gnome.TextEditor": Tr.t("Testo"), "org.keepassxc.KeePassXC": "KeePassXC"
+        "com.microsoft.VSCode": "VS Code", "code": "VS Code",
+        "firefox-esr": "Firefox", "cometa": "Cometa",
+        "org.gnome.TextEditor": Tr.t("Testo"), "org.keepassxc.KeePassXC": Tr.t("Password")
     })
     function title(a) { return !a ? "" : renames[a.id] || (a.id.startsWith("orbita-") ? Tr.t(a.name) : a.name) || ""; }      // le app di Orbita seguono la lingua del sistema
 
@@ -128,6 +130,7 @@ PanelWindow {
             { k: "schermo risoluzione monitor grandezza", text: Tr.t("Impostazioni dello schermo"), go: sh(["orbita-impostazioni", "schermo"]) },
             { k: "tastiera mouse lingua velocità", text: Tr.t("Tastiera e mouse"), go: sh(["orbita-impostazioni", "tastiera"]) },
             { k: "password cambia utente", text: Tr.t("Cambia la password"), go: sh(["orbita-impostazioni", "utente"]) },
+            { k: "astro assistente voce parla comandi vocali microfono", text: Tr.t("Parla ad Astro"), go: () => s.parla() },
             { k: "svuota cestino", text: Tr.t("Svuota il cestino"), go: () => s.toggle("trash") }
         ];
     }
@@ -184,7 +187,7 @@ PanelWindow {
     function run(kind) {
         const t = rest;
         if (kind === "store") {
-            Quickshell.execDetached(t === "" ? ["gnome-software"] : ["gnome-software", "--search=" + t]);
+            Quickshell.execDetached(t === "" ? ["orbita-negozio"] : ["orbita-negozio", "cerca", t]);
             close();
             return;
         }
@@ -207,7 +210,7 @@ PanelWindow {
     }
     function rowDown() { if (rowSel < hints.length - 1) rowSel++; }
 
-    onVisibleChanged: if (visible) { search.text = ""; rowSel = -1; files = []; grid.currentIndex = 0; search.forceActiveFocus(); }
+    onVisibleChanged: if (visible) { search.text = shell.daCercare; shell.daCercare = ""; rowSel = -1; files = []; grid.currentIndex = 0; search.forceActiveFocus(); }
 
     Glass {
         id: panel
@@ -255,7 +258,7 @@ PanelWindow {
                 height: 28
                 radius: 14
                 color: Theme.surface800
-                Text { id: keyText; anchors.centerIn: parent; text: Tr.t("Super+Spazio"); color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 12; font.weight: Font.Medium }
+                Text { id: keyText; anchors.centerIn: parent; text: Tr.t("Super+Spazio").replace("Super", Theme.tasto); color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 12; font.weight: Font.Medium }
             }
         }
 

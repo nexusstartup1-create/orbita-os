@@ -1,0 +1,8 @@
+#compdef kali deft
+# prima i comandi di kali, poi tutti gli strumenti del catalogo
+if (( CURRENT == 2 )); then
+  local -a c s; c=(cerca:'trova uno strumento' gruppi:'gli strumenti per argomento' forense:'analisi forense' installa:'un gruppo o un pacchetto' aggiorna:'aggiorna gli strumenti' spegni:'libera la memoria' togli:'elimina Kali' aiuto:'tutti i comandi')
+  [[ -r /usr/share/orbita/kali.tsv ]] && s=(${(f)"$(cut -f1 /usr/share/orbita/kali.tsv)"})
+  [[ $service == kali ]] && _describe comandi c; compadd -- $s
+elif [[ $words[2] == (gruppi|installa) ]]; then compadd reti vulnerabilita web password wifi radio traffico attacco forense programmi hardware difesa essenziali grande tutto
+else _files; fi

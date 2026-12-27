@@ -17,7 +17,7 @@ CONF = os.path.join(HOME, ".config", "orbita")
 STATE = os.path.join(HOME, ".local/state/orbita/app")          # quello che le app ricordano da sole
 VERS = os.path.join(HOME, ".local/share/orbita/versioni")       # com'erano i testi prima di ogni modifica
 HEREF = os.path.join(os.environ.get("XDG_RUNTIME_DIR", ""), "orbita-app", str(os.getpid()))
-APPS = {"calcolatrice": "Calcolatrice", "file": "File", "immagini": "Immagini", "note": "Note", "programmi": "Programmi", "impostazioni": "Impostazioni", "ritocca": "Ritocca", "progetti": "Progetti"}
+APPS = {"calcolatrice": "Calcolatrice", "file": "File", "immagini": "Immagini", "note": "Note", "programmi": "Programmi", "impostazioni": "Impostazioni", "ritocca": "Ritocca", "progetti": "Progetti", "scrivi": "Ufficio", "fogli": "Ufficio", "presenta": "Ufficio", "negozio": "Negozio", "monitor": "Monitor", "giochi": "Giochi"}
 ACCENTS = {"blu": "#1F7CF0", "viola": "#7652F0", "verde": "#14995A", "arancio": "#EA6A0C", "rosa": "#DB3F78", "grafite": "#3B4658"}
 IMAGES = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".svg", ".tif", ".tiff", ".ico", ".avif", ".heic")
 MIME = QMimeDatabase()
@@ -565,7 +565,7 @@ class Sys(QObject):
 PRONTA = os.path.join(os.environ.get("XDG_RUNTIME_DIR", ""), "orbita-app.pronta")
 def memoria():
     m = dict(re.findall(r"^(MemTotal|MemAvailable):\s+(\d+)", read("/proc/meminfo"), re.M)); return int(m.get("MemTotal", 0)) / 1e6, int(m.get("MemAvailable", 0)) / 1e6
-def firma(): return max((os.path.getmtime(os.path.join(d, f)) for d in (HERE, HERE + "/ui") for f in os.listdir(d) if f.endswith((".py", ".qml"))), default=0)
+def firma(): return max((os.path.getmtime(os.path.join(d, f)) for d in (HERE, HERE + "/ui", HERE + "/ufficio") for f in os.listdir(d) if f.endswith((".py", ".qml"))), default=0)
 def prepara_prossima():
     t, l = memoria()
     if os.environ.get("ORBITA_FOTO") or not os.environ.get("WAYLAND_DISPLAY") or t < 3.5 or l < 1 or os.path.exists(os.path.join(CONF, "senza-app-pronta")): return
@@ -627,6 +627,35 @@ def attendi(app, e):
     cambia_nome(a); return a
 
 
+def ascolta_ordini(app, w, nome):
+    """la voce parla qui: una riga ["cosa", "dati"] → la funzione voce() della finestra → quello che risponde (null: non si può).
+    La cartella è solo di chi usa il computer (0700)"""
+    import socket
+    from PySide6.QtCore import QSocketNotifier
+    d = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/nessuna", "orbita-ordini"); p = os.path.join(d, f"orbita-{nome}.{os.getpid()}"); s = socket.socket(socket.AF_UNIX)
+    try:
+        os.makedirs(d, mode=0o700, exist_ok=True)
+        if os.stat(d).st_uid != os.getuid(): return
+        if os.path.exists(p): os.unlink(p)
+        s.bind(p); s.listen(4); s.setblocking(False)
+    except OSError: s.close(); return
+    def via():
+        try: os.unlink(p)
+        except OSError: pass
+    atexit.register(via)
+    def arriva():
+        try: c, _ = s.accept()
+        except OSError: return
+        with c:
+            try:
+                c.settimeout(.5); b = b""
+                while not b.endswith(b"\n") and len(b) < 200000 and (k := c.recv(65536)): b += k
+                cosa, dati = json.loads(b); r = w.voce(str(cosa), str(dati)); r = r.toVariant() if hasattr(r, "toVariant") else r
+                c.sendall(json.dumps(r if isinstance(r, str) else None).encode() + b"\n")
+            except (OSError, ValueError): pass
+    q = QSocketNotifier(s.fileno(), QSocketNotifier.Type.Read, app); q.activated.connect(arriva); app._ordini = (s, q)
+
+
 def main():
     if sys.argv[1:] == ["--prepara"]: return prepara_prossima()
     argv = sys.argv[1:]; pronta = argv[:1] == ["--pronta"]
@@ -637,21 +666,26 @@ def main():
     e.rootContext().setContextProperty("Sys", s)
     if pronta: argv = attendi(app, e)
     name = argv[0]
-    s.args = [os.path.abspath(local(a)) if name not in ("calcolatrice", "impostazioni", "progetti") else a for a in argv[1:]]
+    s.args = [os.path.abspath(local(a)) if name not in ("calcolatrice", "impostazioni", "progetti", "monitor", "negozio", "giochi") else a for a in argv[1:]]
     app.setApplicationName(f"orbita-{name}"); app.setDesktopFileName(f"orbita-{name}")
     app.setWindowIcon(QIcon.fromTheme(f"orbita-{name}"))
-    extra = {"impostazioni": ("sistema", "Set", "Impostazioni"), "ritocca": ("foglio", "", ""), "progetti": ("officina", "Off", "Officina")}.get(name)
+    extra = {"impostazioni": ("sistema", "Set", "Impostazioni"), "ritocca": ("foglio", "", ""), "progetti": ("officina", "Off", "Officina"), "scrivi": ("ufficio", "Uff", "Ufficio"), "fogli": ("ufficio", "Uff", "Ufficio"), "presenta": ("ufficio", "Uff", "Ufficio"), "negozio": ("negozio", "Neg", "Negozio"), "monitor": ("monitor", "Mon", "Monitor"), "giochi": ("giochi", "Gio", "Giochi")}.get(name)
     if extra:                                # il pezzo di Python che serve solo a quest'app
         sp = importlib.util.spec_from_file_location(extra[0], os.path.join(HERE, extra[0] + ".py")); mod = importlib.util.module_from_spec(sp); sp.loader.exec_module(mod)
-        if extra[1]: s.extra = getattr(mod, extra[2])(); e.rootContext().setContextProperty(extra[1], s.extra)
+        if extra[1]: s.extra = getattr(mod, extra[2])(*([name] if extra[0] == "ufficio" else [])); e.rootContext().setContextProperty(extra[1], s.extra)
+        if extra[0] == "ufficio":
+            os.environ["QSG_RENDER_LOOP"] = "basic"      # le pagine le disegna Python: con il disegno in un filo a parte i due possono aspettarsi a vicenda per sempre
+            e.addImageProvider("ufficio", s.extra.strati)
     e.load(QUrl.fromLocalFile(os.path.join(HERE, APPS[name] + ".qml")))
     if not e.rootObjects(): sys.exit(1)
+    if name in ("calcolatrice", "note", "file", "immagini", "scrivi", "fogli", "presenta"): ascolta_ordini(app, e.rootObjects()[0], name)
     if os.environ.get("ORBITA_FOTO"):        # prove: fotografa la finestra ed esci
         w = e.rootObjects()[0]
         QTimer.singleShot(int(os.environ.get("ORBITA_ATTESA", "1200")), lambda: (w.grabWindow().save(os.environ["ORBITA_FOTO"]), app.quit()))
     dopo = QTimer(app, singleShot=True, interval=2500); dopo.timeout.connect(prepara_prossima); dopo.start()
     r = app.exec()
     if dopo.isActive(): prepara_prossima()      # chiusa quasi subito: la prossima si prepara lo stesso
+    if hasattr(s.extra, "chiudi"): s.extra.chiudi(); atexit._run_exitfuncs(); os._exit(r)      # il motore dei documenti non sa spegnersi in fretta: salvato tutto, si esce
     del e; return r
 
 

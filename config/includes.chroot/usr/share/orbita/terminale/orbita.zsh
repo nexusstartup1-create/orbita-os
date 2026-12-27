@@ -143,4 +143,41 @@ for k in '^[[B' '^[OB'; do bindkey $k down-line-or-beginning-search; done; unset
 _orb_sudo() { [[ -z $BUFFER ]] && BUFFER=$(fc -ln -1); if [[ $BUFFER == sudo\ * ]]; then BUFFER=${BUFFER#sudo }; else BUFFER="sudo $BUFFER"; fi; CURSOR=$#BUFFER }
 zle -N _orb_sudo; bindkey '^[^[' _orb_sudo                          # Esc Esc: aggiunge o toglie sudo
 if (( $+commands[lazygit] )); then _orb_lazygit() { zle -I; lazygit </dev/tty; }; zle -N _orb_lazygit; bindkey '^G' _orb_lazygit; fi      # Ctrl+G: git a tutto schermo
+
+# ── un comando che qui non c'è: se è uno strumento di Kali parte da lì ──
+(( $+functions[command_not_found_handler] )) && functions -c command_not_found_handler _orb_cnf
+command_not_found_handler() {
+  if (( $+commands[kali] )) && [[ -t 0 && -r /usr/share/orbita/kali.tsv ]] && command grep -q -- "^$1"$'\t' /usr/share/orbita/kali.tsv 2>/dev/null; then kali --manca "$@"; return; fi
+  if (( $+functions[_orb_cnf] )); then _orb_cnf "$@"; else print -u2 -r -- "zsh: command not found: $1"; return 127; fi
+}
+
+# «sudo airmon-ng»: se qui non c'è e in Kali sì, va di là
+if (( $+commands[kali] )); then sudo() {
+  if [[ -t 0 && $1 == [A-Za-z0-9]* && $1 != *=* && $1 != */* && ! -x /usr/sbin/$1 && ! -x /sbin/$1 && ! -x /usr/local/sbin/$1 ]] && (( ! $+commands[$1] )) && command grep -q -- "^$1"$'\t' /usr/share/orbita/kali.tsv 2>/dev/null; then kali sudo "$@"; else command sudo "$@"; fi
+}; fi
+
+# ── aperto dalla voce: il comando è già scritto (e parte, se l'ha chiesto) ──
+autoload -Uz add-zle-hook-widget
+_orb_dice() { add-zle-hook-widget -d line-init _orb_dice; unset ORBITA_ZITTO; BUFFER=$_orb_detto; CURSOR=$#BUFFER; unset _orb_detto; [[ -n $_orb_parte ]] && zle .accept-line }
+if [[ -n $ORBITA_COMANDO$ORBITA_SCRITTO ]]; then
+  typeset -g _orb_detto=$ORBITA_COMANDO$ORBITA_SCRITTO _orb_parte=${ORBITA_COMANDO:+1}; unset ORBITA_COMANDO ORBITA_SCRITTO
+  export ORBITA_ZITTO=1                                             # niente pianeta: c'è già da fare
+  add-zle-hook-widget line-init _orb_dice
+fi
+
+# ── la voce in un terminale già aperto: il comando arriva qui dentro, senza passare dalla tastiera ──
+# Una coda privata per ogni shell (cartella 0700): "1comando" lo scrive e lo lancia, "0comando" lo scrive soltanto.
+if [[ -n $XDG_RUNTIME_DIR && -t 0 ]] && zmodload zsh/system 2>/dev/null; then
+  typeset -g _orb_coda=$XDG_RUNTIME_DIR/orbita-ordini/guscio.$$ _orb_codafd
+  if mkdir -p -m 700 ${_orb_coda:h} 2>/dev/null && command rm -f $_orb_coda && mkfifo -m 600 $_orb_coda 2>/dev/null && sysopen -rw -o cloexec -u _orb_codafd $_orb_coda 2>/dev/null; then
+    _orb_ordine() {
+      local r; IFS= read -r -u $_orb_codafd r || return
+      if [[ $r[1] == 1 ]]; then        # da qui zsh non lascia premere Invio: si chiude la riga come fa Ctrl+C e il comando parte dalla prossima
+        BUFFER=; zle -R; typeset -g _orb_detto=${r[2,-1]} _orb_parte=1; add-zle-hook-widget line-init _orb_dice; (sleep .05; kill -INT $$) &!
+      else BUFFER=${r[2,-1]}; CURSOR=$#BUFFER; zle -R; fi
+    }
+    zle -N _orb_ordine; zle -F -w $_orb_codafd _orb_ordine
+    autoload -Uz add-zsh-hook; _orb_via() { [[ $ZSH_SUBSHELL == 0 ]] && command rm -f $_orb_coda }; add-zsh-hook zshexit _orb_via
+  fi
+fi
 return 0

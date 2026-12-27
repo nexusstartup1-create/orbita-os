@@ -21,3 +21,7 @@ __pycache__/
 *.blend1
 /uscita-mac/
 /mac/orbita.icns
+
+# packages: downloaded or built
+/pacchetti/base/
+/pacchetti/archivio/

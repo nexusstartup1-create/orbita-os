@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Password
+Name[it]=Password
+Name[en]=Passwords
+GenericName=KeePassXC
+Comment=Le tue password, chiuse a chiave
+Exec=keepassxc %f
+TryExec=keepassxc
+Icon=orbita-password
+StartupWMClass=keepassxc
+Categories=Utility;Security;Qt;
+Keywords=password;chiavi;segreti;keepass;keepassxc;
+MimeType=application/x-keepass2;

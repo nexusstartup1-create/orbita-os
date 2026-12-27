@@ -10,7 +10,7 @@ case "$1" in
     else
       f=$(first)
       if [ -n "$f" ]; then nmcli connection up "$f"
-      else nm-connection-editor >/dev/null 2>&1 & fi
+      else orbita-impostazioni rete >/dev/null 2>&1 & fi
     fi ;;
   *) echo "uso: orbita-vpn status|toggle" >&2; exit 1 ;;
 esac

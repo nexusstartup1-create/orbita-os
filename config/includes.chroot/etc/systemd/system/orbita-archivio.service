@@ -1,0 +1,7 @@
+[Unit]
+Description=Collega l'archivio dei pacchetti di Orbita
+ConditionPathExists=!/etc/apt/sources.list.d/orbita.sources
+[Service]
+Type=oneshot
+# se non risponde non è un guasto: ci si riprova più tardi
+ExecStart=-/usr/local/sbin/orbita-archivio

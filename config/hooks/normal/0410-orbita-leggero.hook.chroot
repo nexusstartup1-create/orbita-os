@@ -1,3 +1,6 @@
 #!/bin/sh
 # Docker e simili si avviano solo quando servono
 sh /usr/lib/orbita/leggero.sh nuovo || true
+
+# firmware di switch di rete: lo consiglia quello di vecchi Wi-Fi Marvell, ma qui sono 60 MB per nessuno
+apt-get purge -y firmware-marvell-prestera >/dev/null 2>&1 || true

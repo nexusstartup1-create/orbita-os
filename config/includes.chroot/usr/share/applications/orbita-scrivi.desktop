@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Scrivi
+Comment=Documenti, lettere e relazioni
+Exec=orbita-scrivi %f
+Icon=orbita-scrivi
+StartupWMClass=orbita-scrivi
+Categories=Office;WordProcessor;
+Keywords=word;documento;lettera;testo;writer;docx;relazione;curriculum;ufficio;office;
+MimeType=application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.openxmlformats-officedocument.wordprocessingml.template;application/vnd.ms-word.document.macroenabled.12;application/msword;application/vnd.oasis.opendocument.text;application/vnd.oasis.opendocument.text-template;application/rtf;text/rtf;

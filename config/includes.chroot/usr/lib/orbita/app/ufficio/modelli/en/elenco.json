@@ -1,0 +1,57 @@
+[
+ {
+  "tipo": "scrivi",
+  "nome": "Letter",
+  "file": "lettera.odt"
+ },
+ {
+  "tipo": "scrivi",
+  "nome": "Résumé",
+  "file": "curriculum.odt"
+ },
+ {
+  "tipo": "scrivi",
+  "nome": "Report",
+  "file": "relazione.odt"
+ },
+ {
+  "tipo": "scrivi",
+  "nome": "Meeting notes",
+  "file": "verbale.odt"
+ },
+ {
+  "tipo": "fogli",
+  "nome": "Household budget",
+  "file": "bilancio.ods"
+ },
+ {
+  "tipo": "fogli",
+  "nome": "Invoice",
+  "file": "fattura.ods"
+ },
+ {
+  "tipo": "fogli",
+  "nome": "Week planner",
+  "file": "settimana.ods"
+ },
+ {
+  "tipo": "fogli",
+  "nome": "Project plan",
+  "file": "progetto.ods"
+ },
+ {
+  "tipo": "presenta",
+  "nome": "Night",
+  "file": "notte.odp"
+ },
+ {
+  "tipo": "presenta",
+  "nome": "Sky",
+  "file": "cielo.odp"
+ },
+ {
+  "tipo": "presenta",
+  "nome": "Paper",
+  "file": "carta.odp"
+ }
+]

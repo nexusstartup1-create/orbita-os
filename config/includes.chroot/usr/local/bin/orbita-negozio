@@ -1,0 +1,8 @@
+#!/bin/sh
+# Il Negozio di Orbita:  orbita-negozio [cerca PAROLE | app ID]
+# Se è già aperto lo porta davanti e gli passa cosa cercare.
+if pgrep -u "$(id -u)" -f 'orbita-app\.py negozio' >/dev/null; then
+  [ -n "$1" ] && printf %s "$*" > "${XDG_RUNTIME_DIR:-/tmp}/orbita-negozio"
+  hyprctl dispatch focuswindow 'class:^orbita-negozio$' >/dev/null 2>&1 && exit 0
+fi
+exec orbita-app negozio ${1:+"$*"}

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Security tools
+Name[it]=Strumenti di sicurezza
+Comment=Install the tools to test networks, sites and programs
+Comment[it]=Installa gli strumenti per provare reti, siti e programmi
+Exec=orbita-terminal orbita-strumenti installa finestra
+Icon=orbita-terminale
+Categories=System;Security;
+Keywords=cybersecurity;pentest;wireshark;hashcat;sqlmap;sicurezza;

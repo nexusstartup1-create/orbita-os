@@ -1,0 +1,57 @@
+[
+ {
+  "tipo": "scrivi",
+  "nome": "Lettera",
+  "file": "lettera.odt"
+ },
+ {
+  "tipo": "scrivi",
+  "nome": "Curriculum",
+  "file": "curriculum.odt"
+ },
+ {
+  "tipo": "scrivi",
+  "nome": "Relazione",
+  "file": "relazione.odt"
+ },
+ {
+  "tipo": "scrivi",
+  "nome": "Verbale",
+  "file": "verbale.odt"
+ },
+ {
+  "tipo": "fogli",
+  "nome": "Bilancio di casa",
+  "file": "bilancio.ods"
+ },
+ {
+  "tipo": "fogli",
+  "nome": "Fattura",
+  "file": "fattura.ods"
+ },
+ {
+  "tipo": "fogli",
+  "nome": "Settimana",
+  "file": "settimana.ods"
+ },
+ {
+  "tipo": "fogli",
+  "nome": "Piano del progetto",
+  "file": "progetto.ods"
+ },
+ {
+  "tipo": "presenta",
+  "nome": "Notte",
+  "file": "notte.odp"
+ },
+ {
+  "tipo": "presenta",
+  "nome": "Cielo",
+  "file": "cielo.odp"
+ },
+ {
+  "tipo": "presenta",
+  "nome": "Carta",
+  "file": "carta.odp"
+ }
+]

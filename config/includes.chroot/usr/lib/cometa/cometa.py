@@ -802,6 +802,61 @@ def listen(browser, app):
     return server
 
 
+class Voce(QObject):
+    """Gli ordini della voce di Orbita: una riga ["cosa", "dati"] → voce() della finestra, che risponde quando la pagina ha fatto (null: non si può).
+    La cartella è solo di chi usa il computer (0700); con Tor non c'è."""
+
+    def __init__(self, win):
+        super().__init__()
+        self.win = win
+        self.attesa = {}
+        self.n = 0
+        d = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/nessuna", "orbita-ordini")
+        self.path = os.path.join(d, "cometa.%d" % os.getpid())
+        self.server = QLocalServer(self)
+        try:
+            os.makedirs(d, mode=0o700, exist_ok=True)
+            if os.stat(d).st_uid != os.getuid():
+                return
+        except OSError:
+            return
+        QLocalServer.removeServer(self.path)
+        self.server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
+        self.server.newConnection.connect(self._arriva)
+        self.server.listen(self.path)
+
+    def _arriva(self):
+        c = self.server.nextPendingConnection()
+        buf = bytearray()
+
+        def leggi():
+            buf.extend(c.readAll().data())
+            if not buf.endswith(b"\n") or len(buf) > 20000:
+                return
+            try:
+                cosa, dati = json.loads(buf)
+            except ValueError:
+                c.abort()
+                return
+            buf.clear()
+            self.n += 1
+            self.attesa[self.n] = c
+            self.win.voce(str(cosa), str(dati), self.n)
+        c.readyRead.connect(leggi)
+        c.disconnected.connect(lambda: self._via(c))
+
+    def _via(self, c):
+        self.attesa = {k: v for k, v in self.attesa.items() if v is not c}
+        c.deleteLater()
+
+    @Slot(int, str, bool)
+    def rispondi(self, n, testo, fatto):
+        c = self.attesa.pop(n, None)
+        if c:
+            c.write(json.dumps(testo if fatto else None).encode() + b"\n")
+            c.flush()
+
+
 def main():
     if "--tor" in sys.argv[1:]:
         import tor
@@ -871,6 +926,9 @@ def main():
     if not engine.rootObjects():
         sys.exit(1)
     server = listen(browser, app)  # noqa: F841 (resta vivo finché gira l'app)
+    if not TOR:
+        voce = Voce(engine.rootObjects()[0])
+        engine.rootObjects()[0].setProperty("orecchio", voce)
     rc = app.exec()
     browser._flush()
     if TOR:                       # era tutto in memoria: basta uscire

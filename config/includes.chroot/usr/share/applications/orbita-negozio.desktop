@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Negozio
+Comment=Trova e installa app
+Exec=orbita-negozio
+Icon=orbita-negozio
+StartupWMClass=orbita-negozio
+Categories=System;PackageManager;
+Keywords=app;installa;scarica;store;programmi;flathub;

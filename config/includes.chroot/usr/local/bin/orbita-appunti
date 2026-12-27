@@ -91,6 +91,9 @@ def main():
         if not sys.stdin.isatty():
             while sys.stdin.buffer.read(1 << 20): pass
         if os.environ.get("CLIPBOARD_STATE", "data") != "data": return 0      # vuoto o segreto
+        try:                                                                  # la dettatura passa da qui solo un attimo
+            if time.time() - os.path.getmtime(os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "orbita-appunti-zitti")) < 1.5: return 0
+        except OSError: pass
         types = [t for t in out("wl-paste", "--list-types").decode(errors="replace").splitlines() if t]
         save(types, lambda t: out("wl-paste", "-n", "-t", t)); return 0
     its = items()

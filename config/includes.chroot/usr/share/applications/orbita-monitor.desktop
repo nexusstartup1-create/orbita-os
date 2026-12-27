@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Monitor
+Comment=Cosa sta facendo il computer
+Exec=orbita-monitor
+Icon=orbita-monitor
+StartupWMClass=orbita-monitor
+Categories=System;Monitor;
+Keywords=processi;memoria;processore;attività;lento;temperatura;

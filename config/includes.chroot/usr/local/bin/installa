@@ -3,15 +3,15 @@
 # Esempi: installa spotify · installa gimp · installa "visual studio"
 # Senza argomenti apre lo store grafico.
 set -e
-if [ $# -eq 0 ]; then exec gnome-software; fi
+if [ $# -eq 0 ]; then exec orbita-negozio; fi
 q="$*"
 command -v flatpak >/dev/null 2>&1 || { echo "Flatpak non è installato."; exit 1; }
 flatpak remotes --user | grep -q flathub || flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 echo "Cerco «$q» su Flathub…"
 res=$(flatpak search --columns=name,application "$q" 2>/dev/null | head -n 6)
 if [ -z "$res" ]; then
-  echo "Nessuna app trovata per «$q». Apro lo store."
-  exec gnome-software --search="$q"
+  echo "Nessuna app trovata per «$q». Apro il Negozio."
+  exec orbita-negozio cerca "$q"
 fi
 echo "$res" | nl -w2 -s') '
 printf "Quale installo? [1] "

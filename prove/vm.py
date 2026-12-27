@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Comanda la macchina virtuale di prova (QEMU) dal socket QMP.  Uso: vm.py SOCKET comando...
-  foto FILE.png | tasti ctrl-alt-f2 ret ... | scrivi TESTO | vai X Y | clic X Y | trascina X1 Y1 X2 Y2 | aspetta S | spegni
+  foto FILE.png | tasti ctrl-alt-f2 ret ... | tieni TASTI | lascia TASTI | scrivi TESTO | vai X Y | clic X Y | trascina X1 Y1 X2 Y2 | aspetta S | spegni
 Le coordinate vanno da 0 a 1 (frazione dello schermo)."""
 import json, socket, subprocess, sys, time
 s = socket.socket(socket.AF_UNIX); s.connect(sys.argv[1]); f = s.makefile("rw")
@@ -35,6 +35,9 @@ while a:
     c = a.pop(0)
     if c == "foto": p = a.pop(0); q("screendump", filename=p, format="png")
     elif c == "tasti": key(a.pop(0).split("-"))
+    elif c in ("tieni", "lascia"):                                          # tieni meta_l-d … lascia meta_l-d
+        k = a.pop(0).split("-")
+        for x in k if c == "tieni" else k[::-1]: q("input-send-event", events=[{"type": "key", "data": {"down": c == "tieni", "key": {"type": "qcode", "data": x}}}]); time.sleep(.04)
     elif c == "scrivi": write(a.pop(0).replace("\\n", "\n"))
     elif c == "scrivi-us": write_us(a.pop(0).replace("\\n", "\n"))
     elif c == "vai": move(float(a.pop(0)), float(a.pop(0)))

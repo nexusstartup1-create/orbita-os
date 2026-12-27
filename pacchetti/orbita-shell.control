@@ -1,0 +1,5 @@
+Depends: orbita-base (= @V@), orbita-tema (= @V@), hyprland (>= 0.55), quickshell (>= 0.3), qml6-module-qtquick-shapes, libvulkan1, libgomp1, mesa-vulkan-drivers, qml6-module-qtquick-effects, qml6-module-qtquick-controls, qml6-module-qtquick-layouts, python3
+Recommends: hyprlock, hypridle, hyprpolkitagent, xdg-desktop-portal-hyprland, grim, slurp, wl-clipboard, wf-recorder, kitty, flatpak, power-profiles-daemon, libsdl3-0, gamemode, mangohud, steam-devices
+Description: Orbita OS - the desktop shell
+ Bar, dock, launcher, widgets, notifications, lock screen and first start, with
+ the Hyprland plugin that draws the window bars and the liquid glass.

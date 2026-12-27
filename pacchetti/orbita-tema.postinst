@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+  [ ! -d /etc/plymouth ] || install -m 0644 /usr/share/orbita/plymouthd.conf /etc/plymouth/plymouthd.conf
+  update-alternatives --install /usr/share/icons/default/index.theme x-cursor-theme /usr/share/icons/Orbita/cursor.theme 95 || true
+fi
+exit 0

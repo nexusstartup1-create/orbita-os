@@ -1,0 +1,700 @@
+#!/usr/bin/python3 -I
+"""Astro, l'assistente di Orbita: comandi, ordini dentro le app, dettatura, presentazioni e prompt. L'audio non si salva e non esce mai da qui.
+  orbita-astro servi       lo lancia la scrivania; legge da stdin  comandi | detta | fine | annulla | si | smetti  e risponde in JSON, una riga per volta
+  orbita-astro scarica     prende il riconoscimento (circa 510 MB) e lo controlla
+  orbita-astro togli       lo leva
+  orbita-astro scarica-ai  prende l'intelligenza per le domande (motore e modello), la controlla e misura se va meglio la scheda video o il processore
+  orbita-astro togli-ai    la leva
+  orbita-astro chiedi …    una domanda dal terminale
+  orbita-astro fai …       una presentazione o un prompt, dal terminale
+  orbita-astro prova FILE.wav   dice cosa capisce, senza fare niente"""
+import array, configparser, ctypes, glob, hashlib, importlib.util, json, os, platform, re, shutil, signal, socket, subprocess, sys, tarfile, threading, time, urllib.request, zipfile, random, shlex
+
+HOME = os.path.expanduser("~"); CASA = os.path.join(HOME, ".local/share/orbita/astro/voce"); RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
+QUI = "/usr/lib/orbita"; RATE = 16000
+GH = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/"; PY = "https://files.pythonhosted.org/packages/"
+MODELLO = (GH + "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2", "45894326b0394a80b928be7f80dad937e94275acd0ebbd8de356c95f4d539f9d")
+MOTORE = {
+    "x86_64": [(PY + "6a/ca/f4ddeaa7ac802ff2097fa5535149ece68765334f6dc707d8e6373fe7a36e/sherpa_onnx-2.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", "95bdde099e4dceb73d8579ee4a3840d0493522434345b80408f12cd1e2137079"),
+               (PY + "eb/49/72fc824414b42d3f0729f9b6ed7f43c1c506b085b0f927f6217ebcbe6c02/sherpa_onnx_core-2.0.4-py3-none-manylinux2014_x86_64.whl", "085a997fd0d12f1b0dcc98c72dfeed8127be31d88399fb28122c524cb4585698")],
+    "aarch64": [(PY + "1d/98/85fec18177d519e7a78f5dfea45455334785c65a99017c4231559c0aaac4/sherpa_onnx-2.0.4-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", "e6d37cbc0c68f944e22dd920b26dcabf7a83c395ed05d99165c06ab8c1fc83e8"),
+                (PY + "5a/70/2f2e7e829a55e445dd63ab1833e4fdb7853f22eb35d165dff7175356ffec/sherpa_onnx_core-2.0.4-py3-none-manylinux2014_aarch64.whl", "a3660eb06de68740740877fc9362ef871f2ea37f9bc4b9daf1b6309f5ede54a0")]}
+PESO = 510_000_000
+CASA_AI = os.path.join(HOME, ".local/share/orbita/astro/ai"); LL = "https://github.com/ggml-org/llama.cpp/releases/download/b13723/llama-b13723-bin-ubuntu-vulkan-"
+MOTORE_AI = {"x86_64": (LL + "x64.tar.gz", "3aacac48c85a45077219cf5ec8b9b43535c8b0e9257c6d3fb2aa1c512cae65e8"), "aarch64": (LL + "arm64.tar.gz", "00cab2addef410b24a2d2b090e3e0f8700c992e8e2482f5fa8fe4cb52fdb6d6d")}
+MODELLO_AI = ("https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf", "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"); PESO_AI = 2_770_000_000
+
+
+def trasloca():
+    """fino alla 0.9.40 i modelli stavano altrove: si spostano, non si riscaricano"""
+    for prima, ora in ((HOME + "/.local/share/orbita/voce", CASA), (HOME + "/.local/share/orbita/ai", CASA_AI)):
+        if os.path.exists(prima) and not os.path.exists(ora):
+            try: os.makedirs(os.path.dirname(ora), exist_ok=True); os.rename(prima, ora)
+            except OSError as x: print("astro:", x, file=sys.stderr)
+
+
+def carica(nome):
+    s = importlib.util.spec_from_file_location(nome, f"{QUI}/{nome}.py" if nome == "lingua" else f"{QUI}/astro/{nome}.py"); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
+
+
+def lingua():
+    try: return "it" if carica("lingua").codice().startswith("it") else "en"
+    except Exception: return "it"                  # noqa
+
+
+def pronta(): return os.path.exists(CASA + "/pronta")
+def pronta_ai(): return os.path.exists(CASA_AI + "/pronta")
+
+
+# ── scaricare ──
+def segna(nome="orbita-astro", **o):
+    p = os.path.join(RUN, nome + ".json")
+    with open(p + ".n", "w") as f: json.dump(o, f)
+    os.replace(p + ".n", p)
+
+
+def scarica():
+    import fcntl
+    os.makedirs(CASA, exist_ok=True); l = open(CASA + "/usato", "w")
+    try: fcntl.flock(l, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError: return 0
+    tmp = CASA + "/arrivo"; m = MOTORE.get(platform.machine())
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
+    try:
+        if not m or sys.version_info[:2] != (3, 13): segna(errore="Su questo computer non si può usare."); return 1
+        if shutil.disk_usage(CASA).free < 2_000_000_000: segna(errore="Servono almeno 2 GB liberi."); return 1
+        os.makedirs(tmp, exist_ok=True); fatto = 0; segna(quanto=0, pid=os.getpid())
+        for url, impronta in m + [MODELLO]:
+            p = os.path.join(tmp, url.rsplit("/", 1)[1]); fatto = prendi(url, p, impronta, fatto)
+        segna(quanto=.97, pid=os.getpid()); nuovo = CASA + "/nuovo"; shutil.rmtree(nuovo, ignore_errors=True); os.makedirs(nuovo + "/modello")
+        for url, _ in m: zipfile.ZipFile(os.path.join(tmp, url.rsplit("/", 1)[1])).extractall(nuovo + "/motore")
+        with tarfile.open(os.path.join(tmp, MODELLO[0].rsplit("/", 1)[1])) as t:
+            for x in t:
+                n = os.path.basename(x.name)
+                if x.isfile() and re.fullmatch(r"(encoder|decoder|joiner)[\w.]*|tokens\.txt|ort\.config", n):
+                    with t.extractfile(x) as a, open(f"{nuovo}/modello/{n}", "wb") as b: shutil.copyfileobj(a, b, 1 << 20)
+        for d in ("motore", "modello"): shutil.rmtree(f"{CASA}/{d}", ignore_errors=True); os.rename(f"{nuovo}/{d}", f"{CASA}/{d}")
+        shutil.rmtree(tmp); shutil.rmtree(nuovo, ignore_errors=True); open(CASA + "/pronta", "w").close(); segna(fatto=True); return 0
+    except ValueError: shutil.rmtree(tmp, ignore_errors=True); segna(errore="Il file arrivato è rovinato: riprova."); return 1
+    except OSError as x: print("voce:", x, file=sys.stderr); segna(errore="Connessione caduta: riprova e riparte da dove era."); return 1
+
+
+def prendi(url, p, impronta, fatto, peso=PESO, nome="orbita-astro"):
+    """riprende da dove era rimasto; alla fine controlla che sia proprio quel file"""
+    giusto = lambda: hashlib.file_digest(open(p, "rb"), "sha256").hexdigest() == impronta
+    if os.path.exists(p) and giusto(): return fatto + os.path.getsize(p)
+    ho = os.path.getsize(p + ".parte") if os.path.exists(p + ".parte") else 0
+    try: r = urllib.request.urlopen(urllib.request.Request(url, headers={"Range": f"bytes={ho}-"} if ho else {}), timeout=30)
+    except urllib.error.HTTPError as x:
+        if x.code != 416: raise
+        os.unlink(p + ".parte"); return prendi(url, p, impronta, fatto, peso, nome)
+    if r.status != 206: ho = 0
+    n = ho; t = 0
+    with r, open(p + ".parte", "ab" if ho else "wb") as f:
+        while b := r.read(1 << 18):
+            f.write(b); n += len(b)
+            if time.monotonic() - t > .4: t = time.monotonic(); segna(nome, quanto=min(.96, (fatto + n) / peso), pid=os.getpid())
+    if r.length: raise OSError("a metà")
+    os.replace(p + ".parte", p)
+    if not giusto(): raise ValueError(url)
+    return fatto + n
+
+
+def scarica_ai():
+    import fcntl
+    os.makedirs(CASA_AI, exist_ok=True); l = open(CASA_AI + "/usato", "w"); di = lambda **o: segna("orbita-astro-ai", **o)
+    try: fcntl.flock(l, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError: return 0
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1)); tmp = CASA_AI + "/arrivo"; m = MOTORE_AI.get(platform.machine())
+    try:
+        if not m or os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") < 6_500_000_000: di(errore="Servono almeno 8 GB di memoria."); return 1
+        if shutil.disk_usage(CASA_AI).free < 4_000_000_000: di(errore="Servono almeno 4 GB liberi."); return 1
+        os.makedirs(tmp, exist_ok=True); di(quanto=0, pid=os.getpid())
+        a = os.path.join(tmp, m[0].rsplit("/", 1)[1]); fatto = prendi(m[0], a, m[1], 0, PESO_AI, "orbita-astro-ai")
+        b = os.path.join(tmp, "modello.gguf"); prendi(MODELLO_AI[0], b, MODELLO_AI[1], fatto, PESO_AI, "orbita-astro-ai")
+        di(quanto=.97, pid=os.getpid()); nuovo = CASA_AI + "/motore.nuovo"; shutil.rmtree(nuovo, ignore_errors=True); os.makedirs(nuovo)
+        with tarfile.open(a) as t:                                    # solo il motore e i suoi pezzi, tutti in una cartella
+            for x in t:
+                n = os.path.basename(x.name)
+                if not re.fullmatch(r"llama-(server|bench)|lib[\w.+-]+\.so[\w.]*", n): continue
+                if x.issym() and "/" not in x.linkname and x.linkname.startswith("lib"): os.symlink(x.linkname, f"{nuovo}/{n}")
+                elif x.isfile():
+                    with t.extractfile(x) as i, open(f"{nuovo}/{n}", "wb") as o: shutil.copyfileobj(i, o, 1 << 20)
+                    os.chmod(f"{nuovo}/{n}", 0o755)
+        shutil.rmtree(CASA_AI + "/motore", ignore_errors=True); os.rename(nuovo, CASA_AI + "/motore"); os.replace(b, CASA_AI + "/modello.gguf"); shutil.rmtree(tmp, ignore_errors=True)
+        c = misura_ai(True); p = misura_ai(False); print(f"scheda video {c:.1f}, processore {p:.1f} parole al secondo circa", file=sys.stderr)
+        if not c and not p: di(errore="Su questo computer non parte."); return 1
+        with open(CASA_AI + "/scelta", "w") as f: json.dump({"scheda": c > p, "video": round(c, 1), "processore": round(p, 1)}, f)
+        di(quanto=.99, pid=os.getpid()); t = testa(); t.sveglia(); t.pronta.wait(300); male = t.male; t.dormi()      # legge le istruzioni adesso, così la prima domanda non aspetta
+        if male: di(errore="Su questo computer non parte."); return 1
+        open(CASA_AI + "/pronta", "w").close(); di(fatto=True); return 0
+    except ValueError: shutil.rmtree(tmp, ignore_errors=True); di(errore="Il file arrivato è rovinato: riprova."); return 1
+    except OSError as x: print("ai:", x, file=sys.stderr); di(errore="Connessione caduta: riprova e riparte da dove era."); return 1
+
+
+def misura_ai(scheda):
+    """pezzi di parola al secondo, scrivendo; 0 se così non va"""
+    m = CASA_AI + "/motore/"
+    try:
+        r = subprocess.run([m + "llama-bench", "-m", CASA_AI + "/modello.gguf", "-p", "0", "-n", "32", "-r", "1", "-o", "json", *(["-ngl", "99"] if scheda else ["-ngl", "0", "-dev", "none"])], capture_output=True, text=True, timeout=90, stdin=subprocess.DEVNULL, env={**os.environ, "LD_LIBRARY_PATH": m})
+        v = json.loads(r.stdout)[0]; return 0 if scheda and "vulkan" not in str(v.get("backends", "")).lower() else float(v["avg_ts"])
+    except (OSError, ValueError, KeyError, IndexError, subprocess.TimeoutExpired): return 0
+
+
+def testa(): return carica("testa").Testa(CASA_AI, RUN, lingua(), sorted({x[0] for x in programmi()}, key=str.lower)[:40])
+
+
+def togli_ai():
+    shutil.rmtree(CASA_AI, ignore_errors=True); p = os.path.join(RUN, "orbita-astro-ai.json")
+    if os.path.exists(p): os.unlink(p)
+
+
+# ── ascoltare ──
+class Orecchio:
+    """il riconoscimento: si carica in circa due secondi, mentre si parla"""
+    def __init__(s): s.r = None; s.male = ""; s.t = threading.Thread(target=s._su, daemon=True); s.t.start()
+
+    def _su(s):
+        try:
+            sys.path.insert(0, CASA + "/motore"); import sherpa_onnx as so
+            d = CASA + "/modello/"; f = lambda n: glob.glob(d + n + "*.onnx")[0]
+            s.r = so.OfflineRecognizer.from_transducer(encoder=f("encoder"), decoder=f("decoder"), joiner=f("joiner"), tokens=d + "tokens.txt", num_threads=max(2, min(4, (os.cpu_count() or 2) - 1)), model_type="nemo_transducer")
+        except Exception as x: s.male = repr(x); print("voce:", s.male, file=sys.stderr)      # noqa
+
+    def leggi(s, a):
+        s.t.join()
+        if s.r is None: raise RuntimeError(s.male)
+        z = [0.0] * 6400; st = s.r.create_stream(); st.accept_waveform(RATE, z + [v / 32768 for v in a] + z); s.r.decode_stream(st); return pulisci(st.result.text)
+
+
+def pulisci(t):
+    """se ha scambiato un rumore per un'altra scrittura (cirillico, greco) non è una frase"""
+    t = " ".join(t.split()); l = [c for c in t if c.isalpha()]
+    return "" if not l or sum(ord(c) > 0x24F for c in l) > len(l) * .3 else t
+
+
+class Microfono:
+    def __init__(s, su): s.su = su; s.a = array.array("h"); s.p = None; s.aperto = False; s.nome = ""; s.serratura = threading.RLock()
+
+    def quale(s):
+        try: return open(os.path.join(RUN, "orbita-microfono")).read().strip()      # lo scrive orbita-microfono, quando il sistema non lo vede
+        except OSError: return ""
+
+    def cerca(s):
+        """arriva silenzio perfetto: si rimette a posto il microfono e, se è un altro, si ascolta quello senza ricominciare"""
+        giro = s.p; esegui_zitto("orbita-microfono")
+        with s.serratura:
+            if not s.aperto or s.p is not giro or s.quale() == s.nome: return      # nel frattempo ha smesso, o è già quello giusto
+            s.apri(True)
+        if giro: giro.kill(); giro.wait()
+
+    def apri(s, ancora=False):
+        if not ancora: s.a = array.array("h")
+        s.aperto = True; s.nome = s.quale()
+        s.p = subprocess.Popen(["pw-record", *(["--target", s.nome] if s.nome else []), "--raw", "--rate", str(RATE), "--channels", "1", "--format", "s16", "--media-role", "Communication", "-"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        threading.Thread(target=s._leggi, args=(s.p,), daemon=True).start()
+
+    def _leggi(s, p):
+        resto = b""
+        while b := p.stdout.read1(3200):
+            b = resto + b; k = len(b) & ~1; resto = b[k:]; x = array.array("h", b[:k])
+            if s.p is not p: return
+            s.a.extend(x)
+            if x: s.su((sum(v * v for v in x) / len(x)) ** .5 / 32768)
+        if s.p is p and s.aperto: s.su(None)
+
+    def chiudi(s):
+        with s.serratura: p, s.p, s.aperto = s.p, None, False
+        if p: p.kill(); p.wait()
+        return s.a
+
+
+def esegui_zitto(*c):
+    try: subprocess.run(c, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+    except (OSError, subprocess.TimeoutExpired): pass
+
+
+# ── fare ──
+def lancia(*c): subprocess.Popen(c, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, cwd=HOME)
+def shell(*a): lancia("qs", "-c", "orbita", "ipc", "call", "orbita", *a)
+
+
+def programmi():
+    """[(nome, altri nomi…, file .desktop)] di quello che c'è nel menu"""
+    v = {}; l = lingua()
+    for d in [HOME + "/.local/share"] + os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":") + ["/var/lib/flatpak/exports/share"]:
+        for f in glob.glob(d + "/applications/**/*.desktop", recursive=True):
+            i = os.path.basename(f)
+            if i in v: continue
+            c = configparser.ConfigParser(interpolation=None, strict=False, delimiters=("=",)); c.optionxform = str
+            try: c.read(f, encoding="utf-8"); e = c["Desktop Entry"]
+            except Exception: continue             # noqa
+            v[i] = None if e.get("NoDisplay") == "true" or e.get("Hidden") == "true" or e.get("Type", "Application") != "Application" else tuple(dict.fromkeys(x for x in (e.get(f"Name[{l}]"), e.get("Name"), *ALTRI.get(i, ())) if x)) + (f, e.get("StartupWMClass") or i[:-8])
+    return [x for x in v.values() if x]
+
+
+ALTRI = {"cometa.desktop": ("browser", "internet"), "orbita-terminal.desktop": ("terminale", "terminal"), "orbita-scrivi.desktop": ("Scrivi", "Write"), "orbita-fogli.desktop": ("Fogli", "Sheets"), "orbita-presenta.desktop": ("Presenta", "Present"),
+         "orbita-file.desktop": ("i file", "Files"), "orbita-negozio.desktop": ("Negozio", "Store", "Installa app"), "orbita-monitor.desktop": ("Monitor", "Monitor di sistema", "System monitor"), "orbita-giochi.desktop": ("Giochi", "Games", "i giochi"), "orbita-note.desktop": ("Note", "Notes", "Nota"), "orbita-calcolatrice.desktop": ("Calcolatrice", "Calculator"), "orbita-immagini.desktop": ("Immagini", "Images")}
+S = "@DEFAULT_AUDIO_SINK@"
+
+
+def fai(c):
+    """fa la cosa; torna quello da scrivere sullo schermo, se c'è"""
+    a, x, n = c["fai"], c["con"], c.get("n")
+    if a == "volume":
+        if x == "#": lancia("wpctl", "set-mute", S, "0"); lancia("wpctl", "set-volume", S, f"{n}%")
+        elif x in ("zitto", "parla"): lancia("wpctl", "set-mute", S, "1" if x == "zitto" else "0")
+        else: lancia("wpctl", "set-mute", S, "0"); lancia("wpctl", "set-volume", "-l", "1", S, "10%+" if x == "su" else "10%-")
+    elif a == "luce": lancia("brightnessctl", "s", f"{max(5, n)}%" if x == "#" else "15%+" if x == "su" else "15%-")
+    elif a == "finestra":
+        if x == "chiudi": lancia("hyprctl", "dispatch", "killactive")
+        elif x == "pieno": lancia("hyprctl", "dispatch", "fullscreen")
+        elif x == "riduci": lancia("orbita-riduci")
+        else: lancia("orbita-affianca", x)
+    elif a == "scrivania": lancia("hyprctl", "dispatch", "workspace", str(max(1, min(n, 10))) if x == "#" else x)
+    elif a == "modo": shell("modo", x)
+    elif a == "tema": shell("tema", x)
+    elif a == "foto": lancia("sh", "-c", "sleep 1.2; exec orbita-screenshot " + x)       # prima se ne va la striscia della voce
+    elif a == "blocca": lancia("loginctl", "lock-session")
+    elif a == "musica": lancia("playerctl", x)
+    elif a == "ora": return time.strftime("%H:%M")
+    elif a == "giorno": return "@giorno"
+    elif a == "timer":
+        k = x[-1]; q = int(x[:-1]) if x[0] != "#" else n; s = q * {"s": 1, "m": 60, "o": 3600}[k]
+        if not 0 < s <= 86400: return None
+        lancia("systemd-run", "--user", "--quiet", f"--on-active={s}", "--timer-property=AccuracySec=1s", "notify-send", "-a", "Orbita", "-i", "alarm-symbolic", "Timer", "Il tempo è finito" if lingua() == "it" else "Time is up")
+    elif a == "mostra": shell(x)
+    elif a == "impostazioni": lancia("orbita-impostazioni", *([x] if x else []))
+    elif a == "cartella": lancia("orbita-file", subprocess.run(["xdg-user-dir", x], capture_output=True, text=True).stdout.strip() or HOME)
+    elif a == "cestino": shell("cestino" if x == "apri" else "svuota")
+    elif a == "spegni": lancia("systemctl", {"sospendi": "suspend", "spegni": "poweroff", "riavvia": "reboot"}[x])
+    elif a == "cerca": shell("cerca", x)
+    elif a == "web": lancia("cometa", "--cerca", x)
+    elif a == "app": lancia("orbita-apri", *c["classe"], "--", "gio", "launch", x)
+    return ""
+
+
+def davanti():
+    """(classe, pid) della finestra che si sta usando"""
+    try: w = json.loads(subprocess.run(["hyprctl", "activewindow", "-j"], capture_output=True, text=True, timeout=5).stdout or "{}"); return w.get("class", ""), w.get("pid", 0)
+    except (OSError, ValueError, AttributeError, subprocess.TimeoutExpired): return "", 0
+
+
+def ordina(app, cosa, dati, aspetta):
+    """lo dice all'app, che risponde con quello da far vedere; None se non può farlo. aspetta: secondi, se si sta ancora aprendo"""
+    fine = time.monotonic() + aspetta
+    while True:
+        pid = davanti()[1]; p = glob.glob(os.path.join(RUN, "orbita-ordini", app + ".*"))
+        for f in sorted(p, key=lambda f: (f.endswith(f".{pid}"), os.path.getmtime(f) if os.path.exists(f) else 0), reverse=True):
+            with socket.socket(socket.AF_UNIX) as c:
+                c.settimeout(13 if app == "cometa" else 6)            # una pagina può metterci di più
+                try: c.connect(f)
+                except OSError: continue                 # chiusa male: il segnaposto è rimasto
+                try:
+                    c.sendall(json.dumps([cosa, dati]).encode() + b"\n"); b = b""
+                    while not b.endswith(b"\n") and (k := c.recv(65536)): b += k
+                    return json.loads(b)
+                except (OSError, ValueError): return None
+        if time.monotonic() > fine: return None
+        time.sleep(.08)
+
+
+def mani_libere(aspetta=4):
+    """chi tiene ancora premuto Super trasformerebbe quello che si scrive in scorciatoie: si aspetta che lo lasci (lo sa il compositore)"""
+    fine = time.monotonic() + aspetta
+    while True:
+        try: r = subprocess.run(["hyprctl", "dispatch", "orbita:goccia", "mani"], capture_output=True, text=True, timeout=5).stdout
+        except (OSError, subprocess.TimeoutExpired): return True
+        if "tasti premuti" not in r: return True
+        if time.monotonic() > fine: return False
+        time.sleep(.05)
+
+
+def tasti(t):
+    if not mani_libere(): return False
+    *m, k = t.split("+")
+    if any(x in davanti()[0].lower() for x in TERMINALI) and t in ("ctrl+c", "ctrl+v"): m.append("shift")      # nel terminale Ctrl+C ferma i programmi
+    try: return subprocess.run(["wtype", "-s", "100", *[y for x in m for y in ("-M", x)], "-s", "50", "-k", k, "-s", "50", *[y for x in m for y in ("-m", x)]], timeout=5, stderr=subprocess.DEVNULL).returncode == 0
+    except (OSError, subprocess.TimeoutExpired): return False
+
+
+def pronta_davanti(app, aspetta=8):
+    """aspetta che la finestra appena aperta sia davanti: i tasti devono andare a lei"""
+    fine = time.monotonic() + aspetta
+    while time.monotonic() < fine:
+        if any(k.lower() in davanti()[0].lower() for k in app): time.sleep(.35); return True
+        time.sleep(.1)
+    return False
+
+
+SCRIVONO = ("orbita-note", "orbita-scrivi", "orbita-fogli", "orbita-presenta")        # sanno prendere il testo senza passare dagli appunti
+
+
+TERMINALI = ("foot", "kitty", "alacritty", "xterm", "ghostty", "wezterm", "konsole", "gnome-terminal", "terminal")
+
+
+def scrivi(t):
+    """mette le parole dove sta il cursore, tutte insieme: una lettera per volta, con Super premuto, diventerebbero scorciatoie.
+    Passa dagli appunti e poi rimette quello che c'era; nella cronologia non resta niente"""
+    def esce(*c, inp=None):
+        try: r = subprocess.run(c, input=inp, stdout=subprocess.PIPE if inp is None else subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3); return r.stdout or b"" if r.returncode == 0 else b""
+        except (OSError, subprocess.TimeoutExpired): return b""
+    def copia(b, tipo): open(os.path.join(RUN, "orbita-appunti-zitti"), "w").close(); esce("wl-copy", "-t", tipo, inp=b)
+    tipi = esce("wl-paste", "--list-types").decode(errors="replace").split("\n"); tipo = next((x for x in ("image/png", "text/uri-list", "text/plain;charset=utf-8", "text/plain") if x in tipi), tipi[0])
+    prima = esce("wl-paste", "-n", "-t", tipo) if tipo else b""
+    if not mani_libere(): return False
+    copia(t.encode(), "text/plain;charset=utf-8")
+    try: classe = json.loads(esce("hyprctl", "activewindow", "-j") or b"{}").get("class", "").lower()
+    except ValueError: classe = ""
+    time.sleep(.12)
+    m = ["shift"] if any(x in classe for x in TERMINALI) else []
+    try: ok = subprocess.run(["wtype", "-s", "100", "-M", "ctrl", *[y for x in m for y in ("-M", x)], "-s", "50", "-k", "v", "-s", "50", *[y for x in m for y in ("-m", x)], "-m", "ctrl"], timeout=5, stderr=subprocess.DEVNULL).returncode == 0
+    except (OSError, subprocess.TimeoutExpired): ok = False
+    if ok:
+        time.sleep(.7)
+        if prima: copia(prima, tipo)
+        else: esce("wl-copy", "--clear")
+    return ok
+
+
+class Male(Exception):
+    """non si può fare, e si sa perché: (frase da dire, con che cosa)"""
+
+
+# ── terminale ──
+GUSCI = ("zsh", "bash", "fish", "sh")
+SUOI = set("ls ll la l cd history echo pwd clear cerca p z g gs gd ga gc gp gl py json copia incolla apri export alias which type porte mioip strumenti tree".split())      # del guscio, non sono file
+
+
+def guscio(pid):
+    """(pid, libero) della shell nella finestra del terminale; None se sono più d'una o nessuna.  libero: aspetta un comando, non sta facendo altro"""
+    P = {}
+    for f in glob.glob("/proc/[0-9]*/stat"):
+        try: t = open(f).read()
+        except OSError: continue
+        n = t[t.index("(") + 1:t.rindex(")")]; r = t[t.rindex(")") + 2:].split(); P[int(t.split(" ", 1)[0])] = (n, int(r[1]), int(r[2]), int(r[4]), int(r[5]))      # nome, padre, gruppo, tty, gruppo davanti
+    g = [k for k, v in P.items() if v[1] == pid and v[0] in GUSCI and v[3]]
+    if len(g) != 1: return None
+    _, _, gruppo, _, primo = P[g[0]]
+    try: chi = open(f"/proc/{primo}/cmdline").read()
+    except OSError: chi = ""
+    return g[0], "saluto" if "--saluto" in chi else primo == gruppo
+
+
+def aspetta_guscio(secondi):
+    """la shell della finestra davanti, quando è pronta"""
+    fine = time.monotonic() + secondi
+    while True:
+        c, pid = davanti(); g = guscio(pid) if pid and c.lower() in carica("ordini").T.TERMINALI else None
+        if g and g[1]: return g
+        if time.monotonic() > fine: return None
+        time.sleep(.12)
+
+
+def consegna(pid, x, invio):
+    """il comando dritto alla shell che aspetta (orbita.zsh): niente tasti finti, che si mescolerebbero a quelli veri"""
+    try: f = os.open(os.path.join(RUN, "orbita-ordini", f"guscio.{pid}"), os.O_WRONLY | os.O_NONBLOCK)
+    except OSError: return False
+    try: return "\n" not in x and os.write(f, f"{int(invio)}{x}\n".encode()) > 0
+    except OSError: return False
+    finally: os.close(f)
+
+
+def trova_cartella(nome, qui):
+    """"documenti" → il percorso vero, anche se si chiama Documents o ha le maiuscole; None se non c'è"""
+    F = carica("ordini").F; n = nome.strip().strip("'\""); q = os.path.expanduser(n)
+    if os.path.isdir(os.path.join(qui, q)): return q
+    if "/" in n: return None
+    s = F.suono(F.parole(n)); v = []
+    for d in dict.fromkeys((qui, HOME)):
+        try: v += [(F.simile(s, F.suono(F.parole(x.name))), os.path.relpath(x.path, qui) if d == qui else x.path) for x in os.scandir(d) if x.is_dir()]
+        except OSError: pass
+    for k, x in (("documenti", "DOCUMENTS"), ("scaricati", "DOWNLOAD"), ("download", "DOWNLOAD"), ("immagini", "PICTURES"), ("musica", "MUSIC"), ("video", "VIDEOS"), ("scrivania", "DESKTOP")):
+        if F.simile(s, F.suono([k])) >= .85: v.append((.9, subprocess.run(["xdg-user-dir", x], capture_output=True, text=True).stdout.strip()))
+    v = [x for x in v if x[0] >= .8 and x[1]]
+    return max(v, key=lambda x: x[0])[1] if v else None
+
+
+class Voce:
+    PAUSA = {"comandi": 1.0, "detta": 2.2}; LIMITE = {"comandi": 20, "detta": 90}
+
+    def __init__(s):
+        s.l = threading.RLock(); s.o = None; s.mic = Microfono(s.livello); s.modo = ""; s.libero = False; s.attesa = None; s.giro = 0; s.ultimo = time.monotonic(); s.testa = None; s.lavoro = None
+
+    def di(s, **o): print(json.dumps(o, ensure_ascii=False), flush=True)
+
+    def inizia(s, modo):
+        with s.l:
+            if s.modo: return
+            if not pronta(): s.di(stato="manca"); return
+            s.giro += 1; s.modo = modo; s.libero = False; s.attesa = None; s.t0 = s.voce = time.monotonic(); s.parlato = 0; s.fondo = .02; s.picco = 0; s.muto = False
+            try: s.mic.apri()
+            except OSError: s.modo = ""; s.di(stato="errore", testo="Il microfono non risponde."); return
+            s.di(stato="ascolta", modo=modo)
+            if s.o is None: s.o = Orecchio()
+            if modo == "comandi" and pronta_ai(): threading.Thread(target=s.sveglia_ai, daemon=True).start()
+
+    def sveglia_ai(s):
+        try:
+            if not s.testa: s.testa = testa()
+            s.testa.sveglia()
+        except OSError as x: print("ai:", x, file=sys.stderr)
+
+    def passo_ai(s, o):
+        """l'ordine scelto dall'intelligenza, ma solo se è uno, è fra quelli che può dare e non tocca terminale o testo"""
+        p = carica("ordini").piano(o, [y[:-1] for y in s.app.values()], lingua(), ""); return p[0] if len(p) == 1 and p[0]["fai"] in carica("testa").PUO else None
+
+    def domanda(s, testo, g):
+        """nessun ordine conosciuto: ci pensa l'intelligenza. Può rispondere, o scegliere un ordine della voce; mai qualcosa di suo"""
+        via = lambda: s.giro != g
+        try:
+            if not s.testa: s.sveglia_ai()
+            che, x = s.testa.chiedi(testo, lambda o: s.passo_ai(o) is not None, lambda t: via() or s.di(stato="dice", testo=testo, dice=t), via)
+        except (OSError, ValueError, AttributeError) as e:
+            print("ai:", e, file=sys.stderr)
+            if not via(): s.di(stato="errore", testo="L'intelligenza non risponde: riprova.")
+            return
+        with s.l:
+            s.ultimo = time.monotonic()
+            if via(): return
+            if che == "dice": s.di(**({"stato": "dice", "testo": testo, "dice": x, "finito": True} if x else {"stato": "nonso", "testo": testo})); return
+            s.aperta = None; s.fatti = []; s.esegui([s.passo_ai(x)], testo)
+
+    def livello(s, v):
+        if not s.modo: return
+        t = time.monotonic()
+        if v is None:
+            with s.l:
+                if s.modo and not s.parlato: s.modo = ""; s.mic.chiudi(); s.di(stato="errore", testo="Il microfono non risponde.")
+            return
+        s.fondo = min(s.fondo * 1.01, max(v, .0005), .02); s.picco = max(s.picco, v); s.di(livello=round(min(1, (v * 4) ** .6), 3))
+        if v > max(.006, s.fondo * 3): s.parlato += 1; s.voce = t
+        if s.picco < .0001 and not s.muto and t - s.t0 > .6: s.muto = True; threading.Thread(target=s.mic.cerca, daemon=True).start()      # silenzio perfetto: forse il sistema ascolta quello sbagliato
+        if t - s.t0 > s.LIMITE[s.modo] or (s.libero and ((s.parlato >= 2 and t - s.voce > s.PAUSA[s.modo]) or (s.parlato < 2 and t - s.t0 > 6))): threading.Thread(target=s.fine, daemon=True).start()
+
+    def fine(s):
+        with s.l:
+            if not s.modo: return
+            modo, s.modo = s.modo, ""; g = s.giro; a = s.mic.chiudi(); t = time.monotonic(); s.ultimo = t
+            if s.picco < .0004: s.di(stato="errore", testo="Non arriva niente dal microfono."); return
+            if s.parlato < 2 or len(a) < RATE // 5: s.di(stato="niente"); return
+            s.di(stato="penso")
+        try: testo = s.o.leggi(a)
+        except Exception as x: s.o = None; print("voce:", x, file=sys.stderr); s.di(stato="errore", testo="Il riconoscimento non parte: riprova a scaricarlo."); return      # noqa
+        with s.l:
+            if s.giro != g: return
+            s.ultimo = time.monotonic()
+            if not testo: s.di(stato="niente"); return
+            if modo == "detta":
+                time.sleep(max(0, .4 - (time.monotonic() - t)))        # il tempo di lasciare i tasti
+                s.di(stato="scritto" if scrivi(testo + " ") else "copiato", testo=testo); return
+            c = carica("lavori").capisci(testo, lingua())
+            if c: s.comincia(c); return
+            app = programmi(); s.app = {os.path.basename(x[-2])[:-8]: x for x in app}; s.qui = davanti()[0]
+            p = carica("ordini").piano(testo, [x[:-1] for x in app], lingua(), "cometa" if "cometa" in s.qui.lower() else s.qui)
+            if not p and pronta_ai(): threading.Thread(target=s.domanda, args=(testo, g), daemon=True).start(); return
+            if not p: s.di(stato="nonso", testo=testo); return
+            time.sleep(max(0, .3 - (time.monotonic() - t)))           # il tempo di lasciare i tasti
+            s.aperta = None; s.fatti = []
+            for c in p:                                               # un comando che non esiste ferma tutto prima di cominciare
+                if c.get("nome") and c["nome"] not in SUOI and "/" not in c["nome"] and not shutil.which(c["nome"], path=os.environ.get("PATH", "") + ":/usr/sbin:/sbin:/usr/local/bin:" + HOME + "/.local/bin"): s.di(stato="errore", testo="Il comando «%1» non c'è", con=c["nome"]); return
+            s.esegui(p, testo)
+
+    # ── i lavori lunghi: si fanno da soli, intanto si può continuare a usare il computer (e a parlargli) ──
+    def comincia(s, c):
+        if s.lavoro: s.di(stato="errore", testo="Sto ancora lavorando: aspetta che finisca"); return
+        s.lavoro = threading.Event(); threading.Thread(target=s.lavora, args=(c, s.lavoro), daemon=True).start()
+
+    def cerca_web(s, x):
+        """la ricerca la fa Cometa, davanti a tutti; qui tornano titoli, indirizzi e assaggi. Se non si riesce, pazienza"""
+        lancia("cometa", "--cerca", x); fine = time.monotonic() + 24
+        while time.monotonic() < fine and not s.lavoro.is_set():
+            time.sleep(1)
+            try: v = json.loads(ordina("cometa", "elenca", x, 10) or "null")
+            except (OSError, ValueError, TypeError): v = None
+            if isinstance(v, list): return [y for y in v if isinstance(y, list) and len(y) == 3 and all(isinstance(z, str) for z in y)]
+        return []
+
+    def lavora(s, c, stop):
+        L = carica("lavori"); li = lingua(); detto = []
+        try: doc = subprocess.run(["xdg-user-dir", "DOCUMENTS"], capture_output=True, text=True).stdout.strip() or HOME
+        except OSError: doc = HOME
+
+        def di(testo, con="", quanto=0): s.ultimo = time.monotonic(); s.di(stato="lavora", che=c["che"], tema=c["con"], testo=testo, con=con, quanto=round(quanto, 3), inizio=not detto); detto.append(1)
+
+        def chiedi(sistema, testo, quanto):
+            if time.monotonic() > basta: return ""                    # su un computer lento il resto si fa con le frasi della pagina
+            try:
+                if not s.testa: s.testa = testa()
+                return s.testa.scrivi(sistema, testo, quanto, stop.is_set)
+            except (OSError, ValueError) as x: print("ai:", x, file=sys.stderr); return ""         # senza, si usano le frasi della pagina così come sono
+        try: svelta = json.load(open(CASA_AI + "/scelta")); svelta = max(svelta.get("video") or 0, svelta.get("processore") or 0) >= 4
+        except (OSError, ValueError, AttributeError): svelta = True
+        ai = chiedi if pronta_ai() and svelta else None; basta = time.monotonic() + 240
+        if ai: threading.Thread(target=s.sveglia_ai, daemon=True).start()
+        try:
+            if c["che"] == "presentazione":
+                f = L.presentazione(c, ai, di, stop.is_set, doc, li); lancia("orbita-presenta", f); s.di(stato="pronto", che=c["che"], tema=os.path.basename(f)[:-5], file=f)
+            else:
+                nome, t = L.prompt(c, s.cerca_web, ai, di, stop.is_set, li); f = L._nome_libero(doc, ("Prompt per " if li == "it" else "Prompt for ") + nome, ".txt"); os.makedirs(doc, exist_ok=True)
+                with open(f, "w") as o: o.write(t + "\n")
+                copiato = shutil.which("wl-copy") and subprocess.run(["wl-copy"], input=t, text=True, timeout=5, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+                u, dentro = L.porta(c["a"], t); lancia("cometa", u); s.di(stato="pronto", che="prompt", tema=nome, file=f, dentro=dentro, copiato=bool(copiato))
+        except L.Fermo: s.di(stato="fermato")
+        except L.Male as x: s.di(stato="errore", testo=x.args[0], con=x.args[1], lavoro=True)
+        except Exception as x: print("lavoro:", repr(x), file=sys.stderr); s.di(stato="errore", testo="Qualcosa non ha funzionato.", lavoro=True)      # noqa
+        finally: s.lavoro = None; s.ultimo = time.monotonic()
+
+    def esegui(s, p, testo, sicuro=False):
+        """un passo dopo l'altro; si ferma al primo che non riesce, e prima di quelli che non tornano indietro chiede"""
+        for i, c in enumerate(p):
+            if c["conferma"] and not (sicuro and i == 0): s.attesa = p[i:]; s.di(stato="conferma", testo=testo, cosa=c["con"], fai=c["fai"]); return
+            poi = p[i + 1]["fai"] if i + 1 < len(p) else ""
+            try:
+                if c["fai"] == "app" and c["app"] in s.app and poi in {"cometa": ("sito", "web"), "orbita-terminal": ("comando", "scrivi")}.get(c["app"], ()):      # la apre già il passo dopo: due avvii insieme si pestano i piedi
+                    c["frase"] = s.app[c["app"]][0]; r = ""; s.nuovo = c["app"] == "orbita-terminal"
+                else: r = s.passo(c)
+            except Male as x: s.di(stato="errore", testo=x.args[0], con=x.args[1]); return
+            except OSError as x: print("voce:", x, file=sys.stderr); s.di(stato="errore", testo="Qualcosa non ha funzionato."); return
+            if r is None:
+                if s.fatti: s.di(stato="errore", testo="Qui mi sono fermato: «%1»", con=c["frase"])
+                else: s.di(stato="nonso", testo=testo)
+                return
+            s.fatti.append({"fai": c["fai"], "con": c["con"], "n": c.get("n"), "frase": c["frase"], "dice": r})
+        s.di(stato="fatto", testo=testo, passi=s.fatti, **s.fatti[-1])
+
+    def apri(s, a):
+        x = s.app.get(a)
+        if not x: return False
+        fai({"fai": "app", "con": x[-2], "classe": [x[-1], a]}); s.aperta = [x[-1], a]; return True
+
+    nuovo = False                                                     # ha chiesto lui di aprire un terminale: non si usa quello che c'è già
+
+    def comando(s, x, invio=True):
+        """nel terminale davanti, se aspetta un comando; se no in uno nuovo, che nasce con il comando già scritto"""
+        T = carica("ordini").T; dice = ""
+        if x == T.CASO: x = s.scorso = random.choice([c for c in T.A_CASO if c != getattr(s, "scorso", "") and (c.split()[0] in SUOI or shutil.which(c.split()[0]))]); dice = "@lancio " + x
+        nuovo, s.nuovo = s.nuovo, False; mio = s.aperta == ["orbita-terminal"]
+        if not nuovo and not mio and (davanti()[0] or s.qui).lower() not in T.TERMINALI: nuovo = True
+        g = None if nuovo else aspetta_guscio(10 if mio else 2.5)       # può star finendo il comando di prima
+        if mio and not g and not nuovo: raise Male("Il terminale sta ancora lavorando", "")
+        if x.startswith("cd ") and x[3:] not in ("..", "~", "-"):
+            try: qui = os.readlink(f"/proc/{g[0]}/cwd") if g else HOME
+            except OSError: qui = HOME
+            d = trova_cartella(x[3:], qui)
+            if not d and mio: time.sleep(.8); d = trova_cartella(x[3:], qui)      # l'ha appena creata il comando prima
+            if not d: raise Male("Non trovo la cartella «%1»", x[3:].strip("'"))
+            x = "cd " + (d if re.fullmatch(r"[\w@%+=:,./~-]+", d) else shlex.quote(d))
+        if g:
+            if g[1] == "saluto":
+                tasti("space"); g = aspetta_guscio(3)                  # un tasto e il pianeta lascia il posto alla riga di comando
+                if not g or g[1] == "saluto": return None
+                time.sleep(.3)
+            if not consegna(g[0], x, invio):
+                if not (tasti("ctrl+e") and tasti("ctrl+u") and scrivi(x)): return None      # se c'era una riga a metà non deve mescolarsi
+                if invio and not tasti("Return"): return None
+            time.sleep(.25)
+        else:
+            subprocess.Popen(["orbita-terminal"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, cwd=HOME, env={**os.environ, "ORBITA_COMANDO" if invio else "ORBITA_SCRITTO": x})
+        s.aperta = ["orbita-terminal"]; return dice
+
+    def passo(s, c):
+        f, x = c["fai"], c["con"]
+        if f == "comando": return s.comando(x)
+        if c.get("vuota"): lancia("cometa"); s.aperta = ["cometa"]; return "@cerco"
+        if f == "scrivi" and s.nuovo: return s.comando(x, False)
+        if f == "app": c["frase"] = s.app[c["app"]][0]; s.apri(c["app"]); return ""
+        if f == "ordine":
+            a = c["app"]; gia = s.aperta and a in s.aperta or a in davanti()[0]
+            if not gia and not s.apri(a): return None
+            return ordina(a, x, c["dati"], 12)
+        if f in ("tasti", "scrivi"):
+            a = s.aperta and next((k for k in s.aperta if k in SCRIVONO), None) or next((k for k in SCRIVONO if k == davanti()[0]), None)
+            if f == "scrivi" and a: r = ordina(a, "scrivi", x, 12); return "" if r is not None else None
+            if s.aperta and not pronta_davanti(s.aperta): return None
+            return "" if (tasti(x) if f == "tasti" else scrivi(x)) else None
+        if f in ("sito", "web"):
+            c0 = glob.glob(os.path.join(RUN, "orbita-ordini", "cometa.*")); s.aperta = ["cometa"]
+            r = subprocess.Popen(["cometa", *(["--cerca"] if f == "web" else []), x], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, cwd=HOME)
+            if c0:                                                    # è già aperta: quando ha preso l'indirizzo, chi l'ha portato se ne va
+                try: r.wait(6)
+                except subprocess.TimeoutExpired: pass
+            return ""
+        if f != "app": s.aperta = None if f in ("finestra", "cartella", "impostazioni") else s.aperta
+        if f == "finestra" and s.fatti: time.sleep(.6)                  # la finestra di prima deve essere arrivata
+        return fai(c)
+
+    def ordine(s, r):
+        if r in ("comandi", "detta"): s.inizia(r)
+        elif r == "libero": s.libero = True
+        elif r == "sveglia":                                          # appena acceso il computer, con calma: così la prima domanda non aspetta
+            if pronta_ai() and pronta() and libera() > 8e9 and resta() > 300: s.o = s.o or Orecchio(); threading.Thread(target=s.sveglia_ai, daemon=True).start()
+            else: os._exit(0)
+        elif r == "fine": threading.Thread(target=s.fine, daemon=True).start()
+        elif r == "annulla":
+            with s.l: s.giro += 1; s.modo = ""; s.mic.chiudi(); s.attesa = None
+            s.di(stato="via")
+        elif r == "smetti":
+            if s.lavoro: s.lavoro.set()
+        elif r == "si":
+            with s.l:
+                c, s.attesa = s.attesa, None
+                if c: s.esegui(c, "", True)
+
+
+def resta():
+    """per quanti secondi restare pronta senza essere usata: mezz'ora con l'intelligenza e memoria in abbondanza, cinque minuti se no; con un gioco la scheda video serve a lui"""
+    try:
+        if json.load(open(HOME + "/.config/orbita/modo.json")).get("modo") == "gioco": return 20
+    except (OSError, ValueError, AttributeError): pass
+    return 1800 if pronta_ai() and libera() > 4e9 else 300
+
+
+def libera():
+    try: return int(re.search(r"MemAvailable:\s+(\d+)", open("/proc/meminfo").read())[1]) * 1024
+    except (OSError, TypeError): return 0
+
+
+def servi():
+    v = Voce()
+    def ozio():
+        while time.sleep(20) or v.modo or v.lavoro or time.monotonic() - v.ultimo < resta(): pass
+        os._exit(0)                                # se non si usa restituisce la memoria
+    threading.Thread(target=ozio, daemon=True).start()
+    for r in sys.stdin: v.ordine(r.strip())
+    v.mic.chiudi()
+
+
+def togli():
+    for d in ("motore", "modello", "arrivo", "nuovo"): shutil.rmtree(f"{CASA}/{d}", ignore_errors=True)
+    for f in (CASA + "/pronta", os.path.join(RUN, "orbita-astro.json")):
+        if os.path.exists(f): os.unlink(f)
+
+
+def prova(f):
+    import wave
+    w = wave.open(f); a = array.array("h", w.readframes(w.getnframes())); app = programmi()
+    if w.getframerate() != RATE or w.getnchannels() != 1: sys.exit("Serve un WAV mono a 16000 Hz")
+    t = Orecchio().leggi(a); print(json.dumps({"testo": t, "piano": carica("ordini").piano(t, [x[:-1] for x in app], lingua(), "")}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]; trasloca()
+    if a == ["trasloca"]: sys.exit()
+    if a == ["servi"]: servi()
+    elif a == ["scarica"]: sys.exit(scarica())
+    elif a == ["togli"]: togli()
+    elif a == ["scarica-ai"]: sys.exit(scarica_ai())
+    elif a == ["togli-ai"]: togli_ai()
+    elif len(a) > 1 and a[0] == "chiedi":
+        if not pronta_ai(): sys.exit("Manca l'intelligenza: Impostazioni → Astro")
+        t = testa()
+        v = Voce(); v.app = {os.path.basename(x[-2])[:-8]: x for x in programmi()}
+        try: che, x = t.chiedi(" ".join(a[1:]), lambda o: v.passo_ai(o) is not None); print(("→ " if che == "fai" else "") + x)
+        finally: t.dormi()
+    elif len(a) > 1 and a[0] == "fai":
+        c = carica("lavori").capisci(" ".join(a[1:]), lingua())
+        if not c: sys.exit("Così so fare presentazioni e prompt: «crea una presentazione su Napoleone»")
+        v = Voce(); v.lavoro = threading.Event(); v.lavora(c, v.lavoro); v.testa and v.testa.dormi()
+    elif len(a) == 2 and a[0] == "prova": prova(a[1])
+    else: sys.exit(__doc__)

@@ -1,0 +1,4 @@
+Depends: orbita-base (= @V@), orbita-tema (= @V@), orbita-app (= @V@), orbita-cometa (= @V@), orbita-shell (= @V@)
+Description: Orbita OS - the whole desktop
+ This package has no files of its own: it brings together all the parts of
+ Orbita at the same version.

@@ -1,0 +1,18 @@
+#!/bin/sh
+# Installa Visual Studio Code dal deposito firmato di Microsoft (lo chiamano «bottega attrezzi vscode» e l'app Progetti).
+set -e
+export DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin:/sbin:/bin
+FIRMA=BC528686B50D79E339D3721CEB3E94ADBE1229CF
+t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+apt-get update -q
+apt-get install -y -q --no-install-recommends ca-certificates curl gpg
+curl -fsS --proto '=https' --retry 3 -o "$t/k.asc" https://packages.microsoft.com/keys/microsoft.asc
+# la chiave dev'essere proprio quella di Microsoft, e una sola
+v=$(GNUPGHOME=$t gpg --batch --with-colons --show-keys "$t/k.asc" 2>/dev/null | awk -F: '/^pub/ {p = 1} /^fpr/ && p {print $10; p = 0}')
+[ "$v" = "$FIRMA" ] || { echo "La chiave di Microsoft non è quella attesa: mi fermo." >&2; exit 3; }
+GNUPGHOME=$t gpg --batch --yes --dearmor -o "$t/k.gpg" "$t/k.asc"
+install -Dm644 "$t/k.gpg" /usr/share/keyrings/microsoft.gpg
+printf 'Types: deb\nURIs: https://packages.microsoft.com/repos/code\nSuites: stable\nComponents: main\nArchitectures: %s\nSigned-By: /usr/share/keyrings/microsoft.gpg\n' "$(dpkg --print-architecture)" > /etc/apt/sources.list.d/vscode.sources
+rm -f /etc/apt/sources.list.d/vscode.list
+apt-get update -q
+apt-get install -y -q --no-install-recommends code

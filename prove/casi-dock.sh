@@ -4,9 +4,9 @@ fis() { stato | jq -r '.fissate | join(",")'; }; salvate() { jq -r '.app | join(
 tira() { m "vai $1 $2" "aspetta 150" giu "aspetta 120" "vai $(( ($1*2+$3)/3 )) $(( ($2*2+$4)/3 ))" "aspetta 120" "vai $(( ($1+$3*2)/3 )) $(( ($2+$4*2)/3 ))" "aspetta 120" "vai $3 $4" "aspetta 250"; [ -n "$5" ] && { sleep 0.8; foto $5; }; m su; sleep 0.9; }
 destro() { m "vai $1 $2" "aspetta 150" destro; sleep 0.7; }
 voce() { stato | jq -r ".menu[\"$1\"] | \"\(.[0]) \(.[1])\""; }
-[ "$(fis)" = "Terminale,File,Cometa,VS Code,Installa app,Calcolatrice,Immagini,Note,Impostazioni,KeePassXC" ]; verifica "dock: all'inizio ci sono quelle di Orbita" $?
-destro $(dock KeePassXC); foto 60-menu; stato | jq -e '.menu.fissa' >/dev/null; verifica "dock: il tasto destro apre il menu" $?
-clic $(voce fissa) 0.8; ! fis | grep -q KeePassXC && ! salvate | grep -q keepassxc && [ -n "$(salvate)" ]; verifica "dock: togli dal dock, e si salva" $?
+[ "$(fis)" = "Terminale,File,Cometa,VS Code,Negozio,Calcolatrice,Immagini,Note,Impostazioni,Password" ]; verifica "dock: all'inizio ci sono quelle di Orbita" $?
+destro $(dock Password); foto 60-menu; stato | jq -e '.menu.fissa' >/dev/null; verifica "dock: il tasto destro apre il menu" $?
+clic $(voce fissa) 0.8; ! fis | grep -q Password && ! salvate | grep -q keepassxc && [ -n "$(salvate)" ]; verifica "dock: togli dal dock, e si salva" $?
 tira $(dock Terminale) $(dock Cometa) 61-sposta; [ "$(fis | cut -d, -f1-3)" = "File,Cometa,Terminale" ] && salvate | grep -q "^orbita-file,cometa,orbita-terminal"; verifica "dock: trascinando si cambia l'ordine" $?
 : > /tmp/chiamate; sleep 1.7; clic $(dock File) 0.8; chiamato "orbita-apri orbita-file"; verifica "dock: dopo lo spostamento i clic funzionano" $?
 read x y <<< "$(dock Note)"; tira $x $y $x $((y - 160)) 62-togli; ! fis | grep -q Note; verifica "dock: tirata in alto si toglie" $?

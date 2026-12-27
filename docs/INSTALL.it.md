@@ -8,13 +8,9 @@ Su un Mac con chip Apple vai dritto a [M1 e M2](#su-un-mac-con-chip-m1-o-m2).
 
 ## 1. Prendi l'immagine
 
-GitHub non accetta file oltre i 2 GB, quindi l'immagine è divisa in parti. Scarica tutti i file `amd64.iso.part-…` e `SHA256SUMS` dall'[ultima versione](../../../releases/latest) nella stessa cartella, poi uniscili lì. Al posto di `VERSIONE` metti il numero che hai scaricato.
+Scarica il file che finisce con `amd64.iso` e `SHA256SUMS` dall'[ultima versione](../../../releases/latest) nella stessa cartella. Poi controlla che sia arrivato intero. Al posto di `VERSIONE` metti il numero che hai scaricato.
 
 **Linux e macOS**
-
-```bash
-cat orbita-os-VERSIONE-amd64.iso.part-* > orbita-os-VERSIONE-amd64.iso
-```
 
 ```bash
 shasum -a 256 --ignore-missing -c SHA256SUMS
@@ -23,11 +19,10 @@ shasum -a 256 --ignore-missing -c SHA256SUMS
 **Windows** (Prompt dei comandi)
 
 ```bat
-copy /b orbita-os-VERSIONE-amd64.iso.part-aa+orbita-os-VERSIONE-amd64.iso.part-ab orbita-os-VERSIONE-amd64.iso
 certutil -hashfile orbita-os-VERSIONE-amd64.iso SHA256
 ```
 
-Il codice deve essere uguale a quello in `SHA256SUMS`. Se non lo è, scarica di nuovo le parti.
+Il codice deve essere uguale a quello scritto in `SHA256SUMS`. Se non lo è, scarica di nuovo il file.
 
 ## 2. Scrivila su una chiavetta
 

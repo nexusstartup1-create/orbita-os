@@ -468,6 +468,107 @@ index 9a44e9f..3020952 100644
  };
  
  class CHyprBar;
+diff --git a/hyprbars/goccia.frag.inc b/hyprbars/goccia.frag.inc
+new file mode 100644
+index 0000000..256e46c
+--- /dev/null
++++ b/hyprbars/goccia.frag.inc
+@@ -0,0 +1,95 @@
++R"#(#version 300 es
++precision highp float;
++in vec2 v_texcoord;
++out vec4 colore;
++uniform sampler2D dietro;
++uniform vec2 quadro, origine, misura, copiaDa, copiaMis;
++uniform float scala, pieno, voce, penso, tempo, forza, lento, onda;
++uniform float cima, collo;                   // dov'è il bordo dello schermo, e quanto la goccia ci è ancora attaccata
++uniform vec3 tinta;                          // il colore d'accento di chi usa il computer
++
++vec2 R; float N;                             // raggi degli angoli e quanto sono morbidi
++float forma(vec2 p) {                        // 0 al centro, 1 sul bordo, oltre 1 fuori
++    vec2 q = max((abs(p - misura * .5) - (misura * .5 - R)) / R, 0.);
++    return pow(pow(q.x, N) + pow(q.y, N) + 1e-6, 1. / N);
++}
++vec2 pende(vec2 p) { vec2 e = vec2(.7, 0.); return vec2(forma(p + e.xy) - forma(p - e.xy), forma(p + e.yx) - forma(p - e.yx)) / 1.4; }
++float bordo(vec2 p) { vec2 g = pende(p); return (forma(p) - 1.) / max(length(g), 1.2 / max(R.x, R.y)); }      // circa in punti, negativo dentro
++
++// la goccia e il bordo dello schermo che si gonfia: vicini si fondono e fanno il collo, poi si staccano
++float fusa(vec2 p) {
++    float d = bordo(p); if (collo < .01) return d;
++    vec2 r = vec2(misura.x * .26 * collo + 12., 13. * collo + .5), q = p - vec2(misura.x * .5, cima);
++    float a = length(q / r), e = a * (a - 1.) / max(length(q / (r * r)), 1e-4), k = 30. * collo + .5, h;
++    e = max(e, length(max(abs(q) - r, 0.))); h = max(k - abs(d - e), 0.) / k;   // schiacciata com'è, da lontano la formula la crede più vicina: l'ombra si allungherebbe
++    return min(d, e) - h * h * k * .25;
++}
++
++mat2 giro;
++vec3 preso(vec2 d, float l) { return textureLod(dietro, (gl_FragCoord.xy - copiaDa + giro * d) / copiaMis, l).rgb; }
++vec3 satinato(vec2 d, float r, float sp) {
++    vec3 c = vec3(0.); float l = log2(max(r * scala * .5, 1.));
++    for (int i = 0; i < 8; i++) { float f = float(i) + .5, a = f * 2.39996 + sp; c += preso(d + vec2(cos(a), sin(a)) * r * sqrt(f / 8.), l); }
++    return c / 8.;
++}
++
++void main() {
++    vec2 p = v_texcoord * quadro + origine;
++    mat2 j = mat2(dFdx(p), dFdy(p)); giro = transpose(j) / max(dot(j[0], j[0]), 1e-6);
++    R = mix(vec2(misura.x * .5, misura.y * .5), vec2(min(misura.y * .5, 40.)), pieno); N = mix(2.5, 2.3, pieno);
++    float d = fusa(p), dentro = clamp(.5 - d * scala, 0., 1.);
++    float o = fusa(p - vec2(0., 7.)), ombra = .30 * exp(-max(o, 0.) / 11.) * (1. - smoothstep(18., 34., o));
++    if (dentro <= 0.) { colore = vec4(0., 0., 0., ombra * forza); return; }
++
++    vec2 c = (p - misura * .5) / (misura * .5);                      // -1 … 1
++    float f = clamp(forma(p), 0., 1.), alto = clamp(p.y / misura.y, 0., 1.);
++    vec2 n = pende(p);
++    if (collo >= .01) {
++        float unita = smoothstep(0., 5., bordo(p) - d); vec2 e = vec2(1., 0.);          // nel collo contano la forma e la pendenza della fusione
++        f = mix(f, clamp(1. + d / 15., 0., 1.), unita);
++        n = mix(n * misura.y * .5, vec2(fusa(p + e.xy) - fusa(p - e.xy), fusa(p + e.yx) - fusa(p - e.yx)) * .5, unita);
++    }
++    n /= max(length(n), 1e-4);
++
++    // una goccia è una lente: al centro ingrandisce, verso il bordo stringe tutto e lo capovolge
++    float k = pow(f, 3.2), mezzo = min(misura.x, misura.y) * .5;
++    vec2 spinta = -(p - misura * .5) * .20 * (1. - k) - n * mezzo * 1.25 * pow(f, 5.);
++    float sp = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) * .9, iride = .10 * k;
++    vec3 col;
++    if (lento > .5) col = preso(spinta, 1.4);                         // senza scheda grafica una presa sola, da un'immagine più piccola
++    else {
++        col = vec3(preso(spinta * (1. - iride), 0.).r, preso(spinta, 0.).g, preso(spinta * (1. + iride), 0.).b);
++        col = mix(col, satinato(spinta, 3.5, sp), .35 + .4 * k);
++    }
++
++    // l'orizzonte di Orbita: sopra è notte, sotto l'aria si accende
++    float t = tempo, x = c.x;
++    float curva = mix(.50, .86, pieno) + mix(.11, .05, pieno) * x * x;
++    float mossa = voce * exp(-x * x * 3.2) * (sin(x * 5.6 - onda) * .62 + sin(x * 8.8 - onda * 1.37 + 1.) * .24 + sin(x * 3.1 - onda * .61 + 2.) * .45) * .13;
++    float y = alto - curva + mossa - voce * .05 * exp(-x * x * 5.) ;
++    float ampio = exp(-pow(abs(x) / mix(.72, .8, pieno), 2.6));      // la luce muore verso i lati
++
++    float notte = 1. - smoothstep(-.02, mix(.30, .06, pieno), y);
++    notte = mix(notte, 1., pieno * .96);
++    vec3 blu = vec3(.012, .022, .05);
++    col = mix(col, blu, notte * mix(.985, .93, pieno));
++
++    // il sole dietro il pianeta: fermo al centro quando ascolta, gira quando pensa
++    float sole = mix(0., .62 * sin(t * 3.1), penso), vicino = exp(-pow((x - sole) / mix(.30, .22, penso), 2.));
++    float px = y * misura.y;                                         // distanza dalla linea, in punti
++    float filo = exp(-pow(px / mix(1.5, 1.1, pieno), 2.)), alone = exp(-abs(px) / 9.) * (px > 0. ? 1. : .55), aria = exp(-max(px, 0.) / 34.) * step(0., px);
++    float viva = mix(.75 + .55 * voce + .08 * sin(t * 1.7), .55, pieno);
++    vec3 cielo = mix(tinta, vec3(.45, .80, 1.), .45), caldo = vec3(1., .52, .34);
++    vec3 luce = mix(cielo, vec3(1.), .35) * filo * 1.25 + cielo * alone * .62 + tinta * aria * .40 * (1. - pieno);
++    luce += (vec3(1., .93, .84) * filo * 1.1 + caldo * alone * .95) * vicino;
++    col += luce * ampio * viva;
++
++    // il vetro: un filo di luce sul bordo di sotto e una virgola in alto
++    float ex = exp(-pow((-d - 1.1) / 1.2, 2.)), ampioB = smoothstep(.35, 1., alto);
++    col += vec3(.92, .97, 1.) * ex * (.12 + .75 * ampioB * (.45 + .55 * abs(n.x)) ) * mix(1., .35, pieno);
++    col += vec3(.85, .94, 1.) * pow(f, 9.) * ampioB * .20 * (1. - pieno);
++    col *= 1. - .28 * exp(-pow((f - .80) / .09, 2.)) * ampioB * (1. - pieno);
++
++    colore = vec4(clamp(col, 0., 1.) * dentro, dentro + ombra * (1. - dentro)) * forza;
++}
++)#"
 diff --git a/hyprbars/main.cpp b/hyprbars/main.cpp
 index 8465874..9ae63d7 100644
 --- a/hyprbars/main.cpp
@@ -579,18 +680,17 @@ index 8465874..9ae63d7 100644
      Desktop::Rule::windowEffects()->unregisterEffect(g_pGlobalState->titleColorRuleIdx);
 diff --git a/hyprbars/vetro.cpp b/hyprbars/vetro.cpp
 new file mode 100644
-index 0000000..dd8dd8e
+index 0000000..808fedc
 --- /dev/null
 +++ b/hyprbars/vetro.cpp
-@@ -0,0 +1,279 @@
-+// Orbita: il vetro liquido del dock.
-+// Uno strato in più, disegnato sotto la barra della shell (namespace orbita-shelf): prende quello che c'è davvero dietro
-+// (sfondo, widget, finestre) e lo rifrange come farebbe una lastra spessa con il bordo bombato.
-+// Lo comanda la shell:  hyprctl dispatch orbita:vetro "mostra ALTEZZA RAGGIO QUANTO(0-1) SCURO(0|1)"  |  "nascondi"  |  "spento"
+@@ -0,0 +1,383 @@
++// Orbita: la goccia della voce, in alto (namespace orbita-voce). È vetro vero: prende quello che c'è dietro (sfondo, widget, finestre)
++// e lo piega come una lente; dentro c'è l'orizzonte di Orbita. Nasce attaccata al bordo dello schermo, si allunga, fa il collo e si stacca.
 +#include <hyprland/src/Compositor.hpp>
 +#include <hyprland/src/desktop/view/LayerSurface.hpp>
 +#include <hyprland/src/event/EventBus.hpp>
 +#include <hyprland/src/helpers/Monitor.hpp>
++#include <hyprland/src/managers/eventLoop/EventLoopManager.hpp>
 +#include <hyprland/src/managers/input/InputManager.hpp>
 +#include <hyprland/src/plugins/PluginAPI.hpp>
 +#include <hyprland/src/render/OpenGL.hpp>
@@ -598,6 +698,9 @@ index 0000000..dd8dd8e
 +#include <hyprland/src/render/pass/PassElement.hpp>
 +
 +#include <chrono>
++#include <cmath>
++#include <functional>
++#include <map>
 +#include <sstream>
 +
 +#include "globals.hpp"
@@ -612,78 +715,13 @@ index 0000000..dd8dd8e
 +void main() { gl_Position = vec4(proj * vec3(pos, 1.0), 1.0); v_texcoord = texcoord; }
 +)#";
 +
-+static const std::string FRAG =
-+#include "vetro.frag.inc"
++static const std::string FRAG_GOCCIA =
++#include "goccia.frag.inc"
 +    ;
-+
-+static constexpr double FUORI = 26; // quanto disegna attorno alla barra (ombra), punti
-+static constexpr double PRESA = 60; // quanto sfondo raccoglie attorno alla barra, punti
-+
-+static struct {
-+    bool                  acceso = false, visto = false;
-+    double                alto = 60, raggio = 20, quanto = .5;
-+    bool                  scuro = false;
-+    double                da    = 0; // quando ha cominciato a salire o scendere
-+    double                luce  = 0, ultimo = 0; // riflesso che segue il mouse
-+    SP<CShader>           ombra;
-+    bool                  rotto = false;
-+    std::map<MONITORID, SP<Render::IFramebuffer>> copie;
-+} V;
 +
 +static double adesso() {
 +    return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
 +}
-+
-+// stessa curva con cui la shell fa salire le icone: mezzo respiro, poi su con un piccolo rimbalzo
-+static double salita() {
-+    if (!V.visto)
-+        return 0;
-+    const double T = std::clamp((adesso() - V.da - .35) / .7, 0., 1.) - 1;
-+    return 1 + 2.2 * T * T * T + 1.2 * T * T;
-+}
-+static bool siMuove() {
-+    return V.visto && adesso() - V.da < 1.1;
-+}
-+
-+static PHLLS dock(PHLMONITOR m) {
-+    if (!m || !V.acceso)
-+        return nullptr;
-+    for (auto& w : m->m_layerSurfaceLayers[2]) {
-+        const auto L = w.lock();
-+        if (L && L->m_mapped && L->m_namespace == "orbita-shelf")
-+            return L;
-+    }
-+    return nullptr;
-+}
-+
-+// la barra, in punti, rispetto allo schermo
-+static CBox barra(PHLLS l, PHLMONITOR m) {
-+    const auto P = l->m_realPosition->value() - m->m_position;
-+    const auto S = l->m_realSize->value();
-+    return {P.x, P.y + S.y - V.alto, S.x, V.alto};
-+}
-+
-+static void sporca(PHLMONITOR m) {
-+    if (const auto L = dock(m))
-+        g_pHyprRenderer->damageBox(barra(L, m).translate(m->m_position).expand(PRESA));
-+}
-+
-+class CVetroPassElement : public IPassElement {
-+  public:
-+    CVetroPassElement(CBox b, float a) : m_b(b), m_a(a) {}
-+    virtual ~CVetroPassElement() = default;
-+    std::vector<UP<IPassElement>> draw() override;
-+    bool                          needsLiveBlur() override { return false; }
-+    bool                          needsPrecomputeBlur() override { return false; }
-+    bool                          disableSimplification() override { return true; }
-+    std::optional<CBox>           boundingBox() override { return m_b.copy().expand(PRESA); }
-+    const char*                   passName() override { return "CVetroPassElement"; }
-+    ePassElementType              type() override { return EK_CUSTOM; }
-+
-+  private:
-+    CBox  m_b;
-+    float m_a;
-+};
 +
 +static void u1(GLuint p, const char* n, float a) {
 +    glUniform1f(glGetUniformLocation(p, n), a);
@@ -692,32 +730,39 @@ index 0000000..dd8dd8e
 +    glUniform2f(glGetUniformLocation(p, n), a, b);
 +}
 +
-+std::vector<UP<IPassElement>> CVetroPassElement::draw() {
++// il vetro si prepara al primo fotogramma, non quando la goccia sta già scendendo
++//
++// copia quello che c'è dietro (il riquadro PRESA) e ci disegna sopra una lastra: "valori" riempie quello che è solo suo
++static bool prepara(const std::string& frag, SP<CShader>& ombra, bool& rotto) {
++    if (!ombra && !rotto) {
++        ombra = makeShared<CShader>();
++        rotto = !ombra->createProgram(VERT, frag, true, false);
++    }
++    return !rotto;
++}
++
++static void lastra(const CBox& m_b, double FUORI, const CBox& PRESA, const std::string& frag, SP<CShader>& ombra, bool& rotto, std::map<MONITORID, SP<Render::IFramebuffer>>& copie,
++                   const std::function<void(GLuint, PHLMONITOR)>& valori) {
 +    auto&      RD  = g_pHyprRenderer->m_renderData;
 +    const auto MON = RD.pMonitor.lock();
 +    const auto CUR = RD.currentFB;
-+    if (!MON || !CUR || V.rotto || RD.damage.empty())
-+        return {};
++    if (!MON || !CUR || rotto || RD.damage.empty())
++        return;
 +
-+    if (!V.ombra) {
-+        V.ombra = makeShared<CShader>();
-+        if (!V.ombra->createProgram(VERT, FRAG, true, false)) {
-+            V.rotto = true;
-+            return {};
-+        }
-+    }
++    if (!prepara(frag, ombra, rotto))
++        return;
 +
 +    // riquadri in pixel veri; quello da copiare va girato come lo schermo
 +    const float S    = MON->m_scale;
 +    const CBox  QUAD = m_b.copy().expand(FUORI).scale(S).round();
-+    CBox        presa = m_b.copy().expand(PRESA).scale(S).round();
++    CBox        presa = PRESA.copy().scale(S).round();
 +    presa.transform(Math::wlTransformToHyprutils(Math::invertTransform(MON->m_transform)), MON->m_transformedSize.x, MON->m_transformedSize.y);
 +    presa = presa.intersection(CBox{0, 0, CUR->m_size.x, CUR->m_size.y});
 +    const int W = presa.w, H = presa.h;
 +    if (W < 8 || H < 8)
-+        return {};
++        return;
 +
-+    auto& copia = V.copie[MON->m_id];
++    auto& copia = copie[MON->m_id];
 +    if (!copia)
 +        copia = g_pHyprRenderer->createFB("orbita-vetro");
 +    if (!copia->isAllocated() || copia->m_size != Vector2D(W, H) || copia->m_drmFormat != CUR->m_drmFormat)
@@ -738,24 +783,17 @@ index 0000000..dd8dd8e
 +    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 +    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 +
-+    auto         sh = g_pHyprOpenGL->useShader(V.ombra);
++    auto         sh = g_pHyprOpenGL->useShader(ombra);
 +    const GLuint P  = sh->program();
 +    const auto   M  = g_pHyprRenderer->projectBoxToTarget(QUAD);
 +    sh->setUniformMatrix3fv(SHADER_PROJ, 1, GL_TRUE, M.getMatrix());
 +    glUniform1i(glGetUniformLocation(P, "dietro"), 0);
-+    const auto MOUSE = g_pInputManager->getMouseCoordsInternal() - MON->m_position - m_b.pos();
 +    u2(P, "quadro", QUAD.w / S, QUAD.h / S);
 +    u2(P, "origine", QUAD.x / S - m_b.x, QUAD.y / S - m_b.y);
-+    u2(P, "barra", m_b.w, m_b.h);
 +    u2(P, "copiaDa", presa.x, presa.y);
 +    u2(P, "copiaMis", W, H);
-+    u2(P, "mouse", MOUSE.x, MOUSE.y);
 +    u1(P, "scala", S);
-+    u1(P, "raggio", V.raggio);
-+    u1(P, "quanto", V.quanto);
-+    u1(P, "scuro", V.scuro ? 1 : 0);
-+    u1(P, "luce", V.luce);
-+    u1(P, "forza", m_a);
++    valori(P, MON);
 +
 +    g_pHyprOpenGL->blend(true);
 +    glBindVertexArray(sh->getUniformLocation(SHADER_SHADER_VAO));
@@ -765,189 +803,267 @@ index 0000000..dd8dd8e
 +    });
 +    glBindVertexArray(0);
 +    TEX->unbind();
-+    return {};
 +}
 +
-+static SDispatchResult comando(std::string s) {
++// ── la goccia della voce ──
++//  orbita:goccia "su LARGA ALTA PIENO(0|1) PENSO(0|1) RRGGBB"  |  "voce 0-1"  |  "giu"  |  "c'è"  |  "mani"
++// Forma, salita e onda si muovono qui, un passo per fotogramma: la shell dice solo dove devono arrivare.
++static constexpr double G_FUORI = 40, G_PRESA = 48, G_ALTO = 8;
++
++struct SMolla {
++    double x = 0, v = 0, a = 0; // dov'è, quanto corre, dove va
++    void   passo(double dt, double k, double c) {
++        const int N = std::max(1, (int)std::ceil(dt / .006)); // passi piccoli: anche a pochi fotogrammi al secondo arriva in tempo
++        for (int i = 0; i < N; i++) {
++            v += ((a - x) * k - v * c) * dt / N;
++            x += v * dt / N;
++        }
++    }
++    void qui(double d) { x = a = d; v = 0; }
++};
++
++static struct {
++    bool        su = false, viva = false;
++    SMolla      larga, alta, y, pieno, voce, penso, collo; // collo = quanto è ancora attaccata al bordo dello schermo
++    double      forza = 0, tempo = 0, ultimo = 0, passo = .016, livello = 0, sente = 0, onda = 0, eta = 0;
++    float       tinta[3] = {.12f, .48f, .96f};
++    CBox        ultima; // dov'era all'ultimo fotogramma
++    bool        lento = false; // senza scheda grafica disegna il processore: meno fotogrammi e satinatura più semplice
++    SP<CEventLoopTimer> sveglia;
++    SP<CShader> ombra;
++    bool        rotto = false;
++    std::map<MONITORID, SP<Render::IFramebuffer>> copie;
++} G;
++
++static PHLLS stratoVoce(PHLMONITOR m) {
++    if (!m || !G.viva)
++        return nullptr;
++    for (auto& w : m->m_layerSurfaceLayers[3]) {
++        const auto L = w.lock();
++        if (L && L->m_mapped && L->m_namespace == "orbita-voce")
++            return L;
++    }
++    return nullptr;
++}
++
++// tutto lo spazio in cui la goccia può stare, rispetto allo schermo
++static CBox campo(PHLLS l, PHLMONITOR m) {
++    const auto P = l->m_realPosition->value() - m->m_position;
++    const auto S = l->m_realSize->value();
++    return {P.x, P.y, S.x, S.y};
++}
++
++static void sporcaGoccia(PHLMONITOR m) {
++    if (const auto L = stratoVoce(m))
++        g_pHyprRenderer->damageBox(campo(L, m).translate(m->m_position));
++}
++
++static CBox gocciaAdesso(const CBox& C) {
++    // mentre corre si allunga e si assottiglia, quando frena si schiaccia; ferma, respira
++    const double S = std::clamp(G.y.v / 1500., -.12, .16) * (1 - std::clamp(G.pieno.x, 0., 1.)), VIVA = 1 - std::clamp(G.pieno.x, 0., 1.);
++    const double L = G.larga.x * (1 - S * .65) + 1.6 * std::sin(G.tempo * 2.1) * VIVA, A = G.alta.x * (1 + S) + (1.6 * std::sin(G.tempo * 2.1 + 1.3) + 5 * G.voce.x) * VIVA;
++    return {C.x + (C.w - L) / 2, C.y + G.y.x, std::max(40., L), std::max(24., A)};
++}
++
++static bool ferma() {
++    for (const auto* m : {&G.larga, &G.alta, &G.y, &G.pieno, &G.collo})
++        if (std::abs(m->x - m->a) > .4 || std::abs(m->v) > 4)
++            return false;
++    return G.forza >= 1;
++}
++
++class CGocciaPassElement : public IPassElement {
++  public:
++    CGocciaPassElement(CBox b, CBox preso, double cima) : m_b(b), m_preso(preso), m_cima(cima) {}
++    virtual ~CGocciaPassElement() = default;
++    std::vector<UP<IPassElement>> draw() override {
++        lastra(m_b, G_FUORI, m_preso, FRAG_GOCCIA, G.ombra, G.rotto, G.copie, [this](GLuint P, PHLMONITOR) {
++            u2(P, "misura", m_b.w, m_b.h);
++            u1(P, "pieno", std::clamp(G.pieno.x, 0., 1.));
++            u1(P, "voce", std::clamp(G.voce.x, 0., 1.2));
++            u1(P, "penso", std::clamp(G.penso.x, 0., 1.));
++            u1(P, "tempo", G.tempo);
++            u1(P, "onda", G.onda);
++            u1(P, "cima", m_cima);
++            u1(P, "collo", std::clamp(G.collo.x, 0., 1.1));
++            u1(P, "lento", G.lento ? 1 : 0);
++            u1(P, "forza", G.forza);
++            glUniform3f(glGetUniformLocation(P, "tinta"), G.tinta[0], G.tinta[1], G.tinta[2]);
++        });
++        return {};
++    }
++    bool                needsLiveBlur() override { return false; }
++    bool                needsPrecomputeBlur() override { return false; }
++    bool                disableSimplification() override { return true; }
++    std::optional<CBox> boundingBox() override { return m_b.copy().expand(G_PRESA); }
++    const char*         passName() override { return "CGocciaPassElement"; }
++    ePassElementType    type() override { return EK_CUSTOM; }
++
++  private:
++    CBox   m_b, m_preso;
++    double m_cima;
++};
++
++static SDispatchResult comandoGoccia(std::string s) {
 +    std::istringstream i(s);
 +    std::string        c;
 +    i >> c;
-+    for (auto& m : g_pCompositor->m_monitors)
-+        sporca(m);
-+    if (c == "mostra") {
-+        double a, r, q;
-+        int    b;
-+        if (i >> a >> r >> q >> b) {
-+            V.alto   = std::clamp(a, 20., 200.);
-+            V.raggio = std::clamp(r, 0., V.alto / 2);
-+            V.quanto = std::clamp(q, 0., 1.);
-+            V.scuro  = b;
++    if (c == "mani") { // la voce sta per scrivere: Maiusc, Ctrl, Alt e Super devono essere liberi
++        if (g_pInputManager->getModsFromAllKBs() & (HL_MODIFIER_SHIFT | HL_MODIFIER_CTRL | HL_MODIFIER_ALT | HL_MODIFIER_META))
++            return {.success = false, .error = "tasti premuti"};
++        return {};
++    }
++    if (c == "su") {
++        double      l, a, p, q;
++        std::string t;
++        if (!(i >> l >> a >> p >> q >> t) || t.size() != 6 || t.find_first_not_of("0123456789abcdefABCDEF") != std::string::npos)
++            return {.success = false, .error = "su LARGA ALTA PIENO PENSO RRGGBB"};
++        const long T = std::stol(t, nullptr, 16);
++        for (int k = 0; k < 3; k++)
++            G.tinta[k] = ((T >> (16 - 8 * k)) & 255) / 255.f;
++        if (!G.viva || (!G.su && adesso() - G.ultimo > .5)) { // nasce piccola, gonfiando il bordo dello schermo
++            G.larga.qui(104);
++            G.alta.qui(34);
++            G.y.qui(-38);
++            G.collo.qui(1);
++            G.livello = G.sente = G.onda = G.eta = 0;
++            G.pieno.qui(std::clamp(p, 0., 1.));
++            G.voce.qui(0);
++            G.penso.qui(0);
++            G.forza  = 0;
++            G.ultimo = 0;
++            G.ultima = {};
 +        }
-+        if (!V.visto)
-+            V.da = adesso();
-+        V.acceso = V.visto = true;
-+    } else if (c == "nascondi")
-+        V.visto = false;
-+    else if (c == "spento")
-+        V.acceso = V.visto = false;
-+    else
-+        return {.success = false, .error = "mostra | nascondi | spento"};
-+    for (auto& m : g_pCompositor->m_monitors)
-+        sporca(m);
++        G.larga.a = std::clamp(l, 60., 900.);
++        G.alta.a  = std::clamp(a, 30., 400.);
++        G.y.a     = G_ALTO;
++        G.collo.a = 0;
++        G.pieno.a = std::clamp(p, 0., 1.);
++        G.penso.a = std::clamp(q, 0., 1.);
++        if (p > .5 || q > .5)
++            G.livello = 0;
++        G.su = G.viva = true;
++    } else if (c == "voce") {
++        double v;
++        if (i >> v)
++            G.livello = std::clamp(v, 0., 1.);
++    } else if (c == "giu") {
++        G.su      = false;
++        G.larga.a = 104;
++        G.alta.a  = 34;
++        G.y.a     = -46;
++        G.collo.a = 1;
++        G.livello = 0;
++    } else if (c != "c'è")
++        return {.success = false, .error = "su | voce | giu | c'è"};
++    if (c == "su" || c == "giu")
++        for (auto& m : g_pCompositor->m_monitors)
++            sporcaGoccia(m);
 +    return {};
 +}
 +
-+static void prima(PHLMONITOR m) {
-+    const auto L = dock(m);
++static void primaGoccia(PHLMONITOR m) {
++    const auto L = stratoVoce(m);
 +    if (!L)
 +        return;
-+    // il vetro guarda anche i pixel vicini: se ne cambia uno, si ridisegna tutto il pezzo (altrimenti rifrangerebbe sé stesso)
-+    const CBox B = barra(L, m).expand(PRESA).scale(m->m_scale).round();
++    const CBox B = G.ultima.copy().expand(G_FUORI).scale(m->m_scale).round();
 +    if (!m->m_damage.getBufferDamage(1).intersect(B).empty())
 +        m->m_damage.damage(CRegion{B});
 +}
 +
-+static void momento(eRenderStage s) {
-+    if (s != RENDER_POST_WINDOWS)
-+        return;
-+    const auto M = g_pHyprRenderer->m_renderData.pMonitor.lock();
-+    const auto L = dock(M);
++static void momentoGoccia(PHLMONITOR M) {
++    const auto L = stratoVoce(M);
 +    if (!L)
 +        return;
-+    if (L->m_ruleApplicator->blur().valueOrDefault()) // la sfocatura del compositore qui coprirebbe la rifrazione
++    if (L->m_ruleApplicator->blur().valueOrDefault())
 +        L->m_ruleApplicator->blurOverride(Desktop::Types::COverridableVar<bool>(false, Desktop::Types::PRIORITY_SET_PROP));
-+    const double K = salita(), A = std::clamp(K * 1.5, 0., 1.) * L->m_alpha->value();
-+    if (siMuove())
-+        sporca(M);
-+    if (A < .01)
++    if (!prepara(FRAG_GOCCIA, G.ombra, G.rotto))
 +        return;
-+    CBox b = barra(L, M);
-+    // il riflesso del mouse si accende e si spegne piano
-+    const auto   Q = g_pInputManager->getMouseCoordsInternal() - M->m_position;
-+    const double T = adesso(), META = b.copy().expand(6).containsPoint(Q) ? 1 : 0;
-+    const double DT = std::clamp(T - V.ultimo, 0., .05);
-+    V.ultimo = T;
-+    if (std::abs(META - V.luce) > .004) {
-+        V.luce += (META - V.luce) * (1 - std::exp(-DT * 11));
-+        sporca(M);
-+    } else
-+        V.luce = META;
-+    b.y += (1 - K) * (V.alto + 40);
-+    g_pHyprRenderer->m_renderPass.add(makeUnique<CVetroPassElement>(b, (float)A));
++    const double T = adesso(), VERO = G.ultimo > 0 ? T - G.ultimo : .016;
++    G.ultimo = T;
++    static const bool LENTO = [] {
++        const auto* N = (const char*)glGetString(GL_RENDERER);
++        return N && (std::string(N).contains("llvmpipe") || std::string(N).contains("softpipe"));
++    }();
++    G.lento = LENTO;
++    // il passo non balla con i ritardi di un singolo fotogramma: se uno arriva tardi si rallenta un attimo, non si salta
++    if (G.lento)
++        G.passo = std::clamp(VERO, 0., .4);
++    else
++        G.passo += (std::clamp(VERO, .002, .034) - G.passo) * .3;
++    const double DT = G.passo;
++    G.tempo = std::fmod(G.tempo + DT, 3600.);
++    // prima cade piccola e tonda, appesa al suo collo; poi si stacca, risale un poco e si apre
++    G.eta += DT;
++    const bool CADE = G.su && G.eta < .20;
++    const auto VERSO = [&](SMolla& m, double a, double k, double c) {
++        const double ERA = m.a;
++        m.a = a;
++        m.passo(DT, k, c);
++        m.a = ERA;
++    };
++    VERSO(G.larga, CADE ? std::min(G.larga.a, 104.) : G.larga.a, 170, 21);
++    VERSO(G.alta, CADE ? std::min(G.alta.a, 84.) : G.alta.a, 165, 19.5);
++    VERSO(G.y, CADE ? 52 : G.y.a, G.su ? 150 : 210, G.su ? 19 : 29);
++    G.pieno.passo(DT, 130, 23);
++    G.collo.passo(DT, G.su ? 60 : 200, G.su ? 15 : 28);
++    G.penso.passo(DT, 70, 17);
++    // la voce sale svelta e scende con calma; l'onda corre sempre nello stesso verso, più in fretta quando si parla
++    G.sente += (G.livello - G.sente) * (1 - std::exp(-DT * (G.livello > G.sente ? 20 : 6)));
++    G.voce.a = G.sente + (G.su ? .05 * (1 - std::clamp(G.pieno.x + G.penso.x, 0., 1.)) : 0);
++    G.voce.passo(DT, 200, 26);
++    G.onda += DT * (3.6 + 4.2 * std::clamp(G.voce.x, 0., 1.));
++    if (!G.su && G.y.x < -G.alta.x * .75)
++        G.collo.a = 0; // rientrata: il bordo si richiude
++    G.forza = std::clamp(G.forza + (G.su ? 14 : G.y.x < -G.alta.x * .75 ? -7 : 0) * DT, 0., 1.);
++    if (!G.su && G.forza <= 0) {
++        sporcaGoccia(M);
++        G.viva   = false;
++        G.ultimo = 0;
++        return;
++    }
++    const CBox C    = campo(L, M);
++    const CBox B    = gocciaAdesso(C);
++    const CBox ERA  = G.ultima.w > 0 ? G.ultima : B;
++    G.ultima        = B;
++    const double X1 = std::min(B.x, ERA.x), Y1 = std::min(B.y, ERA.y), X2 = std::max(B.x + B.w, ERA.x + ERA.w), Y2 = std::max(B.y + B.h, ERA.y + ERA.h);
++    const CBox   Z  = CBox{X1, Y1, X2 - X1, Y2 - Y1}.translate(M->m_position).expand(G_FUORI);
++    if (G.lento && ferma() && G.sveglia) // si ridisegna fra un attimo, non subito
++        G.sveglia->updateTimeout(std::chrono::milliseconds(G.pieno.a > .5 ? 250 : 55));
++    else
++        g_pHyprRenderer->damageBox(Z);
++    g_pHyprRenderer->m_renderPass.add(makeUnique<CGocciaPassElement>(B, G.lento ? B.copy().expand(G_PRESA) : C.copy().expand(G_PRESA), C.y - B.y));
 +}
 +
 +void vetroInit() {
-+    static auto A = Event::bus()->m_events.render.pre.listen([](PHLMONITOR m) { prima(m); });
-+    static auto B = Event::bus()->m_events.render.stage.listen([](eRenderStage s) { momento(s); });
-+    static auto C = Event::bus()->m_events.input.mouse.move.listen([](Vector2D c, Event::SCallbackInfo&) {
-+        static bool dentro = false;
-+        const auto  M      = g_pCompositor->getMonitorFromVector(c);
-+        const auto  L      = dock(M);
-+        const bool  D      = L && barra(L, M).translate(M->m_position).expand(6).containsPoint(c);
-+        if (D || dentro)
-+            sporca(M);
-+        dentro = D;
++    static auto A = Event::bus()->m_events.render.pre.listen([](PHLMONITOR m) { primaGoccia(m); });
++    static auto B = Event::bus()->m_events.render.stage.listen([](eRenderStage s) {
++        if (s == RENDER_POST_WINDOWS)
++            momentoGoccia(g_pHyprRenderer->m_renderData.pMonitor.lock());
 +    });
 +    static auto D = Event::bus()->m_events.monitor.removed.listen([](PHLMONITOR m) {
 +        if (m)
-+            V.copie.erase(m->m_id);
++            G.copie.erase(m->m_id);
 +    });
-+    HyprlandAPI::addDispatcherV2(PHANDLE, "orbita:vetro", ::comando);
++    G.sveglia = makeShared<CEventLoopTimer>(
++        std::nullopt,
++        [](SP<CEventLoopTimer>, void*) {
++            for (auto& m : g_pCompositor->m_monitors)
++                if (stratoVoce(m))
++                    g_pHyprRenderer->damageBox(G.ultima.copy().expand(G_FUORI).translate(m->m_position));
++        },
++        nullptr);
++    g_pEventLoopManager->addTimer(G.sveglia);
++    HyprlandAPI::addDispatcherV2(PHANDLE, "orbita:goccia", ::comandoGoccia);
 +}
 +
 +void vetroExit() {
-+    g_pHyprRenderer->m_renderPass.removeAllOfType("CVetroPassElement");
 +    g_pHyprOpenGL->makeEGLCurrent();
-+    V.copie.clear();
-+    V.ombra.reset();
-+    V.acceso = false;
++    g_pHyprRenderer->m_renderPass.removeAllOfType("CGocciaPassElement");
++    if (G.sveglia && g_pEventLoopManager)
++        g_pEventLoopManager->removeTimer(G.sveglia);
++    G.sveglia.reset();
++    G.copie.clear();
++    G.ombra.reset();
++    G.viva = false;
 +}
-diff --git a/hyprbars/vetro.frag.inc b/hyprbars/vetro.frag.inc
-new file mode 100644
-index 0000000..6932a0c
---- /dev/null
-+++ b/hyprbars/vetro.frag.inc
-@@ -0,0 +1,83 @@
-+R"#(#version 300 es
-+precision highp float;
-+in vec2 v_texcoord;
-+out vec4 colore;
-+uniform sampler2D dietro;
-+uniform vec2 quadro, origine, barra, copiaDa, copiaMis, mouse;
-+uniform float scala, raggio, quanto, scuro, luce, forza;
-+
-+float bordo(vec2 p) {                       // distanza dal bordo della barra: negativa dentro
-+    vec2 q = abs(p - barra * .5) - barra * .5 + raggio;
-+    return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - raggio;
-+}
-+vec2 verso(vec2 p) {                        // da che parte è il bordo più vicino
-+    vec2 e = vec2(.6, 0.);
-+    vec2 g = vec2(bordo(p + e.xy) - bordo(p - e.xy), bordo(p + e.yx) - bordo(p - e.yx));
-+    return g / max(length(g), 1e-4);
-+}
-+mat2 giro;                                  // dai punti della barra ai pixel dello schermo, anche ruotato
-+vec3 preso(vec2 d, float l) { return textureLod(dietro, (gl_FragCoord.xy - copiaDa + giro * d) / copiaMis, l).rgb; }
-+
-+// vetro appena satinato: dodici prese a spirale
-+vec3 satinato(vec2 d, float r, float giraSe) {
-+    vec3 c = vec3(0.);
-+    float l = log2(max(r * scala * .55, 1.));
-+    for (int i = 0; i < 12; i++) {
-+        float f = float(i) + .5, a = f * 2.39996 + giraSe;
-+        c += preso(d + vec2(cos(a), sin(a)) * r * sqrt(f / 12.), l);
-+    }
-+    return c / 12.;
-+}
-+
-+void main() {
-+    vec2 p = v_texcoord * quadro + origine;
-+    mat2 j = mat2(dFdx(p), dFdy(p));        // punti per pixel
-+    giro = transpose(j) / max(dot(j[0], j[0]), 1e-6);
-+    float d = bordo(p);
-+    float dentro = clamp(.5 - d * scala, 0., 1.);
-+
-+    // ombra morbida sotto la lastra
-+    float o = bordo(p - vec2(0., 5.));
-+    float ombra = (.20 + .12 * scuro) * exp(-max(o, 0.) / 8.) * (1. - smoothstep(12., 24., o));
-+    if (dentro <= 0.) { colore = vec4(0., 0., 0., ombra * forza); return; }
-+
-+    // sezione della lastra: un bordo bombato largo quanto LARGO, poi quasi piana. Vicino al bordo la luce entra di sbieco e
-+    // si vede quello che sta più in dentro: l'immagine si comprime, si ribalta e torna dritta verso il centro
-+    const float LARGO = 27.;
-+    float x = clamp(-d / LARGO, 0., 1.), k = 1. - x;
-+    vec2 n2 = verso(p);
-+    vec2 spinta = -n2 * 50. * pow(k, 2.1);
-+    // è un liquido: la superficie ondeggia appena lungo la barra
-+    float onda = sin(p.x * .047 + p.y * .05) + .6 * sin(p.x * .021 - p.y * .09 + 1.7);
-+    spinta.x += onda * (1.6 + 8. * k * x * 2.);
-+    // al centro ingrandisce un po', come una goccia
-+    spinta.y -= (p.y - barra.y * .5) * .22 * x;
-+
-+    // il blu piega più del rosso: iride sottile sul bordo
-+    float r = mix(.5, 1.4 + 3.2 * quanto, smoothstep(.1, .9, x));
-+    float iride = .08 * k;
-+    float sp = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) * .9;
-+    vec3 col;
-+    if (iride > .02) col = vec3(satinato(spinta * (1. - iride), r, sp).r, satinato(spinta, r, sp).g, satinato(spinta * (1. + iride), r, sp).b);
-+    else col = satinato(spinta, r, sp);
-+
-+    // più vivo, e scuro quanto basta perché icone e scritte bianche si leggano su qualsiasi cosa
-+    float g = dot(col, vec3(.2126, .7152, .0722));
-+    col = max(mix(vec3(g), col, 1.28), 0.);
-+    float attorno = dot(preso((barra * .5 - p) * vec2(0., .6), log2(max(26. * scala, 1.))), vec3(.2126, .7152, .0722));
-+    float velo = mix(.04 + .06 * scuro, .62, smoothstep(.16, .78, attorno)) * mix(.75, 1.2, quanto);
-+    col = mix(col, vec3(.03, .10, .25), min(velo, .8) * mix(.72, 1., smoothstep(0., .6, x)));
-+
-+    // luce: dall'alto a sinistra, con il suo ritorno in basso a destra
-+    float a1 = max(dot(n2, normalize(vec2(-.55, -.83))), 0.), a2 = max(dot(n2, normalize(vec2(.55, .83))), 0.);
-+    float filo = smoothstep(2.1, .35, abs(-d - .9)), alone = pow(k, 3.);
-+    float lampo = filo * (.13 + .66 * pow(a1, 1.6) + .40 * pow(a2, 2.2)) + alone * (.30 * a1 + .24 * a2) + .05 * (1. - clamp(p.y / barra.y, 0., 1.));
-+    float vicino = exp(-dot(p - mouse, p - mouse) / 5200.);          // il riflesso segue il mouse
-+    lampo += luce * vicino * (.55 * filo + .16 * alone + .045);
-+    col += vec3(.93, .97, 1.) * lampo * mix(.9, .68, scuro);
-+    col *= 1. - .20 * exp(-pow((k - .42) / .16, 2.)) * (.4 + .6 * a2);   // la piega fra il bordo e il piano è in ombra
-+
-+    float cop = dentro;
-+    colore = vec4(clamp(col, 0., 1.) * cop, cop + ombra * (1. - cop)) * forza;
-+}
-+)#"

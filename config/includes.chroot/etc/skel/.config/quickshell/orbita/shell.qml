@@ -39,15 +39,15 @@ ShellRoot {
         "orbita-file": { label: Tr.t("File"), icon: "orbita-file", keys: ["orbita-file"], cmd: ["orbita-file"] },
         "cometa": { label: "Cometa", icon: "cometa", keys: ["cometa"], cmd: ["cometa"] },
         "code": { label: "VS Code", icon: "code", keys: ["code"], cmd: ["orbita-code"] },
-        "gnome-software": { label: Tr.t("Installa app"), icon: "orbita-negozio", keys: ["gnome-software", "org.gnome.software"], cmd: ["gnome-software"] },
+        "orbita-negozio": { label: Tr.t("Negozio"), icon: "orbita-negozio", keys: ["orbita-negozio"], cmd: ["orbita-negozio"] },
         "orbita-calcolatrice": { label: Tr.t("Calcolatrice"), icon: "orbita-calcolatrice", keys: ["orbita-calcolatrice"], cmd: ["orbita-calcolatrice"] },
         "orbita-immagini": { label: Tr.t("Immagini"), icon: "orbita-immagini", keys: ["orbita-immagini"], cmd: ["orbita-immagini"] },
         "orbita-note": { label: Tr.t("Note"), icon: "orbita-note", keys: ["orbita-note"], cmd: ["orbita-note"] },
         "orbita-impostazioni": { label: Tr.t("Impostazioni"), icon: "orbita-impostazioni", keys: ["orbita-impostazioni"], cmd: ["orbita-impostazioni"] },
-        "keepassxc": { label: "KeePassXC", icon: "keepassxc", keys: ["keepassxc"], cmd: ["keepassxc"] }
+        "keepassxc": { label: Tr.t("Password"), icon: "orbita-password", keys: ["keepassxc"], cmd: ["keepassxc"] }
     })
     readonly property var dockDefault: (live ? ["calamares-install-debian"] : []).concat(Object.keys(dockOwn))
-    readonly property var dockAlias: ({ "kitty": "orbita-terminal", "foot": "orbita-terminal", "com.microsoft.VSCode": "code", "org.gnome.Software": "gnome-software", "org.keepassxc.KeePassXC": "keepassxc" })
+    readonly property var dockAlias: ({ "kitty": "orbita-terminal", "foot": "orbita-terminal", "com.microsoft.VSCode": "code", "org.gnome.Software": "orbita-negozio", "gnome-software": "orbita-negozio", "org.keepassxc.KeePassXC": "keepassxc" })
     property var dockIds: dockDefault
     readonly property var launcherApps: launcherPanel.allApps
     function dockKey(id) { return dockAlias[id] || id; }
@@ -70,7 +70,7 @@ ShellRoot {
         path: Quickshell.env("HOME") + "/.config/orbita/dock.json"
         blockLoading: true
         printErrors: false
-        onLoaded: { try { const o = JSON.parse(text()); if (Array.isArray(o.app)) orbita.dockIds = o.app.filter(x => typeof x === "string"); } catch (e) {} }
+        onLoaded: { try { const o = JSON.parse(text()); if (Array.isArray(o.app)) orbita.dockIds = o.app.filter(x => typeof x === "string").map(orbita.dockKey).filter((x, i, l) => l.indexOf(x) === i); } catch (e) {} }
     }
     Process { id: clipWatch; running: true; command: ["orbita-appunti", "guarda"]; onExited: clipAgain.restart() }
     Timer { id: clipAgain; interval: 30000; onTriggered: clipWatch.running = true }
@@ -79,6 +79,9 @@ ShellRoot {
     property string sheet: ""                          // "updates" | "backup": pannelli Aggiornamenti e Backup
     property bool updateReady: false                   // c'è una versione nuova (puntino nel dock)
     function closeAll() { launcherOpen = false; quickOpen = false; overviewOpen = false; trashOpen = false; modesOpen = false; clipOpen = false; captureOpen = false; driveOpen = false; dockEdit = false; dockMenu = null; sheet = ""; }
+    readonly property bool parlando: voce.visible   // la goccia della voce sta al posto dell'isola
+    property string daCercare: ""                  // quello che il launcher trova già scritto (dalla voce)
+    function parla() { closeAll(); voce.premi("comandi"); voce.lascia(); }
     function openSheet(w) { closeAll(); sheet = w; }
     // una finestra a tutto schermo copre tutto: sfondo e widget si fermano
     readonly property bool covered: Hyprland.focusedWorkspace !== null && Hyprland.focusedWorkspace.hasFullscreen
@@ -179,7 +182,7 @@ ShellRoot {
         { id: "lavoro", name: Tr.t("Concentrazione"), short: Tr.t("Lavoro"), def: ["zitte", "urgenti", "sveglio"], k: "concentrazione lavoro studio focus timer" },
         { id: "riposo", name: Tr.t("Riposo"), short: Tr.t("Riposo"), def: ["zitte", "urgenti", "scuro", "caldo"], k: "riposo notte dormire sonno luce blu" },
         { id: "cinema", name: Tr.t("Cinema"), short: Tr.t("Cinema"), def: ["zitte", "scuro", "sveglio"], k: "cinema film video schermo acceso" },
-        { id: "gioco", name: Tr.t("Gioco"), short: Tr.t("Gioco"), def: ["zitte", "urgenti", "sveglio", "leggero"], k: "gioco giochi prestazioni" }
+        { id: "gioco", name: Tr.t("Gioco"), short: Tr.t("Gioco"), def: ["zitte", "urgenti", "sveglio", "leggero", "auto"], k: "gioco giochi prestazioni" }
     ]
     // cosa può fare una modalità: si sceglie dal pannello, modalità per modalità (~/.config/orbita/modi.json)
     readonly property var modeChoices: [
@@ -312,7 +315,7 @@ ShellRoot {
     property string autoOn: ""                         // accesa da noi: la spegniamo noi quando finisce
     function autoMode(cls, full) {
         const c = String(cls || "").toLowerCase();
-        const kind = full < 2 ? "" : /^steam_app_|\.exe$|gamescope|minecraft|retroarch|supertux|lutris|heroic|dolphin-emu|ppsspp/.test(c) ? "gioco"
+        const kind = full < 2 ? "" : /^steam_app_|\.exe$|gamescope|minecraft|retroarch|supertux|lutris|heroic|dolphin-emu|ppsspp|xonotic|wesnoth|openttd|mindustry|gzdoom|^0ad|hedgewars|osu!|pcsx2|rpcs3|duckstation|^love$|godot_project/.test(c) ? "gioco"
             : /mpv|vlc|totem|celluloid|haruna|showtime|cometa|firefox|chrom|brave|epiphany/.test(c) ? "cinema" : "";
         const want = kind !== "" && modeOpt(kind, "auto") ? kind : "";
         if (want === autoOn) return;
@@ -415,6 +418,8 @@ ShellRoot {
     // scorciatoie (in hyprland.conf: bind = ..., global, orbita:<nome>)
     GlobalShortcut { appid: "orbita"; name: "launcher"; description: "Apri il launcher"; onPressed: orbita.toggle("launcher") }
     GlobalShortcut { appid: "orbita"; name: "overview"; description: "Apri la panoramica"; onPressed: orbita.toggle("overview") }
+    GlobalShortcut { appid: "orbita"; name: "voce"; description: "Parla ad Astro"; onPressed: voce.premi("comandi"); onReleased: voce.lascia() }
+    GlobalShortcut { appid: "orbita"; name: "detta"; description: "Detta un testo"; onPressed: voce.premi("detta"); onReleased: voce.lascia() }
     GlobalShortcut { appid: "orbita"; name: "quick"; description: "Impostazioni rapide"; onPressed: orbita.toggle("quick") }
 
     // comandi da terminale: qs -c orbita ipc call orbita <funzione>
@@ -450,13 +455,15 @@ ShellRoot {
         function dischi(): void { if (orbita.drives.length) orbita.showDrive(orbita.driveSel); }
         function dockScegli(): void { orbita.closeAll(); orbita.dockEdit = true; }
         function dockApp(id: string, si: bool): void { if (!si || orbita.dockEntry(orbita.dockKey(id))) orbita.pinApp(id, si); }
+        function voce(modo: string): void { if (modo === "lascia") voce.lascia(); else if (modo === "chiudi") voce.chiudi(); else voce.premi(modo); }
+        function cerca(t: string): void { orbita.closeAll(); orbita.daCercare = t; orbita.launcherOpen = true; }
         function cattura(): void { orbita.toggle("capture"); }
         function foto(file: string, immagine: string): void { shot.show(file, immagine); }
         function registra(si: bool): void { orbita.recording = si; }
         // stato in JSON, per le prove automatiche (prove/)
         function stato(): string {
             return JSON.stringify({ primo: orbita.onboardingOpen ? orbita.setupMap : null, lingua: Tr.codice, tasti: Tr.tasti, launcher: orbita.launcherOpen, fissate: orbita.dockApps.map(a => a.label), dockScegli: orbita.dockEdit, menu: orbita.dockMenu === null ? null : dockMenuPanel.spots, dischi: orbita.drives.map(d => [d.nome, d.tipo, d.stato]), disco: [drivesPanel.open, drivesPanel.state_, drivesPanel.cur ? drivesPanel.cur.nome : "", drivesPanel.said[drivesPanel.curId] || ""], appunti: orbita.clipOpen, copiati: orbita.clipCount, cattura: orbita.captureOpen, foto: shot.file, registra: orbita.recording, accento: Theme.accentName, sfondo: Theme.wall, nome: orbita.displayName, quick: orbita.quickOpen, overview: orbita.overviewOpen, trash: orbita.trashOpen, sheet: orbita.sheet,
-                cestino: orbita.trashCount, camion: orbita.truckRunning, scuro: Theme.dark, tema: Theme.themeMode, suoni: orbita.soundsOn, dnd: orbita.dnd, modo: orbita.mode, modi: orbita.modesOpen, modoFx: orbita.modeFx, pausa: orbita.pauseLeft > 0, modoFino: orbita.modeUntil, notteDa: orbita.nightFrom, notteOn: orbita.nightOn, modiDove: orbita.modesOpen && orbita.modesMap ? orbita.modesMap() : null, notte: orbita.nightNow,
+                voce: [voce.stato, voce.titolo, voce.sotto, voce.risposta, voce.finita], cestino: orbita.trashCount, camion: orbita.truckRunning, scuro: Theme.dark, tema: Theme.themeMode, suoni: orbita.soundsOn, dnd: orbita.dnd, modo: orbita.mode, modi: orbita.modesOpen, modoFx: orbita.modeFx, pausa: orbita.pauseLeft > 0, modoFino: orbita.modeUntil, notteDa: orbita.nightFrom, notteOn: orbita.nightOn, modiDove: orbita.modesOpen && orbita.modesMap ? orbita.modesMap() : null, notte: orbita.nightNow,
                 notifiche: orbita.notifLog.length, isola: orbita.lastNotif !== null, modifica: orbita.widgetEdit, blocco: lockScreen.locked, dock: orbita.dockMap,
                 cestinoRect: [orbita.trashRect.x, orbita.trashRect.y, orbita.trashRect.width, orbita.trashRect.height] });
         }
@@ -513,6 +520,7 @@ ShellRoot {
     Capture { shell: orbita }
     Drives { id: drivesPanel; shell: orbita }
     Shot { id: shot; shell: orbita }
+    Astro { id: voce; shell: orbita }
     ModeWave { id: wave; shell: orbita }
     Updates { id: updates; shell: orbita }
     Backup { shell: orbita }

@@ -709,3 +709,476 @@ Another day, another password forgotten.
 You're like a Monday, but longer.
 Smile: it confuses people.
 You could do great things. After this nap.
+%1 found
+Right
+Left
+Accept change
+Fit width
+Fit columns
+Centre
+Alignment
+Doughnut
+Speaker notes
+Open it as it was at first
+Open link
+Open a file
+Opening…
+Area
+Strikethrough
+Bars
+Just click any cell in the table: the whole table is used.
+Heading
+Font
+Cell
+Circle
+Quote
+Add a link
+Column to the right
+Column to the left
+Columns
+Start
+Comment
+Comments
+Comment
+Sums, lists, charts. They open in Excel too.
+Proofing
+Italic
+What do you want to do?
+This is how the text of the document reads.
+Justify
+Date
+Data
+Forward
+Slide
+Slide %1 of %2
+New slide
+Backward
+Layout
+Document
+Duplicate
+Numbered list
+Bulleted list
+Delete
+Delete column
+Delete row
+Delete table
+Delete the sheet “%1”?
+Export
+Highlighter
+Filter
+Sheets
+Page
+Sheet %1
+Shape
+Speech bubble
+Chart
+Chart from the selected cells
+Bold
+The headings of your document show up here: click one to jump to it.
+Ideas to show everyone. They open in PowerPoint too.
+Ignore this word
+The file is damaged or protected.
+Picture
+Portrait
+Paste text only
+Wide
+Letter
+Letters, reports, essays. They open in Word too.
+Lines
+Link
+The document engine is missing.
+The document engine is missing. Connect to the internet and run the updates.
+Margins
+Average
+Fewer decimals
+Decrease indent
+Show hidden
+Show spaces and line breaks
+Hide or show
+None
+Nothing with this name
+Can't save the copy.
+Can't open this file
+Normal
+Number
+New comment
+Object
+Sort and freeze
+Page %1 of %2
+New page
+Paragraph
+Percent
+More decimals
+Increase indent
+Bring to front
+Send to back
+Position
+Present
+Play
+What you want to remember to say. Press N while presenting to see it.
+This file is protected
+Rectangle
+Rounded rectangle
+Fill
+Reject change
+Row above
+Row below
+Double spacing
+Wide spacing
+Normal spacing
+Single spacing
+Rename sheet
+Pick up again
+Saved
+Saved as “%1”
+Saving…
+Choose a picture
+Write
+Type the address.
+Type the password to open it.
+Type here
+Landscape
+Check spelling
+Untitled
+Section
+Cell background
+Background of this slide
+Saves itself once you start
+Plain text
+Sum
+Replace with
+Underline
+Subtitle
+Star
+Style
+Narrow
+Outline
+Table
+Theme for the whole presentation
+Wrap text
+Freeze first row
+Track changes
+Number format
+Title
+Remove link
+Pie
+Triangle
+All
+A value, or = and a formula
+Merge cells
+Currency
+Style the table
+Everything is already saved
+Presentation
+Saving to a new file next to it: this format is read-only.
+This place is read-only: your copy goes to Documents.
+Another program changed the file: saving a copy of your own.
+Documents, letters and reports
+Sums, tables and charts
+Presentations and slides
+Apps and files
+Opens, closes, searches and adjusts
+Open Write
+Open the documents folder
+Opening %1
+Turn up the brightness
+Fonts
+Fonts and pictures
+Find the November invoice
+Search the web for restaurants in Milan
+Searching for “%1”
+What time is it
+Close the window
+Control Orbita with your voice
+What can I say
+Credits
+Inside the apps
+Dictate text
+Go ahead, I'm typing
+Say what to do
+Tell me what to do
+Draws the desktop
+Draws the apps
+Runs the recognition on your computer
+Take a screenshot
+Move the window left
+Names and trademarks belong to their owners, who do not endorse Orbita. The full list is in THIRD_PARTY.md, with the source code.
+The engine of Cometa
+The engine of Write, Sheets and Present
+The kernel
+I put it on the clipboard
+The base of the system
+Anonymous browsing in Cometa
+Getting it ready…
+Downloading…
+Voice is not installed yet
+The foundations
+The space photographs in Cometa
+Shift
+Pause the music
+Moves the windows
+I didn't hear you
+I can't do that
+Talk to Astro
+It always asks before shutting down, restarting or emptying the trash.
+Try it
+Restart the computer?
+Recognises your voice
+Download
+Full screen
+We made Orbita's desktop, apps, icons and commands, under the GPL-3.0 licence. These free projects work underneath. Thanks to the people who make them.
+Types where the cursor is, in any app
+It downloads only once
+One download, about 510 MB. It works in English and Italian.
+Shut down the computer
+Shut down the computer?
+Sound and microphone
+Sound and screen
+Empty the trash?
+Yes
+Hold Super+D and speak
+Hold and speak. If you just tap the keys, it listens until you stop talking.
+Set a timer for ten minutes
+Remove voice and free up space
+Everything else
+Your voice is never saved and never leaves this computer.
+Go to desktop two
+Voice
+Set the volume to thirty percent
+It can't be used on this computer.
+You need at least 2 GB free.
+The downloaded file is damaged. Try again.
+The connection dropped. Try again and it picks up where it was.
+The microphone isn't responding.
+Nothing is coming from the microphone.
+Recognition won't start. Try downloading it again.
+I stopped here: “%1”
+Several things at once too: “open Notes and write…”
+This can't be calculated
+Open Cometa and go to YouTube
+Open Notes and write buy some milk
+Open the calculator and do two times three
+Create a folder called Holidays
+Make it bold
+New slide
+Type 25 in cell B3
+Table three by four
+Running “%1”
+Run “%1”?
+What should I search for? Say “search for…”
+The command “%1” isn't there
+The terminal is still busy
+I can't find the folder “%1”
+Run a random command in the terminal
+Search for quick recipes on Cometa
+Open the first result
+Ask Astro questions
+It answers, writes for you and understands requests in your own words. A one-time download of about %1.
+It's free and works on this computer: your questions never go online. Needs at least 8 GB of memory.
+When a request isn't a command, the AI answers. It can be wrong: check anything important.
+“Why is the sky blue?”, “Tell my boss I'll be late tomorrow”
+Answers questions
+Runs the answers on this computer
+The AI isn't responding: try again.
+You need at least 8 GB of memory.
+You need at least 4 GB free.
+It doesn't run on this computer.
+%1 won't close
+%1 cores
+%1 of %2
+Update
+Update all
+Add a VPN from a file
+More options
+Open apps
+Verified author
+Search in the text
+Close %1?
+Close a few apps to make room.
+Open source
+Get online and reopen the Store.
+How audio works
+Create
+Disk: %1 free
+Games
+The computer has room to do more.
+The computer is hot
+The disk is full: free up some space and try again.
+The disk is almost full
+Your VPN provider gives you the file: it ends in .conf or .ovpn.
+Your username
+Queued
+Address
+Address of “%1”
+The internet isn't responding. Check your network and try again.
+The app goes away. The documents you made stay.
+Memory is almost full
+The first time takes a minute.
+Your password
+Keep the air vents clear.
+My apps
+Most loved
+The router decides: almost always the right choice
+Fewer options
+Monitor
+Music and video
+Store
+Nothing for “%1”
+No
+Chat and browse
+For creating
+For playing
+For work
+For “%1”
+I can force it to stop.
+Try fewer words, or the English name.
+Something went wrong. Try again shortly.
+The apps you install show up here
+Hidden network
+Router
+Choose the VPN file
+Picked for you
+Graphics card
+Type the device's code
+Type this code on the device and press Enter
+If an output is silent, try another mode.
+You need the internet
+Setting up the shelves…
+App website
+Mostly %1.
+It's working hard
+Study
+Development
+Empty the trash or move something.
+Yes, it matches
+Remove “%1”?
+Removing…
+Office
+Last minute
+A network that doesn't show its name: type it exactly, capitals included.
+All is well
+Do you see the same number on the device?
+See all
+on for %1 days
+on for %1 h %2 min
+on for %1 min
+reading
+writing
+Voice and answers
+The DNS isn't right: use numbers like 1.1.1.1.
+The address isn't right: use something like 192.168.1.20.
+The router must be on the same network as the address.
+The network doesn't work that way: I put it back as it was.
+Done: the network uses the new settings.
+The VPN isn't responding.
+This file isn't right: use the one from your VPN, .conf or .ovpn.
+VPN added: turn it on whenever you like.
+The name or password is wrong, or this network needs something else: ask whoever runs it.
+I can't pair it. Put it in pairing mode and try again.
+Full screen: no notifications, no effects, full processor speed
+Add from Windows
+No games yet
+Open GitHub
+Search with Bluetooth
+Search for a game
+Plug it in, or hold its pairing button and look for it over Bluetooth. Every brand works.
+Wired
+With temperatures, in the top left corner
+Controller
+Controllers recognised
+Copy it, open GitHub and paste it there: from then on this computer can download and upload your projects without a password. The secret part never leaves this computer.
+Where to find more
+Play
+Windows games
+Git writes it next to every change you save. If you publish a project, everyone can see it.
+Other programs wait
+Your games
+The game didn't start. Try opening it from the program you installed it with.
+Charging
+Paste the project's address: GitHub, GitLab or any other. It goes into the Projects folder.
+Install a game from one of these programs or from the Store: it shows up here by itself.
+Your GitHub key
+Your key is ready
+Your signature
+Downloading…
+Something is still missing for the best gaming
+While you play
+Automatic Game mode
+Show frames per second
+No controller connected
+You don't have a key yet
+Email
+Game first
+Press a button
+Set up
+Performance
+Press Set up first
+Processor at full speed
+Ready
+Which of these are games?
+While you play, then back to normal
+Whatever you press lights up on the picture. In your library: stick to choose, bottom button to play.
+Results
+Download from the internet
+Wireless
+Browse games in the Store
+Set it up in the Windows Programs app
+Just a few MB. Your password is needed.
+Starting…
+Forget the buttons
+Teach the buttons
+Teach us its buttons just once: then it works here and in games.
+Press the lit button
+This controller is new
+Skip
+If your controller doesn't have it, skip.
+Push the lit stick to the right
+Push the lit stick down
+Open Kali
+Open VS Code
+Search for a tool
+Install VS Code
+Install the group
+The real Kali, kept separate: it doesn't touch Orbita's programs. It is set up the first time, about 200 MB.
+In the terminal just type the name: if it's missing, it installs itself. Use them only on your own systems or with authorization.
+Set up Kali
+Discover networks and computers
+Find weak spots
+Sites and web apps
+Passwords and hashes
+Bluetooth, RFID and radio
+Watch the traffic
+Attack testing
+Forensics
+Take programs apart
+Boards and firmware
+Defence and reports
+Other tools
+Preparing the prompt
+Presentation: %1
+The prompt is ready
+The presentation is ready
+“%1” is in Documents
+Already typed in: read it and press Enter
+It's in the clipboard: paste it with Ctrl+V
+Reading about “%1”
+Choosing what to tell
+Looking for pictures
+Writing slide %1
+Placing the pictures
+Opening Presenta
+Writing the prompt
+Reading what I found
+Reading its website
+Checking the map
+The internet isn't responding: try again soon.
+I didn't find enough about “%1”
+I found nothing about “%1”
+I'm still working: wait until I'm done
+Whole jobs
+Create a presentation about Napoleon
+Create a presentation of five slides about volcanoes for kids
+Write a prompt for Claude to build a website for the restaurant Brandi in Naples
+For presentations and prompts Astro searches the internet: only the search words leave this computer. Text comes from Wikipedia and the sites it finds, pictures from Wikimedia Commons.
+Text and pictures for presentations
+Business addresses and opening hours

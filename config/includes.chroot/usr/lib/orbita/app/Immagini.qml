@@ -57,6 +57,16 @@ Window {
         const nx = z === 1 ? 0 : cx - (cx - box.x) * r, ny = z === 1 ? 0 : cy - (cy - box.y) * r;
         zoom = z; box.x = nx; box.y = ny;
     }
+    // a voce
+    function voce(cosa, d) {
+        if (cosa === "tutte") { at = -1; return ""; }
+        if (!pics.length) return null;
+        if (cosa === "avanti") { show(at + 1); return ""; }
+        if (cosa === "indietro") { show(big ? at - 1 : pics.length - 1); return ""; }
+        if (!big) return null;
+        if (cosa === "ruota") turn += 90; else if (cosa === "piu") scaleBy(1.5, stage.width / 2, stage.height / 2); else if (cosa === "meno") scaleBy(1 / 1.5, stage.width / 2, stage.height / 2); else return null;
+        return "";
+    }
     function trash() {
         const p = path;
         ask.show(Ui.t("Spostare nel cestino?"), p.split("/").pop(), Ui.t("Sposta"), null, () => { Sys.trash([p]); const i = at; pics = pics.filter(x => x !== p); if (!pics.length) at = -1; else show(Math.min(i, pics.length - 1)); }, true);

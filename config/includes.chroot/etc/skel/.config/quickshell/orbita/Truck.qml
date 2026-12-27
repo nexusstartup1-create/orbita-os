@@ -6,8 +6,9 @@ import "Camion.js" as Camion
 // Il camion della spazzatura: quando si svuota il cestino arriva da sinistra correndo sopra il dock,
 // si ferma davanti al cassonetto, lo aggancia con le forche, lo solleva sopra la cabina e lo rovescia
 // nel cassone (è lì che il cestino si svuota davvero), lo rimette a posto e riparte verso destra.
-// È un modello 3D (strumenti/camion3d.py, Blender): qui si scelgono i fotogrammi in /usr/share/orbita/camion:
-//   v = ruote che girano · r = le braccia scendono · p/e = su e giù col cassonetto pieno/vuoto · s = si rovescia
+// È un modello 3D (strumenti/camion3d.py, Blender): dondolii, scossoni e rifiuti che cadono sono calcolati lì, 60 fotogrammi al secondo,
+// e qui scorrono a velocità vera, uno dopo l'altro (/usr/share/orbita/camion):
+//   v = ruote che girano · r = le braccia scendono (e all'indietro risalgono) · p = su e si rovescia · e = giù, vuoto
 // Non prende clic: si vede soltanto.
 PanelWindow {
     id: win
@@ -32,99 +33,145 @@ PanelWindow {
     readonly property real roadY: y0 + m.road
 
     property real tx: -m.w         // posizione del camion
-    property string phase: "v"
-    property real f: 0             // fotogramma della fase
+    // ── la pellicola: r, poi p, poi e, poi r all'indietro. −1 = in marcia (fotogrammi v)
+    readonly property int inizioP: m.nr
+    readonly property int inizioE: inizioP + m.np
+    readonly property int inizioR: inizioE + m.ne
+    readonly property int quanti: inizioR + m.nr
+    property real f: -1
+    readonly property int ora: f < 0 ? -1 : Math.min(quanti - 1, Math.floor(f))
+    property int mostra: -1        // quello che si vede davvero: se il disco è in ritardo si tiene l'ultimo pronto
+    readonly property string phase: mostra < 0 ? "v" : mostra < inizioP || mostra >= inizioR ? "r" : mostra < inizioE ? "p" : "e"
+    onPhaseChanged: { if (shell.truckRunning) shell.binHeld = phase === "p" || phase === "e"; if (phase === "p") scintilla.restart(); }
+    function file(n) {
+        const [c, k] = n < inizioP ? ["r", n] : n < inizioE ? ["p", n - inizioP] : n < inizioR ? ["e", n - inizioE] : ["r", quanti - 1 - n];
+        return "file:///usr/share/orbita/camion/" + c + String(k).padStart(3, "0") + ".png";
+    }
+    function scegli() {            // il più recente già pronto
+        if (ora < 0) { mostra = -1; return; }
+        let b = -1;
+        for (let i = 0; i < rullo.count; i++) { const q = rullo.itemAt(i); if (q && q.pronto && q.n <= ora && q.n > b) b = q.n; }
+        if (b >= 0) mostra = b;
+    }
+    onOraChanged: scegli()
+
     property real pitch: 0         // beccheggio: frenata in avanti, partenza indietro
     property real sag: 0           // sospensioni: quanto pesa davanti (+) o dietro (−)
     property real dust: 0          // 0 → 1: polvere alle ruote quando frena
     property bool moving: false
+    property bool slitta: false    // le ruote sono bloccate
     property real smokeT: 0
     property real freno: 0         // luci rosse dietro
-    property real caduta: 0        // 0 → 1: le cartacce dal cassonetto al cassone
     property real volo: 0          // 0 → 1: il foglio che scappa e plana sulla strada; 1 → 2: il camion riparte e se lo tira dietro
+    property real tonfo: 0         // 0 → 1: la nuvoletta che esce dal cassone quando ci cadono i rifiuti
+    property real rutto: 0         // 0 → 1: lo sbuffo dallo scarico quando il compattatore schiaccia
+    property real scintille: 0     // 0 → 1: le forche agganciano
     property real scia: 0          // 0 → 1: polvere della partenza
     property real pulito: 0        // 0 → 1: stelline sul cassonetto rimesso a posto
     NumberAnimation on smokeT { from: 0; to: 1; duration: 1500; loops: Animation.Infinite; running: win.visible }
     readonly property real bob: moving ? 0.9 * Math.sin(tx / 9) : 0
-    readonly property string frame: { const n = Math.min(Math.round(f), ({ v: 9, r: 17, s: 19 })[phase] ?? m.np - 1); return "file:///usr/share/orbita/camion/" + phase + (n < 10 ? "0" : "") + n + ".png"; }
-
     Connections {
         target: win.shell
         function onTruckRunningChanged() { if (win.shell.truckRunning) run.restart(); }
     }
 
-    component Frames: NumberAnimation { target: win; property: "f"; duration: 1000 }
+    component Va: NumberAnimation { target: win }
+    component Peso: NumberAnimation { target: win; property: "sag" }
+    readonly property real fot: 1000 / m.fps
     SequentialAnimation {
         id: run
-        ScriptAction { script: { win.tx = -win.m.w; win.phase = "v"; win.f = 0; win.dust = 0; win.pitch = 0; win.sag = 0; win.freno = 0; win.caduta = 0; win.volo = 0; win.scia = 0; win.pulito = 0; } }
-        PauseAnimation { duration: 120 }
-        // arriva e frena: il muso si abbassa, poi molleggia; un po' di polvere alle ruote
+        ScriptAction { script: { win.tx = -win.m.w; win.f = -1; win.mostra = -1; win.slitta = false; win.dust = win.pitch = win.sag = win.freno = win.volo = win.scia = win.pulito = win.tonfo = win.rutto = win.scintille = 0; } }
+        PauseAnimation { duration: 80 }
+        // arriva veloce e inchioda: il muso si tuffa, va lungo di un soffio, poi rincula e si siede
         ScriptAction { script: win.moving = true }
         ParallelAnimation {
-            NumberAnimation { target: win; property: "tx"; to: win.stopX; duration: 2300; easing.type: Easing.OutCubic }
-            SequentialAnimation { PauseAnimation { duration: 900 } NumberAnimation { target: win; property: "freno"; to: 1; duration: 160 } }
-        }
-        ScriptAction { script: win.moving = false }
-        ParallelAnimation {
-            NumberAnimation { target: win; property: "dust"; from: 0; to: 1; duration: 700; easing.type: Easing.OutQuad }
+            Va { property: "tx"; to: win.stopX + 8; duration: 1500; easing.type: Easing.OutQuad }
             SequentialAnimation {
-                NumberAnimation { target: win; property: "pitch"; to: 2.6; duration: 150; easing.type: Easing.OutQuad }
-                NumberAnimation { target: win; property: "pitch"; to: -1.3; duration: 230; easing.type: Easing.InOutQuad }
-                NumberAnimation { target: win; property: "pitch"; to: 0; duration: 420; easing.type: Easing.OutElastic; easing.amplitude: 1.2; easing.period: 0.5 }
+                PauseAnimation { duration: 820 }
+                ScriptAction { script: win.slitta = true }
+                ParallelAnimation {
+                    Va { property: "freno"; to: 1; duration: 90 }
+                    Va { property: "pitch"; to: 3.4; duration: 620; easing.type: Easing.OutCubic }
+                    Va { property: "dust"; from: 0; to: 1; duration: 1100; easing.type: Easing.OutQuad }
+                    SequentialAnimation {
+                        PauseAnimation { duration: 680 }
+                        ParallelAnimation {
+                            Va { property: "tx"; to: win.stopX; duration: 420; easing.type: Easing.InOutSine }
+                            SequentialAnimation {
+                                Va { property: "pitch"; to: -1.7; duration: 260; easing.type: Easing.InOutSine }
+                                Va { property: "pitch"; to: 0.6; duration: 220; easing.type: Easing.InOutSine }
+                                Va { property: "pitch"; to: 0; duration: 180; easing.type: Easing.InOutSine }
+                            }
+                        }
+                    }
+                }
             }
         }
-        // abbassa le forche e aggancia il cassonetto
-        ScriptAction { script: { win.freno = 0; win.f = 0; win.phase = "r"; } }
-        Frames { from: 0; to: 17; duration: 700; easing.type: Easing.InOutQuad }
-        ScriptAction { script: { win.f = 0; win.phase = "p"; win.shell.binHeld = true; } }
-        PauseAnimation { duration: 180 }
-        // lo solleva sopra la cabina, fino al cassone
+        ScriptAction { script: { win.moving = false; win.slitta = false; } }
+        // la pellicola scorre dritta, a velocità vera: tutto il resto le va a tempo
         ParallelAnimation {
-            Frames { from: 0; to: win.m.np - 1; duration: 1800; easing.type: Easing.InOutCubic }
-            SequentialAnimation {       // il peso davanti schiaccia le sospensioni, poi passa dietro
-                NumberAnimation { target: win; property: "sag"; to: 2.2; duration: 500; easing.type: Easing.OutQuad }
-                NumberAnimation { target: win; property: "sag"; to: -1.4; duration: 1300; easing.type: Easing.InOutQuad }
+            Va { property: "f"; from: 0; to: win.quanti; duration: win.quanti * win.fot }
+            Va { property: "freno"; to: 0; duration: 400 }
+            SequentialAnimation {
+                PauseAnimation { duration: win.inizioP * win.fot }
+                ParallelAnimation {
+                    SequentialAnimation {       // il peso davanti schiaccia le sospensioni, poi passa dietro
+                        PauseAnimation { duration: 300 }
+                        Peso { to: 5; duration: 260; easing.type: Easing.OutQuad }
+                        Peso { to: -2.5; duration: 640; easing.type: Easing.InOutSine }
+                        Peso { to: 0.8; duration: 200; easing.type: Easing.InOutSine }
+                        Peso { to: 0; duration: 120; easing.type: Easing.InOutSine }
+                    }
+                    SequentialAnimation {       // tre scossoni: al primo il cestino si svuota davvero
+                        PauseAnimation { duration: win.m.scosse[0] * 1000 }
+                        ScriptAction { script: { win.shell.trashDumpNow(); plana.restart(); } }
+                        SequentialAnimation {
+                            loops: 3
+                            Peso { to: -5; duration: 90; easing.type: Easing.OutQuad }
+                            Peso { to: 1; duration: 150; easing.type: Easing.InOutSine }
+                        }
+                        Peso { to: 0; duration: 240; easing.type: Easing.OutBack }
+                    }
+                    SequentialAnimation { PauseAnimation { duration: win.m.scosse[1] * 1000 + 150 } Va { property: "tonfo"; from: 0; to: 1; duration: 1300; easing.type: Easing.OutQuad } }
+                    SequentialAnimation { PauseAnimation { duration: win.m.np * win.fot + 420 } Va { property: "rutto"; from: 0; to: 1; duration: 1200; easing.type: Easing.OutQuad } }
+                    // giù: frena, e il coperchio sbatte
+                    SequentialAnimation {
+                        PauseAnimation { duration: (win.m.np + win.m.botto * win.m.fps) * win.fot }
+                        ParallelAnimation {
+                            SequentialAnimation {
+                                Peso { to: 4; duration: 110; easing.type: Easing.OutQuad }
+                                Peso { to: -1.5; duration: 220; easing.type: Easing.InOutSine }
+                                Peso { to: 0; duration: 260; easing.type: Easing.InOutSine }
+                            }
+                        }
+                    }
+                    SequentialAnimation { PauseAnimation { duration: (win.m.np + win.m.ne) * win.fot } ScriptAction { script: brilla.restart() } }
+                }
             }
         }
-        // scossone: i sacchi cadono e il cestino si svuota davvero
-        ScriptAction { script: { win.f = 0; win.phase = "s"; win.shell.trashDumpNow(); } }
+        ScriptAction { script: win.f = -1 }
+        // riparte: si carica all'indietro, poi s'impenna e scappa
         ParallelAnimation {
-            Frames { from: 0; to: 19; duration: 1050 }
-            NumberAnimation { target: win; property: "caduta"; from: 0; to: 1; duration: 1250 }
-            ScriptAction { script: plana.restart() }
-            SequentialAnimation {       // i sacchi cadono nel cassone: tre colpetti
-                loops: 3
-                NumberAnimation { target: win; property: "sag"; to: -3; duration: 130; easing.type: Easing.OutQuad }
-                NumberAnimation { target: win; property: "sag"; to: -0.8; duration: 220; easing.type: Easing.OutBack }
-            }
+            Va { property: "tx"; to: win.stopX - 9; duration: 240; easing.type: Easing.InOutSine }
+            Va { property: "pitch"; to: 1.4; duration: 240; easing.type: Easing.InOutSine }
         }
-        PauseAnimation { duration: 160 }
-        // lo rimette giù al suo posto
-        ScriptAction { script: { win.f = win.m.np - 1; win.phase = "e"; } }
-        ParallelAnimation {
-            Frames { from: win.m.np - 1; to: 0; duration: 1600; easing.type: Easing.InOutCubic }
-            NumberAnimation { target: win; property: "sag"; to: 0; duration: 1500; easing.type: Easing.InOutQuad }
-        }
-        ScriptAction { script: { brilla.restart(); win.shell.binHeld = false; win.f = 17; win.phase = "r"; } }
-        Frames { from: 17; to: 0; duration: 650; easing.type: Easing.InOutQuad }
-        ScriptAction { script: win.phase = "v" }
-        PauseAnimation { duration: 200 }
-        // riparte: si siede un attimo indietro
         ScriptAction { script: win.moving = true }
         ParallelAnimation {
-            NumberAnimation { target: win; property: "tx"; to: win.width + 20; duration: 1700; easing.type: Easing.InCubic }
-            NumberAnimation { target: win; property: "scia"; from: 0; to: 1; duration: 1500 }
-            NumberAnimation { target: win; property: "volo"; from: 1; to: 2; duration: 1700; easing.type: Easing.InQuad }
-            SequentialAnimation {       // s'impenna un attimo
-                NumberAnimation { target: win; property: "pitch"; to: -3.2; duration: 300; easing.type: Easing.OutQuad }
-                NumberAnimation { target: win; property: "pitch"; to: 0; duration: 620; easing.type: Easing.OutBack; easing.overshoot: 3 }
+            Va { property: "tx"; to: win.width + 20; duration: 1450; easing.type: Easing.InQuad }
+            Va { property: "scia"; from: 0; to: 1; duration: 1450 }
+            Va { property: "volo"; from: 1; to: 2; duration: 1450; easing.type: Easing.InQuad }
+            SequentialAnimation {
+                Va { property: "pitch"; to: -6; duration: 260; easing.type: Easing.OutCubic }
+                Va { property: "pitch"; to: 1.4; duration: 460; easing.type: Easing.InOutSine }
+                Va { property: "pitch"; to: 0; duration: 300; easing.type: Easing.InOutSine }
             }
         }
-        ScriptAction { script: { win.moving = false; win.shell.truckRunning = false; } }
+        ScriptAction { script: { win.moving = false; win.shell.binHeld = false; win.shell.truckRunning = false; } }
     }
 
     NumberAnimation { id: plana; target: win; property: "volo"; from: 0; to: 1; duration: 2700; easing.type: Easing.OutSine }
     NumberAnimation { id: brilla; target: win; property: "pulito"; from: 0; to: 1; duration: 900 }
+    NumberAnimation { id: scintilla; target: win; property: "scintille"; from: 0; to: 1; duration: 420 }
 
     // ── ombra sul dock ──
     Repeater {
@@ -168,21 +215,42 @@ PanelWindow {
     Item {
         x: win.tx; y: win.y0 + win.bob
         width: win.m.w; height: win.m.h
-        transform: Rotation { origin.x: (win.m.sinistra + win.m.destra) / 2; origin.y: win.m.road; angle: win.pitch + win.sag * 0.35 }
+        // quando frena ruota sulle ruote davanti, quando s'impenna su quelle dietro; il peso invece lo fa dondolare al centro
+        transform: [
+            Rotation { origin.x: win.m.sinistra + (win.m.destra - win.m.sinistra) * (win.pitch > 0 ? 0.77 : 0.22); origin.y: win.m.road; angle: win.pitch },
+            Rotation { origin.x: (win.m.sinistra + win.m.destra) / 2; origin.y: win.m.road - 14; angle: win.sag * 0.35 }
+        ]
         // in marcia: i dieci fotogrammi delle ruote restano caricati, se ne accende uno per volta
         Loader {
             active: win.visible
             anchors.fill: parent
             sourceComponent: Item {
                 visible: win.phase === "v"
-                readonly property int n: ((Math.round(win.tx / win.m.passo * 10) % 10) + 10) % 10
+                property int fermo: 0
+                readonly property int gira: ((Math.round(win.tx / win.m.passo * 10) % 10) + 10) % 10
+                readonly property int n: win.slitta ? fermo : gira
+                Connections { target: win; function onSlittaChanged() { if (win.slitta) fermo = gira; } }
                 Repeater {
                     model: 10
                     Image { required property int index; anchors.fill: parent; source: "file:///usr/share/orbita/camion/v0" + index + ".png"; visible: parent.n === index; cache: false; smooth: true; mipmap: true }
                 }
             }
         }
-        Image { anchors.fill: parent; visible: win.phase !== "v"; source: win.visible && win.phase !== "v" ? win.frame : ""; cache: false; smooth: true; mipmap: true }
+        // il rullo: dodici fotogrammi per volta, caricati in anticipo e in disparte, così nessuno fa aspettare lo schermo
+        Repeater {
+            id: rullo
+            model: win.visible ? 12 : 0
+            Image {
+                required property int index
+                readonly property int da: Math.max(0, win.ora - 2)
+                readonly property int n: da + ((index - da) % 12 + 12) % 12
+                readonly property bool pronto: status === Image.Ready
+                onProntoChanged: if (pronto) win.scegli()
+                anchors.fill: parent; visible: win.mostra === n
+                source: n < win.quanti ? win.file(n) : ""
+                asynchronous: true; cache: false; smooth: true; mipmap: true
+            }
+        }
         // lampeggianti: si accendono uno per volta
         Repeater {
             model: win.m.lampi
@@ -206,21 +274,38 @@ PanelWindow {
         Rectangle { required property var modelData; width: modelData[0]; height: width; radius: width / 2; x: win.tx + win.m.sinistra - 9 - width / 2; y: win.y0 + win.bob + 196 - height / 2; color: modelData[0] < 14 ? "#FFB0A0" : "#FF3B2E"; opacity: win.freno * modelData[1] }
     }
 
-    // ── le cartacce: cadono dal cassonetto rovesciato dentro il cassone, ognuna col suo giro ──
-    Repeater {
-        model: [["#F4F6FA", 9, 9, 5], ["#FFFFFF", 12, 8, 1], ["#2F7BF5", 6, 11, 3], ["#F4C542", 9, 5, 3], ["#FFFFFF", 8, 8, 4], ["#3AB98A", 7, 5, 3], ["#D9E2EF", 13, 9, 1], ["#FF8A1E", 6, 10, 3], ["#F4F6FA", 10, 10, 5], ["#B98754", 10, 8, 1], ["#FFFFFF", 7, 10, 1]]
+    // ── la nuvoletta dal cassone, e lo sbuffo dallo scarico quando il compattatore schiaccia ──
+    component Nuvola: Repeater {
+        id: nuvola
+        property real k: 0
+        property real cx: 0
+        property real cy: 0
+        property real largo: 60
+        property real alto: 34
+        property color tinta: "#E3E9F1"
+        model: 9
         Rectangle {
-            id: pezzo
-            required property var modelData
             required property int index
-            readonly property real k: Math.max(0, Math.min(1, (win.caduta * 1.6 - index * 0.055) / 1))
-            readonly property real h: Math.sin(index * 4.7)          // da che parte va
-            width: modelData[1]; height: modelData[2]; radius: modelData[3]; color: modelData[0]; border.width: 0.5; border.color: "#40203050"
-            x: win.tx + 96 + h * 9 + k * (12 + h * 26) - width / 2
-            y: win.y0 + 84 - Math.sin(Math.min(1, k * 2.4) * Math.PI) * 5 + k * k * 52
-            rotation: k * (240 + index * 70) * (index % 2 ? 1 : -1)
-            visible: k > 0 && k < 1
-            opacity: k > 0.9 ? (1 - k) * 10 : 1
+            readonly property real k: Math.max(0, Math.min(1, nuvola.k * 1.35 - index % 3 * 0.1))
+            readonly property real sz: 6 + k * (16 + index % 4 * 5)
+            width: sz; height: sz; radius: sz / 2; color: nuvola.tinta
+            x: nuvola.cx + (index / 8 - 0.5) * nuvola.largo * (0.45 + k * 0.55) - sz / 2
+            y: nuvola.cy - k * nuvola.alto * (0.6 + index % 4 * 0.2) - sz / 2
+            visible: k > 0 && k < 1; opacity: (1 - k) * Math.min(1, k * 7) * 0.5
+        }
+    }
+    Nuvola { k: win.tonfo; cx: win.tx + win.m.cassone[0]; cy: win.y0 + win.m.cassone[1]; largo: 96 }
+    Nuvola { k: win.rutto; cx: win.tx + win.m.nero[0]; cy: win.y0 + win.m.nero[1] - 2; largo: 22; alto: 62; tinta: "#8D97A6" }
+    // ── scintille: le forche agganciano ──
+    Repeater {
+        model: 9
+        Rectangle {
+            required property int index
+            readonly property real a: -2.9 + index * 0.33
+            readonly property real k: win.scintille
+            width: 7 * (1 - k * 0.6); height: 2; radius: 1; color: index % 2 ? "#FFE9A8" : "#FFB020"
+            x: win.binX - 20 + Math.cos(a) * k * (26 + index % 3 * 9); y: win.binY - 24 + Math.sin(a) * k * (24 + index % 3 * 8) + k * k * 22
+            rotation: a * 57.3; visible: k > 0 && k < 1; opacity: 1 - k * k
         }
     }
     // ── un foglio scappa: plana sulla strada e quando il camion riparte gli corre dietro ──

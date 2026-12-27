@@ -1,0 +1,9 @@
+Orbita OS - https://github.com/nexusstartup1-create/orbita-os
+
+The code and artwork of Orbita are licensed under the GNU General Public
+License, version 3 (see /usr/share/common-licenses/GPL-3).
+
+Some files were made by others and keep their own licences: window bars from
+hyprland-plugins (BSD-3-Clause), the audio driver for Macs (GPL-2), the fonts
+(SIL OFL 1.1 and Apache-2.0) and the space photographs in Cometa. The full list
+is in THIRD_PARTY.md, in the repository above.

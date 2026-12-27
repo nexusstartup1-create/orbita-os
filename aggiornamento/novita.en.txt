@@ -1,19 +1,22 @@
-Dock: it is now liquid glass. It really bends what is behind it, windows included, and the highlight follows the mouse (visible after a restart)
-Updates: new animation. A countdown, the rocket rolling at every stop, and a landing with its flag
-Updates: the window stays open to the very end, it used to vanish just before finishing
-Macs with M1 and M2 chips: Orbita now installs there too, next to macOS. It is experimental
-First-run setup: pressing Enter after your name no longer skips the choice of style
-Widgets: if you open an app after typing in a widget, the keyboard moves to the app right away
-Apps: in the menu and in the windows, the names of Orbita's apps follow the system language
-Updates: Orbita now gets them from the Internet too, wherever you are, and always picks the newest version
-Language: at first start Orbita already speaks the language of your computer, and falls back to English
-VS Code: install it with one click from the dock, straight from Microsoft
-Terminal: the star is now a real film, computed in 3D and redrawn in characters. A boiling surface, plasma arcs, a planet with clouds and lit cities
-Pianeta: type pianeta and change scene with the arrow keys. The orbit, sunrise from space, the ringed giant, the star up close
-Updates: the rocket leaves a 3D launch base, breaks through the clouds and passes a satellite, a giant and some asteroids on its way
-Updates: a new window, large and centred. The rocket follows the route stop by stop to the planet where it lands
-Quick settings: rebuilt, with the sky as it is now and the time on top, and Wi-Fi and Bluetooth that fill with blue
-Notifications: free cards on the desktop, with no box around them
-Command menu: type orbita, or press Ctrl+O in the terminal, to find them all. Search, choose, and the command is already typed
-Terminal: new commands. cruscotto, spazio, luna, timer, dafare, cerca, estrai and comprimi
-Star and planets: you arrive at the speed of light, then the star lights up. Glow, nebula and now and then a comet
+Astro: hold Super+D and talk. It opens apps, works inside them, answers questions and now takes on whole jobs. Everything runs on your computer; only the words to search for go out
+Presentations: say "create a presentation about Napoleon". Astro reads Wikipedia, picks the pictures, writes the slides and opens them, with all the sources at the end
+Prompts: say "write a prompt for Claude to build a website for the restaurant Brandi in Naples". It looks up the real information and leaves the prompt ready in Claude
+Write, Sheets and Present: a brand new look, each with its own color, tools close at hand and a box that finds every command (Ctrl+K)
+Monitor: how your computer is doing, in plain words, with processor, memory, graphics card and the apps using them
+Settings: volume for each app, VPN, address and DNS, hidden, school and office networks, Bluetooth codes. No need to leave Orbita anymore
+Menu: no more Linux duplicates. Just Orbita's apps and the ones you pick
+Packages: Orbita is now made of its own packages, and the system knows which files belong to it
+Archive: Hyprland and Quickshell come from Orbita's signed archive, only after they have been tested
+Updates: an "apt upgrade" can no longer break the window bars
+Security tools: install or remove them with "strumenti installa" and "strumenti togli", or from the menu
+Games: the new app that gathers your games from Steam, Heroic, Lutris, the Store and Windows. While you play, the processor runs at full speed and notifications stay quiet
+Controllers: every brand works, by cable or Bluetooth. If Orbita doesn't know yours, teach it the buttons once
+Store: rebuilt from scratch, tidier, with 3D objects and the real app logos
+Projects: all your work in one place, with Git, GitHub and a button to open it in VS Code. Folders opened in VS Code show up here on their own
+VS Code: one click to install it from Projects, straight from Microsoft
+Kali: type a tool's name in the terminal and it runs, with sudo too. Over 1,800 commands, kept apart from Orbita: each one downloads when you need it. "kali cerca wifi" finds them by topic
+Forensics: "deft" lists the tools to recover and examine disks and files
+Dock: back to how it was, without liquid glass
+Garbage truck: a brand new animation at 60 frames per second. It brakes hard, lifts the swinging bin, shakes it three times and leaves with a wheelie
+Sound on iMacs: speakers and microphone work again even when the computer wrongly believes headphones are plugged in
+Mac audio driver: if an update fails, the previous driver stays in place

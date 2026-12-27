@@ -323,6 +323,7 @@ def main(a):
         os.makedirs(os.path.dirname(CONF), exist_ok=True)
         with open(CONF, "w") as f: f.write(a[0] + "\n")
         print(T("Il pianeta non compare più all'apertura del terminale. Per rivederlo:  pianeta") if a[0] == "spento" else T("Il pianeta compare quando apri il terminale.")); return 0
+    if a and a[0] == "--saluto" and os.environ.get("ORBITA_ZITTO"): return 0      # il terminale l'ha aperto la voce, con un comando da lanciare
     if a and a[0] != "--saluto": print(__doc__.split("\npianeta --saluto")[0]); return 0 if a[0] in ("-h", "--help", "aiuto") else 2
     if not (os.isatty(0) and os.isatty(1)): return 0
     if a and (read(CONF).strip() == "spento" or os.environ.get("TERM") in ("linux", "dumb", None)): print("\n".join(info()) + "\n"); return 0

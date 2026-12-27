@@ -8,6 +8,8 @@ export XDG_DATA_DIRS="$HOME/.local/share/flatpak/exports/share:/var/lib/flatpak/
 LOG="$HOME/.cache/orbita-shell.log"
 [ ! -d /run/live/medium ] || export ORBITA_LIVE=1    # avviata dalla chiavetta: la shell non chiede la password e mostra "Installa Orbita"
 
+( sleep 8; exec orbita-microfono ) >/dev/null 2>&1 &    # se la presa delle cuffie mente, si torna al microfono interno
+
 if command -v qs >/dev/null 2>&1 && [ -f "$HOME/.config/quickshell/orbita/shell.qml" ]; then
   fails=0
   while [ "$fails" -lt 6 ]; do

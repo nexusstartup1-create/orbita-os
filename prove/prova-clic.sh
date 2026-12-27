@@ -11,7 +11,7 @@ printf 1 > $XDG_RUNTIME_DIR/orbita-avviato
 echo "output HEADLESS-1 resolution ${RIS:-1440x900}" > ~/.config/sway/config
 # programmi veri dove serve, finti (che si annotano la chiamata) per le app
 for f in /bin-orbita/*; do ln -sf $f /usr/local/bin/$(basename $f); done
-for n in orbita-apri orbita-suono cometa orbita-terminal orbita-file orbita-immagini orbita-note orbita-calcolatrice orbita-modo systemd-inhibit gnome-software orbita-app orbita-impostazioni wf-recorder slurp pavucontrol nmcli bluetoothctl wpctl hyprctl orbita-powermenu; do
+for n in orbita-apri orbita-suono cometa orbita-terminal orbita-file orbita-immagini orbita-note orbita-calcolatrice orbita-modo systemd-inhibit orbita-negozio orbita-monitor orbita-app orbita-impostazioni wf-recorder slurp pavucontrol nmcli bluetoothctl wpctl hyprctl orbita-powermenu; do
   rm -f /usr/local/bin/$n
   printf '#!/bin/sh\necho "%s $*" >> /tmp/chiamate\n' $n > /usr/local/bin/$n; chmod +x /usr/local/bin/$n
 done
@@ -48,6 +48,10 @@ vuoto() { clic 900 500 0.6; }
 [ "${SOLO:-}" = password ] && . /prove/casi-password.sh
 [ "${SOLO:-}" = blocco ] && . /prove/casi-blocco.sh
 [ "${SOLO:-}" = agg ] && . /prove/casi-agg.sh
+[ "${SOLO:-}" = voce ] && . /prove/casi-voce.sh
+[ "${SOLO:-}" = ai ] && . /prove/casi-ai.sh
+[ "${SOLO:-}" = lavori ] && . /prove/casi-lavori.sh
+[ "${SOLO:-}" = incolla ] && . /prove/casi-incolla.sh
 [ -n "${LINGUA:-}" ] && . /prove/casi-lingua.sh
 [ "${SOLO:-}" = crash ] && . /prove/casi-crash.sh
 echo; echo "Risultato: $ok bene, $ko male"

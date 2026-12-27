@@ -1,0 +1,5 @@
+# L'archivio di Orbita: i pacchetti di Orbita e la sua base (Hyprland e Quickshell) alle versioni provate.
+Types: deb
+URIs: https://github.com/nexusstartup1-create/orbita-os/releases/download/archivio
+Suites: /
+Signed-By: /usr/share/keyrings/orbita-archivio.gpg

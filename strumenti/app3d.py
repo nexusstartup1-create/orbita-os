@@ -377,14 +377,67 @@ def b_luna():
     n = 90; g = [62 + 266 * i / n for i in range(n + 1)]; sp = [.03 + .21 * math.sin(math.pi * i / n) ** .8 for i in range(n + 1)]; tube([(.06 + (.62 - q) * math.cos(math.radians(a)), (.62 - q) * math.sin(math.radians(a))) for a, q in zip(g, sp)], 1, BIANCO(), 0, sp).scale.z = .8; ball((.36, .16, 0), .12, ARANCIO())
 def b_cavo(): lastra(-.42, -.1, .42, .6, .12, -.2, .4, BIANCO(), .06); [lastra(-.27 + i * .15, .34, -.2 + i * .15, .56, .02, .19, .03, ARANCIO(), .008) for i in range(4)]; lastra(-.2, -.3, .2, -.06, .06, -.14, .28, BIANCO(), .04); tube([(0, -.3), (0, -.72)], .1, SPENTO(), 0)
 def b_nuovo(): plate([(-.17, .62), (.17, .62), (.17, 0), (.44, 0), (0, -.44), (-.44, 0), (-.17, 0)][::-1], -.14, .28, BIANCO(), .06); lastra(-.52, -.74, .52, -.56, .08, -.14, .28, ARANCIO(), .05)
+# ── i reparti del Negozio ──
+# il controller («gioco») è in controller3d.py
+def cartuccia():         # i giochi: due cartucce, quella dietro spunta di lato
+    def una(corpo, fascia, disegno):
+        lastra(-.52, -.66, .52, .62, .1, -.1, .2, corpo, .05); lastra(-.3, -.72, .3, -.6, .03, -.06, .12, V("FFC24A"), .015)
+        for i in range(3): lastra(-.3 + i * .22, .5, -.14 + i * .22, .7, .03, -.07, .14, corpo, .025)
+        lastra(-.4, -.4, .4, .4, .07, .07, .06, fascia, .02)
+        if disegno: arco(0, 0, .22, 0, 360, .15, .026, BIANCO()); tondo(0, 0, .11, .12, .07, BIANCO(), .03); ball((.16, .16, .16), .062, ARANCIO())
+    with gira(0, 0, -13, .92, (.2, .06, -.22)): una(CIELO(), BIANCO(), False)
+    with gira(0, 0, 6, .96, (-.12, -.02, .06)): una(V("5A4BC4"), NOTTE(), True)
+def fumetto():
+    lastra(-.34, -.22, .76, .62, .24, -.3, .2, CIELO(), .07); plate([(.42, -.16), (.62, -.16), (.68, -.46)][::-1], -.27, .14, CIELO(), .04)
+    lastra(-.78, -.44, .4, .4, .26, -.02, .24, BLU(), .08); plate([(-.56, -.38), (-.3, -.38), (-.62, -.72)][::-1], .02, .16, BLU(), .04)
+    for i, c in enumerate((BIANCO, BIANCO, ARANCIO)): ball((-.45 + i * .26, -.02, .24), .085, c())
+def borsa():
+    arco(0, .3, .27, 0, 180, -.16, .045, NOTTE()); arco(0, .3, .27, 0, 180, .2, .045, NOTTE())
+    plate([(-.6, T), (.6, T), (.52, .36), (-.52, .36)], -.28, .56, BLU(), .07); tondo(0, -.2, .25, .28, .04, BIANCO(), .015); _anello_ = arco(0, -.2, .34, 0, 360, .34, .018, BIANCO()); ball((.24, .04, .34), .07, ARANCIO())
+def tavolozza():
+    n = 60; pts = [((.72 + .05 * math.sin(3 * a)) * math.cos(a), (.56 + .04 * math.cos(2 * a)) * math.sin(a)) for a in (math.tau * i / n for i in range(n))]
+    with gira(0, 0, 14, 1, (0, 0, 0)):
+        plate(pts, -.06, .13, V("F2D3A8"), .045); tondo(.36, -.2, .13, .05, .03, NOTTE(), .01)
+        for x, y, c in ((-.42, .1, BLU), (-.16, .3, ARANCIO), (.18, .3, VERDE), (-.36, -.2, CIELO), (.45, .12, ROSSO)): tondo(x, y, .11, .06, .07, c(), .03)
+    with gira(0, 0, -38, 1, (.28, .06, .26)): lastra(-.04, -.5, .04, .5, .035, 0, .08, NOTTE(), .03); lastra(-.055, .44, .055, .6, .03, -.01, .1, NEVE(), .02); plate([(-.055, .6), (.055, .6), (.03, .78), (0, .84), (-.03, .78)], 0, .08, ARANCIO(), .025)
+
+
+# ── le tre app dell'ufficio, grandi: stanno nella testata della pagina iniziale ──
+def u_scrivi():
+    with gira(0, 0, 9, 1, (.16, .02, -.3)): lastra(-.5, -.7, .5, .7, .07, 0, .05, CIELO(), .015)
+    with gira(0, 0, 1, 1, (.02, .0, -.14)): lastra(-.5, -.7, .5, .7, .07, 0, .05, V("B9DAFF"), .015)
+    with gira(0, 0, -7, 1, (-.14, .0, .02)):
+        lastra(-.5, -.7, .5, .7, .07, 0, .07, BIANCO(), .022); lastra(-.36, .4, .12, .53, .05, .065, .04, BLU(), .014)
+        for i, w in enumerate((.36, .36, .28)): lastra(-.36, .2 - i * .14, w, .255 - i * .14, .025, .065, .025, V("C6D6EC"), .008)
+        lastra(-.36, -.52, .36, -.24, .06, .065, .04, V("D9E9FF"), .012); tondo(-.2, -.38, .085, .1, .04, ARANCIO(), .014); lastra(-.04, -.36, .26, -.31, .02, .1, .02, BLU(), .006); lastra(-.04, -.46, .16, -.41, .02, .1, .02, CIELO(), .006)
+    with gira(0, 0, -36, 1, (.5, -.14, .36)):                                                            # la stilografica
+        lastra(-.095, -.18, .095, .72, .09, -.095, .19, NOTTE(), .07); lastra(-.1, .1, .1, .16, .02, -.1, .2, ARANCIO(), .02); lastra(-.02, .26, .03, .7, .02, .09, .05, ARANCIO(), .015)
+        plate([(-.075, -.18), (.075, -.18), (.06, -.34), (0, -.52), (-.06, -.34)][::-1], -.03, .07, V("FFC24A"), .02); tondo(0, -.3, .018, .035, .02, NOTTE(), .004)
+def u_fogli():
+    lastra(-.78, -.6, .78, .66, .14, -.12, .16, BIANCO(), .05); lastra(-.78, .4, .78, .66, .1, .02, .05, V("0E7A4B"), .02); [tondo(-.64 + i * .12, .53, .034, .07, .02, BIANCO(), .006) for i in range(3)]
+    for r in range(3):
+        for c in range(4): lastra(-.7 + c * .355, -.52 + r * .29, -.7 + c * .355 + .315, -.52 + r * .29 + .245, .05, .04, .05, V("DDF1E6" if (r + c) % 2 else "C6E8D5"), .016)
+    for i, (h, m) in enumerate(((.3, "8FD6B2"), (.52, "2CB878"), (.44, "2CB878"), (.8, "FF8A1E"))): lastra(-.635 + i * .355, -.5, -.635 + i * .355 + .185, -.5 + h, .05, .09, .26, V(m), .045)
+    tube([(-.54, -.06), (-.19, .16), (.17, .08), (.52, .44)], .028, NOTTE(), .44); [ball((x, y, .44), .058, BIANCO()) for x, y in ((-.54, -.06), (-.19, .16), (.17, .08))]; ball((.52, .44, .44), .075, NOTTE())
+def u_presenta():
+    for s_ in (-1, 1):
+        with gira(0, 0, s_ * 17, 1, (s_ * .3, -.48, -.16)): lastra(-.045, -.34, .045, .3, .04, -.05, .1, NOTTE(), .035)
+    lastra(-.05, .5, .05, .82, .04, -.12, .1, NOTTE(), .035); ball((0, .83, -.07), .075, ARANCIO())
+    lastra(-.86, -.44, .86, .6, .12, -.08, .14, BIANCO(), .05); lastra(-.76, -.34, .76, .5, .07, .05, .03, SCHERMO(), .008)
+    q = [(0, 0)] + [(.27 * math.cos(math.radians(a)), .27 * math.sin(math.radians(a))) for a in range(90, 361, 6)]; plate([(x - .36, y + .08) for x, y in q], .08, .1, BIANCO(), .025)
+    q = [(0, 0)] + [(.29 * math.cos(math.radians(a)), .29 * math.sin(math.radians(a))) for a in range(0, 91, 6)]; plate([(x - .325, y + .115) for x, y in q], .1, .16, ARANCIO(), .03)
+    for i, (h, m) in enumerate(((.24, CIELO), (.4, BLU), (.58, ARANCIO))): lastra(.1 + i * .2, -.22, .1 + i * .2 + .14, -.22 + h, .04, .08, .16, m(), .03)
+
+
 NUOVI = {"campana": campana, "scudo": scudo, "microfono": microfono, "cipolla": cipolla, "bluetooth": bluetooth, "chiave": chiave, "sole": sole, "finestre": finestre, "ingranaggio": ingranaggio, "lucchetto": lucchetto, "accensione": accensione, "bandiera": bandiera, "razzo-dritto": razzo_dritto, "meta": meta, "nuvola": nuvola, "pedana": pedana,
          "b-wifi-0": b_wifi(0), "b-wifi-1": b_wifi(1), "b-wifi-2": b_wifi(2), "b-wifi-3": b_wifi(3), "b-wifi-no": b_wifi_no, "b-vol-0": b_vol(0), "b-vol-1": b_vol(1), "b-vol-2": b_vol(2), "b-vol-no": b_vol_no, "b-campana": b_campana, "b-luna": b_luna, "b-cavo": b_cavo, "b-nuovo": b_nuovo}
 TUTTI = {"officina": officina, "razzo": razzo, "presa": presa, "casa": casa, "monitor": monitor, "fogli": fogli, "scarica": scarica, "foto": foto, "musica": musica, "ciak": ciak, "cestino": cestino, "cestino-pieno": cestino_pieno, "disco": disco, "chiavetta": chiavetta,
          "wifi": wifi, "cuffie": cuffie, "cassa": cassa, "rullo": rullo, "luna": luna, "tastiera": tastiera, "globo": globo, "persona": persona, "orologio": orologio, "chip": chip, "taccuino": taccuino, "scatola": lambda: gruppo(scatola, .84, (0, -.12, 0)), "lente": lente, "macchina": macchina,
          "cartella": cartella, "cartella-home": C(casa, .6, .36), "cartella-desk": C(monitor, .66, .4), "cartella-doc": C(fogli, .7, .3), "cartella-down": C(scarica, .72, .34), "cartella-img": C(foto, .68, .36), "cartella-music": C(lambda: musica(BIANCO), .66, .42), "cartella-video": C(ciak, .6, .3), "cartella-pencil": C(taccuino, .66, .32),
          "f-testo": f_testo, "f-pdf": f_pdf, "f-scritto": f_scritto, "f-tabella": f_tabella, "f-slide": f_slide, "f-audio": f_audio, "f-video": f_video, "f-immagine": f_immagine, "f-archivio": f_archivio, "f-codice": f_codice, "f-programma": f_programma, "f-disco": f_disco, "f-altro": f_altro}
+NUOVI.update({"cartuccia": cartuccia, "fumetto": fumetto, "borsa": borsa, "tavolozza": tavolozza, "u-scrivi": u_scrivi, "u-fogli": u_fogli, "u-presenta": u_presenta})
 TUTTI.update(NUOVI)
 for n in ONLY or TUTTI:
-    barra = n.startswith("b-"); camera(ombra=not barra and n not in ("razzo-dritto", "meta", "nuvola"), alto=9 if barra else 17); giro = -18 if n.startswith("cartella") else -12 if barra else 0 if n in ("razzo-dritto", "nuvola", "pedana") else -22
+    barra = n.startswith("b-"); camera(ombra=not barra and n not in ("razzo-dritto", "meta", "nuvola", "u-scrivi", "u-fogli", "u-presenta"), alto=9 if barra else 17); giro = -18 if n.startswith("cartella") else -12 if barra else 0 if n in ("razzo-dritto", "nuvola", "pedana") else -22
     with gira(0, giro, 0, 1, (0, 0, 0)): TUTTI[n]()
     bpy.context.scene.render.filepath = os.path.join(OUT, n + ".png"); bpy.ops.render.render(write_still=True)

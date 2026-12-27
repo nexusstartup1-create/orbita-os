@@ -4,12 +4,25 @@ import QtQuick
 // Colori e caratteri delle app di Orbita: gli stessi della shell, chiari o scuri come lei (li dice Sys)
 QtObject {
     readonly property bool dark: Sys.dark
-    readonly property color accent: Sys.accent
+    // le app dell'ufficio hanno ognuna il colore della sua icona: testata (t1→t2), tavolo (v1→v2) e tinte leggere
+    property string famiglia: typeof Uff !== "undefined" ? ({ scrivi: "blu", fogli: "verde", presenta: "arancio" })[Uff.nome] || "" : ""
+    readonly property var fam: famiglia === "" ? null : (dark ? ({
+        blu: { a: "#5B9DFF", t1: "#0D2A78", t2: "#1C57C9", v1: "#17233D", v2: "#121824", card: "#1D2639", side: "#16203A", hover: "#283550", line: "#2E3B55" },
+        verde: { a: "#3FCB8C", t1: "#06402B", t2: "#0F7A50", v1: "#14291F", v2: "#121A18", card: "#1A2621", side: "#13201A", hover: "#25382F", line: "#2C4137" },
+        arancio: { a: "#FF9F4A", t1: "#6E2C02", t2: "#C25A08", v1: "#30231A", v2: "#1A1715", card: "#28211D", side: "#1E1815", hover: "#3A2F27", line: "#45382E" } })
+      : ({
+        blu: { a: "#1F6BF0", t1: "#0F33A6", t2: "#2C7DF7", v1: "#CFE1FB", v2: "#EAF2FD", side: "#EEF4FD", hover: "#E1ECFC", line: "#DCE6F4" },
+        verde: { a: "#0C8A55", t1: "#07573A", t2: "#17A067", v1: "#CBE9D9", v2: "#E9F6EF", side: "#EDF7F1", hover: "#DEF1E7", line: "#D6E8DE" },
+        arancio: { a: "#D06000", t1: "#B04400", t2: "#F2861C", v1: "#FFDFC0", v2: "#FFF3E7", side: "#FDF4EB", hover: "#FCE9D7", line: "#F1E1D0" } }))[famiglia]
+    // il cielo delle testate e dei lati: dal colore scelto dall'utente, oppure quello di famiglia
+    readonly property color t1: fam ? fam.t1 : Qt.hsla(accent.hslHue + (accent.hslHue > 0.45 && accent.hslHue < 0.72 ? 0.035 : -0.012), accent.hslSaturation * 0.96, accent.hslLightness * (dark ? 0.34 : 0.62), 1)
+    readonly property color t2: fam ? fam.t2 : Qt.hsla(accent.hslHue, accent.hslSaturation * 0.95, accent.hslLightness * (dark ? 0.56 : 0.98), 1)
+    readonly property color accent: fam ? fam.a : Sys.accent
     readonly property color bg: dark ? "#161C27" : "#F8FBFF"
-    readonly property color side: dark ? "#1A2130" : "#EDF4FD"
-    readonly property color card: dark ? "#1E2634" : "#FFFFFF"
-    readonly property color hover: dark ? "#273142" : "#E6EFFA"
-    readonly property color line: dark ? "#2F3A4D" : "#DFE8F3"
+    readonly property color side: fam ? fam.side : dark ? "#1A2130" : "#EDF4FD"
+    readonly property color card: fam && dark ? fam.card : dark ? "#1E2634" : "#FFFFFF"
+    readonly property color hover: fam ? fam.hover : dark ? "#273142" : "#E6EFFA"
+    readonly property color line: fam ? fam.line : dark ? "#2F3A4D" : "#DFE8F3"
     readonly property color ink: dark ? "#EEF2F9" : "#131A26"
     readonly property color muted: dark ? "#AEB9CB" : "#4B5668"
     readonly property color subtle: dark ? "#8793A7" : "#7C8799"

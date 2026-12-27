@@ -30,6 +30,8 @@ lb config noauto \
   --debian-installer none \
   --security true \
   --updates true \
+  --firmware-chroot false \
+  --firmware-binary false \
   --iso-application "Orbita OS" \
   --iso-publisher "Orbita OS" \
   --iso-volume "ORBITA_OS" \

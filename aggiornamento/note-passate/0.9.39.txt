@@ -1,0 +1,3 @@
+Dock: torna quello di prima, senza vetro liquido
+Voce: la goccia nasce dal bordo dello schermo, si stacca e si apre. Movimenti più morbidi e onda che segue meglio la voce
+Camion della spazzatura: animazione tutta nuova a 60 fotogrammi al secondo. Inchioda, solleva il cassonetto che dondola, lo scuote tre volte e riparte impennando

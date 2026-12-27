@@ -1,0 +1,172 @@
+#!/usr/bin/python3 -I
+"""kali — tutti i comandi di Kali Linux nel terminale di Orbita.
+  kali                      apre un terminale dentro Kali
+  kali COMANDO …            lancia un comando di Kali; se manca, chiede e lo installa
+  kali cerca PAROLA         trova uno strumento per nome o per quello che fa
+  kali gruppi               reti, web, password, Wi-Fi, forense… e quanti comandi hanno
+  kali forense              gli strumenti per le analisi forensi, quelli che stavano in DEFT (anche:  deft)
+  kali installa COSA …      un gruppo intero (essenziali · forense · web · password · wifi · grande · tutto) o un pacchetto
+  kali aggiorna             aggiorna gli strumenti
+  kali spegni               lo ferma e libera la memoria; riparte da solo
+  kali togli                elimina l'ambiente e ridà lo spazio (i tuoi file non si toccano)
+Nel terminale basta anche il nome da solo: scrivi  msfconsole  e parte.
+È la Kali vera, in un contenitore: vede la rete, i dischi e la tua cartella, ma non tocca i pacchetti di Orbita. Ha i poteri di amministratore, per questo chiede la password.
+Usa questi strumenti solo su sistemi tuoi o per cui hai un'autorizzazione scritta."""
+import json, os, pwd, re, shutil, subprocess, sys, textwrap
+IMG, NOME = "docker.io/kalilinux/kali-rolling:latest", "orbita-kali"; ME = pwd.getpwuid(os.getuid()); CASA = ME.pw_dir; SEGNO = CASA + "/.config/orbita/kali.json"
+LISTA = next((p for p in ("/usr/share/orbita/kali.tsv", os.path.join(os.path.dirname(os.path.realpath(__file__)), "../../share/orbita/kali.tsv")) if os.path.isfile(p)), "")
+COL = sys.stdout.isatty() and "NO_COLOR" not in os.environ
+def c(rgb, t, b=False): return f"\033[{'1;' if b else ''}38;2;{rgb}m{t}\033[0m" if COL else str(t)
+BLU, CIELO, ARA, VER, ROS, GRI = "90;160;255", "143;211;240", "255;154;46", "120;214;160", "255;138;126", "122;136;162"
+def fine(m, k=1): print(c(ROS if k else VER, m), file=sys.stderr if k else sys.stdout); sys.exit(k)
+# come si chiamano qui, i gruppi di Kali che ci finiscono, i pacchetti che li installano tutti
+GRUPPI = {"reti": ("Scoprire reti e computer", ("information-gathering",), "kali-tools-information-gathering"), "vulnerabilita": ("Cercare punti deboli", ("vulnerability", "fuzzing", "database"), "kali-tools-vulnerability kali-tools-fuzzing kali-tools-database"), "web": ("Siti e applicazioni web", ("web",), "kali-tools-web"),
+    "password": ("Password e hash", ("passwords", "gpu"), "kali-tools-passwords"), "wifi": ("Wi-Fi", ("802-11", "wireless"), "kali-tools-802-11"), "radio": ("Bluetooth, RFID e radio", ("bluetooth", "rfid", "sdr"), "kali-tools-bluetooth kali-tools-rfid kali-tools-sdr"), "traffico": ("Guardare il traffico", ("sniffing-spoofing", "voip"), "kali-tools-sniffing-spoofing"),
+    "attacco": ("Prove di attacco", ("exploitation", "post-exploitation", "social-engineering", "windows-resources"), "kali-tools-exploitation kali-tools-post-exploitation kali-tools-social-engineering"), "forense": ("Analisi forense", ("forensics", "recover", "crypto-stego"), "kali-tools-forensics kali-tools-crypto-stego"),
+    "programmi": ("Smontare programmi", ("reverse-engineering",), "kali-tools-reverse-engineering"), "hardware": ("Schede e firmware", ("hardware",), "kali-tools-hardware"), "difesa": ("Difesa e rapporti", ("respond", "detect", "protect", "identify", "reporting"), "kali-tools-respond kali-tools-detect kali-tools-protect kali-tools-reporting"), "altro": ("Altri strumenti", ("altro",), "")}
+GRANDI = {"essenziali": ("i dieci più usati", "kali-tools-top10", "3 GB"), "grande": ("quello che installa Kali di solito, e di più", "kali-linux-large", "14 GB"), "tutto": ("ogni strumento che esiste", "kali-linux-everything", "31 GB")}
+DA = {g: k for k, v in GRUPPI.items() for g in v[1]}
+
+FAMOSI = "nmap metasploit-framework burpsuite wireshark sqlmap hydra john hashcat aircrack-ng wifite nikto gobuster ffuf bettercap responder netexec ghidra autopsy guymager bulk-extractor foremost testdisk binwalk maltego zaproxy recon-ng".split()
+
+def catalogo():
+    if not LISTA: return []
+    with open(LISTA, encoding="utf-8") as f: v = [r.rstrip("\n").split("\t") for r in f]
+    return [{"cmd": r[0], "pac": r[1], "gruppo": DA.get(r[2], "altro"), "forense": r[3] == "1", "cosa": r[4]} for r in v if len(r) == 5]
+def strumenti():
+    """un pacchetto per riga: il suo comando principale davanti, gli altri dietro"""
+    p = {}
+    for x in catalogo(): p.setdefault(x["pac"], []).append(x)
+    out = []
+    for n, v in p.items():
+        k = [x["cmd"] for x in v]; primo = {"metasploit-framework": "msfconsole", "testdisk": "testdisk", "sleuthkit": "fls", "aircrack-ng": "aircrack-ng"}.get(n) or next((x for x in k if x == n), None) or next((x for x in sorted(k, key=len) if x.startswith(n[:4])), k[0])
+        out.append({"nome": n, "cmd": primo, "altri": [x for x in k if x != primo], "gruppo": v[0]["gruppo"], "forense": any(x["forense"] for x in v), "cosa": v[0]["cosa"]})
+    return sorted(out, key=lambda x: x["nome"])
+def pronta(): return os.path.isfile(SEGNO)
+def chiedi(m, si=True):
+    if not sys.stdin.isatty(): return False
+    try: r = input(c(ARA, m) + (" [S/n] " if si else " [s/N] ")).strip().lower()
+    except EOFError: return False
+    return r in ("s", "si", "sì", "y") or (r == "" and si)
+def P(*a, **k): return subprocess.run(["sudo", "podman", *a], **k)
+
+# ── dentro Kali ── un comando solo: se manca si installa, poi parte
+ESEGUI = r'''#!/bin/sh
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
+# la rete può essere cambiata da quando Kali è accesa
+sudo cp /run/orbita-etc/resolv.conf /etc/resolv.conf 2>/dev/null
+infocmp "$TERM" >/dev/null 2>&1 || export TERM=xterm-256color
+resta=0; [ "$1" = --resta ] && { resta=1; shift; }
+c=$1; [ "$1" = sudo ] && case "$2" in ""|-*|*=*) ;; *) c=$2 ;; esac
+if ! command -v "$c" >/dev/null 2>&1; then
+  if [ -n "$ORBITA_PAC" ]; then si=-y; [ -t 0 ] && si=; sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install $si -q --no-install-recommends "$ORBITA_PAC" || { echo "Non installato. Se non sei stato tu a dire di no, leggi qui sopra il motivo." >&2; exit 1; }; fi
+  hash -r 2>/dev/null; command -v "$c" >/dev/null 2>&1 || { echo "Kali non conosce «$c»." >&2; exit 127; }
+fi
+[ $resta = 1 ] || exec "$@"
+"$@"; echo; exec zsh
+'''
+ZSHRC = r'''# il terminale dentro Kali
+HISTFILE=~/.config/orbita/kali-cronologia; HISTSIZE=5000; SAVEHIST=5000; setopt share_history hist_ignore_dups interactive_comments prompt_subst
+autoload -Uz compinit; compinit -d /tmp/.zcompdump-kali-$UID; bindkey -e; zstyle ':completion:*' menu select; zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
+alias ls='ls --color=auto' ll='ls -lh' grep='grep --color=auto'
+PROMPT=$'%F{39}┌──(%B%F{33}%n㉿kali%b%F{39})-[%B%F{white}%(6~.%-1~/…/%4~.%5~)%b%F{39}]\n└─%B%F{33}%#%b%f '
+for f in /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do [ -f $f ] && source $f; done
+'''
+import zlib; V = zlib.crc32((ESEGUI + ZSHRC).encode())      # se Orbita si aggiorna, si aggiornano anche dentro Kali
+PREPARA = r'''set -e
+export DEBIAN_FRONTEND=noninteractive
+echo force-unsafe-io > /etc/dpkg/dpkg.cfg.d/orbita
+printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d; chmod 755 /usr/sbin/policy-rc.d
+apt-get update -q
+apt-get install -y -q --no-install-recommends sudo zsh ca-certificates ncurses-bin kitty-terminfo foot-terminfo less nano man-db file zsh-autosuggestions zsh-syntax-highlighting
+getent group "$G" >/dev/null || groupadd -g "$G" "$N"
+u=$(getent passwd "$U" | cut -d: -f1); [ -z "$u" ] || [ "$u" = "$N" ] || userdel "$u"
+id "$N" >/dev/null 2>&1 || useradd -M -u "$U" -g "$G" -d "$C" -s /usr/bin/zsh "$N"
+for g in plugdev dialout audio video disk; do usermod -aG $g "$N" 2>/dev/null || true; done
+printf '%s ALL=(ALL) NOPASSWD: ALL\n' "$N" > /etc/sudoers.d/orbita; chmod 440 /etc/sudoers.d/orbita
+mkdir -p /etc/orbita-kali; printf '%s' "$Z" > /etc/orbita-kali/.zshrc; printf '%s' "$E" > /usr/local/bin/orbita-esegui; chmod 755 /usr/local/bin/orbita-esegui
+touch /etc/orbita-kali/pronta
+'''
+def crea():
+    print(c(BLU, "\n  Kali dentro Orbita", True) + "\n" + textwrap.indent(textwrap.fill("Scarico l'immagine ufficiale di Kali: circa 200 MB. Gli strumenti arrivano quando li usi, oppure a gruppi con «kali installa». Usali solo su sistemi tuoi o per cui hai un'autorizzazione scritta.", 76), "  ") + "\n")
+    if not sys.stdin.isatty(): fine("  Kali non è ancora pronta: apri un terminale e scrivi  kali")
+    if not chiedi("  La preparo?"): fine("Va bene, niente di fatto.", 0)
+    if not shutil.which("podman") and subprocess.run("sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends podman crun catatonit", shell=True).returncode: fine("Non sono riuscito a mettere podman, il programma che tiene Kali a parte.")
+    if P("container", "exists", NOME).returncode: accendi_nuova()
+    else: P("start", NOME, stdout=subprocess.DEVNULL)
+    r = P("exec", "-e", f"U={ME.pw_uid}", "-e", f"G={ME.pw_gid}", "-e", f"N={ME.pw_name}", "-e", f"C={CASA}", "-e", "Z=" + ZSHRC, "-e", "E=" + ESEGUI, NOME, "sh", "-c", PREPARA)
+    if r.returncode: fine("Kali non si è preparata: leggi qui sopra. Rilancia  kali  per riprovare.")
+    os.makedirs(os.path.dirname(SEGNO), exist_ok=True); open(SEGNO, "w").write(json.dumps({"immagine": IMG, "v": V}) + "\n"); print(c(VER, "✓ Kali è pronta.", True) + c(GRI, "   kali cerca wifi  ·  kali gruppi  ·  kali installa essenziali"))
+def accendi_nuova():
+    m = [f"{d}:{d}:rslave" for d in (CASA, "/dev", "/tmp", "/run/user", "/media", "/mnt", "/run/media") if os.path.isdir(d)] + ["/etc:/run/orbita-etc:ro"]
+    # poteri pieni: senza, niente pacchetti grezzi, niente Wi-Fi in ascolto, niente copie di dischi
+    if P("run", "-d", "--init", "--name", NOME, "--hostname", "kali", "--add-host", "kali:127.0.0.1", "--privileged", "--network", "host", "--ipc", "host", "--label", "orbita.kali=1", *[x for v in m for x in ("-v", v)], IMG, "sleep", "infinity", stdout=subprocess.DEVNULL).returncode: fine("Kali non è partita. C'è internet?")
+def viva():
+    if not pronta(): crea()
+    if not shutil.which("podman"): os.path.exists(SEGNO) and os.remove(SEGNO); fine("Manca podman: rilancia  kali  e lo rimetto.")
+    r = P("start", NOME, capture_output=True, text=True)          # già accesa: non fa niente
+    if r.returncode:
+        if "no such container" in r.stderr.lower() or "no container" in r.stderr.lower(): os.remove(SEGNO); crea()
+        else: fine("Kali non si accende: " + (r.stderr.strip().splitlines() or ["?"])[-1])
+    try: v = json.load(open(SEGNO)).get("v")
+    except (OSError, ValueError, AttributeError): v = None
+    if v != V and not P("exec", "-e", "Z=" + ZSHRC, "-e", "E=" + ESEGUI, NOME, "sh", "-c", 'printf %s "$Z" > /etc/orbita-kali/.zshrc; printf %s "$E" > /usr/local/bin/orbita-esegui').returncode: open(SEGNO, "w").write(json.dumps({"immagine": IMG, "v": V}) + "\n")
+def dentro(a, pac="", root=False):
+    viva(); q = os.getcwd(); q = q if any(q == d or q.startswith(d + "/") for d in (CASA, "/tmp", "/media", "/mnt", "/run/media")) else CASA
+    e = {k: os.environ[k] for k in ("TERM", "COLORTERM", "DISPLAY", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR", "XAUTHORITY", "NO_COLOR") if k in os.environ}; e.update(LANG="C.UTF-8", HOME=CASA, ZDOTDIR="/etc/orbita-kali", ORBITA_PAC=pac, _JAVA_AWT_WM_NONREPARENTING="1")
+    x = ["sudo", "podman", "exec", "-it" if sys.stdin.isatty() and sys.stdout.isatty() else "-i", "-u", "root" if root else ME.pw_name, "-w", q, *[y for k, v in e.items() for y in ("-e", f"{k}={v}")], NOME, "orbita-esegui", *a]
+    sys.stdout.flush(); os.execvp(x[0], x)
+def lancia(a, resta=False):
+    n = a[1] if a[0] == "sudo" and len(a) > 1 else a[0]; x = next((x for x in catalogo() if x["cmd"] == n), None); dentro((["--resta"] if resta else []) + a, x["pac"] if x else "")
+def manca(a):
+    """chiamato dal terminale quando il comando non c'è in Orbita: 127 vuol dire «neanche in Kali»"""
+    x = next((x for x in catalogo() if x["cmd"] == a[0]), None)
+    if not x: sys.exit(127)
+    if not pronta() or not sys.stdin.isatty(): print(c(CIELO, a[0], True) + f" è uno strumento di Kali: {x['cosa']}." + ("" if sys.stdin.isatty() else f"\nLancialo con:  kali {a[0]}"), file=sys.stderr)
+    if not sys.stdin.isatty(): sys.exit(127)
+    lancia(a)
+def installa(a):
+    p = []
+    for x in a:
+        if x in GRANDI: p.append(GRANDI[x][1])
+        elif x in GRUPPI and GRUPPI[x][2]: p += GRUPPI[x][2].split()
+        elif re.fullmatch(r"[a-z0-9][a-z0-9.+-]+", x): p.append(next((y["pac"] for y in catalogo() if y["cmd"] == x), x))
+        else: fine(f"Non conosco «{x}».")
+    if not p:
+        print("  Si può installare un pacchetto, oppure un gruppo:"); [print(f"  {c(BLU, k.ljust(14), True)} {v[0]}  {c(GRI, v[2])}") for k, v in GRANDI.items()]; [print(f"  {c(BLU, k.ljust(14), True)} {v[0]}") for k, v in GRUPPI.items() if v[2]]; return
+    # apt dice quanto pesa e chiede lui
+    dentro(["sh", "-c", 'apt-get update -q && exec apt-get install "$@"', "sh", *p], root=True)
+def righe(v):
+    w = max((len(x["cmd"]) for x in v), default=0)
+    for x in v: print(f"  {c(BLU, x['cmd'].ljust(min(w, 24)), True)}  {x['cosa']}" + (c(GRI, f"  +{len(x['altri'])} comandi") if x["altri"] else ""))
+def main(a):
+    k, r = (a[0], a[1:]) if a else ("", [])
+    if os.getuid() == 0 and k not in ("aiuto", "-h", "--help", "cerca", "gruppi", "forense", "--json"): fine("Senza sudo: kali chiede la password da solo, quando serve.")
+    if k in ("aiuto", "-h", "--help"): print(__doc__)
+    elif k == "--json": print(json.dumps({"pronta": pronta(), "gruppi": [[n, v[0]] for n, v in GRUPPI.items()], "strumenti": sorted(strumenti(), key=lambda x: FAMOSI.index(x["nome"]) if x["nome"] in FAMOSI else 99)}, ensure_ascii=False))
+    elif k == "": dentro(["zsh"])
+    elif k == "--manca" and r: manca(r)
+    elif k == "--apri" and r: lancia(r, True)
+    elif k == "cerca":
+        if not r: fine("Cosa cerco?  kali cerca wifi")
+        q = " ".join(r).lower(); g = q if q in GRUPPI else None; v = [x for x in strumenti() if x["gruppo"] == g or q in x["nome"] or q in x["cosa"].lower() or any(q in y for y in [x["cmd"], *x["altri"]])]; righe(v) if v else fine(f"Niente per «{q}». Le descrizioni sono in inglese: prova una parola inglese.")
+    elif k == "gruppi":
+        s = strumenti()
+        if r: g = r[0] if r[0] in GRUPPI else fine("I gruppi: " + " · ".join(GRUPPI)); righe([x for x in s if x["gruppo"] == g]); return
+        for n, v in GRUPPI.items(): print(f"  {c(BLU, n.ljust(14), True)} {v[0].ljust(28)} {c(GRI, str(sum(x['gruppo'] == n for x in s)) + ' strumenti')}")
+        print(c(GRI, "\n  kali gruppi web        li elenca\n  kali installa web      li installa tutti"))
+    elif k == "forense": righe([x for x in strumenti() if x["forense"]]); print(c(GRI, "\n  kali installa forense   li mette tutti (circa 2,5 GB)"))
+    elif k == "installa": installa(r)
+    elif k == "aggiorna": dentro(["sh", "-c", "apt-get update -q && apt-get -y full-upgrade && apt-get -y autoremove --purge && apt-get clean"], root=True)
+    elif k == "spegni": fine("Kali è spenta.", 0) if not pronta() or P("stop", "-t", "3", NOME, stdout=subprocess.DEVNULL).returncode == 0 else fine("Non si è spenta.")
+    elif k == "togli":
+        if not pronta(): fine("Kali non c'è.", 0)
+        if not chiedi("Elimino Kali e tutti i suoi strumenti? I tuoi file restano.", False): fine("Lasciata com'è.", 0)
+        if P("rm", "-f", "-t", "3", NOME, stdout=subprocess.DEVNULL).returncode: fine("Non sono riuscito a toglierla.")
+        P("rmi", IMG, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.remove(SEGNO); fine("✓ Tolta.", 0)
+    elif k.startswith("-"): fine(__doc__)
+    else: lancia(a)
+if __name__ == "__main__":
+    try: main(sys.argv[1:])
+    except KeyboardInterrupt: print(); sys.exit(130)
+    except BrokenPipeError: os._exit(0)

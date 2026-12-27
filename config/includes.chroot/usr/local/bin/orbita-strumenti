@@ -1,6 +1,27 @@
 #!/bin/bash
 # Elenco degli strumenti di sicurezza di Orbita OS, con una riga di spiegazione.
+#   strumenti            cosa c'è e cosa manca
+#   strumenti installa   mette quelli che mancano (reti, web, password, analisi di file)
+#   strumenti togli      li leva e libera lo spazio
 # Usali solo su sistemi tuoi o per cui hai un'autorizzazione scritta.
+ALTRI="ncat masscan wireshark socat iperf3 arp-scan bettercap aircrack-ng ettercap-text-only sqlmap nikto gobuster ffuf wfuzz dirb whatweb httpie
+john hashcat hydra hashid crunch gdb radare2 binwalk ltrace strace yara foremost sleuthkit hexyl python3-pwntools"
+ci_sono() { dpkg-query -W -f '${Package} ${db:Status-Status}\n' "$@" 2>/dev/null | awk '$2 == "installed" {print $1}'; }
+# aperto dal menu: la finestra non deve sparire prima che si legga com'è andata
+[ "${2:-}" != finestra ] || trap 'printf "\nPremi Invio per chiudere. "; read -r _' EXIT
+case "${1:-}" in
+  installa)
+    echo "Strumenti per provare la sicurezza di reti, siti e programmi. Usali solo su sistemi tuoi o con un'autorizzazione scritta."
+    sudo apt-get update || { echo "Non riesco a scaricare: controlla la connessione."; exit 1; }
+    # quello che Debian non ha più si salta, senza fermare gli altri
+    mancano=$(comm -23 <(LC_ALL=C apt-cache policy $ALTRI | awk '/^[a-z]/ {p = $1; sub(":$", "", p)} /Candidate: [0-9]/ {print p}' | sort) <(ci_sono $ALTRI | sort))
+    [ -n "$mancano" ] || { echo "Ci sono già tutti."; exit 0; }
+    sudo apt-get install --no-install-recommends $mancano || exit 1
+    echo; echo "Fatto. Con «strumenti» vedi a cosa serve ognuno."; exit 0 ;;
+  togli)
+    c=$(ci_sono $ALTRI); [ -n "$c" ] || { echo "Non ce n'è nessuno da togliere."; exit 0; }
+    sudo apt-get remove --autoremove $c; exit ;;
+esac
 B=$'\e[1;38;2;168;200;255m'; G=$'\e[32m'; D=$'\e[2m'; R=$'\e[0m'
 show() { if command -v "$1" >/dev/null 2>&1; then printf "  ${G}●${R} %-13s %s\n" "$1" "$2"; else printf "  ${D}○ %-13s %s (non installato)${R}\n" "$1" "$2"; fi; }
 sec() { printf "\n${B}%s${R}\n" "$1"; }
@@ -32,6 +53,9 @@ show cripta "chiude un file con una password (decripta lo riapre)"
 show pulisci "toglie posizione e autore da foto e documenti"
 show distruggi "elimina un file per sempre"
 show panico "stacca la rete e blocca lo schermo, subito"
+sec "KALI  (kali aiuto per i dettagli)"
+show kali "tutti i comandi di Kali Linux, senza toccare Orbita"
+show deft "gli strumenti per le analisi forensi"
 sec "RETI"
 show nmap "scopre i computer e le porte aperte di una rete"
 show masscan "come nmap, ma velocissimo su reti grandi"
@@ -71,4 +95,5 @@ show torsocks "fa passare un programma da Tor: torsocks curl ifconfig.me"
 show wg "WireGuard, VPN moderna"
 show keepassxc "gestore di password"
 show age "cifra file in modo semplice: age -p file > file.age"
+[ -n "$(comm -23 <(printf '%s\n' wireshark sqlmap hashcat radare2 | sort) <(ci_sono wireshark sqlmap hashcat radare2 | sort))" ] && printf "\n${B}Per mettere quelli che mancano:${R} strumenti installa\n"
 printf "\n${D}Usa questi strumenti solo su sistemi tuoi o per cui hai un'autorizzazione scritta.${R}\n\n"

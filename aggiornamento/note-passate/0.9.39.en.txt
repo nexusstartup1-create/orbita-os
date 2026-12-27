@@ -1,0 +1,3 @@
+Dock: back to how it was, without liquid glass
+Voice: the drop grows from the edge of the screen, breaks off and opens up. Smoother motion, and a wave that follows your voice better
+Garbage truck: a brand new animation at 60 frames per second. It brakes hard, lifts the swinging bin, shakes it three times and leaves with a wheelie

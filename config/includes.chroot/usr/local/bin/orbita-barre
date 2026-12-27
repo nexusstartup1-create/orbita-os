@@ -89,7 +89,35 @@ def ensure():
         apply()
 
 
+def vecchio():
+    # il file è stato sostituito ma Hyprland usa ancora quello di prima? Se non si può sapere, si rinnova
+    try:
+        pid = subprocess.run(["pidof", "-s", "Hyprland"], capture_output=True, text=True).stdout.strip()
+        with open(f"/proc/{pid}/maps") as f:
+            return any("hyprbars" in l and "(deleted)" in l for l in f)
+    except OSError:
+        return True
+
+
+def rinnova():
+    # dopo un aggiornamento: toglie il plugin vecchio e mette il nuovo, senza chiudere la sessione
+    if "hyprbars" not in hyprctl("plugin", "list").lower() or not vecchio():
+        return 0
+    subprocess.run(["pkill", "-u", str(os.getuid()), "-f", "/usr/local/bin/orbita-barre$"])
+    if hyprctl("plugin", "unload", PLUGIN).strip() == "ok":
+        time.sleep(0.6)
+    hyprctl("dispatch", "exec", "/usr/local/bin/orbita-barre")
+    for _ in range(20):
+        time.sleep(0.3)
+        if applied():
+            break
+    hyprctl("reload")       # le regole delle finestre già aperte (Cometa senza barra) si rileggono qui
+    return 0
+
+
 def main():
+    if sys.argv[1:] == ["rinnova"]:
+        return rinnova() if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE") else 0
     sig = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
     run = os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
     if not sig:

@@ -1,8 +1,9 @@
 """Camion della spazzatura e cassonetto in 3D: li modella e ne fa i fotogrammi per Truck.qml e il dock.
   blender -b -P strumenti/camion3d.py -- USCITA [prova|tutto|cestino]
 1 unità = 1 pixel del desktop. X = avanti (destra), Z = in alto, la strada è a z = 0.
-Le braccia, le forche e il cassonetto ruotano tutti insieme attorno al perno P: i fotogrammi sono per angolo,
-il tempo lo decide Truck.qml."""
+Le braccia e le forche ruotano attorno al perno P, con il cassonetto appeso;
+la salita e la discesa del cassonetto sono calcolate con le molle, 60 al secondo: il cassonetto dondola, il coperchio
+sbatte e i rifiuti cadono davvero. Truck.qml le mostra a velocità giusta."""
 import bpy, bmesh, json, math, os, random, sys
 from mathutils import Vector, Matrix, noise
 
@@ -13,7 +14,7 @@ W, H, K = 420, 350, 1.6                 # tela in pixel del desktop, ingrandimen
 P = Vector((0, 0, 62))                  # perno delle braccia
 DOWN, REST, DUMP = -38, 48, 118         # angoli: giù al cassonetto, viaggio, sopra il cassone
 RW = 20                                 # raggio delle ruote
-NL = 52                                 # fotogrammi della salita
+FPS = 60
 BIN = Vector((119, 0, -37))             # centro del cassonetto quando è nel dock
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -384,41 +385,137 @@ bag((-6, -11, 13), 9.6, BAGS[1]); bag((7, -9, 12), 9.2, BAGS[0]); bag((-7, 8, 13
 c = box(-5, 5, -3.5, 3.5, -4, 4, CARD, None, 0.4); c.rotation_euler = (.5, .4, .7); junk.append((c, Vector((-9, 0, 19))))
 
 
+# roba piccola: resta nel cassonetto finché non si rovescia
+PAPER = mat("carta", "F7F8FB", 0.6, bump=.5, bscale=.7, wrinkle=True); TIN = mat("latta", "C9D3DF", .3, metal=.8); SKY = mat("azzurro", "3F97F6", .4, coat=.4); SUN = mat("giallo", "F6C73C", .5, coat=.3)
+def gruppo(f):
+    g = empty("cosina"); f(g); junk.append((g, Vector((random.uniform(-9, 9), random.uniform(-13, 13), 10)))); return g
+def lattina(m):
+    def f(g): rod((0, 0, -4.4), (0, 0, 4.4), 2.7, m, g, 32, .7); rod((0, 0, -4.7), (0, 0, 4.7), 2.2, TIN, g, 28, .4)
+    return f
+def bottiglia(g): rod((0, 0, -6), (0, 0, 2.6), 2.7, SKY, g, 32, 1.1); rod((0, 0, 2.4), (0, 0, 5), 2.4, SKY, g, 28, 0, 1.1); rod((0, 0, 4.8), (0, 0, 7), 1.35, WHITE, g, 24, .3)
+def lisca(g):                                                     # la lisca di pesce dei cartoni animati
+    rod((-6.5, 0, 0), (5.5, 0, 0), .75, WHITE, g, 16)
+    for x, h in ((-3.2, 3.0), (-.4, 3.8), (2.4, 3.2)): rod((x, 0, -h), (x, 0, h), .65, WHITE, g, 16)
+    prism([(5, -2.9), (10.6, 0), (5, 2.9)], -1.5, 1.5, WHITE, g, .9); ball((6.8, -1.4, .5), .75, BLACK, g, 2)
+    prism([(-6, 0), (-10, 3.6), (-9, 0), (-10, -3.6)], -.8, .8, WHITE, g, .4)
+def banana(g):
+    v = [(7 * math.cos(t), 0, 7 * math.sin(t) - 5) for t in [math.radians(20 + 20 * i) for i in range(8)]]
+    for i in range(7): rod(v[i], v[i + 1], [1, 1.7, 2.1, 2.2, 2.1, 1.7, 1.0][i], SUN, g, 20, .3, [1.7, 2.1, 2.2, 2.1, 1.7, 1.0, .6][i])
+def palla(g): ball((0, 0, 0), 4.2, PAPER, g, 4, (1, .9, .85))
+def scatola(g): box(-4, 4, -2.6, 2.6, -5.5, 5.5, SKY, g, .5); box(-4.1, 4.1, -2.7, 2.7, 0, 3.2, WHITE, g, .3)
+GROSSI = len(junk)
+for f in (lisca, lattina(ORANGE), palla, banana, bottiglia, lattina(BLUE), palla, scatola): gruppo(f)
+
+
 # ── posa ──
 def lerp(a, b, t): return a + (b - a) * max(0, min(1, t))
 def smooth(a, b, x): t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t)
 
 
 JUNK_ROT = [o.rotation_euler.copy() for o, _ in junk]
+FORCHE = Vector((97, 0, -99)) + P                                 # il cassonetto dondola attorno alle forche
+VIA = Matrix.Translation((0, 0, -20000))                          # via dalla scena: nascondendoli Cycles scambia i materiali
 
 
-def pose(theta, bin_=True, full=False, fall=None, wheel=0.0, lidopen=None, show_truck=True, in_dock=False):
-    rot = math.radians(theta - DOWN); R = Matrix.Rotation(-rot, 4, "Y")            # antiorario visto di lato
+def posto(theta, dondola=0.0):
+    """dove sta il cassonetto con le braccia a quell'angolo"""
+    R = Matrix.Rotation(-math.radians(theta - DOWN), 4, "Y")
+    return Matrix.Translation(P) @ R @ Matrix.Translation(FORCHE - P) @ Matrix.Rotation(math.radians(-dondola), 4, "Y") @ Matrix.Translation(BIN - FORCHE)
+
+
+def pose(theta, bin_=True, full=False, wheel=0.0, lidopen=0.0, show_truck=True, dondola=0.0, roba=None, morso=0.0, guarda=None):
+    """roba = matrici dei rifiuti (None = al loro posto nel cassonetto); morso = quanto il cassone è schiacciato dal compattatore"""
+    R = Matrix.Rotation(-math.radians(theta - DOWN), 4, "Y")            # antiorario visto di lato
     arms.matrix_world = Matrix.Translation(P) @ R
-    M = Matrix.Translation(P) @ R @ Matrix.Translation(BIN - P)
-    can.matrix_world = M
+    M = posto(theta, dondola); can.matrix_world = M
     deg = theta - DOWN
-    a = lidopen if lidopen is not None else max(50 if full else 0, 72 * smooth(92, 148, deg))
-    lid.rotation_euler = (0, math.radians(a), 0)
+    lid.rotation_euler = (0, math.radians(lidopen), 0)
     for i, (o, c) in enumerate(junk):
-        ok = full and bin_
-        if fall is not None and ok:
-            t = max(0, fall - i * .07); start = M @ c; end = M @ Vector((c.x * .6, c.y * .8, c.z + 16))
-            p = start.lerp(end, min(1, t * 3)); g = max(0, t - .12)
-            p.z -= 420 * g * g; p.x += 26 * g
-            o.location = p; o.rotation_euler = (JUNK_ROT[i].x + rot + g * 5 * (1 if i % 2 else -1), JUNK_ROT[i].y - rot, JUNK_ROT[i].z); ok = p.z > 66
-        else:
-            o.matrix_world = M @ Matrix.Translation(c) @ JUNK_ROT[i].to_matrix().to_4x4()
-        if not ok: o.matrix_world = Matrix.Translation((0, 0, -20000))      # via dalla scena: nascondendoli Cycles scambia i materiali
-    head.rotation_euler = (0, math.radians(-lerp(0, 34, deg / 110)), math.radians(-14 + lerp(0, 10, deg / 90)))     # segue il cassonetto con lo sguardo
+        if roba is not None: o.matrix_world = roba[i] or VIA
+        else: o.matrix_world = M @ Matrix.Translation(c) @ JUNK_ROT[i].to_matrix().to_4x4() if full and bin_ and i < GROSSI else VIA
+    q = deg if guarda is None else guarda
+    head.rotation_euler = (0, math.radians(-lerp(0, 34, q / 110)), math.radians(-14 + lerp(0, 10, q / 90)))     # segue il cassonetto con lo sguardo
     for w in wheels: w.rotation_euler = (0, wheel, 0)
+    body.scale = (1 + morso * .35, 1 + morso * .5, 1 - morso); body.location = (28 * morso, 0, 27 * morso)
     v = Vector((38, 0, 12.5)); hinge = P + R @ v
     for y, cyl, st in pistons:
         A, B = Vector((26, y, 34)), Vector((hinge.x, y, hinge.z)); d = B - A; q = d.to_track_quat("Z", "Y").to_matrix().to_4x4()
         L = d.length; cl = min(34, L * .62)
         cyl.matrix_world = Matrix.Translation(A) @ q @ Matrix.Diagonal((1, 1, cl, 1)); st.matrix_world = Matrix.Translation(A) @ q @ Matrix.Diagonal((1, 1, L, 1))
-    if not bin_: can.matrix_world = Matrix.Translation((0, 0, -20000))
-    if not show_truck: truck.location.z = -20000; arms.matrix_world = Matrix.Translation((0, 0, -20000))
+    if not bin_: can.matrix_world = VIA
+    if not show_truck: truck.location.z = -20000; arms.matrix_world = VIA
+
+
+# ── il tempo: molle vere, calcolate prima di disegnare ──
+class Molla:
+    def __init__(s, x, k, c): s.x, s.v, s.k, s.c = x, 0.0, k, c
+    def passo(s, a, dt, spinta=0.0): s.a = (a - s.x) * s.k - s.v * s.c + spinta; s.v += s.a * dt; s.x += s.v * dt; return s.x
+def jerk(t): t = max(0, min(1, t)); return t * t * t * (10 + t * (6 * t - 15))         # parte e arriva da ferma
+
+
+SCOSSE = (1.58, 1.82, 2.06); SU = 2.72; GIU = 1.55
+def salita():
+    """aggancia con uno strappo, solleva, rovescia, tre scosse: [(angolo, dondolio, coperchio, rifiuti)]"""
+    arm, don, cop = Molla(DOWN, 420, 34), Molla(0, 190, 8), Molla(0, 150, 9); out = []; N_ = 8; dt = 1 / FPS / N_
+    rnd = random.Random(11); lib = [None] * len(junk)                    # quando si stacca: (posto, velocità, giro)
+    quando = [SCOSSE[0] - .06, SCOSSE[1] + .05, SCOSSE[0] + .09, SCOSSE[1] - .03, SCOSSE[2] - .02, SCOSSE[2] + .06, SCOSSE[0] - .12] + [SCOSSE[0] - .10 + .066 * i for i in range(len(junk) - GROSSI)]
+    for i in range(round(SU * FPS) + 1):
+        for j in range(N_ if i else 0):
+            t = (i - 1 + (j + 1) / N_) / FPS
+            a = DOWN + 7 * jerk((t - .08) / .12) - 4 * jerk((t - .22) / .14) + (DUMP - DOWN - 3) * jerk((t - .36) / 1.06)
+            for q in SCOSSE: a += 11 * math.sin(math.pi * max(0, min(1, (t - q + .06) / .17)))
+            arm.passo(a, dt); don.passo(0, dt, -1.25 * arm.a); don.x = max(-10, min(10, don.x))
+            deg = arm.x - DOWN + don.x; riposo = 80 * smooth(88, 140, deg)
+            cop.passo(riposo, dt, .22 * arm.a - .3 * don.a)
+            if cop.x < 0: cop.x = 0; cop.v = abs(cop.v) * .35
+            cop.x = min(cop.x, 104)
+        t = i / FPS; M = posto(arm.x, don.x); roba = []
+        coda = smooth(SU - .3, SU, t); th, dd, cc = lerp(arm.x, DUMP, coda), don.x * (1 - coda), cop.x
+        if t > 0: cc = max(cc, 40 * smooth(.0, .1, t) * (1 - smooth(1.9, 2.3, t))) if deg < 100 else cc
+        for n, (o, c) in enumerate(junk):
+            rot = JUNK_ROT[n].to_matrix().to_4x4()
+            if t < quando[n]:
+                salto = max(0, 120 * (t - .19) - 380 * (t - .19) ** 2) if t > .19 and n in (0, 3, 6) else 0      # lo strappo fa saltare i sacchi di sopra
+                roba.append(M @ Matrix.Translation(c + Vector((0, 0, salto))) @ rot if n < GROSSI else None); continue
+            if lib[n] is None:
+                grosso = n < GROSSI; p0 = M @ (Vector((c.x * .6, c.y * .75, c.z)) if grosso else Vector((c.x, -26, 20)))
+                meta = Vector((rnd.uniform(-104, -46), rnd.uniform(-15, 15), 60)) if grosso else Vector((rnd.uniform(-132, -104) if n % 2 else rnd.uniform(-46, -18), -20, 60)); vz = rnd.uniform(20, 60) if grosso else rnd.uniform(70, 150); G_ = 900 if grosso else 720
+                T_ = (vz + math.sqrt(vz * vz + 2 * G_ * max(1, p0.z - meta.z))) / G_
+                lib[n] = (p0, Vector(((meta.x - p0.x) / T_, (meta.y - p0.y) / T_, vz)), Vector((rnd.uniform(-7, 7), rnd.uniform(5, 13) * rnd.choice((-1, 1)), rnd.uniform(-5, 5))) * (.5 if grosso else 1), M.to_quaternion().to_matrix().to_4x4() @ rot, quando[n], T_)
+            p0, v0, w0, R0, t0, T_ = lib[n]; g = t - t0
+            if g > T_: roba.append(None); continue
+            p = p0 + v0 * g + Vector((0, 0, -(450 if n < GROSSI else 360) * g * g))
+            roba.append(Matrix.Translation(p) @ Matrix.Rotation(w0.x * g, 4, "X") @ Matrix.Rotation(w0.y * g, 4, "Y") @ Matrix.Rotation(w0.z * g, 4, "Z") @ R0 @ Matrix.Scale(1 if n < GROSSI else 1.4, 4))
+        # quello che è già caduto fa sobbalzare il cassone
+        colpi = sum(.028 * math.exp(-9 * (t - l[4] - l[5])) * math.sin(34 * (t - l[4] - l[5])) * (1 if n < GROSSI else .35) for n, l in enumerate(lib) if l and t > l[4] + l[5])
+        out.append((th, dd, cc, roba, max(-.03, min(.045, colpi))))
+    print("SALITA dondolio", round(max(abs(x[1]) for x in out), 1), "angoli", round(min(x[0] for x in out), 1), round(max(x[0] for x in out), 1), "ultimo rifiuto", round(max(l[4] + l[5] for l in lib), 2)); return out, max(l[4] + l[5] for l in lib)
+
+
+def discesa():
+    """lo riporta giù veloce, frena, lo posa; il coperchio si chiude sbattendo e il cassone schiaccia tutto"""
+    arm, don, cop = Molla(DUMP, 420, 36), Molla(0, 190, 8), Molla(80, 130, 7); out = []; N_ = 8; dt = 1 / FPS / N_; cop.x = salita_[-1][2]; botto = 0
+    for i in range(round(GIU * FPS) + 1):
+        for j in range(N_ if i else 0):
+            t = (i - 1 + (j + 1) / N_) / FPS
+            arm.passo(DUMP + 5 * math.sin(math.pi * max(0, min(1, t / .2))) + (DOWN + 9 - DUMP) * jerk((t - .08) / .98) - 9 * jerk((t - 1.08) / .22), dt)
+            don.passo(0, dt, -1.25 * arm.a); don.x = max(-10, min(10, don.x)); cop.passo(80 * smooth(70, 140, arm.x - DOWN + don.x), dt, .22 * arm.a - .3 * don.a)
+            if cop.x < 0:
+                if not botto: botto = t
+                cop.x = 0; cop.v = abs(cop.v) * .42
+            cop.x = min(cop.x, 104)
+        t = i / FPS; coda = smooth(GIU - .16, GIU, t)
+        m = .075 * math.sin(math.pi * jerk((t - .30) / .5)) - .035 * math.exp(-7 * max(0, t - .8)) * math.sin(26 * max(0, t - .8))
+        out.append((lerp(arm.x, DOWN, coda), don.x * (1 - coda), cop.x * (1 - coda), None, m))
+    print("DISCESA dondolio", round(max(abs(x[1]) for x in out), 1), "angoli", round(min(x[0] for x in out), 1), round(max(x[0] for x in out), 1), "il coperchio sbatte a", round(botto, 2)); return out, botto
+
+
+NR = 34
+def abbassa(i):                                                   # le forche: prendono la rincorsa e scendono; all'inverso risalgono
+    t = i / (NR - 1); return REST + 9 * math.sin(math.pi * min(1, t / .42)) * (1 - t) + (DOWN - REST) * jerk((t - .14) / .86)
+
+
+salita_, caduti = salita(); discesa_, botto = discesa()
 
 
 # ── luce, camera ──
@@ -464,31 +561,34 @@ def shot(name):
 
 CENTER = Vector((6, 0, 92))
 scr = lambda p: [round(v, 2) for v in ((Vector(p) - CENTER).dot(RIGHT) + W / 2, H / 2 - (Vector(p) - CENTER).dot(UP))]
-json.dump({"w": W, "h": H, "k": K, "shear": SHEAR, "bin": scr(BIN), "road": scr((0, -30, 0)), "wheel": RW * math.cos(YAW), "np": NL, "lampi": [scr((44, -15, 109)), scr((44, 15, 109))], "fari": [scr((90, -26, 37)), scr((90, 26, 37))], "nero": scr((4, -29, 122)), "sinistra": scr((-168, 0, 0)), "destra": scr((92, 0, 0))},
+json.dump({"w": W, "h": H, "k": K, "shear": SHEAR, "bin": scr(BIN), "road": scr((0, -30, 0)), "wheel": RW * math.cos(YAW), "fps": FPS, "np": len(salita_), "ne": len(discesa_), "nr": NR, "scosse": SCOSSE, "caduti": round(caduti, 2), "botto": round(botto, 2), "cassone": scr((-79, 0, 108)), "lampi": [scr((44, -15, 109)), scr((44, 15, 109))], "fari": [scr((90, -26, 37)), scr((90, 26, 37))], "nero": scr((4, -29, 122)), "sinistra": scr((-168, 0, 0)), "destra": scr((92, 0, 0))},
           open(os.path.join(OUT, "misure.json"), "w"))
 if WHAT == "cestino":
     pass
 view(CENTER, W, H, K)
 if WHAT == "cabina":
     view((50, 0, 70), 120, 90, 6); pose(REST, False); shot("cab"); sys.exit()
+def sali(i): t, d, c, r, m = salita_[i]; pose(t, True, True, lidopen=c, dondola=d, roba=r, morso=m)
+def scendi(i): t, d, c, r, m = discesa_[i]; pose(t, True, lidopen=c, dondola=d, morso=m)
 if WHAT == "prova":
-    pose(REST, False); shot("p1"); pose(DOWN, True, True); shot("p2"); pose(60, True, True); shot("p3"); pose(DUMP, True, True, fall=.3); shot("p4"); pose(20, True, False); shot("p5")
+    S.cycles.samples = 8; view(CENTER, W, H, .8)
+    for i in range(0, len(salita_), 6): sali(i); shot(f"p{i:03d}")
+    for i in range(0, len(discesa_), 6): scendi(i); shot(f"e{i:03d}")
+    for i in range(0, NR, 6): pose(abbassa(i), False); shot(f"r{i:03d}")
 elif WHAT.startswith("tutto"):
-    PARTE = WHAT[5:]                       # tutto = ogni cosa; tutto:v,r oppure tutto:p, tutto:e, tutto:s = solo quelle fasi, per farne di più insieme
+    PARTE = WHAT[5:]                       # tutto = ogni cosa; tutto:v,r oppure tutto:p, tutto:e = solo quelle fasi; tutto:p/0/3 = un fotogramma ogni tre, per farne di più insieme
+    PARTE, DA, OGNI = (PARTE.split("/") + ["0", "1"])[:3] if PARTE else ("", "0", "1"); DA, OGNI = int(DA), int(OGNI)
     vuole = lambda c: not PARTE or c in PARTE
-    for i in range(10 * vuole("v")): pose(REST, False, wheel=math.radians(72 * i / 10)); shot(f"v{i:02d}")
-    for i in range(18 * vuole("r")): pose(lerp(REST, DOWN, i / 17), False); shot(f"r{i:02d}")
-    for i in range(NL):
-        t = lerp(DOWN, DUMP, i / (NL - 1))
-        if vuole("p"): pose(t, True, True); shot(f"p{i:02d}")
-        if vuole("e"): pose(t, True, False); shot(f"e{i:02d}")
-    for i in range(20 * vuole("s")): pose(DUMP + 6 * math.sin(i / 20 * math.tau * 2), True, True, fall=i / 19 * 1.15, lidopen=72 + 8 * math.sin(i * 1.3)); shot(f"s{i:02d}")
-if WHAT not in ("cestino", "tutto", "prova", "tutto:v"): sys.exit()
+    for i in range(10 * vuole("v"))[DA::OGNI]: pose(REST, False, wheel=math.radians(72 * i / 10)); shot(f"v{i:02d}")
+    for i in range(NR * vuole("r"))[DA::OGNI]: pose(abbassa(i), False); shot(f"r{i:03d}")
+    for i in range(len(salita_) * vuole("p"))[DA::OGNI]: sali(i); shot(f"p{i:03d}")
+    for i in range(len(discesa_) * vuole("e"))[DA::OGNI]: scendi(i); shot(f"e{i:03d}")
+if WHAT not in ("cestino", "tutto"): sys.exit()
 view(BIN + UP * 12, 84, 84, 4)             # 84 px: 68 il cassonetto, il resto e' posto per il coperchio aperto
 S.cycles.samples = 128
 TUTTI = [c.copy() for _, c in junk]
 pose(DOWN, True, True, show_truck=False, lidopen=40); shot("cestino-pieno")
-for i, (o, c) in enumerate(junk): c.z -= [-1, -1, 60, 60, 60, 0, 60][i]            # poca roba: due sacchi e basta
+for i, (o, c) in enumerate(junk): c.z -= ([-1, -1, 60, 60, 60, 0, 60] + [60] * 20)[i]            # poca roba: due sacchi e basta
 pose(DOWN, True, True, show_truck=False, lidopen=21); shot("cestino-poco")
 for (o, c), v in zip(junk, TUTTI): c.z = v.z
 pose(DOWN, True, False, show_truck=False); shot("cestino-vuoto")

@@ -38,9 +38,18 @@ Barra, launcher, widget, notifiche, schermata di blocco e prima configurazione s
 </tr>
 </table>
 
-<img src="docs/img/dock.webp" alt="Il dock che piega la finestra che gli passa dietro" width="100%">
+## Ti presento Astro
 
-Il dock è di vetro liquido. Non è una sfocatura: un piccolo plugin di Hyprland legge quello che c'è davvero dietro, finestre comprese, e lo piega come il bordo di una lente spessa.
+Tieni premuto Super+D e parla. Astro apre le app, ci lavora dentro, risponde alle domande e si prende lavori interi:
+
+- **«Crea una presentazione su Napoleone.»** Legge Wikipedia, sceglie le immagini su Wikimedia Commons, scrive le diapositive e le apre, modificabili, con tutte le fonti e gli autori delle foto nell'ultima pagina.
+- **«Fai un prompt su Claude per creare il sito della pizzeria Brandi a Napoli.»** Cerca sul web, legge il sito della pizzeria, raccoglie indirizzo, telefono e storia con le fonti, elenca quello che manca e ti lascia il prompt in Claude, da spedire.
+
+<img src="docs/img/astro.webp" alt="Sei diapositive su Napoleone fatte da Astro con una frase detta a voce, con quadri e fonti" width="100%">
+
+Queste diapositive sono nate da una frase. Il riconoscimento della voce e l'intelligenza girano sul tuo computer: niente account, niente abbonamento, niente voce nel cloud. Escono solo le parole da cercare. Ogni riga viene confrontata con la pagina da cui arriva, e i numeri o i nomi che lì non ci sono si buttano. È un modello piccolo: rileggi prima di presentare.
+
+Astro ha l'aspetto di una goccia di vetro liquido: un piccolo plugin di Hyprland legge quello che c'è davvero dietro, finestre comprese, e lo piega come il bordo di una lente spessa.
 
 ## Gli aggiornamenti decollano
 
@@ -57,6 +66,8 @@ Ogni passo dell'installazione è una tappa della rotta. Dietro al razzo:
 | | |
 |---|---|
 | **Cometa** | Un browser basato su Chromium che apre ogni pagina come una carta, blocca i tracker e ha una finestra a parte sulla rete Tor |
+| **Astro** | Tieni premuto Super+D e di' cosa fare, anche dentro le app e più cose insieme («apri la calcolatrice e fammi due per tre», «lancia un comando a caso sul terminale», «cerca su Cometa ricette veloci»), o Super+Maiusc+D per dettare in qualsiasi app. In italiano e in inglese. Il riconoscimento gira sul computer e si scarica una volta sola, 510 MB |
+| **Ufficio** | Scrivi, Fogli e Presenta: documenti, conti e presentazioni con l'interfaccia di Orbita e il motore di LibreOffice. Aprono e salvano file di Word, Excel e PowerPoint, e si salvano da soli |
 | **App di Orbita** | File, Note, Immagini, Calcolatrice, Impostazioni, Progetti, schermate da ritoccare, cronologia degli appunti, backup |
 | **App per tutti** | Flathub nella barra, oppure `installa gimp` nel terminale. I programmi Windows si aprono con Wine |
 | **Per chi programma** | Docker che parte solo quando serve, git, ripgrep, fzf, zoxide, lazygit, direnv. VS Code è a un clic |
@@ -90,7 +101,7 @@ Servono un PC a 64 bit o un Mac Intel, 4 GB di memoria e una scheda grafica con 
 
 | Tasti | |
 |---|---|
-| `Super` | Launcher: app, file, conti, comandi |
+| `Super` (⌘ sui Mac, ⊞ sulle altre tastiere) | Launcher: app, file, conti, comandi |
 | `Super` `Invio` | Terminale |
 | `Super` `Tab` | Tutti gli spazi di lavoro |
 | `Super` `N` | Impostazioni rapide |

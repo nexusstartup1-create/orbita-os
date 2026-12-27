@@ -34,6 +34,17 @@ Window {
         const p = path, n = notes.find(x => x.path === p);
         ask.show(Ui.t("Spostare la nota nel cestino?"), n ? n.title : "", Ui.t("Sposta"), null, () => { dirty = false; late.stop(); Sys.trash([p]); refresh(); notes = notes.filter(x => x.path !== p); if (notes.length) open(notes[0].path); else { path = ""; ed.text = ""; } }, true);
     }
+    // a voce
+    function voce(cosa, d) {
+        if (cosa === "nota") {
+            if (single) return null;
+            create(); if (d === "") return "";
+            ed.insert(0, d.charAt(0).toUpperCase() + d.slice(1)); ed.cursorPosition = ed.length; save(); refresh(); return "";
+        }
+        if (cosa === "scrivi") { if (path === "") { if (single) return null; create(); } if (locked) return null; const i = ed.cursorPosition, c = i > 0 ? ed.text[i - 1] : "\n"; ed.insert(i, (/\s/.test(c) ? "" : " ") + d); ed.forceActiveFocus(); return ""; }
+        if (cosa === "elenco" && path !== "" && !locked) { elenco(); return ""; }
+        return null;
+    }
     // mette o toglie il trattino davanti alle righe scelte
     function elenco() {
         const t = ed.text, a = t.lastIndexOf("\n", ed.selectionStart - 1) + 1; let b = t.indexOf("\n", ed.selectionEnd); if (b < 0) b = t.length;
@@ -53,18 +64,19 @@ Window {
 
     Rectangle {
         id: side
-        visible: !win.single; width: win.single ? 0 : 306; height: parent.height; color: "transparent"
-        Og { x: 14; y: 12; width: 46; height: 46; nome: "taccuino" }
-        Text { x: 66; y: 19; text: Ui.t("Note"); color: Ui.ink; font.family: Ui.display; font.pixelSize: 25; font.weight: Font.Bold }
-        IconBtn { anchors.right: parent.right; anchors.rightMargin: 12; y: 18; radius: 18; color: Ui.accent; icon: "plus"; tip: Ui.t("Nuova nota"); ink: "white"; onClicked: win.create() }
-        Field { id: q; x: 14; y: 70; width: parent.width - 28; icon: "search"; hint: Ui.t("Cerca nelle note"); onEscaped: text = "" }
+        visible: !win.single; width: win.single ? 0 : 316; height: parent.height; color: "transparent"
+        Cielo { x: 10; y: 10; width: parent.width - 20; height: parent.height - 20; radius: 22; sdraiato: false; pianeta: false }
+        Og { x: 24; y: 21; width: 46; height: 46; nome: "taccuino" }
+        Text { x: 78; y: 28; text: Ui.t("Note"); color: "white"; font.family: Ui.display; font.pixelSize: 25; font.weight: Font.Bold }
+        IconBtn { anchors.right: parent.right; anchors.rightMargin: 26; y: 27; radius: 18; color: "white"; icon: "plus"; tip: Ui.t("Nuova nota"); ink: Ui.dark ? Ui.t1 : Ui.accent; onClicked: win.create() }
+        Field { id: q; x: 22; y: 80; width: parent.width - 44; icon: "search"; hint: Ui.t("Cerca nelle note"); onEscaped: text = "" }
         ListView {
             id: lv
-            x: 14; y: 116; width: parent.width - 20; height: parent.height - y - 8; clip: true; spacing: 8; bottomMargin: 10
+            x: 22; y: 126; width: parent.width - 38; height: parent.height - y - 18; clip: true; spacing: 8; bottomMargin: 10
             model: { const w = q.text.trim().toLowerCase(); return w === "" ? win.notes : win.notes.filter(n => n.text.indexOf(w) >= 0); }
             // il giorno compare sopra la prima nota di ogni gruppo
             function capo(i) { const m = model; return i === 0 || win.giorno(m[i].time) !== win.giorno(m[i - 1].time); }
-            C.ScrollBar.vertical: C.ScrollBar { visible: size < 1; contentItem: Rectangle { implicitWidth: 6; radius: 3; color: Ui.alpha(Ui.ink, 0.22) } }
+            C.ScrollBar.vertical: C.ScrollBar { visible: size < 1; contentItem: Rectangle { implicitWidth: 5; radius: 3; color: Qt.rgba(1, 1, 1, 0.4) } }
             delegate: Item {
                 id: n
                 required property var modelData
@@ -72,16 +84,15 @@ Window {
                 readonly property bool on: modelData.path === win.path
                 readonly property bool capo: lv.capo(index)
                 width: lv.width; height: corpo.height + corpo.y
-                Text { visible: n.capo; x: 8; y: n.index ? 14 : 6; text: win.giorno(n.modelData.time); color: Ui.subtle; font.family: Ui.font; font.pixelSize: 12; font.weight: Font.Bold }
+                Text { visible: n.capo; x: 8; y: n.index ? 14 : 6; text: win.giorno(n.modelData.time); color: Qt.rgba(1, 1, 1, 0.88); font.family: Ui.font; font.pixelSize: 12; font.weight: Font.Bold }
                 Rectangle {
                     id: corpo
                     y: n.capo ? (n.index ? 38 : 30) : 0; width: parent.width - 8; height: sotto.y + sotto.height + 16; radius: 20
-                    color: n.on ? Ui.accent : nm.containsMouse ? Ui.hover : Ui.card
-                    border.width: n.on ? 0 : 1; border.color: Ui.line
+                    color: n.on ? "white" : Qt.rgba(1, 1, 1, nm.containsMouse ? 0.24 : 0.14)
                     Behavior on color { ColorAnimation { duration: 140 } }
-                    Text { horizontalAlignment: Text.AlignLeft; x: 18; y: 14; width: parent.width - 88; elide: Text.ElideRight; textFormat: Text.PlainText; text: n.modelData.title; color: n.on ? "white" : Ui.ink; font.family: Ui.font; font.pixelSize: 15; font.weight: Font.Bold }
-                    Text { anchors.right: parent.right; anchors.rightMargin: 18; y: 17; text: win.when(n.modelData.time); color: n.on ? Qt.rgba(1, 1, 1, 0.8) : Ui.subtle; font.family: Ui.font; font.pixelSize: 11; font.weight: Font.DemiBold }
-                    Text { id: sotto; horizontalAlignment: Text.AlignLeft; x: 18; y: 40; width: parent.width - 36; elide: Text.ElideRight; wrapMode: Text.Wrap; maximumLineCount: 2; lineHeight: 1.1; textFormat: Text.PlainText; text: n.modelData.body || Ui.t("Ancora vuota"); color: n.on ? Qt.rgba(1, 1, 1, 0.86) : Ui.muted; font.family: Ui.font; font.pixelSize: 13 }
+                    Text { horizontalAlignment: Text.AlignLeft; x: 18; y: 14; width: parent.width - 88; elide: Text.ElideRight; textFormat: Text.PlainText; text: n.modelData.title; color: n.on ? "#131A26" : "white"; font.family: Ui.font; font.pixelSize: 15; font.weight: Font.Bold }
+                    Text { anchors.right: parent.right; anchors.rightMargin: 18; y: 17; text: win.when(n.modelData.time); color: n.on ? "#5A6579" : Qt.rgba(1, 1, 1, 0.8); font.family: Ui.font; font.pixelSize: 11; font.weight: Font.DemiBold }
+                    Text { id: sotto; horizontalAlignment: Text.AlignLeft; x: 18; y: 40; width: parent.width - 36; elide: Text.ElideRight; wrapMode: Text.Wrap; maximumLineCount: 2; lineHeight: 1.1; textFormat: Text.PlainText; text: n.modelData.body || Ui.t("Ancora vuota"); color: n.on ? "#4B5668" : Qt.rgba(1, 1, 1, 0.88); font.family: Ui.font; font.pixelSize: 13 }
                     MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; onClicked: if (!n.on) win.open(n.modelData.path) }
                 }
             }
@@ -91,8 +102,8 @@ Window {
     Rectangle { visible: carta.visible; anchors.fill: carta; anchors.topMargin: 6; anchors.bottomMargin: -4; anchors.leftMargin: 5; anchors.rightMargin: 5; radius: 26; color: Ui.alpha("#12245A", Ui.dark ? 0.35 : 0.07) }
     Rectangle {
         id: carta
-        visible: win.path !== ""; anchors.left: side.right; anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.margins: 12; anchors.leftMargin: win.single ? 12 : 4
-        radius: 24; color: Ui.card; border.width: 1; border.color: Ui.line
+        visible: win.path !== ""; anchors.left: side.right; anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.margins: 10; anchors.leftMargin: win.single ? 10 : 0
+        radius: 22; color: Ui.card; border.width: 1; border.color: Ui.line
     }
     Item {
         anchors.left: side.right; anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.margins: 13

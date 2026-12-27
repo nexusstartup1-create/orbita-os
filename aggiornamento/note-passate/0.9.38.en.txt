@@ -1,0 +1,8 @@
+Games: the new app that gathers your games from Steam, Heroic, Lutris, the Store and Windows. While you play, the processor runs at full speed and notifications stay quiet
+Controllers: every brand works, by cable or Bluetooth. If Orbita doesn't know yours, teach it the buttons once
+Store: rebuilt from scratch, tidier, with 3D objects and the real app logos
+Files: the 0.9.36 design is back
+Projects: all your work in one place, with Git, GitHub and a button to open it in VS Code. Folders opened in VS Code show up here on their own
+VS Code: one click to install it from Projects, straight from Microsoft
+Kali: type a tool's name in the terminal and it runs, with sudo too. Over 1,800 commands, kept apart from Orbita: each one downloads when you need it. "kali cerca wifi" finds them by topic
+Forensics: "deft" lists the tools to recover and examine disks and files

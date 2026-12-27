@@ -24,12 +24,14 @@ Window {
         null,
         { id: "aspetto", name: Ui.t("Aspetto"), og: "rullo", k: "tema scuro chiaro sfondo foto immagine colore accento widget suoni dock barra riapri app accensione sessione" },
         { id: "modi", name: Ui.t("Modalità"), og: "luna", k: "non disturbare silenzio lavoro riposo cinema gioco notte" },
+        { id: "voce", name: "Astro", og: "microfono", k: "astro assistente voce presentazione prompt microfono comandi vocali dettatura parla detta" },
         { id: "tastiera", name: Ui.t("Tastiera e mouse"), og: "tastiera", k: "lingua layout italiana mac velocità scorrimento trackpad mancino" },
         null,
         { id: "lingua", name: Ui.t("Lingua"), og: "globo", k: "lingua language idioma langue sprache traduzione tastiera" },
         { id: "utente", name: Ui.t("Utente"), og: "persona", k: "nome password account" },
         { id: "ora", name: Ui.t("Data e ora"), og: "orologio", k: "fuso orario ora" },
-        { id: "computer", name: Ui.t("Questo computer"), og: "chip", k: "versione aggiornamenti backup memoria disco processore informazioni" }
+        { id: "computer", name: Ui.t("Questo computer"), og: "chip", k: "versione aggiornamenti backup memoria disco processore informazioni" },
+        { id: "crediti", name: Ui.t("Crediti"), og: "bandiera", k: "crediti licenze open source software libero chi" }
     ]
     property string page: "rete"
     property var data_: ({})                       // quello che si sa di ogni pagina
@@ -54,44 +56,44 @@ Window {
         }
     }
     // le pagine che cambiano da sole si rileggono ogni tanto, solo se si guardano
-    Timer { interval: 6000; repeat: true; running: win.active && win.busy === "" && ["rete", "bluetooth", "audio", "modi"].includes(win.page) && !keep.visible; onTriggered: Set.load(win.page) }
+    Timer { interval: win.page === "voce" ? 1000 : 6000; repeat: true; running: win.active && win.busy === "" && ["rete", "bluetooth", "audio", "modi", "voce"].includes(win.page) && !keep.visible; onTriggered: Set.load(win.page) }
     Shortcut { sequences: ["Ctrl+Q", "Ctrl+W"]; onActivated: win.close() }
     Shortcut { sequence: "Ctrl+F"; onActivated: q.input.forceActiveFocus() }
 
     component T: Text { color: Ui.ink; font.family: Ui.font; font.pixelSize: 14; textFormat: Text.PlainText }
 
     // ── pagine ──
-    Rectangle {
+    Item {
         id: side
-        width: 256; height: parent.height; color: "transparent"
-        T { x: 20; y: 18; text: Ui.t("Impostazioni"); font.family: Ui.display; font.pixelSize: 22; font.weight: Font.Bold }
-        Field { id: q; x: 12; y: 58; width: parent.width - 24; icon: "search"; hint: Ui.t("Cerca"); onEscaped: text = ""; onAccepted: { const f = win.pages.find(p => p && side.hit(p)); if (f) { win.go(f.id); text = ""; } } }
+        width: 264; height: parent.height
+        Cielo { x: 10; y: 10; width: parent.width - 20; height: parent.height - 20; radius: 22; sdraiato: false; pianeta: win.height > 900 }
+        T { x: 28; y: 26; text: Ui.t("Impostazioni"); color: "white"; font.family: Ui.display; font.pixelSize: 22; font.weight: Font.Bold }
+        Field { id: q; x: 20; y: 66; width: parent.width - 40; icon: "search"; hint: Ui.t("Cerca"); onEscaped: text = ""; onAccepted: { const f = win.pages.find(p => p && side.hit(p)); if (f) { win.go(f.id); text = ""; } } }
         function hit(p) { const w = q.text.trim().toLowerCase(); return w === "" || (p.name + " " + p.k).toLowerCase().indexOf(w) >= 0; }
+        Flickable { x: 20; y: 114; width: parent.width - 40; height: parent.height - y - 18; contentHeight: elenco.height + 10; clip: true; boundsBehavior: Flickable.StopAtBounds
         Column {
-            x: 10; y: 108; width: parent.width - 20; spacing: 2
+            id: elenco
+            width: parent.width; spacing: 2
             Repeater {
                 model: win.pages
-                Rectangle {
+                VoceLato {
                     id: pg
                     required property var modelData
-                    readonly property bool on: modelData !== null && modelData.id === win.page
+                    on: modelData !== null && modelData.id === win.page; oggetto: modelData ? modelData.og : ""; testo: modelData ? modelData.name : ""
+                    mano.enabled: !!modelData; onClicked: win.go(modelData.id)
                     visible: modelData ? side.hit(modelData) : q.text === ""
-                    width: parent.width; height: modelData ? 44 : 11; radius: 14
-                    color: on ? Ui.card : modelData && pm.containsMouse ? Ui.hover : "transparent"
-                    Rectangle { visible: !pg.modelData; x: 10; y: 5; width: parent.width - 20; height: 1; color: Ui.line }
-                    Og { visible: !!pg.modelData; x: 8; anchors.verticalCenter: parent.verticalCenter; width: 32; height: 32; nome: pg.modelData ? pg.modelData.og : ""; su: pm.containsMouse || pg.on }
-                    T { visible: !!pg.modelData; x: 50; width: parent.width - 58; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: pg.modelData ? pg.modelData.name : ""; font.weight: pg.on ? Font.Bold : Font.DemiBold }
-                    MouseArea { id: pm; anchors.fill: parent; enabled: !!pg.modelData; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.go(pg.modelData.id) }
+                    width: parent.width; height: modelData ? 38 : 11
+                    Rectangle { visible: !pg.modelData; x: 10; y: 5; width: parent.width - 20; height: 1; color: Qt.rgba(1, 1, 1, 0.2) }
                 }
             }
-        }
+        } }
     }
 
     // ── la pagina scelta ──
-    Rectangle { anchors.left: side.right; anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.margins: 8; anchors.leftMargin: 0; radius: 20; color: Ui.bg; border.width: 1; border.color: Ui.line }
+    Rectangle { anchors.left: side.right; anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.margins: 10; anchors.leftMargin: 0; radius: 22; color: Ui.bg; border.width: 1; border.color: Ui.line }
     Flickable {
         id: view
-        anchors.left: side.right; anchors.right: parent.right; anchors.rightMargin: 9; y: 9; height: parent.height - 18
+        anchors.left: side.right; anchors.right: parent.right; anchors.rightMargin: 11; y: 11; height: parent.height - 22
         contentHeight: body.implicitHeight + 64; clip: true; boundsBehavior: Flickable.StopAtBounds
         C.ScrollBar.vertical: C.ScrollBar { visible: size < 1; contentItem: Rectangle { implicitWidth: 6; radius: 3; color: Ui.alpha(Ui.ink, 0.22) } }
         Column {
@@ -108,7 +110,7 @@ Window {
                 color: Ui.alpha(win.noteBad ? Ui.danger : Ui.accent, 0.13)
                 T { id: nt; x: 16; y: 12; width: parent.width - 32; wrapMode: Text.Wrap; text: win.note; font.weight: Font.DemiBold; font.pixelSize: 13 }
             }
-            Loader { width: parent.width; active: win.d !== null; sourceComponent: ({ rete: rete, bluetooth: bluetooth, audio: audio, schermo: schermo, aspetto: aspetto, modi: modi, tastiera: tastiera, lingua: lingua, utente: utente, ora: ora, computer: computer })[win.page] }
+            Loader { width: parent.width; active: win.d !== null; sourceComponent: ({ rete: rete, bluetooth: bluetooth, audio: audio, schermo: schermo, aspetto: aspetto, modi: modi, tastiera: tastiera, lingua: lingua, utente: utente, ora: ora, voce: voce, crediti: crediti, computer: computer })[win.page] }
             T { visible: win.d === null; text: Ui.t("Un momento…"); color: Ui.muted }
         }
     }
@@ -154,6 +156,7 @@ Window {
         id: rete
         Column {
             id: rc
+            property bool altro: false
             property string open: ""               // la rete di cui si sta scrivendo la password
             width: parent ? parent.width : 0; spacing: 20
             Group {
@@ -173,10 +176,11 @@ Window {
                         readonly property bool asking: rc.open === modelData.ssid
                         function join() {
                             if (modelData.active) return;
-                            if (modelData.firm && !modelData.saved) { Sys.openWith("nm-connection-editor", ""); return; }
+                            if (modelData.firm && !modelData.saved) { rc.open = asking ? "" : modelData.ssid; return; }
                             if (modelData.secure && !modelData.saved) { rc.open = asking ? "" : modelData.ssid; if (asking) pw.input.forceActiveFocus(); return; }
                             win.act("connect", [modelData.ssid, ""], Ui.t("Mi collego…"), modelData.ssid);
                         }
+                        function sendFirm() { if (chi.text.trim() === "" || pw2.text === "") return; const a = [modelData.ssid, chi.text.trim(), pw2.text]; pw2.text = ""; rc.open = ""; win.act("azienda", a, Ui.t("Mi collego…"), modelData.ssid); }
                         function send() { if (pw.text.length < 8) return; const t = pw.text; pw.text = ""; rc.open = ""; win.act("connect", [modelData.ssid, t], Ui.t("Mi collego…"), modelData.ssid); }
                         width: parent.width
                         Line {
@@ -188,8 +192,15 @@ Window {
                             Row { spacing: 2; anchors.verticalCenter: parent.verticalCenter; Repeater { model: 4; Rectangle { required property int index; width: 4; height: 5 + index * 3; radius: 2; anchors.bottom: parent ? parent.bottom : undefined; color: net.modelData.signal > index * 25 ? Ui.accent : Ui.line } } }
                             IconBtn { visible: net.modelData.saved; icon: "list"; tip: Ui.t("Altro"); onClicked: { const p = mapToItem(menu, 0, 38); menu.show(p.x - 190, p.y, (net.modelData.active ? [[Ui.t("Scollega"), "close", () => win.act("off", [net.modelData.ssid])]] : [[Ui.t("Collega"), "check", () => net.join()]]).concat([[Ui.t("Dimentica questa rete"), "trash", () => ask.show(Ui.t("Dimenticare «%1»?", net.modelData.ssid), Ui.t("Per tornare a usarla dovrai riscrivere la password."), Ui.t("Dimentica"), null, () => win.act("forget", [net.modelData.ssid]), true), true]])); } }
                         }
+                        Column {                 // rete di un'azienda o di una scuola: nome e password della persona
+                            visible: net.asking && net.modelData.firm; width: parent.width; spacing: 8; bottomPadding: 14; topPadding: 2
+                            Field { id: chi; x: 58; width: parent.width - 74; hint: Ui.t("Il tuo nome utente") }
+                            Item { x: 58; width: parent.width - 74; height: 36
+                                Field { id: pw2; width: parent.width - 110; hint: Ui.t("La tua password"); input.echoMode: TextInput.Password; onAccepted: net.sendFirm() }
+                                Btn { anchors.right: parent.right; text: Ui.t("Collega"); main: true; enabled: chi.text.trim() !== "" && pw2.text !== ""; onClicked: net.sendFirm() } }
+                        }
                         Item {
-                            visible: net.asking; width: parent.width; height: visible ? 56 : 0
+                            visible: net.asking && !net.modelData.firm; width: parent.width; height: visible ? 56 : 0
                             Field { id: pw; x: 54; width: parent.width - 54 - 126; hint: Ui.t("Password della rete"); input.echoMode: TextInput.Password; onAccepted: net.send(); onEscaped: rc.open = "" }
                             Btn { anchors.right: parent.right; anchors.rightMargin: 16; text: Ui.t("Collega"); main: true; enabled: pw.text.length >= 8; onClicked: net.send() }
                         }
@@ -198,7 +209,36 @@ Window {
             }
             Row { spacing: 8
                 Btn { visible: win.d.wifi && win.d.on; text: Ui.t("Cerca di nuovo"); icon: "refresh"; enabled: win.busy === ""; onClicked: win.act("scan", [], Ui.t("Cerco le reti…")) }
-                Btn { text: Ui.t("Opzioni avanzate"); onClicked: Sys.openWith("nm-connection-editor", "") } }
+                Btn { text: rc.altro ? Ui.t("Meno opzioni") : Ui.t("Altre opzioni"); icon: "gear"; onClicked: rc.altro = !rc.altro } }
+            // una VPN si vede sempre, se c'è
+            Group {
+                visible: rc.altro || (win.d.vpn || []).length > 0; title: "VPN"; note: rc.altro ? Ui.t("Il file te lo dà chi ti offre la VPN: finisce con .conf o .ovpn.") : ""
+                Repeater { model: win.d.vpn || []
+                    Line { id: vp; required property var modelData; required property int index; first: index === 0; icon: "vpn"; strong: modelData.on; title: modelData.name; sub: win.target === modelData.uuid ? Ui.t("Un momento…") : modelData.on ? Ui.t("Accesa") : Ui.t("Spenta")
+                        IconBtn { icon: "trash"; tip: Ui.t("Rimuovi"); onClicked: ask.show(Ui.t("Rimuovere «%1»?", vp.modelData.name), "", Ui.t("Rimuovi"), null, () => win.act("vpn-via", [vp.modelData.uuid]), true) }
+                        Toggle { on: vp.modelData.on; anchors.verticalCenter: parent.verticalCenter; onToggled: w => win.act("vpn", [vp.modelData.uuid, w], Ui.t("Un momento…"), vp.modelData.uuid) } } }
+                Line { visible: rc.altro; height: visible ? 52 : 0; first: !(win.d.vpn || []).length; icon: "plus"; press: true; title: Ui.t("Aggiungi una VPN da un file"); onClicked: scegliVpn.open() }
+            }
+            Group {
+                id: ind
+                readonly property var k: win.d.con || ({})
+                property bool auto_: true
+                visible: rc.altro && !!k.uuid; title: Ui.t("Indirizzo di «%1»", k.name || "")
+                function prendi() { auto_ = k.auto !== false; fip.text = k.ip || ""; fgw.text = k.gw || ""; fdns.text = k.dns || ""; }
+                onVisibleChanged: if (visible) prendi()
+                Line { first: true; icon: "globe"; title: Ui.t("Automatico"); sub: Ui.t("Lo decide il router: quasi sempre va bene così"); Toggle { on: ind.auto_; anchors.verticalCenter: parent.verticalCenter; onToggled: w => ind.auto_ = w } }
+                Line { visible: !ind.auto_; height: visible ? 52 : 0; title: Ui.t("Indirizzo"); Field { id: fip; width: 230; hint: "192.168.1.20" } }
+                Line { visible: !ind.auto_; height: visible ? 52 : 0; title: Ui.t("Router"); Field { id: fgw; width: 230; hint: "192.168.1.1" } }
+                Line { title: "DNS"; Field { id: fdns; width: 230; hint: ind.auto_ ? Ui.t("Automatico") : "1.1.1.1" } }
+                Line { title: ""; Btn { main: true; text: Ui.t("Salva"); enabled: win.busy === ""; onClicked: win.act("indirizzo", [ind.k.uuid, ind.auto_, fip.text, fgw.text, fdns.text], Ui.t("Provo…")) } }
+            }
+            Group {
+                visible: rc.altro && win.d.wifi && win.d.on; title: Ui.t("Rete nascosta"); note: Ui.t("Una rete che non mostra il suo nome: scrivilo uguale, maiuscole comprese.")
+                Line { first: true; icon: "eye"; title: Ui.t("Nome"); Field { id: nn; width: 230 } }
+                Line { icon: "lock"; title: Ui.t("Password"); Field { id: np; width: 230; input.echoMode: TextInput.Password } }
+                Line { title: ""; Btn { main: true; text: Ui.t("Collega"); enabled: nn.text.trim() !== "" && win.busy === ""; onClicked: { const a = [nn.text, np.text]; np.text = ""; win.act("nascosta", a, Ui.t("Mi collego…")); } } }
+            }
+            FileDialog { id: scegliVpn; title: Ui.t("Scegli il file della VPN"); nameFilters: ["VPN (*.conf *.ovpn)"]; onAccepted: win.act("vpn-file", [Sys.path(String(selectedFile))], Ui.t("Un momento…")) }
         }
     }
 
@@ -227,8 +267,7 @@ Window {
                         Btn { text: Ui.t("Abbina"); enabled: win.busy === ""; onClicked: win.act("pair", [bn.modelData.mac], Ui.t("Abbino…"), bn.modelData.mac) } } }
             }
             Row { visible: win.d.on; spacing: 8
-                Btn { text: Ui.t("Cerca"); icon: "search"; main: true; enabled: win.busy === ""; onClicked: win.act("scan", [], Ui.t("Cerco per 9 secondi…")) }
-                Btn { text: Ui.t("Altri modi"); onClicked: Sys.openWith("blueman-manager", "") } }
+                Btn { text: Ui.t("Cerca"); icon: "search"; main: true; enabled: win.busy === ""; onClicked: win.act("scan", [], Ui.t("Cerco per 9 secondi…")) } }
         }
     }
 
@@ -253,9 +292,21 @@ Window {
             width: parent ? parent.width : 0; spacing: 20
             Sound { title: Ui.t("Da dove esce il suono"); glyph: "sound"; list: win.d.out }
             Sound { title: Ui.t("Microfono"); glyph: "mic"; list: win.d["in"] }
-            Row { spacing: 8
-                Btn { text: Ui.t("Prova il suono"); icon: "play"; onClicked: Sys.openWith("orbita-suono", "notifica") }
-                Btn { text: Ui.t("Volume di ogni app"); onClicked: Sys.openWith("pavucontrol", "") } }
+            Group {
+                visible: (win.d.app || []).length > 0; title: Ui.t("Volume di ogni app")
+                Repeater { model: win.d.app || []
+                    Line { id: va; required property var modelData; required property int index; first: index === 0; title: modelData.name; height: 58
+                        IconBtn { icon: va.modelData.mute ? "mute" : "sound"; on: va.modelData.mute; tip: va.modelData.mute ? Ui.t("Riattiva") : Ui.t("Togli il suono"); onClicked: win.act("mute", [va.modelData.id, !va.modelData.mute]) }
+                        Bar { width: 250; anchors.verticalCenter: parent.verticalCenter; value: va.modelData.vol; opacity: va.modelData.mute ? 0.45 : 1; onMoved: v => { vq.v = v; if (!vq.running) vq.start(); } onReleased: v => { vq.stop(); win.act("vol", [va.modelData.id, v]); }
+                            Timer { id: vq; property real v; interval: 60; onTriggered: Set.act("audio", "vol", [va.modelData.id, v]) } }
+                        T { width: 40; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: Math.round(va.modelData.vol * 100) + "%"; color: Ui.muted; font.pixelSize: 13 } } }
+            }
+            Group {
+                visible: (win.d.schede || []).length > 0; title: Ui.t("Come lavora l'audio"); note: Ui.t("Se da un'uscita non si sente niente, prova un altro modo.")
+                Repeater { model: win.d.schede || []
+                    Line { id: sk; required property var modelData; required property int index; first: index === 0; title: modelData.name; Pick { menu: menu; value: sk.modelData.ora; options: sk.modelData.modi; onPicked: v => { if (v !== value) win.act("modo", [sk.modelData.id, v]); } } } }
+            }
+            Btn { text: Ui.t("Prova il suono"); icon: "play"; onClicked: Sys.openWith("orbita-suono", "notifica") }
         }
     }
 
@@ -463,6 +514,80 @@ Window {
         }
     }
 
+    // ── voce ──
+    component Tasti: Row { property var t: []; spacing: 5; anchors.verticalCenter: parent.verticalCenter
+        Repeater { model: parent.t; Rectangle { id: tk; required property string modelData; width: tl.implicitWidth + 18; height: 28; radius: 9; color: Ui.bg; border.width: 1; border.color: Ui.line; T { id: tl; anchors.centerIn: parent; text: tk.modelData; font.pixelSize: 12; font.weight: Font.Bold } } } }
+    Component {
+        id: voce
+        Column {
+            width: parent ? parent.width : 0; spacing: 20
+            Group {
+                visible: !win.d.pronta
+                note: Ui.t("La tua voce non si salva e non lascia mai questo computer.")
+                Item { width: parent.width; height: 118
+                    Column { x: 20; width: parent.width - 40 - vb.width; anchors.verticalCenter: parent.verticalCenter; spacing: 4
+                        T { width: parent.width; wrapMode: Text.Wrap; text: win.d.quanto >= 0.97 ? Ui.t("La preparo…") : win.d.quanto >= 0 ? Ui.t("La scarico…") + " " + Math.round(win.d.quanto * 100) + "%" : Ui.t("Parla ad Astro"); font.pixelSize: 17; font.weight: Font.Bold }
+                        T { visible: win.d.quanto < 0; width: parent.width; wrapMode: Text.Wrap; text: win.d.errore || Ui.t("Si scarica una volta sola, circa 510 MB. Funziona in italiano e in inglese."); color: win.d.errore ? Ui.danger : Ui.muted; font.pixelSize: 13 }
+                        Item { visible: win.d.quanto >= 0; width: parent.width; height: 14
+                            Rectangle { y: 6; width: parent.width; height: 6; radius: 3; color: Ui.line; Rectangle { width: parent.width * Math.max(0.02, win.d.quanto); height: 6; radius: 3; color: Ui.accent; Behavior on width { NumberAnimation { duration: 500 } } } } } }
+                    Item { id: vb; width: win.d.quanto < 0 ? vbt.width + 16 : 0; height: parent.height; anchors.right: parent.right; anchors.rightMargin: 20
+                        Btn { id: vbt; visible: win.d.quanto < 0; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: win.d.errore ? Ui.t("Riprova") : Ui.t("Scarica"); main: true; icon: "down"; onClicked: win.act("installa") } } }
+            }
+            Group {
+                visible: win.d.pronta; note: Ui.t("Tieni premuto e parla. Se dai solo un colpetto ai tasti, ti ascolta finché non smetti di parlare.")
+                Line { first: true; height: 62; title: Ui.t("Di' cosa fare"); sub: Ui.t("Anche più cose insieme: «apri Note e scrivi…»"); Tasti { t: [win.d.tasto || "Super", "D"] } Btn { text: Ui.t("Prova"); onClicked: win.act("prova", ["comandi"]) } }
+                Line { height: 62; title: Ui.t("Detta un testo"); sub: Ui.t("Scrive dove c'è il cursore, in ogni app"); Tasti { t: [win.d.tasto || "Super", Ui.t("Maiusc"), "D"] } }
+            }
+            Group {
+                id: ga; readonly property var a: win.d.ai || ({ pronta: false, quanto: -1, errore: "" })
+                visible: win.d.pronta === true
+                note: ga.a.pronta ? Ui.t("Quando la richiesta non è un comando, risponde l'intelligenza. Può sbagliare: controlla le cose importanti.") : Ui.t("È gratis e lavora su questo computer: le domande non vanno in internet. Serve almeno 8 GB di memoria.")
+                Item { visible: !ga.a.pronta; width: parent.width; height: 118
+                    Column { x: 20; width: parent.width - 40 - ab.width; anchors.verticalCenter: parent.verticalCenter; spacing: 4
+                        T { width: parent.width; wrapMode: Text.Wrap; text: ga.a.quanto >= 0.97 ? Ui.t("La preparo…") : ga.a.quanto >= 0 ? Ui.t("La scarico…") + " " + Math.round(ga.a.quanto * 100) + "%" : Ui.t("Fai domande ad Astro"); font.pixelSize: 17; font.weight: Font.Bold }
+                        T { visible: ga.a.quanto < 0; width: parent.width; wrapMode: Text.Wrap; text: ga.a.errore || Ui.t("Risponde, scrive testi e capisce le richieste dette a modo tuo. Si scarica una volta sola, circa %1.").replace("%1", "2,8 GB"); color: ga.a.errore ? Ui.danger : Ui.muted; font.pixelSize: 13 }
+                        Item { visible: ga.a.quanto >= 0; width: parent.width; height: 14
+                            Rectangle { y: 6; width: parent.width; height: 6; radius: 3; color: Ui.line; Rectangle { width: parent.width * Math.max(0.02, ga.a.quanto); height: 6; radius: 3; color: Ui.accent; Behavior on width { NumberAnimation { duration: 500 } } } } } }
+                    Item { id: ab; width: ga.a.quanto < 0 ? abt.width + 16 : 0; height: parent.height; anchors.right: parent.right; anchors.rightMargin: 20
+                        Btn { id: abt; visible: ga.a.quanto < 0; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: ga.a.errore ? Ui.t("Riprova") : Ui.t("Scarica"); main: true; icon: "down"; onClicked: win.act("installa-ai") } } }
+                Line { visible: ga.a.pronta; first: true; height: 62; title: Ui.t("Fai domande ad Astro"); sub: Ui.t("«Perché il cielo è blu?», «Scrivi al capo che domani arrivo tardi»"); Btn { text: Ui.t("Togli"); onClicked: win.act("togli-ai") } }
+            }
+            Repeater {
+                model: [[Ui.t("Lavori interi"), [Ui.t("Crea una presentazione su Napoleone"), Ui.t("Crea una presentazione di cinque diapositive sui vulcani per bambini"), Ui.t("Fai un prompt su Claude per creare il sito della pizzeria Brandi a Napoli")]],
+                        [Ui.t("App e file"), [Ui.t("Apri Scrivi"), Ui.t("Apri la cartella documenti"), Ui.t("Cerca la fattura di novembre"), Ui.t("Cerca su internet ristoranti a Milano")]],
+                        [Ui.t("Dentro le app"), [Ui.t("Apri la calcolatrice e fammi due per tre"), Ui.t("Apri Note e scrivi comprare il latte"), Ui.t("Crea una cartella vacanze"), Ui.t("Lancia un comando a caso sul terminale"), Ui.t("Fai una ricerca su Cometa di ricette veloci"), Ui.t("Apri il primo risultato"), Ui.t("Apri Cometa e vai su YouTube"), Ui.t("Metti in grassetto"), Ui.t("Tabella tre per quattro"), Ui.t("Scrivi 25 nella cella B3"), Ui.t("Nuova diapositiva"), Ui.t("Copia"), Ui.t("Salva")]],
+                        [Ui.t("Finestre"), [Ui.t("Chiudi la finestra"), Ui.t("Finestra a sinistra"), Ui.t("Schermo intero"), Ui.t("Vai alla scrivania due")]],
+                        [Ui.t("Suono e schermo"), [Ui.t("Volume al trenta per cento"), Ui.t("Metti in pausa la musica"), Ui.t("Aumenta la luminosità"), Ui.t("Tema scuro")]],
+                        [Ui.t("Tutto il resto"), [Ui.t("Non disturbare"), Ui.t("Timer di dieci minuti"), Ui.t("Fai uno screenshot"), Ui.t("Che ore sono"), Ui.t("Blocca lo schermo"), Ui.t("Spegni il computer")]]]
+                Column { id: vf; required property var modelData; width: parent.width; spacing: 8
+                    T { x: 4; text: vf.modelData[0]; color: Ui.muted; font.pixelSize: 13; font.weight: Font.Bold }
+                    Flow { width: parent.width; spacing: 8
+                        Repeater { model: vf.modelData[1]
+                            Rectangle { id: fr; required property string modelData; width: ft.implicitWidth + 28; height: 36; radius: 18; color: Ui.card; border.width: 1; border.color: Ui.line; T { id: ft; anchors.centerIn: parent; text: "«" + fr.modelData + "»"; font.pixelSize: 13 } } } } }
+            }
+            T { x: 4; width: parent.width - 8; wrapMode: Text.Wrap; color: Ui.subtle; font.pixelSize: 12; text: Ui.t("Per presentazioni e prompt Astro cerca su internet: escono solo le parole da cercare. I testi vengono da Wikipedia e dai siti trovati, le foto da Wikimedia Commons.") }
+            T { x: 4; width: parent.width - 8; wrapMode: Text.Wrap; color: Ui.subtle; font.pixelSize: 12; text: Ui.t("Prima di spegnere, riavviare o svuotare il cestino chiede sempre conferma.") }
+            Btn { visible: win.d.pronta; text: Ui.t("Togli la voce e libera spazio"); onClicked: win.act("togli") }
+        }
+    }
+
+    // ── crediti ──
+    Component {
+        id: crediti
+        Column {
+            width: parent ? parent.width : 0; spacing: 20
+            T { width: parent.width; wrapMode: Text.Wrap; lineHeight: 1.3; color: Ui.muted; text: Ui.t("La scrivania, le app, le icone e i comandi di Orbita li abbiamo fatti noi, con licenza GPL-3.0. Sotto lavorano questi progetti liberi. Grazie a chi li fa.") }
+            Repeater {
+                model: [[Ui.t("Le fondamenta"), [["Debian 13", Ui.t("La base del sistema"), "DFSG"], ["Linux", Ui.t("Il nucleo"), "GPL-2.0"], ["Hyprland", Ui.t("Muove le finestre"), "BSD-3-Clause"], ["Quickshell", Ui.t("Disegna la scrivania"), "LGPL-3.0"], ["Qt", Ui.t("Disegna le app"), "LGPL-3.0"], ["PipeWire", Ui.t("Suono e microfono"), "MIT"]]],
+                        [Ui.t("Dentro le app"), [["LibreOffice", Ui.t("Il motore di Scrivi, Fogli e Presenta"), "MPL-2.0"], ["Qt WebEngine, Chromium", Ui.t("Il motore di Cometa"), "LGPL-3.0 · BSD"], ["Tor", Ui.t("La navigazione anonima di Cometa"), "BSD-3-Clause"], ["NVIDIA Parakeet TDT 0.6B v3", Ui.t("Riconosce la voce"), "CC BY 4.0"], ["sherpa-onnx", Ui.t("Fa girare il riconoscimento sul computer"), "Apache-2.0"], ["Wikipedia, Wikimedia Commons", Ui.t("Testi e foto per le presentazioni"), "CC BY-SA 4.0"], ["OpenStreetMap", Ui.t("Indirizzi e orari delle attività"), "ODbL"], ["Qwen3.5", Ui.t("Risponde alle domande"), "Apache-2.0"], ["llama.cpp", Ui.t("Fa girare le risposte sul computer"), "MIT"]]],
+                        [Ui.t("Caratteri e immagini"), [["Manrope, Space Grotesk, Roboto Flex, Bebas Neue", Ui.t("Caratteri"), "SIL OFL 1.1"], ["Roboto Mono", Ui.t("Caratteri"), "Apache-2.0"], ["NASA, ESA, CSA, STScI", Ui.t("Le foto dello spazio in Cometa"), ""]]]]
+                Group { id: cg; required property var modelData; title: modelData[0]
+                    Repeater { model: cg.modelData[1]; Line { id: cr; required property var modelData; required property int index; first: index === 0; title: modelData[0]; sub: modelData[1]; T { text: cr.modelData[2]; color: Ui.muted; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter } } } }
+            }
+            T { x: 4; width: parent.width - 8; wrapMode: Text.Wrap; color: Ui.subtle; font.pixelSize: 12; text: Ui.t("Nomi e marchi sono dei loro proprietari, che non sostengono Orbita. L'elenco completo è in THIRD_PARTY.md, insieme al codice.") }
+        }
+    }
+
     // ── questo computer ──
     Component {
         id: computer
@@ -496,4 +621,27 @@ Window {
     onClosing: if (keep.visible) Set.act("schermo", "back", keep.old)
     Menu { id: menu }
     Ask { id: ask }
+    // abbinando qualcosa: il codice da confrontare, da scrivere qui o da battere sulla tastiera nuova
+    Connections { target: Set; function onCodice(t, n) { cod.tipo = t; cod.n = n; if (t === "scrivi") { fc.text = ""; fc.input.forceActiveFocus(); } } }
+    Rectangle {
+        id: cod
+        property string tipo: ""
+        property string n: ""
+        function dice(r) { Set.rispondi(r); tipo = ""; }
+        visible: tipo !== ""; anchors.fill: parent; z: 101; color: Qt.rgba(0.01, 0.03, 0.09, 0.45)
+        MouseArea { anchors.fill: parent; hoverEnabled: true; onWheel: {} }
+        Rectangle {
+            anchors.centerIn: parent; width: 400; height: cc.implicitHeight + 48; radius: 26; color: Ui.card; border.width: 1; border.color: Ui.line
+            Column {
+                id: cc
+                x: 24; y: 22; width: parent.width - 48; spacing: 14
+                Og { anchors.horizontalCenter: parent.horizontalCenter; width: 110; height: 110; nome: cod.tipo === "mostra" ? "tastiera" : "bluetooth" }
+                T { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; font.pixelSize: 17; font.weight: Font.Bold; text: cod.tipo === "mostra" ? Ui.t("Scrivi questo codice sul dispositivo e premi Invio") : cod.tipo === "uguale" ? Ui.t("Vedi lo stesso numero sul dispositivo?") : Ui.t("Scrivi il codice del dispositivo") }
+                T { visible: cod.n !== ""; anchors.horizontalCenter: parent.horizontalCenter; text: cod.n; color: Ui.accent; font.family: Ui.display; font.pixelSize: 44; font.weight: Font.Bold; font.letterSpacing: 5 }
+                Field { id: fc; visible: cod.tipo === "scrivi"; width: parent.width; hint: "0000"; onAccepted: cod.dice(text) }
+                Row { visible: cod.tipo !== "mostra"; anchors.horizontalCenter: parent.horizontalCenter; spacing: 10; Btn { implicitHeight: 40; text: cod.tipo === "uguale" ? Ui.t("No") : Ui.t("Annulla"); onClicked: cod.dice("") } Btn { implicitHeight: 40; main: true; text: cod.tipo === "uguale" ? Ui.t("Sì, è uguale") : Ui.t("Avanti"); onClicked: cod.dice(cod.tipo === "uguale" ? "si" : fc.text) } }
+                Btn { visible: cod.tipo === "mostra"; anchors.horizontalCenter: parent.horizontalCenter; text: Ui.t("Chiudi"); onClicked: cod.tipo = "" }
+            }
+        }
+    }
 }

@@ -1,11 +1,11 @@
 import http.server, functools, sys, os, re, time
-# Serve il pacchetto di aggiornamento SOLO alla rete di casa (192.168.1.x) e al Mac stesso.
+# Serve il pacchetto di aggiornamento SOLO alla rete di casa (192.168.1.x), al Mac stesso e alle sue macchine virtuali (65 Docker, 105 UTM).
 # Accetta anche rapporti di testo (POST /rapporto/<nome>, max 2 MB) salvati in sys.argv[2].
 OUT = sys.argv[2] if len(sys.argv) > 2 else None
 class H(http.server.SimpleHTTPRequestHandler):
     def handle_one_request(self):
         ip = self.client_address[0]
-        if not (ip.startswith("192.168.1.") or ip.startswith("192.168.65.") or ip == "127.0.0.1"):
+        if not (ip.startswith("192.168.1.") or ip.startswith("192.168.65.") or ip.startswith("192.168.105.") or ip == "127.0.0.1"):
             self.close_connection = True
             return
         return super().handle_one_request()

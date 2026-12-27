@@ -1,0 +1,8 @@
+Giochi: la nuova app che raccoglie i giochi di Steam, Heroic, Lutris, Negozio e Windows. Mentre giochi il processore va al massimo e gli avvisi tacciono
+Controller: vanno quelli di ogni marca, con il cavo o con il Bluetooth. Se Orbita non ne conosce uno, gli insegni i tasti una volta sola
+Negozio: rifatto da capo, più ordinato, con oggetti 3D e i loghi veri delle app
+File: torna il design della 0.9.36
+Progetti: tutti i tuoi lavori in un posto solo, con Git, GitHub e un pulsante per aprirli in VS Code. Anche le cartelle aperte da VS Code compaiono qui da sole
+VS Code: si installa con un clic da Progetti, dal sito di Microsoft
+Kali: scrivi nel terminale il nome di uno strumento e parte, anche con sudo. Sono più di 1.800 comandi, tenuti separati da Orbita: ognuno si scarica quando serve. "kali cerca wifi" li trova per argomento
+Indagini: "deft" elenca gli strumenti per recuperare e analizzare dischi e file

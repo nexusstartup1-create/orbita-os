@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=LibreOffice
+Exec=true
+# qui LibreOffice è solo il motore di Scrivi, Fogli e Presenta: questa voce non aprirebbe niente
+NoDisplay=true

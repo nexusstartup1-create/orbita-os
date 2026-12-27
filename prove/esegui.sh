@@ -10,5 +10,6 @@ docker run --rm "${A[@]}" -v "$PWD/prove:/prove:ro" -v "$PWD/$U:/uscita" -v "$R/
   -v "$R/usr/share/icons/hicolor/scalable/apps:/usr/share/icons/hicolor/scalable/apps:ro" \
   -v "$R/usr/share/orbita/lingue:/usr/share/orbita/lingue:ro" -v "$R/usr/lib/orbita:/usr/lib/orbita:ro" \
   -v "$R/usr/share/orbita/camion:/usr/share/orbita/camion:ro" \
+  ${VOCE:+-v "$VOCE:/voce" -v "$R/usr/share/applications:/desktop:ro"} \
   "$I" dbus-run-session -- bash /prove/prova-clic.sh 2>&1 | grep -v 'unknown child'
 exit "${PIPESTATUS[0]}"

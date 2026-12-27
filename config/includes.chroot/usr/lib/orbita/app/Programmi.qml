@@ -22,7 +22,7 @@ Window {
         const n = p.split("/").pop();
         if (/\.(dmg|pkg)$/i.test(p)) {
             const w = n.replace(/\.(dmg|pkg)$/i, "").replace(/[-_ .]*(v?\d[\d.]*|mac(os)?|osx|universal|arm64|x64|intel|darwin).*$/i, "").replace(/[-_.]/g, " ").trim() || n;
-            ask.show(Ui.t("Questa è un'app per Mac"), Ui.t("Le app per Mac funzionano solo su macOS. Quasi sempre però ne esiste una versione per Linux, oppure una per Windows che puoi aprire qui."), Ui.t("Cerca «%1»", w), null, () => Sys.openWith("gnome-software", "--search=" + w));
+            ask.show(Ui.t("Questa è un'app per Mac"), Ui.t("Le app per Mac funzionano solo su macOS. Quasi sempre però ne esiste una versione per Linux, oppure una per Windows che puoi aprire qui."), Ui.t("Cerca «%1»", w), null, () => Sys.openWith("orbita-negozio", "cerca " + w));
         } else ask.show(Ui.t("Aprire «%1»?", n), Ui.t("È un programma per Windows e potrà leggere e modificare i tuoi file. Aprilo solo se ti fidi di chi l'ha fatto."), Ui.t("Apri"), null, () => { Sys.windows(["--fidati", p]); });
     }
 
@@ -34,9 +34,9 @@ Window {
         id: testa
         visible: !win.vuoto; x: 22; y: 22; width: parent.width - 44; height: 196; oggetto: "scatola"; grande: 178; titolo: Ui.t("Programmi Windows"); sotto: Ui.t("Trascina qui un file .exe o .msi")
         Item { width: 1; height: 8 }
-        Btn { main: true; implicitHeight: 40; icon: "plus"; text: Ui.t("Scegli un file"); onClicked: win.scegli() }
+        Btn { bianco: true; implicitHeight: 40; icon: "plus"; text: Ui.t("Scegli un file"); onClicked: win.scegli() }
     }
-    IconBtn { id: altro; visible: win.state.pronto; anchors.right: parent.right; anchors.rightMargin: win.vuoto ? 26 : 32; y: win.vuoto ? 27 : 32; icon: "list"; tip: Ui.t("Altro")
+    IconBtn { id: altro; visible: win.state.pronto; anchors.right: parent.right; anchors.rightMargin: win.vuoto ? 26 : 32; y: win.vuoto ? 27 : 32; icon: "list"; tip: Ui.t("Altro"); ink: win.vuoto ? Ui.ink : "white"; over: win.vuoto ? Ui.hover : Qt.rgba(1, 1, 1, 0.2)
         onClicked: menu.show(x - 200, y + 40, [
             [Ui.t("Disinstalla"), "trash", () => Sys.windows(["--rimuovi"])], [Ui.t("Disco C:"), "disk", () => Sys.windows(["--disco"])], null,
             [Ui.t("Chiudi quelli bloccati"), "close", () => ask.show(Ui.t("Chiudere tutti i programmi Windows?"), Ui.t("Quello che non hai salvato va perso."), Ui.t("Chiudi tutto"), null, () => Sys.windows(["--ferma"]), true), true]]) }

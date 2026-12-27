@@ -4668,6 +4668,16 @@ static void cs_8409_interrupt_action(struct hda_codec *codec, int int_response)
         int update_jacks = 0;
         struct cs8409_apple_spec *spec = codec->spec;
 
+        // Orbita: con force_speakers la presa delle cuffie non conta niente. Su certi iMac dice "occupata" anche da vuota:
+        // il driver spegneva gli altoparlanti e, senza un microfono nelle cuffie, non accendeva nemmeno quello interno
+        if (force_speakers)
+        {
+                dev_info(hda_codec_dev(codec), "cs_8409_interrupt_action - force_speakers: jack ignored\n");
+                spec->jack_present = 0;
+                spec->have_mike = 0;
+                return;
+        }
+
         // so if Im analyzing the Dell code correctly
         // I think we should only do the snd_hda_jack_report_sync after all jack detection
         // plus all nid mute/unmute and widget output/input enable

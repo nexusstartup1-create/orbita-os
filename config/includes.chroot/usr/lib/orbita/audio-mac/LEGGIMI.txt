@@ -9,6 +9,9 @@ driver/  è il driver della comunità di davidjo (https://github.com/davidjo/snd
            e DKMS compila per il kernel giusto;
          · una seconda correzione di Orbita: dal 6.12.122 il kernel tiene la tabella dei jack come lista
            collegata (codec->jacktbl puntatore); il Makefile lo rileva e il driver usa la lista (ORBITA_JACK_LIST).
+         · una terza correzione di Orbita: con force_speakers=1 la presa delle cuffie è ignorata del tutto. Su certi iMac dice
+           "occupata" anche da vuota: altoparlanti muti e microfono interno spento. Si accende con
+           "sudo orbita-audio-mac altoparlanti" e si toglie con "sudo orbita-audio-mac cuffie" (poi si riavvia).
 Provato: compila e si installa con DKMS su Debian 13, kernel 6.12.122+deb13-amd64.
 Si installa con: sudo orbita-audio-mac          Si toglie con: sudo orbita-audio-mac rimuovi
 DKMS lo ricompila da solo a ogni aggiornamento del kernel.

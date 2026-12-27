@@ -709,3 +709,476 @@ frase 21
 frase 22
 frase 23
 frase 24
+%1 trovati
+A destra
+A sinistra
+Accetta la modifica
+Adatta la larghezza
+Adatta le colonne
+Al centro
+Allineamento
+Anello
+Appunti per te
+Apri com'era all'inizio
+Apri il collegamento
+Apri un file
+Apro…
+Area
+Barrato
+Barre
+Basta stare in una cella della tabella: la prendo tutta.
+Capitolo
+Carattere
+Cella
+Cerchio
+Citazione
+Collega a una pagina
+Colonna a destra
+Colonna a sinistra
+Colonne
+Comincia
+Commenta
+Commenti
+Commento
+Conti, elenchi, grafici. Si aprono anche in Excel.
+Controlli
+Corsivo
+Cosa vuoi fare?
+Così si legge il testo del documento.
+Da bordo a bordo
+Data
+Dati
+Davanti
+Diapositiva
+Diapositiva %1 di %2
+Diapositiva nuova
+Dietro
+Disposizione
+Documento
+Duplica
+Elenco numerato
+Elenco puntato
+Elimina
+Elimina la colonna
+Elimina la riga
+Elimina la tabella
+Eliminare il foglio «%1»?
+Esporta
+Evidenziatore
+Filtro
+Fogli
+Foglio
+Foglio %1
+Forma
+Fumetto
+Grafico
+Grafico dalle celle scelte
+Grassetto
+I titoli del documento compaiono qui: un clic e ci arrivi.
+Idee da mostrare a tutti. Si aprono anche in PowerPoint.
+Ignora questa parola
+Il file è rovinato oppure protetto.
+Immagine
+In piedi
+Incolla solo il testo
+Larghi
+Lettera
+Lettere, relazioni, tesi. Si aprono anche in Word.
+Linee
+Link
+Manca il motore dei documenti.
+Manca il motore dei documenti. Collega il computer a internet e fai gli aggiornamenti.
+Margini
+Media
+Meno decimali
+Meno rientro
+Mostra le nascoste
+Mostra spazi e invii
+Nascondi o mostra
+Niente
+Niente con questo nome
+Non riesco a salvare la copia.
+Non riesco ad aprire questo file
+Normali
+Numero
+Nuovo commento
+Oggetto
+Ordina e blocca
+Pagina %1 di %2
+Pagina nuova
+Paragrafo
+Percento
+Più decimali
+Più rientro
+Porta davanti
+Porta dietro
+Posizione
+Presenta
+Proietta
+Quello che vuoi ricordarti di dire. In proiezione si vede premendo N.
+Questo file è protetto
+Rettangolo
+Rettangolo tondo
+Riempimento
+Rifiuta la modifica
+Riga sopra
+Riga sotto
+Righe doppie
+Righe larghe
+Righe normali
+Righe vicine
+Rinomina il foglio
+Riprendi
+Salvato
+Salvato come «%1»
+Salvo…
+Scegli un'immagine
+Scrivi
+Scrivi l'indirizzo.
+Scrivi la password per aprirlo.
+Scrivi qui
+Sdraiato
+Segna gli errori
+Senza titolo
+Sezione
+Sfondo della cella
+Sfondo di questa diapositiva
+Si salva da solo quando inizi
+Solo testo
+Somma
+Sostituisci con
+Sottolineato
+Sottotitolo
+Stella
+Stile
+Stretti
+Struttura
+Tabella
+Tema di tutta la presentazione
+Testo a capo
+Tieni ferma la prima riga
+Tieni traccia delle modifiche
+Tipo di numero
+Titolo
+Togli il collegamento
+Torta
+Triangolo
+Tutti
+Un valore, oppure = e una formula
+Unisci le celle
+Valuta
+Vesti la tabella
+È già tutto salvato
+Presentazione
+Salvo in un file nuovo accanto: questo formato si può solo leggere.
+Qui si può solo leggere: salvo la tua copia in Documenti.
+Il file è stato cambiato da un altro programma: salvo una copia tutta tua.
+Documenti, lettere e relazioni
+Conti, tabelle e grafici
+Presentazioni e diapositive
+App e file
+Apre, chiude, cerca e regola
+Apri Scrivi
+Apri la cartella documenti
+Apro %1
+Aumenta la luminosità
+Caratteri
+Caratteri e immagini
+Cerca la fattura di novembre
+Cerca su internet ristoranti a Milano
+Cerco «%1»
+Che ore sono
+Chiudi la finestra
+Comanda Orbita con la voce
+Cosa posso dire
+Crediti
+Dentro le app
+Detta un testo
+Detta, scrivo io
+Di' cosa fare
+Dimmi cosa fare
+Disegna la scrivania
+Disegna le app
+Fa girare il riconoscimento sul computer
+Fai uno screenshot
+Finestra a sinistra
+Nomi e marchi sono dei loro proprietari, che non sostengono Orbita. L'elenco completo è in THIRD_PARTY.md, insieme al codice.
+Il motore di Cometa
+Il motore di Scrivi, Fogli e Presenta
+Il nucleo
+L'ho messo negli appunti
+La base del sistema
+La navigazione anonima di Cometa
+La preparo…
+La scarico…
+La voce non è ancora installata
+Le fondamenta
+Le foto dello spazio in Cometa
+Maiusc
+Metti in pausa la musica
+Muove le finestre
+Non ho sentito
+Non so farlo
+Parla ad Astro
+Prima di spegnere, riavviare o svuotare il cestino chiede sempre conferma.
+Prova
+Riavvio il computer?
+Riconosce la voce
+Scarica
+Schermo intero
+La scrivania, le app, le icone e i comandi di Orbita li abbiamo fatti noi, con licenza GPL-3.0. Sotto lavorano questi progetti liberi. Grazie a chi li fa.
+Scrive dove c'è il cursore, in ogni app
+Si scarica una volta sola
+Si scarica una volta sola, circa 510 MB. Funziona in italiano e in inglese.
+Spegni il computer
+Spengo il computer?
+Suono e microfono
+Suono e schermo
+Svuoto il cestino?
+Sì
+Tieni premuto Super+D e parla
+Tieni premuto e parla. Se dai solo un colpetto ai tasti, ti ascolta finché non smetti di parlare.
+Timer di dieci minuti
+Togli la voce e libera spazio
+Tutto il resto
+La tua voce non si salva e non lascia mai questo computer.
+Vai alla scrivania due
+Voce
+Volume al trenta per cento
+Su questo computer non si può usare.
+Servono almeno 2 GB liberi.
+Il file arrivato è rovinato: riprova.
+Connessione caduta: riprova e riparte da dove era.
+Il microfono non risponde.
+Non arriva niente dal microfono.
+Il riconoscimento non parte: riprova a scaricarlo.
+Qui mi sono fermato: «%1»
+Anche più cose insieme: «apri Note e scrivi…»
+Questo conto non si può fare
+Apri Cometa e vai su YouTube
+Apri Note e scrivi comprare il latte
+Apri la calcolatrice e fammi due per tre
+Crea una cartella vacanze
+Metti in grassetto
+Nuova diapositiva
+Scrivi 25 nella cella B3
+Tabella tre per quattro
+Lancio «%1»
+Lancio «%1»?
+Cosa cerco? Di' «cerca…»
+Il comando «%1» non c'è
+Il terminale sta ancora lavorando
+Non trovo la cartella «%1»
+Lancia un comando a caso sul terminale
+Fai una ricerca su Cometa di ricette veloci
+Apri il primo risultato
+Fai domande ad Astro
+Risponde, scrive testi e capisce le richieste dette a modo tuo. Si scarica una volta sola, circa %1.
+È gratis e lavora su questo computer: le domande non vanno in internet. Serve almeno 8 GB di memoria.
+Quando la richiesta non è un comando, risponde l'intelligenza. Può sbagliare: controlla le cose importanti.
+«Perché il cielo è blu?», «Scrivi al capo che domani arrivo tardi»
+Risponde alle domande
+Fa girare le risposte sul computer
+L'intelligenza non risponde: riprova.
+Servono almeno 8 GB di memoria.
+Servono almeno 4 GB liberi.
+Su questo computer non parte.
+%1 non si chiude
+%1 nuclei
+%1 su %2
+Aggiorna
+Aggiorna tutte
+Aggiungi una VPN da un file
+Altre opzioni
+App aperte
+Autore verificato
+Cerca nel testo
+Chiudere %1?
+Chiudi qualche app per farle posto.
+Codice aperto
+Collega il computer e riapri il Negozio.
+Come lavora l'audio
+Creare
+Disco: %1 liberi
+Giochi
+Il computer ha spazio per fare altro.
+Il computer scotta
+Il disco è pieno: libera un po' di spazio e riprova.
+Il disco è quasi pieno
+Il file te lo dà chi ti offre la VPN: finisce con .conf o .ovpn.
+Il tuo nome utente
+In coda
+Indirizzo
+Indirizzo di «%1»
+Internet non risponde. Controlla la rete e riprova.
+L'app se ne va. I documenti che hai creato restano.
+La memoria è quasi piena
+La prima volta ci vuole un minuto.
+La tua password
+Lascia libere le prese d'aria.
+Le mie app
+Le più amate
+Lo decide il router: quasi sempre va bene così
+Meno opzioni
+Monitor
+Musica e video
+Negozio
+Niente per «%1»
+No
+Parlare e navigare
+Per creare
+Per giocare
+Per lavorare
+Per «%1»
+Posso fermarla di forza.
+Prova con meno parole, o con il nome in inglese.
+Qualcosa è andato storto. Riprova fra poco.
+Qui trovi le app che installi
+Rete nascosta
+Router
+Scegli il file della VPN
+Scelte per te
+Scheda video
+Scrivi il codice del dispositivo
+Scrivi questo codice sul dispositivo e premi Invio
+Se da un'uscita non si sente niente, prova un altro modo.
+Serve internet
+Sistemo gli scaffali…
+Sito dell'app
+Soprattutto %1.
+Sta lavorando parecchio
+Studiare
+Sviluppo
+Svuota il cestino o sposta qualcosa.
+Sì, è uguale
+Togliere «%1»?
+Tolgo…
+Ufficio
+Ultimo minuto
+Una rete che non mostra il suo nome: scrivilo uguale, maiuscole comprese.
+Va tutto bene
+Vedi lo stesso numero sul dispositivo?
+Vedi tutte
+acceso da %1 giorni
+acceso da %1 h %2 min
+acceso da %1 min
+legge
+scrive
+Voce e risposte
+I DNS non vanno bene: servono numeri come 1.1.1.1.
+L'indirizzo non va bene: serve qualcosa come 192.168.1.20.
+Il router deve stare nella stessa rete dell'indirizzo.
+Così la rete non funziona: ho rimesso com'era prima.
+Fatto: la rete usa le scelte nuove.
+La VPN non risponde.
+Questo file non va bene: serve quello che ti ha dato la tua VPN, .conf o .ovpn.
+VPN aggiunta: accendila quando vuoi.
+Nome o password non sono giusti, oppure questa rete vuole altro: chiedi a chi la gestisce.
+Non riesco ad abbinarlo. Mettilo in modalità abbinamento e riprova.
+A tutto schermo: niente avvisi, niente effetti, processore al massimo
+Aggiungi da Windows
+Ancora nessun gioco
+Apri GitHub
+Cerca con il Bluetooth
+Cerca un gioco
+Collegalo con il cavo, oppure tieni premuto il suo tasto di abbinamento e cercalo nel Bluetooth. Vanno quelli di ogni marca.
+Con il cavo
+Con le temperature, in alto a sinistra
+Controller
+Controller riconosciuti
+Copiala, apri GitHub e incollala lì: da quel momento questo computer può scaricare e caricare i tuoi progetti senza password. La parte segreta non esce mai da qui.
+Dove trovarne altri
+Gioca
+Giochi per Windows
+Git la scrive accanto a ogni modifica che salvi. Se pubblichi un progetto la vedono tutti.
+Gli altri programmi aspettano
+I tuoi giochi
+Il gioco non è partito. Prova ad aprirlo dal programma da cui l'hai installato.
+In carica
+Incolla l'indirizzo del progetto: GitHub, GitLab o qualsiasi altro. Finisce nella cartella Progetti.
+Installa un gioco da uno di questi programmi o dal Negozio: compare qui da solo.
+La chiave per GitHub
+La chiave è pronta
+La tua firma
+Lo scarico…
+Manca ancora qualcosa per giocare al meglio
+Mentre giochi
+Modalità Gioco automatica
+Mostra i fotogrammi al secondo
+Nessun controller collegato
+Non hai ancora una chiave
+Posta
+Precedenza al gioco
+Premi un tasto
+Prepara
+Prestazioni
+Prima premi Prepara
+Processore al massimo
+Pronto
+Quali di questi sono giochi?
+Quando si gioca, poi torna come prima
+Quello che premi si accende sul disegno. Nella libreria: levetta per scegliere, tasto in basso per giocare.
+Risultati
+Scarica da internet
+Senza fili
+Sfoglia i giochi del Negozio
+Si prepara dall'app Programmi Windows
+Sono pochi MB. Serve la password.
+Sta partendo…
+Dimentica i tasti
+Insegna i tasti
+Insegnaci i suoi tasti una volta sola: poi va qui e nei giochi.
+Premi il tasto acceso
+Questo controller è nuovo
+Salta
+Se il tuo controller non ce l'ha, salta.
+Spingi la levetta accesa a destra
+Spingi la levetta accesa in basso
+Apri Kali
+Apri VS Code
+Cerca uno strumento
+Installa VS Code
+Installa il gruppo
+La Kali vera, a parte: non tocca i programmi di Orbita. Si prepara la prima volta, circa 200 MB.
+Nel terminale basta scrivere il nome: se manca, si installa da solo. Usali solo su sistemi tuoi o con un'autorizzazione.
+Prepara Kali
+Scoprire reti e computer
+Cercare punti deboli
+Siti e applicazioni web
+Password e hash
+Bluetooth, RFID e radio
+Guardare il traffico
+Prove di attacco
+Analisi forense
+Smontare programmi
+Schede e firmware
+Difesa e rapporti
+Altri strumenti
+Preparo il prompt
+Presentazione: %1
+Il prompt è pronto
+La presentazione è pronta
+«%1» è in Documenti
+È già scritto: rileggilo e premi Invio
+È negli appunti: incollalo con Ctrl+V
+Leggo di «%1»
+Scelgo cosa raccontare
+Cerco le immagini
+Scrivo la diapositiva %1
+Metto le foto al loro posto
+Apro Presenta
+Scrivo il prompt
+Leggo quello che ho trovato
+Leggo il suo sito
+Controllo sulla mappa
+Internet non risponde: riprova fra poco.
+Non ho trovato abbastanza su «%1»
+Non ho trovato niente su «%1»
+Sto ancora lavorando: aspetta che finisca
+Lavori interi
+Crea una presentazione su Napoleone
+Crea una presentazione di cinque diapositive sui vulcani per bambini
+Fai un prompt su Claude per creare il sito della pizzeria Brandi a Napoli
+Per presentazioni e prompt Astro cerca su internet: escono solo le parole da cercare. I testi vengono da Wikipedia e dai siti trovati, le foto da Wikimedia Commons.
+Testi e foto per le presentazioni
+Indirizzi e orari delle attività

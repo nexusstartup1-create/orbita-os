@@ -1,0 +1,2 @@
+Audio sugli iMac: suono e microfono tornano anche quando il computer crede, sbagliando, di avere le cuffie infilate
+Driver audio dei Mac: se un aggiornamento non riesce, resta quello di prima

@@ -709,3 +709,476 @@ Un jour de plus, un mot de passe oublié.
 Tu es comme un lundi, en plus long.
 Souris : ça déroute les gens.
 Tu pourrais faire de grandes choses. Après la sieste.
+%1 trouvés
+À droite
+À gauche
+Accepter la modification
+Ajuster la largeur
+Ajuster les colonnes
+Au centre
+Alignement
+Anneau
+Notes pour vous
+Ouvrir tel qu'il était au début
+Ouvrir le lien
+Ouvrir un fichier
+Ouverture…
+Aires
+Barré
+Barres
+Placez-vous dans une cellule du tableau : il est pris en entier.
+Chapitre
+Police
+Cellule
+Cercle
+Citation
+Ajouter un lien
+Colonne à droite
+Colonne à gauche
+Colonnes
+Commencer
+Commenter
+Commentaires
+Commentaire
+Calculs, listes, graphiques. S'ouvrent aussi dans Excel.
+Vérifications
+Italique
+Que voulez-vous faire ?
+Voici comment se lit le texte du document.
+Justifier
+Date
+Données
+Devant
+Diapositive
+Diapositive %1 sur %2
+Nouvelle diapositive
+Derrière
+Disposition
+Document
+Dupliquer
+Liste numérotée
+Liste à puces
+Supprimer
+Supprimer la colonne
+Supprimer la ligne
+Supprimer le tableau
+Supprimer la feuille « %1 » ?
+Exporter
+Surligneur
+Filtre
+Feuilles
+Feuille
+Feuille %1
+Forme
+Bulle
+Graphique
+Graphique des cellules choisies
+Gras
+Les titres du document apparaissent ici : un clic et vous y êtes.
+Des idées à montrer à tous. S'ouvrent aussi dans PowerPoint.
+Ignorer ce mot
+Le fichier est endommagé ou protégé.
+Image
+Portrait
+Coller le texte seul
+Larges
+Lettre
+Lettres, rapports, mémoires. S'ouvrent aussi dans Word.
+Courbes
+Lien
+Le moteur de documents est absent.
+Le moteur de documents est absent. Connectez-vous à internet et faites les mises à jour.
+Marges
+Moyenne
+Moins de décimales
+Diminuer le retrait
+Afficher les masquées
+Afficher espaces et retours
+Masquer ou afficher
+Aucun
+Rien à ce nom
+Impossible d'enregistrer la copie.
+Impossible d'ouvrir ce fichier
+Normales
+Nombre
+Nouveau commentaire
+Objet
+Trier et figer
+Page %1 sur %2
+Nouvelle page
+Paragraphe
+Pourcentage
+Plus de décimales
+Augmenter le retrait
+Mettre au premier plan
+Mettre à l'arrière-plan
+Position
+Présenter
+Projeter
+Ce que vous voulez penser à dire. Appuyez sur N pendant la projection.
+Ce fichier est protégé
+Rectangle
+Rectangle arrondi
+Remplissage
+Refuser la modification
+Ligne au-dessus
+Ligne au-dessous
+Interligne double
+Interligne large
+Interligne normal
+Interligne simple
+Renommer la feuille
+Reprendre
+Enregistré
+Enregistré sous « %1 »
+Enregistrement…
+Choisir une image
+Écrire
+Saisissez l'adresse.
+Saisissez le mot de passe pour l'ouvrir.
+Écrivez ici
+Paysage
+Signaler les fautes
+Sans titre
+Section
+Fond de la cellule
+Fond de cette diapositive
+S'enregistre tout seul dès le début
+Texte seul
+Somme
+Remplacer par
+Souligné
+Sous-titre
+Étoile
+Style
+Étroites
+Plan
+Tableau
+Thème de toute la présentation
+Renvoi à la ligne
+Figer la première ligne
+Suivre les modifications
+Format de nombre
+Titre
+Retirer le lien
+Secteurs
+Triangle
+Tout
+Une valeur, ou = et une formule
+Fusionner les cellules
+Monétaire
+Habiller le tableau
+Tout est déjà enregistré
+Présentation
+J'enregistre dans un nouveau fichier à côté : ce format est en lecture seule.
+Cet endroit est en lecture seule : votre copie va dans Documents.
+Un autre programme a modifié le fichier : j'enregistre votre propre copie.
+Documents, lettres et rapports
+Calculs, tableaux et graphiques
+Présentations et diapositives
+Apps et fichiers
+Ouvre, ferme, cherche et règle
+
+
+J'ouvre %1
+
+Polices
+Polices et images
+
+
+Je cherche « %1 »
+
+
+Commandez Orbita à la voix
+Que puis-je dire
+Crédits
+Dans les apps
+Dicter un texte
+Dictez, j'écris
+Dites quoi faire
+Dites-moi quoi faire
+Dessine le bureau
+Dessine les apps
+Fait tourner la reconnaissance sur l'ordinateur
+
+
+Les noms et marques appartiennent à leurs propriétaires, qui ne soutiennent pas Orbita. La liste complète est dans THIRD_PARTY.md, avec le code.
+Le moteur de Cometa
+Le moteur des documents, tableaux et présentations
+Le noyau
+Je l'ai mis dans le presse-papiers
+La base du système
+La navigation anonyme de Cometa
+Je la prépare…
+Téléchargement…
+La voix n'est pas encore installée
+Les fondations
+Les photos de l'espace dans Cometa
+Maj
+
+Déplace les fenêtres
+Je n'ai pas entendu
+Je ne sais pas le faire
+Parler à Astro
+Demande toujours avant d'éteindre, de redémarrer ou de vider la corbeille.
+Essayer
+Redémarrer l'ordinateur ?
+Reconnaît la voix
+Télécharger
+Plein écran
+Le bureau, les apps, les icônes et les commandes d'Orbita sont de nous, sous licence GPL-3.0. Dessous travaillent ces projets libres. Merci à ceux qui les font.
+Écrit là où est le curseur, dans toute app
+Se télécharge une seule fois
+Un seul téléchargement, environ 510 Mo. Les commandes sont en anglais et en italien.
+
+Éteindre l'ordinateur ?
+Son et micro
+Son et écran
+Vider la corbeille ?
+Oui
+Maintenez Super+D et parlez
+Maintenez et parlez. Une simple pression, et il écoute jusqu'à ce que vous vous taisiez.
+
+Retirer la voix et libérer de l'espace
+Tout le reste
+Votre voix n'est jamais enregistrée et ne quitte jamais cet ordinateur.
+
+Voix
+
+Inutilisable sur cet ordinateur.
+Il faut au moins 2 Go libres.
+Le fichier reçu est abîmé. Réessayez.
+Connexion coupée. Réessayez, il reprendra où il en était.
+Le micro ne répond pas.
+Rien n'arrive du micro.
+La reconnaissance ne démarre pas. Téléchargez-la à nouveau.
+Je me suis arrêté ici : « %1 »
+Plusieurs choses à la fois aussi
+Ce calcul est impossible
+
+
+
+
+
+
+
+
+Je lance « %1 »
+Je lance « %1 » ?
+Que dois-je chercher ? Dis « cherche… »
+La commande « %1 » n'existe pas
+Le terminal travaille encore
+Je ne trouve pas le dossier « %1 »
+Lance une commande au hasard dans le terminal
+Cherche des recettes rapides sur Cometa
+Ouvre le premier résultat
+Posez vos questions à Astro
+Elle répond, rédige et comprend les demandes dites à votre façon. Un seul téléchargement, environ %1.
+C'est gratuit et tout reste sur cet ordinateur : vos questions ne vont pas sur internet. Il faut au moins 8 Go de mémoire.
+Quand la demande n'est pas une commande, c'est l'intelligence qui répond. Elle peut se tromper : vérifiez ce qui compte.
+« Pourquoi le ciel est bleu ? », « Écris à mon chef que j'arrive tard demain »
+Répond aux questions
+Produit les réponses sur l'ordinateur
+L'intelligence ne répond pas : réessayez.
+Il faut au moins 8 Go de mémoire.
+Il faut au moins 4 Go libres.
+Elle ne fonctionne pas sur cet ordinateur.
+%1 ne se ferme pas
+%1 cœurs
+%1 sur %2
+Mettre à jour
+Tout mettre à jour
+Ajouter un VPN depuis un fichier
+Plus d'options
+Apps ouvertes
+Auteur vérifié
+Rechercher dans le texte
+Fermer %1 ?
+Fermez quelques apps pour faire de la place.
+Code ouvert
+Connectez l'ordinateur et rouvrez la Boutique.
+Fonctionnement du son
+Créer
+Disque : %1 libres
+Jeux
+L'ordinateur peut en faire plus.
+L'ordinateur est très chaud
+Le disque est plein : libérez de l'espace et réessayez.
+Le disque est presque plein
+Votre fournisseur VPN vous donne ce fichier : il finit par .conf ou .ovpn.
+Votre nom d'utilisateur
+En attente
+Adresse
+Adresse de « %1 »
+Internet ne répond pas. Vérifiez le réseau et réessayez.
+L'app disparaît. Vos documents restent.
+La mémoire est presque pleine
+La première fois prend une minute.
+Votre mot de passe
+Laissez les aérations dégagées.
+Mes apps
+Les plus aimées
+Le routeur décide : presque toujours le bon choix
+Moins d'options
+Moniteur
+Musique et vidéo
+Boutique
+Rien pour « %1 »
+Non
+Discuter et naviguer
+Pour créer
+Pour jouer
+Pour travailler
+Pour « %1 »
+Je peux la forcer à s'arrêter.
+Essayez moins de mots, ou le nom en anglais.
+Quelque chose s'est mal passé. Réessayez bientôt.
+Les apps que vous installez s'affichent ici
+Réseau masqué
+Routeur
+Choisissez le fichier du VPN
+Choisies pour vous
+Carte graphique
+Saisissez le code de l'appareil
+Saisissez ce code sur l'appareil et appuyez sur Entrée
+Si une sortie reste muette, essayez un autre mode.
+Internet est nécessaire
+Je range les rayons…
+Site de l'app
+Surtout %1.
+Il travaille beaucoup
+Étudier
+Développement
+Videz la corbeille ou déplacez des fichiers.
+Oui, c'est le même
+Supprimer « %1 » ?
+Suppression…
+Bureau
+Dernière minute
+Un réseau qui ne montre pas son nom : saisissez-le à l'identique, majuscules comprises.
+Tout va bien
+Voyez-vous le même numéro sur l'appareil ?
+Tout voir
+allumé depuis %1 jours
+allumé depuis %1 h %2 min
+allumé depuis %1 min
+lecture
+écriture
+Voix et réponses
+Le DNS n'est pas valide : utilisez des nombres comme 1.1.1.1.
+L'adresse n'est pas valide : utilisez par exemple 192.168.1.20.
+Le routeur doit être sur le même réseau que l'adresse.
+Le réseau ne marche pas ainsi : j'ai tout remis comme avant.
+C'est fait : le réseau utilise les nouveaux réglages.
+Le VPN ne répond pas.
+Ce fichier ne convient pas : utilisez celui de votre VPN, .conf ou .ovpn.
+VPN ajouté : activez-le quand vous voulez.
+Le nom ou le mot de passe est incorrect, ou ce réseau demande autre chose : demandez à son responsable.
+Impossible de l'associer. Mettez-le en mode association et réessayez.
+Plein écran : pas de notifications, pas d'effets, processeur au maximum
+Ajouter depuis Windows
+Pas encore de jeux
+Ouvrir GitHub
+Chercher en Bluetooth
+Chercher un jeu
+Branchez-la, ou maintenez son bouton d'association et cherchez-la en Bluetooth. Toutes les marques fonctionnent.
+Filaire
+Avec les températures, en haut à gauche
+Manette
+Manettes reconnues
+Copiez-la, ouvrez GitHub et collez-la : dès lors cet ordinateur peut télécharger et envoyer vos projets sans mot de passe. La partie secrète ne sort jamais d'ici.
+Où en trouver d'autres
+Jouer
+Jeux Windows
+Git l'écrit à côté de chaque modification enregistrée. Si vous publiez un projet, tout le monde la voit.
+Les autres programmes attendent
+Vos jeux
+Le jeu ne s'est pas lancé. Essayez de l'ouvrir depuis le programme qui l'a installé.
+En charge
+Collez l'adresse du projet : GitHub, GitLab ou une autre. Il va dans le dossier Projets.
+Installez un jeu depuis l'un de ces programmes ou depuis la Boutique : il apparaît ici tout seul.
+La clé pour GitHub
+La clé est prête
+Votre signature
+Téléchargement…
+Il manque encore quelque chose pour bien jouer
+Pendant le jeu
+Mode Jeu automatique
+Afficher les images par seconde
+Aucune manette connectée
+Vous n'avez pas encore de clé
+E-mail
+Priorité au jeu
+Appuyez sur un bouton
+Préparer
+Performances
+Appuyez d'abord sur Préparer
+Processeur au maximum
+Prêt
+Lesquels sont des jeux ?
+Pendant le jeu, puis retour à la normale
+Ce que vous pressez s'allume sur le dessin. Dans la bibliothèque : stick pour choisir, bouton du bas pour jouer.
+Résultats
+Télécharger depuis Internet
+Sans fil
+Parcourir les jeux de la Boutique
+À préparer dans l'app Programmes Windows
+Quelques Mo seulement. Le mot de passe est nécessaire.
+Lancement…
+Oublier les boutons
+Apprendre les boutons
+Montrez-nous ses boutons une seule fois : elle marche ensuite ici et dans les jeux.
+Appuyez sur le bouton allumé
+Cette manette est nouvelle
+Passer
+Si votre manette ne l'a pas, passez.
+Poussez le stick allumé vers la droite
+Poussez le stick allumé vers le bas
+Ouvrir Kali
+Ouvrir VS Code
+Rechercher un outil
+Installer VS Code
+Installer le groupe
+Le vrai Kali, à part : il ne touche pas aux programmes d'Orbita. Il se prépare la première fois, environ 200 Mo.
+Dans le terminal, il suffit d'écrire le nom : s'il manque, il s'installe tout seul. À utiliser uniquement sur vos systèmes ou avec une autorisation.
+Préparer Kali
+Découvrir réseaux et ordinateurs
+Chercher les points faibles
+Sites et applications web
+Mots de passe et hachages
+Bluetooth, RFID et radio
+Observer le trafic
+Tests d'attaque
+Analyse forensique
+Démonter des programmes
+Cartes et micrologiciels
+Défense et rapports
+Autres outils
+Je prépare le prompt
+Présentation : %1
+Le prompt est prêt
+La présentation est prête
+« %1 » est dans Documents
+Déjà écrit : relis-le et appuie sur Entrée
+Dans le presse-papiers : colle-le avec Ctrl+V
+Je lis sur « %1 »
+Je choisis quoi raconter
+Je cherche les images
+J'écris la diapositive %1
+Je place les photos
+J'ouvre Presenta
+J'écris le prompt
+Je lis ce que j'ai trouvé
+Je lis son site
+Je vérifie sur la carte
+Internet ne répond pas : réessaie bientôt.
+Je n'ai pas trouvé assez sur « %1 »
+Je n'ai rien trouvé sur « %1 »
+Je travaille encore : attends que je finisse
+Travaux complets
+Create a presentation about Napoleon
+Create a presentation of five slides about volcanoes for kids
+Write a prompt for Claude to build a website for the restaurant Brandi in Naples
+Pour les présentations et les prompts, Astro cherche sur internet : seuls les mots recherchés sortent. Les textes viennent de Wikipédia et des sites trouvés, les photos de Wikimedia Commons.
+Textes et photos des présentations
+Adresses et horaires des commerces

@@ -1,0 +1,5 @@
+Depends: orbita-base (= @V@), python3, python3-pyside6.qtwebenginequick, python3-pyside6.qtwebenginecore, python3-pyside6.qtnetwork, qml6-module-qtwebengine
+Recommends: tor, tor-geoipdb, snowflake-client, obfs4proxy
+Description: Orbita OS - Cometa, the browser
+ A browser that opens each page as a card, blocks trackers and has a separate
+ window over the Tor network.

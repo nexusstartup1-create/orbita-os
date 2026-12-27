@@ -22,27 +22,38 @@ Window {
         const s = Date.now() / 1000 - t;
         return s < 3600 ? Ui.t("Adesso") : s < 86400 && new Date().getDate() === new Date(t * 1000).getDate() ? Ui.t("Oggi") : s < 172800 ? Ui.t("Ieri") : Ui.data(new Date(t * 1000), "d MMM");
     }
-    function vai(p) { pagina = p; if (p === "attrezzi") Off.leggiAttrezzi(); }
+    function vai(p) { pagina = p; if (p === "attrezzi") Off.leggiAttrezzi(); if (p === "git") Off.leggiChi(); if (p === "kali") Off.leggiKali(); }
+    property var kali: ({ pronta: false, gruppi: [], strumenti: [] })
+    property string gruppo: "tutti"
+    property bool vscode: true
+    readonly property var arnesi: { const q = cerca.text.trim().toLowerCase(); return kali.strumenti.filter(x => (gruppo === "tutti" || (gruppo === "forense" ? x.forense : x.gruppo === gruppo)) && (q === "" || x.nome.includes(q) || x.cmd.toLowerCase().includes(q) || x.cosa.toLowerCase().includes(q) || x.altri.some(y => y.toLowerCase().includes(q)))); }
+    property var chi: ({})
     Connections {
         target: Off
         function onProgetti(l) { win.tutti = l; win.letto = true; }
         function onPorte(l) { win.porte = l; }
         function onAttrezzi(l) { win.attrezzi = l; }
+        function onKali(k) { win.kali = k; }
+        function onEditori(c) { win.vscode = c; }
+        function onChi(c) { win.chi = c; if (!gn.input.activeFocus) gn.text = c.nome; if (!ge.input.activeFocus) ge.text = c.email; }
         function onCreato(ok, m) { nuovo.lavora = false; if (ok) { nuovo.visible = false; win.vai("progetti"); Off.leggi(); } else nuovo.errore = m !== "" ? Ui.t(m) : Ui.t("Non ha funzionato. Riprova."); }
     }
-    onActiveChanged: if (active) { Off.leggi(); if (pagina === "attrezzi") Off.leggiAttrezzi(); }
-    Component.onCompleted: { Off.leggi(); if (["porte", "attrezzi"].includes(Sys.arg)) vai(Sys.arg); if (Sys.arg === "nuovo") nuovo.apri(); }
+    onActiveChanged: if (active) { Off.leggi(); Off.leggiEditor(); if (pagina === "kali") Off.leggiKali(); if (pagina === "attrezzi") Off.leggiAttrezzi(); }
+    Component.onCompleted: { Off.leggi(); Off.leggiEditor(); if (["porte", "attrezzi", "git", "kali"].includes(Sys.arg)) vai(Sys.arg); if (Sys.arg === "nuovo") nuovo.apri(); }
     Timer { interval: 3000; repeat: true; running: win.active && win.visibility !== Window.Hidden; onTriggered: Off.leggiPorte() }
 
     Foglio { anchors.fill: parent; anchors.margins: 8 }
     Scena {
         id: testa
         x: 22; y: 22; width: parent.width - 44; height: 176
-        oggetto: win.pagina === "porte" ? "presa" : win.pagina === "attrezzi" ? "officina" : "razzo"; grande: 166
+        oggetto: win.pagina === "porte" ? "presa" : win.pagina === "attrezzi" ? "officina" : win.pagina === "git" ? "chiave" : win.pagina === "kali" ? "monitor" : "razzo"; grande: 166
         titolo: Ui.t("Progetti")
         sotto: !win.letto ? " " : win.vuoto ? Ui.t("Qui troverai tutto quello che programmi") : win.accesi > 0 ? Ui.t("%1 progetti, %2 accesi", win.tutti.length, win.accesi) : Ui.t("%1 progetti", win.tutti.length)
         Item { width: 1; height: 8 }
-        Btn { main: true; implicitHeight: 40; icon: "plus"; text: Ui.t("Nuovo progetto"); onClicked: nuovo.apri() }
+        Row { spacing: 8
+            Btn { bianco: true; implicitHeight: 40; icon: "plus"; text: Ui.t("Nuovo progetto"); onClicked: nuovo.apri() }
+            Btn { bianco: true; implicitHeight: 40; icon: "download"; text: Ui.t("Scarica da internet"); onClicked: nuovo.apri("clona") }
+            Btn { bianco: true; implicitHeight: 40; icon: win.vscode ? "code" : "download"; text: win.vscode ? Ui.t("Apri VS Code") : Ui.t("Installa VS Code"); onClicked: Off.vscode() } }
     }
     // ── linguette e ricerca ──
     Rectangle {
@@ -52,7 +63,7 @@ Window {
             id: lr
             x: 4; y: 4; spacing: 2
             Repeater {
-                model: [["progetti", Ui.t("Progetti"), "code"], ["porte", Ui.t("Porte"), "port"], ["attrezzi", Ui.t("Attrezzi"), "gear"]]
+                model: [["progetti", Ui.t("Progetti"), "code"], ["porte", Ui.t("Porte"), "port"], ["attrezzi", Ui.t("Attrezzi"), "gear"], ["git", "Git", "ramo"], ["kali", "Kali", "term"]]
                 Rectangle {
                     id: l
                     required property var modelData
@@ -67,7 +78,7 @@ Window {
             }
         }
     }
-    Field { id: cerca; visible: win.pagina === "progetti" && !win.vuoto; anchors.right: parent.right; anchors.rightMargin: 24; y: 214; width: Math.min(240, parent.width - linguette.width - 80); implicitHeight: 38; icon: "search"; hint: Ui.t("Cerca"); onEscaped: text = "" }
+    Field { id: cerca; visible: win.pagina === "progetti" && !win.vuoto || win.pagina === "kali"; anchors.right: parent.right; anchors.rightMargin: 24; y: 214; width: Math.min(240, parent.width - linguette.width - 80); implicitHeight: 38; icon: "search"; hint: win.pagina === "kali" ? Ui.t("Cerca uno strumento") : Ui.t("Cerca"); onEscaped: text = "" }
 
     // ── i progetti ──
     GridView {
@@ -116,7 +127,8 @@ Window {
                 Text { horizontalAlignment: Text.AlignLeft; x: 16; y: 95; width: parent.width - 32; elide: Text.ElideRight; textFormat: Text.PlainText; text: c.p.ultimo; color: Ui.subtle; font.family: Ui.font; font.pixelSize: 12 }
                 Row {
                     anchors.right: parent.right; anchors.rightMargin: 12; anchors.bottom: parent.bottom; anchors.bottomMargin: 10; spacing: 2
-                    IconBtn { implicitWidth: 32; implicitHeight: 32; icon: "pencil"; ink: Ui.muted; tip: Ui.t("Apri nell'editor"); onClicked: Off.editor(c.p.cartella) }
+                    Btn { visible: win.vscode; implicitHeight: 32; icon: "code"; text: "VS Code"; onClicked: Off.editor(c.p.cartella) }
+                    IconBtn { visible: !win.vscode; implicitWidth: 32; implicitHeight: 32; icon: "pencil"; ink: Ui.muted; tip: Ui.t("Apri nell'editor"); onClicked: Off.editor(c.p.cartella) }
                     IconBtn { implicitWidth: 32; implicitHeight: 32; icon: "term"; ink: Ui.muted; tip: Ui.t("Terminale"); onClicked: Off.terminale(c.p.cartella) }
                     IconBtn { implicitWidth: 32; implicitHeight: 32; icon: "folder"; ink: Ui.muted; tip: Ui.t("Mostra nella cartella"); onClicked: Off.cartella(c.p.cartella) }
                 }
@@ -179,20 +191,92 @@ Window {
                 anchors.fill: parent; anchors.margins: 7; radius: 20; color: Ui.dark ? Ui.alpha("#FFFFFF", 0.03) : Ui.bg; border.width: 1; border.color: Ui.line
                 Rectangle { x: 16; anchors.verticalCenter: parent.verticalCenter; width: 36; height: 36; radius: 18; color: Ui.alpha(t.ok ? "#1FA36A" : Ui.accent, 0.16); Ic { anchors.centerIn: parent; name: t.ok ? "check" : "download"; size: 18; color: t.ok ? "#1FA36A" : Ui.accent } }
                 Column { x: 64; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 64 - (ib.visible ? ib.width + 26 : 16); spacing: 2
-                    Text { horizontalAlignment: Text.AlignLeft; width: parent.width; elide: Text.ElideRight; text: ({ php: "PHP", github: "GitHub", node: "Node.js", base: Ui.t("Base"), terminale: Ui.t("Terminale"), database: "Database" })[t.modelData.nome] || t.modelData.nome.charAt(0).toUpperCase() + t.modelData.nome.slice(1); color: Ui.ink; font.family: Ui.display; font.pixelSize: 16; font.weight: Font.Bold }
+                    Text { horizontalAlignment: Text.AlignLeft; width: parent.width; elide: Text.ElideRight; text: ({ php: "PHP", github: "GitHub", vscode: "VS Code", node: "Node.js", base: Ui.t("Base"), terminale: Ui.t("Terminale"), database: "Database" })[t.modelData.nome] || t.modelData.nome.charAt(0).toUpperCase() + t.modelData.nome.slice(1); color: Ui.ink; font.family: Ui.display; font.pixelSize: 16; font.weight: Font.Bold }
                     Text { horizontalAlignment: Text.AlignLeft; width: parent.width; elide: Text.ElideRight; text: t.ok ? Ui.t("Installato") : Ui.t("Mancano %1", t.modelData.manca.join(", ")); color: Ui.muted; font.family: Ui.font; font.pixelSize: 12 } }
                 Btn { id: ib; visible: !t.ok; anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; implicitHeight: 32; text: Ui.t("Installa"); onClicked: Off.installa(t.modelData.nome) }
             }
         }
     }
 
+    // ── gli strumenti di Kali ── a sinistra gli argomenti, a destra i comandi
+    Item {
+        visible: win.pagina === "kali"; x: 22; y: 268; width: parent.width - 44; height: parent.height - y - 16
+        ListView {
+            id: gk0
+            width: 212; height: parent.height; clip: true; boundsBehavior: Flickable.StopAtBounds; spacing: 2
+            model: [["tutti", Ui.t("Tutti")], ...win.kali.gruppi.map(x => [x[0], Ui.t(x[1])])]
+            delegate: Rectangle {
+                id: gd
+                required property var modelData
+                readonly property bool on: win.gruppo === modelData[0]
+                width: gk0.width; height: 36; radius: 12; color: on ? Ui.alpha(Ui.accent, 0.16) : gm.containsMouse ? Ui.hover : "transparent"
+                Text { horizontalAlignment: Text.AlignLeft; x: 14; width: parent.width - 28; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: gd.modelData[1]; color: Ui.ink; font.family: Ui.font; font.pixelSize: 14; font.weight: gd.on ? Font.Bold : Font.Medium }
+                MouseArea { id: gm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.gruppo = gd.modelData[0] }
+            }
+        }
+        Item {
+            id: kd
+            x: 232; width: parent.width - 232; height: parent.height
+            Row {
+                id: kt
+                width: parent.width; height: 44; spacing: 10
+                Text { horizontalAlignment: Text.AlignLeft; width: parent.width - kb.width - (ki.visible ? ki.width + 10 : 0) - 10; anchors.verticalCenter: parent.verticalCenter; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; text: win.kali.pronta ? Ui.t("Nel terminale basta scrivere il nome: se manca, si installa da solo. Usali solo su sistemi tuoi o con un'autorizzazione.") : Ui.t("La Kali vera, a parte: non tocca i programmi di Orbita. Si prepara la prima volta, circa 200 MB."); color: Ui.muted; font.family: Ui.font; font.pixelSize: 13 }
+                Btn { id: ki; visible: win.kali.pronta && !["tutti", "altro"].includes(win.gruppo); implicitHeight: 34; anchors.verticalCenter: parent.verticalCenter; text: Ui.t("Installa il gruppo"); onClicked: Off.installaKali(win.gruppo) }
+                Btn { id: kb; main: true; implicitHeight: 34; anchors.verticalCenter: parent.verticalCenter; icon: win.kali.pronta ? "term" : "download"; text: win.kali.pronta ? Ui.t("Apri Kali") : Ui.t("Prepara Kali"); onClicked: Off.apriKali("") }
+            }
+            ListView {
+                id: kl
+                y: 54; width: parent.width; height: parent.height - y; clip: true; boundsBehavior: Flickable.StopAtBounds; model: win.arnesi; cacheBuffer: 400
+                delegate: Item {
+                    id: kr
+                    required property var modelData
+                    required property int index
+                    width: kl.width; height: 56
+                    Rectangle { visible: kr.index > 0; x: 12; width: parent.width - 24; height: 1; color: Ui.line }
+                    Rectangle { anchors.fill: parent; anchors.topMargin: 2; anchors.bottomMargin: 2; radius: 12; color: km.containsMouse ? Ui.hover : "transparent" }
+                    MouseArea { id: km; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton }
+                    Column { x: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 24 - ko.width - 12; spacing: 2
+                        Text { horizontalAlignment: Text.AlignLeft; width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: kr.modelData.cmd + (kr.modelData.altri.length > 0 ? "   +" + kr.modelData.altri.length : ""); color: Ui.ink; font.family: Ui.mono; font.pixelSize: 14; font.weight: Font.Bold }
+                        Text { horizontalAlignment: Text.AlignLeft; width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: kr.modelData.cosa; color: Ui.muted; font.family: Ui.font; font.pixelSize: 13 } }
+                    Btn { id: ko; anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; implicitHeight: 32; text: Ui.t("Apri"); onClicked: Off.apriKali(kr.modelData.cmd) }
+                }
+            }
+            Text { visible: win.kali.strumenti.length > 0 && win.arnesi.length === 0; anchors.centerIn: kl; text: Ui.t("Nessun risultato"); color: Ui.muted; font.family: Ui.font; font.pixelSize: 15 }
+        }
+    }
+
+    // ── git: chi sei, e la chiave per GitHub ──
+    Flickable {
+        visible: win.pagina === "git"; x: 22; y: 268; width: parent.width - 44; height: parent.height - y - 16; clip: true; contentHeight: gcol.height; boundsBehavior: Flickable.StopAtBounds
+        Column {
+            id: gcol
+            width: Math.min(720, parent.width); spacing: 22
+            Group {
+                title: Ui.t("La tua firma"); note: Ui.t("Git la scrive accanto a ogni modifica che salvi. Se pubblichi un progetto la vedono tutti.")
+                Line { first: true; title: Ui.t("Nome"); Field { id: gn; anchors.verticalCenter: parent.verticalCenter; width: Math.min(300, gcol.width * 0.55); implicitHeight: 36; onAccepted: ge.input.forceActiveFocus() } }
+                Line { title: Ui.t("Posta"); Field { id: ge; anchors.verticalCenter: parent.verticalCenter; width: Math.min(300, gcol.width * 0.55); implicitHeight: 36; onAccepted: gs.salva() } }
+                Line { id: gs
+                    function salva() { if (gb.enabled) Off.salvaChi(gn.text.trim(), ge.text.trim()); }
+                    title: gb.uguale && gn.text !== "" ? Ui.t("Salvato") : " "
+                    Btn { id: gb; readonly property bool uguale: gn.text.trim() === (win.chi.nome || "") && ge.text.trim() === (win.chi.email || ""); anchors.verticalCenter: parent.verticalCenter; implicitHeight: 34; main: true; text: Ui.t("Salva"); enabled: !uguale && gn.text.trim() !== "" && /^[^\s@]+@[^\s@]+$/.test(ge.text.trim()); onClicked: gs.salva() } }
+            }
+            Group {
+                title: Ui.t("La chiave per GitHub"); note: Ui.t("Copiala, apri GitHub e incollala lì: da quel momento questo computer può scaricare e caricare i tuoi progetti senza password. La parte segreta non esce mai da qui.")
+                Line { first: true; icon: "lock"; strong: !!win.chi.chiave; title: win.chi.chiave ? Ui.t("La chiave è pronta") : Ui.t("Non hai ancora una chiave"); sub: win.chi.chiave ? win.chi.chiave : ""
+                    Btn { visible: !win.chi.chiave; anchors.verticalCenter: parent.verticalCenter; implicitHeight: 34; main: true; text: Ui.t("Crea"); onClicked: Off.creaChiave() }
+                    Btn { id: gk; property bool fatto: false; visible: !!win.chi.chiave; anchors.verticalCenter: parent.verticalCenter; implicitHeight: 34; text: fatto ? Ui.t("Copiata") : Ui.t("Copia"); onClicked: { Off.copia(win.chi.chiave); fatto = true; } }
+                    Btn { visible: !!win.chi.chiave; anchors.verticalCenter: parent.verticalCenter; implicitHeight: 34; main: gk.fatto; text: Ui.t("Apri GitHub"); onClicked: Off.github() } }
+            }
+        }
+    }
+
     // ── nuovo progetto ──
     Rectangle {
-        id: nuovo
+        id: nuovo; objectName: "nuovo"
         property string tipo: "web"
         property string errore: ""
         property bool lavora: false
-        function apri() { nome.text = ""; errore = ""; lavora = false; visible = true; nome.input.forceActiveFocus(); }
+        function apri(t) { tipo = t || (tipo === "clona" ? "web" : tipo); nome.text = ""; errore = ""; lavora = false; visible = true; nome.input.forceActiveFocus(); }
         function crea() { if (nome.text.trim() === "" || lavora) return; errore = ""; lavora = true; Off.crea(tipo, nome.text.trim()); }
         anchors.fill: parent; visible: false; z: 80; color: Qt.rgba(0.01, 0.03, 0.09, 0.45)
         MouseArea { anchors.fill: parent; hoverEnabled: true; onWheel: {} onClicked: if (!nuovo.lavora) nuovo.visible = false }
@@ -203,17 +287,18 @@ Window {
             Column {
                 id: nc
                 x: 26; y: 26; width: parent.width - 52; spacing: 16
-                Text { text: Ui.t("Nuovo progetto"); color: Ui.ink; font.family: Ui.display; font.pixelSize: 25; font.weight: Font.Bold }
-                Field { id: nome; width: parent.width; implicitHeight: 44; radius: 22; hint: Ui.t("Come si chiama?"); onAccepted: nuovo.crea(); onEscaped: nuovo.visible = false }
+                Text { text: nuovo.tipo === "clona" ? Ui.t("Scarica da internet") : Ui.t("Nuovo progetto"); color: Ui.ink; font.family: Ui.display; font.pixelSize: 25; font.weight: Font.Bold }
+                Field { id: nome; width: parent.width; implicitHeight: 44; radius: 22; hint: nuovo.tipo === "clona" ? "github.com/…" : Ui.t("Come si chiama?"); onAccepted: nuovo.crea(); onEscaped: nuovo.visible = false }
+                Text { horizontalAlignment: Text.AlignLeft; visible: nuovo.tipo === "clona"; width: parent.width; wrapMode: Text.Wrap; text: Ui.t("Incolla l'indirizzo del progetto: GitHub, GitLab o qualsiasi altro. Finisce nella cartella Progetti."); color: Ui.muted; font.family: Ui.font; font.pixelSize: 13 }
                 Grid {
-                    columns: 4; spacing: 10
+                    visible: nuovo.tipo !== "clona"; columns: 5; spacing: 10
                     Repeater {
-                        model: [["web", Ui.t("Sito web"), "</>", "#FF7A2E"], ["python", "Python", "Py", "#4B8BD8"], ["node", "Node.js", "JS", "#E0B400"], ["react", "React", "Re", "#1FA3CF"], ["c", "C", "C", "#6D8FC9"], ["go", "Go", "Go", "#1FA3CF"], ["rust", "Rust", "Rs", "#DE7A4A"], ["vuoto", Ui.t("Vuoto"), "+", "#8A96AC"]]
+                        model: [["web", Ui.t("Sito web"), "</>", "#FF7A2E"], ["python", "Python", "Py", "#4B8BD8"], ["node", "Node.js", "JS", "#E0B400"], ["react", "React", "Re", "#1FA3CF"], ["c", "C", "C", "#6D8FC9"], ["go", "Go", "Go", "#1FA3CF"], ["rust", "Rust", "Rs", "#DE7A4A"], ["gioco", Ui.t("Gioco"), "▶", "#5A4BC4"], ["vuoto", Ui.t("Vuoto"), "+", "#8A96AC"]]
                         Rectangle {
                             id: tp
                             required property var modelData
                             readonly property bool on: nuovo.tipo === modelData[0]
-                            width: (nc.width - 30) / 4; height: 88; radius: 18; color: on ? Ui.alpha(Ui.accent, 0.12) : tm.containsMouse ? Ui.hover : Ui.bg; border.width: on ? 2 : 1; border.color: on ? Ui.accent : Ui.line
+                            width: (nc.width - 40) / 5; height: 88; radius: 18; color: on ? Ui.alpha(Ui.accent, 0.12) : tm.containsMouse ? Ui.hover : Ui.bg; border.width: on ? 2 : 1; border.color: on ? Ui.accent : Ui.line
                             Text { anchors.horizontalCenter: parent.horizontalCenter; y: 17; text: tp.modelData[2]; color: Ui.dark ? Qt.lighter(tp.modelData[3], 1.15) : Qt.darker(tp.modelData[3], 1.2); font.family: Ui.mono; font.pixelSize: 23; font.weight: Font.Bold }
                             Text { anchors.horizontalCenter: parent.horizontalCenter; y: 56; width: parent.width - 12; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: tp.modelData[1]; color: Ui.ink; font.family: Ui.font; font.pixelSize: 13; font.weight: Font.DemiBold }
                             MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { nuovo.tipo = tp.modelData[0]; nome.input.forceActiveFocus(); } }
@@ -223,7 +308,7 @@ Window {
                 Text { horizontalAlignment: Text.AlignLeft; visible: nuovo.errore !== ""; width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: nuovo.errore; color: Ui.danger; font.family: Ui.font; font.pixelSize: 13 }
                 Row { anchors.right: parent.right; spacing: 8
                     Btn { implicitHeight: 40; text: Ui.t("Annulla"); enabled: !nuovo.lavora; onClicked: nuovo.visible = false }
-                    Btn { implicitHeight: 40; main: true; enabled: nome.text.trim() !== "" && !nuovo.lavora; text: nuovo.lavora ? Ui.t("Lo preparo…") : Ui.t("Crea"); onClicked: nuovo.crea() } }
+                    Btn { implicitHeight: 40; main: true; enabled: nome.text.trim() !== "" && !nuovo.lavora; text: nuovo.lavora ? nuovo.tipo === "clona" ? Ui.t("Lo scarico…") : Ui.t("Lo preparo…") : nuovo.tipo === "clona" ? Ui.t("Scarica") : Ui.t("Crea"); onClicked: nuovo.crea() } }
             }
         }
     }

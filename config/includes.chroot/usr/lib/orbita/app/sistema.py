@@ -1,6 +1,6 @@
 """Quello che serve all'app Impostazioni: legge e cambia rete, Bluetooth, audio, schermi, tastiera, utente e ora.
 Le letture e i cambi girano in sottofondo; il QML riceve loaded(pagina, dati) e done(pagina, messaggio)."""
-import json, os, pty, re, select, shutil, signal, subprocess, threading, time
+import ipaddress, json, os, pty, re, select, shutil, signal, subprocess, threading, time
 try: from lingua import T
 except ImportError: T = lambda k, *a: k
 
@@ -75,6 +75,26 @@ def a_lingua(what, *a):
         c, _, e = sh("orbita-lingua", a[0]); return "" if c == 0 else e.strip()[:200] or T("Non è riuscito")
 
 
+CAMPI = ("connection.autoconnect", "ipv4.method", "ipv4.addresses", "ipv4.gateway", "ipv4.dns")
+
+
+def dettagli(uuid, nome):
+    """com'è fatta una connessione: automatica, oppure con indirizzo e DNS scritti a mano"""
+    v = (sh("nmcli", "-g", ",".join(CAMPI), "con", "show", uuid)[1].split("\n") + [""] * 5)[:5]
+    return {"uuid": uuid, "name": nome, "auto": v[1].strip() != "manual", "ip": v[2].split(",")[0].strip(), "gw": v[3].strip().strip("-"), "dns": " ".join(v[4].replace(",", " ").split())}
+
+
+def indirizzi(auto, ip, gw, dns):
+    """→ (campi per nmcli, errore)"""
+    try: d = [str(ipaddress.IPv4Address(x)) for x in re.split(r"[\s,;]+", dns.strip()) if x]
+    except ValueError: return None, "I DNS non vanno bene: servono numeri come 1.1.1.1."
+    if auto: return ["ipv4.method", "auto", "ipv4.gateway", "", "ipv4.addresses", "", "ipv4.dns", " ".join(d), "ipv4.ignore-auto-dns", "yes" if d else "no"], ""
+    try: n = ipaddress.IPv4Interface(ip.strip() if "/" in ip else ip.strip() + "/24"); g = str(ipaddress.IPv4Address(gw.strip())) if gw.strip() else ""
+    except ValueError: return None, "L'indirizzo non va bene: serve qualcosa come 192.168.1.20."
+    if g and ipaddress.IPv4Address(g) not in n.network: return None, "Il router deve stare nella stessa rete dell'indirizzo."
+    return ["ipv4.addresses", str(n), "ipv4.gateway", g, "ipv4.dns", " ".join(d), "ipv4.ignore-auto-dns", "no", "ipv4.method", "manual"], ""
+
+
 def p_rete(scan=False):
     dev = [fields(l) for l in sh("nmcli", "-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "dev")[1].splitlines()]
     wired = next((d for d in dev if len(d) > 3 and d[1] == "ethernet" and d[2] == "connected"), None)
@@ -82,6 +102,9 @@ def p_rete(scan=False):
     r = {"wifi": any(len(d) > 1 and d[1] == "wifi" for d in dev), "on": on, "wired": wired[3] if wired else "", "nets": [], "ip": ""}
     if r["wifi"] and on:
         r["nets"] = wifi_list(sh("nmcli", "-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "dev", "wifi", "list", "--rescan", "yes" if scan else "no", t=25)[1], saved_wifi())
+    con = [fields(l) for l in sh("nmcli", "-t", "-f", "UUID,TYPE,ACTIVE,NAME", "con", "show")[1].splitlines()]; con = [c for c in con if len(c) == 4]
+    r["vpn"] = [{"uuid": c[0], "name": c[3], "on": c[2] == "yes"} for c in con if c[1] in ("vpn", "wireguard")]
+    att = next((c for k in ("802-3-ethernet", "802-11-wireless") for c in con if c[1] == k and c[2] == "yes"), None); r["con"] = dettagli(att[0], att[3]) if att else {}
     m = re.search(r"\bsrc (\S+)", sh("ip", "-4", "route", "get", "1.1.1.1")[1]); r["ip"] = m[1] if m else ""
     return r
 
@@ -97,6 +120,33 @@ def a_rete(what, *a):
             if ssid not in had and (u := saved_wifi().get(ssid)): sh("nmcli", "con", "delete", "uuid", u)    # niente reti salvate con la password sbagliata
             return "La password non è giusta, riprova." if re.search("ecret|assword|802-11-wireless-security", e) else T("Non riesco a collegarmi a «%1». Prova ad avvicinarti e riprova.", ssid)
     elif what == "off": sh("nmcli", "con", "down", "uuid", saved_wifi().get(a[0], ""), t=20)
+    elif what == "indirizzo":
+        uuid, auto, ip, gw, dns = a; nuovo, e = indirizzi(auto, ip, gw, dns)
+        if e: return e
+        prima = dettagli(uuid, ""); vecchio, _ = indirizzi(prima["auto"], prima["ip"], prima["gw"], prima["dns"])
+        if sh("nmcli", "con", "mod", uuid, *nuovo)[0]: return "Non è riuscito"
+        if sh("nmcli", "con", "up", "uuid", uuid, t=45)[0]:
+            if vecchio: sh("nmcli", "con", "mod", uuid, *vecchio); sh("nmcli", "con", "up", "uuid", uuid, t=45)
+            return "Così la rete non funziona: ho rimesso com'era prima."
+        return "ok:Fatto: la rete usa le scelte nuove."
+    elif what == "vpn": return "La VPN non risponde." if sh("nmcli", "con", "up" if a[1] else "down", "uuid", a[0], t=45)[0] and a[1] else ""
+    elif what == "vpn-via": sh("nmcli", "con", "delete", "uuid", a[0], t=20)
+    elif what == "vpn-file":
+        c, o, e = sh("nmcli", "con", "import", "type", "wireguard" if a[0].lower().endswith(".conf") else "openvpn", "file", a[0], t=20)
+        if c: return "Questo file non va bene: serve quello che ti ha dato la tua VPN, .conf o .ovpn."
+        m = re.search(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", o)
+        if m: sh("nmcli", "con", "mod", m[0], "connection.autoconnect", "no")
+        return "ok:VPN aggiunta: accendila quando vuoi."
+    elif what == "nascosta":
+        c, _, e = sh("nmcli", "dev", "wifi", "connect", a[0], *(["password", a[1]] if a[1] else []), "hidden", "yes", t=45)
+        if c: return T("Non riesco a collegarmi a «%1». Prova ad avvicinarti e riprova.", a[0])
+    elif what == "azienda":
+        ssid, chi, pw = a; had = saved_wifi()
+        c = sh("nmcli", "con", "add", "type", "wifi", "con-name", ssid, "ssid", ssid, "wifi-sec.key-mgmt", "wpa-eap", "802-1x.eap", "peap", "802-1x.phase2-auth", "mschapv2", "802-1x.identity", chi, "802-1x.password", pw)[0]
+        u = next((u for s, u in saved_wifi().items() if s == ssid and u not in had.values()), "")
+        if c or not u or sh("nmcli", "con", "up", "uuid", u, t=45)[0]:
+            if u: sh("nmcli", "con", "delete", "uuid", u)
+            return "Nome o password non sono giusti, oppure questa rete vuole altro: chiedi a chi la gestisce."
     elif what == "forget": sh("nmcli", "con", "delete", "uuid", saved_wifi().get(a[0], ""), t=20)
 
 
@@ -130,8 +180,8 @@ def a_bluetooth(what, *a):
     m = a[0]
     if not MAC.match(m): return
     if what == "pair":
-        c, o, e = sh("bluetoothctl", "--agent", "NoInputNoOutput", "--timeout", "25", "pair", m, t=32)
-        if "Paired: yes" not in sh("bluetoothctl", "info", m, t=6)[1]: return "Non riesco ad abbinarlo. Mettilo in modalità abbinamento e riprova; se chiede un codice usa «Altri modi»."
+        abbina(m, codice.chiede, codice.aspetta); codice.chiede("", "")
+        if "Paired: yes" not in sh("bluetoothctl", "info", m, t=6)[1]: return "Non riesco ad abbinarlo. Mettilo in modalità abbinamento e riprova."
         sh("bluetoothctl", "trust", m, t=6); what = "connect"
     if what == "connect":
         sh("bluetoothctl", "connect", m, t=20)
@@ -140,19 +190,67 @@ def a_bluetooth(what, *a):
     elif what == "remove": sh("bluetoothctl", "remove", m, t=8)
 
 
+class Codice:
+    """il codice da confrontare o da scrivere: va alla finestra, e da lì torna la risposta"""
+    def __init__(s): s.chiede = lambda tipo, n: None; s._q = threading.Event(); s._r = ""
+    def rispondi(s, r): s._r = r; s._q.set()
+    def aspetta(s): s._q.clear(); s._r = ""; s._q.wait(45); return s._r
+
+
+codice = Codice()
+COLORI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|[\x01\x02]")
+
+
+def abbina(mac, chiede, risposta, cmd=("bluetoothctl", "--agent", "KeyboardDisplay"), t=60):
+    """abbina parlando con bluetoothctl come farebbe una persona. Se serve un codice: chiede(tipo, codice); se tocca all'utente aspetta risposta().  → riuscito?"""
+    pid, fd = pty.fork()
+    if pid == 0:
+        try: os.execvpe(cmd[0], cmd, dict(ENV, TERM="dumb"))
+        finally: os._exit(127)
+    buf, partito, fine = "", False, time.monotonic() + t; via = lambda s: os.write(fd, (s + "\n").encode()); esito = False
+    try:
+        while time.monotonic() < fine:
+            if select.select([fd], [], [], .3)[0]:
+                try: b = os.read(fd, 4096)
+                except OSError: break
+                if not b: break
+                buf = (buf + COLORI.sub("", b.decode(errors="replace")))[-3000:]
+            if not partito:
+                if "Agent registered" in buf or re.search(r"[#>] ?$", buf): partito = True; buf = ""; via("pair " + mac)
+                continue
+            if re.search(r"Pairing successful|AlreadyExists|Paired: yes", buf): esito = True; break
+            if re.search(r"Failed to pair|not available|AuthenticationFailed|AuthenticationCanceled", buf): break
+            if m := re.search(r"Confirm passkey (\d+) \(yes/no\):", buf): buf = ""; chiede("uguale", m[1]); via("yes" if risposta() else "no")
+            elif re.search(r"Enter (?:PIN code|passkey)[^:]*:", buf): buf = ""; chiede("scrivi", ""); via(re.sub(r"\W", "", risposta() or "")[:16] or "0000")
+            elif re.search(r"\(yes/no\):", buf): buf = ""; via("yes")
+            elif m := re.search(r"(?:Passkey|PIN code): (\w+)\s", buf + " "): buf = buf[m.end():]; chiede("mostra", m[1])
+        try: via("quit")
+        except OSError: pass
+    finally:
+        os.close(fd)
+        try: os.kill(pid, signal.SIGTERM)
+        except OSError: pass
+        os.waitpid(pid, 0)
+    return esito
+
+
 # ── audio (PipeWire) ──
 def audio(dump):
     """uscite e ingressi da pw-dump"""
-    name, out = {}, {"out": [], "in": []}
+    name, out = {}, {"out": [], "in": [], "app": [], "schede": []}
     for o in dump:
         if o.get("type") == "PipeWire:Interface:Metadata" and (o.get("props") or {}).get("metadata.name") == "default":
             for m in o.get("metadata") or []:
                 if m.get("key") in ("default.audio.sink", "default.audio.source") and isinstance(m.get("value"), dict): name[m["key"][14:]] = m["value"].get("name")
     for o in dump:
         i = o.get("info") or {}; p = i.get("props") or {}; k = {"Audio/Sink": "out", "Audio/Source": "in"}.get(p.get("media.class"))
+        if p.get("media.class") == "Audio/Device":                   # come lavora una scheda: casse, cuffie, HDMI…
+            q = i.get("params") or {}; ora = next((x.get("index") for x in q.get("Profile") or []), -1); m = [[x["index"], x.get("description") or x.get("name", "")] for x in q.get("EnumProfile") or [] if x.get("available") != "no" or x.get("index") == ora]
+            if len(m) > 2: out["schede"].append({"id": o["id"], "name": p.get("device.description") or p.get("device.nick") or p.get("device.name", ""), "ora": ora, "modi": m})
+        if p.get("media.class") == "Stream/Output/Audio": k = "app"
         if not k: continue
         v = next((x for x in (i.get("params") or {}).get("Props") or [] if "channelVolumes" in x or "volume" in x), {}); ch = v.get("channelVolumes") or [v.get("volume", 1)]
-        out[k].append({"id": o["id"], "name": p.get("node.description") or p.get("node.nick") or p.get("node.name", ""), "on": p.get("node.name") == name.get("sink" if k == "out" else "source"),
+        out[k].append({"id": o["id"], "name": (p.get("application.name") or p.get("media.name") or p.get("node.name", "")) if k == "app" else p.get("node.description") or p.get("node.nick") or p.get("node.name", ""), "on": p.get("node.name") == name.get("sink" if k == "out" else "source"),
                        "vol": round(max(ch, default=0) ** (1 / 3), 2), "mute": bool(v.get("mute"))})
     return out
 
@@ -163,6 +261,7 @@ def p_audio(*_): return audio(js(sh("pw-dump", t=8)[1], []))
 def a_audio(what, *a):
     i = str(int(a[0]))
     if what == "use": sh("wpctl", "set-default", i); time.sleep(.3)
+    elif what == "modo": sh("wpctl", "set-profile", i, str(int(a[1]))); time.sleep(.6)
     elif what == "vol": sh("wpctl", "set-volume", i, f"{min(1, max(0, float(a[1]))):.2f}"); return None
     elif what == "mute": sh("wpctl", "set-mute", i, "1" if a[1] else "0")
 
@@ -350,6 +449,30 @@ def a_computer(what, *a):
     if what in ("aggiornamenti", "backup"): ipc(what)
 
 
+# ── Astro ──
+def p_voce(*_):
+    if os.path.isdir(os.path.expanduser("~/.local/share/orbita/voce")) or os.path.isdir(os.path.expanduser("~/.local/share/orbita/ai")): sh("orbita-astro", "trasloca")
+    st = js(read(os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "orbita-astro.json")), {}); pronta = os.path.exists(os.path.expanduser("~/.local/share/orbita/astro/voce/pronta"))
+    va = "quanto" in st and os.path.exists(f"/proc/{st.get('pid', 0)}")
+    try: mela = os.uname().machine == "aarch64" or "apple" in read("/sys/class/dmi/id/sys_vendor").lower()
+    except OSError: mela = False
+    ai = js(read(os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "orbita-astro-ai.json")), {}); ai_pronta = os.path.exists(os.path.expanduser("~/.local/share/orbita/astro/ai/pronta")); ai_va = "quanto" in ai and os.path.exists(f"/proc/{ai.get('pid', 0)}")
+    return {"ai": {"pronta": ai_pronta, "quanto": ai["quanto"] if ai_va and not ai_pronta else -1, "errore": "" if ai_pronta or ai_va else T(ai["errore"]) if ai.get("errore") else ""},
+            "tasto": "Cmd" if mela else "Win", "pronta": pronta, "quanto": st["quanto"] if va and not pronta else -1, "errore": "" if pronta or va else T(st["errore"]) if st.get("errore") else ""}
+
+
+def a_voce(what, *a):
+    if what == "installa": subprocess.Popen(["orbita-astro", "scarica"], start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL); time.sleep(.8)
+    elif what == "togli": sh("orbita-astro", "togli")
+    elif what == "installa-ai": subprocess.Popen(["orbita-astro", "scarica-ai"], start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL); time.sleep(.8)
+    elif what == "togli-ai": sh("orbita-astro", "togli-ai")
+    elif what == "prova": sh("qs", "-c", "orbita", "ipc", "call", "orbita", "voce", a[0]); time.sleep(.1); sh("qs", "-c", "orbita", "ipc", "call", "orbita", "voce", "lascia")
+
+
+def p_crediti(*_): return {}
+def a_crediti(what, *a): pass
+
+
 PAGES = {k[2:]: v for k, v in list(globals().items()) if k.startswith("p_")}
 ACTS = {k[2:]: v for k, v in list(globals().items()) if k.startswith("a_")}
 
@@ -358,13 +481,17 @@ class Impostazioni(QObject):
     loaded = Signal(str, "QVariantMap")
     done = Signal(str, str, str)             # pagina, azione, messaggio ("" = bene)
     asked = Signal(str)                      # orbita-impostazioni PAGINA con la finestra già aperta
+    codice = Signal(str, str)                # abbinando: "uguale"/"scrivi"/"mostra"/"" e il numero
     _emit = Signal(object)
 
     def __init__(self):
-        super().__init__(); self._emit.connect(lambda f: f()); self._locks = {k: threading.Lock() for k in PAGES}
+        super().__init__(); self._emit.connect(lambda f: f()); globals()["codice"].chiede = lambda t, n: self._emit.emit(lambda: self.codice.emit(t, n)); self._locks = {k: threading.Lock() for k in PAGES}
         f = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "orbita-impostazioni")
         try: write(f, ""); self._w = QFileSystemWatcher([f], self); self._w.fileChanged.connect(lambda _: self.asked.emit(read(f)) if read(f) else None)
         except OSError: pass
+
+    @Slot(str)
+    def rispondi(self, r): codice.rispondi(r)
 
     def _go(self, f): threading.Thread(target=f, daemon=True).start()
 

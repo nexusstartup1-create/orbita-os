@@ -7,7 +7,7 @@ if len(only) != 1:       # una app per processo, tutte insieme
     ps = [subprocess.Popen([sys.executable, "-I", os.path.abspath(__file__), OUT, *[a for a in ARG if a == "scuro" or "=" in a], n]) for n in only or ("file", "home", "note", "testo", "programmi", "motore", "immagini", "foto")]
     sys.exit(max(p.wait() for p in ps))
 H = tempfile.mkdtemp(); os.makedirs(H + "/.config/orbita"); os.makedirs(H + "/run")
-os.environ.update(HOME=H, QT_QPA_PLATFORM="offscreen", XDG_RUNTIME_DIR=H + "/run")
+os.environ.update(HOME=H, QT_QPA_PLATFORM=os.environ.get("PIATTA", "offscreen"), XDG_RUNTIME_DIR=H + "/run")
 open(H + "/.config/orbita/tema-app", "w").write("scuro" if dark else "chiaro"); open(H + "/.config/orbita/lingua", "w").write(lang)
 for d in ("Scrivania", "Documenti", "Immagini", "Musica", "Scaricati", "Video", "Documenti/Università", "Documenti/Bollette", "Documenti/Viaggi"): os.makedirs(f"{H}/{d}", exist_ok=True)
 for n, t in (("Lista della spesa", "Pane, latte e uova\nIl caffè buono\nPile per il telecomando"), ("Idee per il viaggio", "Lisbona a maggio, quattro giorni\n\nTreno o aereo?"), ("Ricette", "Torta di mele della nonna\n\n3 mele, 200 g di farina")): open(f"{H}/Documenti/{n}.txt", "w").write(t)

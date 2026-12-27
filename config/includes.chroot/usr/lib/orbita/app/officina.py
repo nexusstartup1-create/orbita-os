@@ -1,5 +1,5 @@
 """Quello che serve all'app Progetti. Il lavoro lo fa il comando «bottega», lo stesso del terminale."""
-import importlib.machinery, importlib.util, os, shutil, subprocess, threading
+import importlib.machinery, importlib.util, json, os, shutil, subprocess, threading
 from PySide6.QtCore import QObject, Signal, Slot
 
 B = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../local/bin/bottega")
@@ -11,6 +11,7 @@ _n, sys.dont_write_bytecode = sys.dont_write_bytecode, True; _l.exec_module(bott
 class Officina(QObject):
     progetti = Signal("QVariantList"); porte = Signal("QVariantList"); attrezzi = Signal("QVariantList")
     creato = Signal(bool, str)           # riuscito, cartella oppure perché no
+    chi = Signal("QVariantMap"); kali = Signal("QVariantMap"); editori = Signal(bool)
     _poi = Signal(object)
 
     def __init__(self):
@@ -36,6 +37,29 @@ class Officina(QObject):
     def leggiPorte(self): self._via("a", lambda: [x for x in bottega.ascolto() if x["pid"]], self.porte)
     @Slot()
     def leggiAttrezzi(self): self._via("t", bottega.attrezzi, self.attrezzi)
+
+    @Slot()
+    def leggiKali(self): self._via("k", lambda: json.loads(subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(B), "kali"), "--json"], capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=15).stdout), self.kali)
+    @Slot(str)
+    def apriKali(self, cmd): self._spawn("orbita-terminal", "kali", *(["--apri", cmd] if cmd else []))
+    @Slot(str)
+    def installaKali(self, gruppo): self._spawn("orbita-terminal", "--hold", "kali", "installa", gruppo)
+    @Slot()
+    def leggiEditor(self): self._via("e", lambda: bool(shutil.which("code")), self.editori)
+    @Slot()
+    def vscode(self): self._spawn("code") if shutil.which("code") else self.installa("vscode")
+    @Slot()
+    def leggiChi(self): self._via("c", bottega.identita, self.chi)
+    @Slot(str, str)
+    def salvaChi(self, nome, email): self._via("c", lambda: (subprocess.run([B, "chi", nome, email], capture_output=True, stdin=subprocess.DEVNULL, timeout=15), bottega.identita())[1], self.chi)
+    @Slot()
+    def creaChiave(self): self._via("c", lambda: (subprocess.run([B, "chi", "chiave"], capture_output=True, stdin=subprocess.DEVNULL, timeout=30), bottega.identita())[1], self.chi)
+    @Slot(str)
+    def copia(self, t):
+        from PySide6.QtGui import QGuiApplication
+        QGuiApplication.clipboard().setText(t)
+    @Slot()
+    def github(self): self._spawn("xdg-open", "https://github.com/settings/ssh/new")
 
     def _spawn(self, *a, d=None):
         try: subprocess.Popen(a, cwd=d, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
@@ -63,10 +87,10 @@ class Officina(QObject):
     @Slot(str, str)
     def crea(self, tipo, nome):
         def go():
-            if tipo not in bottega.TIPI: return
+            if tipo != "clona" and tipo not in bottega.TIPI: return
             if tipo == "react" and not shutil.which("npm"): r = (False, "Serve Node: installalo dalla pagina Attrezzi.")
             else:
-                try: x = subprocess.run([B, "nuovo", tipo, nome], capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=180, env=dict(os.environ, NO_COLOR="1"))
+                try: x = subprocess.run([B, "clona", nome] if tipo == "clona" else [B, "nuovo", tipo, nome], capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=900 if tipo == "clona" else 180, env=dict(os.environ, NO_COLOR="1"))
                 except (OSError, subprocess.TimeoutExpired): x = None
                 r = (True, "") if x and x.returncode == 0 else (False, (x.stderr.strip().splitlines() or [""])[-1] if x else "")
             try: self._poi.emit(lambda: self.creato.emit(*r))

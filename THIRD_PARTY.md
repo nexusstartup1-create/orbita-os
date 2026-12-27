@@ -14,6 +14,14 @@ Orbita's own code and artwork are under the [GPL-3.0](LICENSE). These parts keep
 
 The package for M1 and M2 Macs also downloads the kernel and U-Boot from the [Debian Bananas team](https://wiki.debian.org/Teams/Bananas), and `installa-mac.sh` runs the [Asahi Linux installer](https://github.com/AsahiLinux/asahi-installer) (MIT) from its own site.
 
+The [package archive](docs/PACKAGES.md) carries unmodified Debian builds of Hyprland, Quickshell and their libraries (BSD-3-Clause, LGPL-3.0 and MIT, among others). Their exact versions are in `pacchetti/base.lista`. The source of each one is on [snapshot.debian.org](https://snapshot.debian.org), and its licence is in `/usr/share/doc/PACKAGE/copyright` once installed.
+
+If you turn on voice control, Orbita downloads two things to your home folder and checks their fingerprints: [NVIDIA Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) (CC BY 4.0), in the version converted for [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), and sherpa-onnx itself (Apache-2.0).
+
+If you also turn on answers, it downloads and checks two more: [Qwen3.5](https://huggingface.co/Qwen) by Alibaba Cloud (Apache-2.0), in the compressed version by [Unsloth](https://huggingface.co/unsloth), and [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT), which runs it on this computer.
+
+For presentations Astro reads [Wikipedia](https://www.wikipedia.org) (CC BY-SA 4.0) and takes pictures from [Wikimedia Commons](https://commons.wikimedia.org), each with its own author and licence, written on the last slide. For prompts about a business it also asks [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). The paintings in `docs/img/astro.webp` are in the public domain.
+
 Downloaded while building the image, not stored here: Debian packages, some of them from *non-free* and *non-free-firmware* (graphics, Wi-Fi and processor firmware), and Peter Lowe's list of trackers (pgl.yoyo.org).
 
 Small site icons in `usr/share/cometa/icone/` belong to their owners and are there only to recognise the sites. Names and trademarks belong to their owners; mentioning them does not mean they endorse Orbita.

@@ -1,0 +1,20 @@
+Explanation: la scrivania cambia versione solo quando Orbita l'ha provata: arriva dal suo archivio, mai dai backports.
+Explanation: l'ordine conta: per ogni versione vale la prima regola che la riguarda
+Package: hyprland hyprland-guiutils hyprlock hypridle hyprpolkitagent xdg-desktop-portal-hyprland quickshell qml6-module-org-hyprland-style /^libhypr/ /^libaquamarine/
+Pin: release o=Orbita
+Pin-Priority: 990
+
+Explanation: quello che è già installato resta
+Package: hyprland hyprland-guiutils hyprlock hypridle hyprpolkitagent xdg-desktop-portal-hyprland quickshell qml6-module-org-hyprland-style /^libhypr/ /^libaquamarine/
+Pin: release a=now
+Pin-Priority: 100
+
+Explanation: dai backports no
+Package: hyprland hyprland-guiutils hyprlock hypridle hyprpolkitagent xdg-desktop-portal-hyprland quickshell qml6-module-org-hyprland-style /^libhypr/ /^libaquamarine/
+Pin: release n=trixie-backports
+Pin-Priority: -1
+
+Explanation: i pacchetti di Orbita li aggiorna la finestra Aggiornamenti (fa prima una copia), non un "apt upgrade"
+Package: orbita-base orbita-tema orbita-app orbita-cometa orbita-shell orbita-desktop
+Pin: release o=Orbita
+Pin-Priority: 50

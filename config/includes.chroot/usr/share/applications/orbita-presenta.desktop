@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Presenta
+Comment=Presentazioni e diapositive
+Exec=orbita-presenta %f
+Icon=orbita-presenta
+StartupWMClass=orbita-presenta
+Categories=Office;Presentation;
+Keywords=powerpoint;diapositive;slide;presentazione;pptx;ufficio;office;
+MimeType=application/vnd.openxmlformats-officedocument.presentationml.presentation;application/vnd.openxmlformats-officedocument.presentationml.slideshow;application/vnd.openxmlformats-officedocument.presentationml.template;application/vnd.ms-powerpoint;application/vnd.oasis.opendocument.presentation;application/vnd.oasis.opendocument.presentation-template;

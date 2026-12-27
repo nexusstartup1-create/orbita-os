@@ -1,0 +1,8 @@
+[Unit]
+Description=Riprova a collegare l'archivio dei pacchetti di Orbita
+ConditionPathExists=!/etc/apt/sources.list.d/orbita.sources
+[Timer]
+OnBootSec=3min
+OnUnitInactiveSec=6h
+[Install]
+WantedBy=timers.target

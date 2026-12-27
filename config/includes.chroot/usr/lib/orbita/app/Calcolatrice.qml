@@ -442,6 +442,23 @@ Window {
     }
     Timer { id: up; interval: 110; onTriggered: { win.down = ""; win.paint(); } }
     function type(k) { down = k; press(k); up.restart(); paint(); }
+
+    // ── a voce: "2×3" si batte da solo sui tasti, un tasto alla volta; "…+5" continua dal risultato che c'è ──
+    property var coda: []
+    Timer { id: batti; interval: 85; repeat: true; onTriggered: { if (win.coda.length) { win.type(win.coda[0]); win.coda = win.coda.slice(1); } if (!win.coda.length) stop(); } }
+    function finisci() { batti.stop(); while (coda.length) { press(coda[0]); coda = coda.slice(1); } }
+    function voce(cosa, d) {
+        finisci();
+        if (cosa === "azzera") { type("AC"); return ""; }
+        if (cosa !== "conto") return null;
+        const segue = d[0] === "…", e = segue ? d.slice(1) : d;
+        if (segue && (expr === "" || bad || /[+−×÷(^√]$/.test(expr))) return null;
+        const t = (segue ? expr : "") + e; if (t.length > 40) return null;
+        let r; try { r = fmt(calc(t)); } catch (x) { return Ui.t("Questo conto non si può fare"); }
+        const tasto = { "²": "X²", "^": "XY", "!": "N!", "(": "()", ")": "()" };
+        coda = (segue ? [] : ["AC"]).concat(Array.from(e).map(c => tasto[c] || c), ["="]); batti.start();
+        return t + " = " + r;
+    }
     Item {
         focus: true
         Keys.onPressed: e => {

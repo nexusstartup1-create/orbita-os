@@ -1,0 +1,11 @@
+#!/bin/sh
+# Mette quello che serve per giocare (lo chiama l'app Giochi con pkexec). Tutto dai depositi firmati di Debian.
+set -e
+export DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin:/sbin:/bin
+p="libsdl3-0 gamemode mangohud power-profiles-daemon"
+# le regole per i controller ci sono già nel pacchetto di Steam di Valve, e i due non stanno insieme
+dpkg -s steam-launcher >/dev/null 2>&1 || p="$p steam-devices"
+if dpkg -s tlp >/dev/null 2>&1; then p=$(echo "$p" | sed 's/ power-profiles-daemon//'); fi
+apt-get update -q
+for x in $p; do apt-get install -y -q --no-install-recommends --no-remove "$x" || echo "Salto $x" >&2; done
+udevadm control --reload 2>/dev/null && udevadm trigger --subsystem-match=input --subsystem-match=hidraw 2>/dev/null || true

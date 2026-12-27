@@ -102,9 +102,53 @@ def ritocca():
     t = 'transform="rotate(42 690 430)"'
     i.add(box(616, 30, 148, 470, 72, t), ["#2A56D8", "#0C1B57"], dir=(900, 100, 600, 520)); i.add(box(616, 440, 148, 84, 20, t), BIANCO, shadow=.1)
     return i.add(f'<path d="M616 536H764C800 650 760 750 690 832C620 750 580 650 616 536Z" {t}/>', SOLE, dir=(660, 480, 480, 740))
+PRATO = ["#5FE3A1", "#1DB56C", "#0A7A48"]
+def scrivi():
+    i = Icon()
+    i.add(soft("M230 130H590L800 340V894H230Z", 84), BLU, glow=[(230, 160, 420, VIVO), (820, 920, 420, "#3B2FD9")])
+    i.add(soft("M620 106L824 310H690A70 70 0 0 1 620 240Z", 44), ["#E9FBFF", "#8FD6FF"], .92, dir=(610, 100, 830, 320))
+    i.add(line("M318 664L482 292L646 664M382 540H582", 82), BIANCO, .98)
+    return i.add(line("M306 830H660", 72), SOLE, shadow=.2, dir=(280, 800, 700, 860))
+def fogli():
+    i = Icon()
+    i.add(box(70, 120, 884, 784, 168), PRATO, glow=[(180, 180, 440, "#B4F5C8"), (900, 900, 460, "#066B5A")])
+    i.add("".join(box(x, y, 226, 146, 44) for y in (356, 528, 700) for x in (142, 399, 656) if (x, y) not in ((399, 528), (656, 700))), BIANCO, .9, shadow=.2)
+    i.add(box(399, 528, 226, 146, 44), SOLE, shadow=.26, dir=(400, 520, 620, 690)); i.add(box(656, 700, 226, 146, 44), ["#D2FBE1", "#7BE3A9"], .9, shadow=.2, dir=(656, 700, 882, 846))
+    return i.add(box(142, 192, 420, 92, 46), BIANCO, .98, shadow=.14)
+def presenta():
+    i = Icon()
+    i.add(line("M512 700L330 930M512 700L694 930M512 60V200", 84), ["#8FB4E8", "#4D78C8", "#24418F"], dir=(300, 100, 720, 940))
+    i.add(box(56, 146, 912, 624, 150), SOLE, glow=[(160, 180, 420, GIALLO), (900, 780, 440, CORALLO)])
+    i.add('<path d="M392 268A190 190 0 1 0 582 458H392Z"/>', BIANCO, .94, shadow=.24)
+    i.add('<path d="M436 226A188 188 0 0 1 624 414H466A30 30 0 0 1 436 384Z"/>', BLU, shadow=.24, dir=(430, 220, 630, 420))
+    return i.add(line("M734 376H836M734 494H836M734 612H790", 58), BIANCO, .96, shadow=.12, rim=.3)
+def monitor():
+    i = Icon()
+    i.add(dot(512, 512, 440), ["#2F6BF0", "#1238B4", "#0A1C66"], glow=[(260, 220, 380, "#3FA0FF"), (820, 860, 380, "#0A1450")])
+    i.add('<path fill-rule="evenodd" d="M512 150A362 362 0 1 1 511 150ZM512 244A268 268 0 1 0 513 244Z"/>', BIANCO, .3, shadow=0, rim=.4)
+    i.add(line("M512 197A315 315 0 1 1 214 410", 94), ACQUA, .96, glow=[(230, 420, 260, "#EAFBFF")])
+    i.add(line("M330 540H420L480 410L560 640L612 520H694", 58), BIANCO, shadow=.2)
+    return i.add(dot(214, 410, 86), SOLE, dir=(130, 330, 300, 500))
+def giochi():
+    i = Icon()
+    i.add('<path d="M196 226C214 190 330 188 348 226Z"/><path d="M676 226C694 188 810 190 828 226Z"/>', ["#3A4568", "#1B2238"])
+    i.add('<path d="M190 236C250 206 320 212 372 222L652 222C704 212 774 206 834 236C900 300 948 520 962 690C970 800 930 856 880 852C820 846 790 760 752 696C726 656 690 644 640 644L384 644C334 644 298 656 272 696C234 760 204 846 144 852C94 856 54 800 62 690C76 520 124 300 190 236Z"/>', ["#FFFFFF", "#E3EBF8", "#B4C5E2"], glow=[(300, 260, 380, "#FFFFFF"), (820, 820, 340, "#9FB4D8")])
+    i.add('<path d="M352 440C300 470 292 560 262 640C236 706 200 790 176 846C214 822 246 740 272 696C298 656 334 644 384 644L640 644C690 644 726 656 752 696C778 740 810 822 848 846C824 790 788 706 762 640C732 560 724 470 672 440Z"/>', ["#36415F", "#1B2238", "#10162A"], shadow=.2)
+    i.add('<path d="M342 224L682 224L656 452Q650 470 630 470L394 470Q374 470 368 452Z"/>', ["#5FB4FF", "#1F6BF2"], shadow=.2)
+    i.add('<path d="M372 220L652 220L632 442Q628 458 610 458L414 458Q396 458 392 442Z"/>', ["#FFFFFF", "#DCE6F6"], shadow=.12)
+    i.add(line("M222 330V442M166 386H278", 50), ["#C9D7EE", "#93A9CF"], shadow=.16)
+    i.add(dot(802, 326, 29) + dot(802, 446, 29) + dot(742, 386, 29) + dot(862, 386, 29), ["#C9D7EE", "#93A9CF"], shadow=.16)
+    i.add(dot(402, 556, 66) + dot(622, 556, 66), ["#4A567C", "#262F4C"], shadow=.3)
+    return i.add(dot(512, 556, 22), SOLE, dir=(490, 530, 535, 580))
+def password():
+    i = Icon()
+    i.add(line("M322 470V330A190 190 0 0 1 702 330V470", 96), ["#DDE9FA", "#9DB8E6", "#5E7FC4"], dir=(320, 130, 720, 480))
+    i.add(box(150, 420, 724, 510, 150), BLU, glow=[(230, 460, 380, VIVO), (820, 900, 420, "#3B2FD9")])
+    i.add(dot(512, 626, 92), SOLE, dir=(430, 540, 600, 720))
+    return i.add(soft("M512 690L540 810H484Z", 26), SOLE, shadow=.2, dir=(470, 700, 560, 830))
 
-ALL = dict(file=file, impostazioni=impostazioni, negozio=negozio, immagini=immagini, note=note, 
-           aggiornamenti=aggiornamenti, appunti=appunti, backup=backup, programmi=programmi, mac=mac, ritocca=ritocca)
+ALL = dict(giochi=giochi, monitor=monitor, password=password, file=file, impostazioni=impostazioni, negozio=negozio, immagini=immagini, note=note, 
+           aggiornamenti=aggiornamenti, appunti=appunti, backup=backup, programmi=programmi, mac=mac, ritocca=ritocca, scrivi=scrivi, fogli=fogli, presenta=presenta)
 def render(n, out):
     with tempfile.TemporaryDirectory() as t:
         h = os.path.join(t, "i.html"); open(h, "w").write(f'<!doctype html><style>*{{margin:0}}svg{{display:block}}</style>{ALL[n]().svg()}')

@@ -30,7 +30,7 @@ PanelWindow {
     readonly property string mode: notif ? "notif"
         : (expanded && player) ? "media"
         : (player && player.isPlaying) ? "mini" : "idle"
-    readonly property bool shown: mode !== "idle"
+    readonly property bool shown: mode !== "idle" && !shell.parlando
     onModeChanged: if (mode === "idle") expanded = false
     property bool hover: false
     readonly property var sizes: ({ idle: [120, 32, 16], mini: [200, 32, 16], media: [400, 148, 38], notif: [400, 66, 33] })

@@ -5,7 +5,7 @@ passo() { printf '\n[orbita-mac] %s\n' "$*"; }
 export DEBIAN_FRONTEND=noninteractive LC_ALL=C
 printf 'Acquire::Retries "5";\nAcquire::http::Pipeline-Depth "0";\nAcquire::http::No-Cache "true";\n' > /etc/apt/apt.conf.d/99orbita
 for i in 1 2 3 4; do apt-get update -q && apt-get install -y -q ca-certificates squashfs-tools dosfstools e2fsprogs fdisk rsync zip python3 >/dev/null && break; apt-get clean; sleep 3; done
-R=/b/radice; ISO=/orbita/orbita-os-$V-arm64.iso; I=/orbita/config/includes.chroot
+R=/b/radice; ISO=/orbita/orbita-os-$V-arm64.iso
 
 smonta() { for d in run sys proc dev/pts dev; do umount -l "$R/$d" 2>/dev/null || true; done; }
 fine() { smonta; umount -l /b/m/boot/efi /b/m/boot /b/m 2>/dev/null || true; for l in ${LOOP:-}; do losetup -d "$l" 2>/dev/null || true; done; }
@@ -14,9 +14,7 @@ trap fine EXIT
 passo "1/6 Apro la ISO"
 smonta; rm -rf /b/radice /b/esp /b/m /b/*.img /b/*.zip; mkdir -p /b/iso /b/m
 mount -o loop,ro "$ISO" /b/iso; unsquashfs -q -n -d "$R" /b/iso/live/filesystem.squashfs; umount /b/iso
-# i file di Orbita com'è adesso nel progetto, anche se la ISO è di prima
-rsync -rlptK --chown=root:root --exclude /etc/calamares --exclude __pycache__ --exclude .DS_Store "$I/" "$R/"
-find "$R/usr/local/bin" "$R/usr/local/sbin" -type f -exec chmod 755 {} +
+[ "$(cat "$R/etc/orbita/versione")" = "$V" ]
 
 passo "2/6 Kernel, avvio e driver per i chip Apple"
 install -Dm644 /orbita/mac/bananas.gpg "$R/etc/apt/keyrings/bananas-archive-keyring.gpg"

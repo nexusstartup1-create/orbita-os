@@ -1,0 +1,9 @@
+#!/bin/sh
+# Collega l'archivio dei pacchetti di Orbita, ma solo quando risponde: un indirizzo morto farebbe fallire ogni "apt update".
+# Lo chiamano gli aggiornamenti e orbita-archivio.timer, che smette da solo quando il collegamento c'è.
+# Per non usarlo: scrivi "Enabled: no" in fondo a /etc/apt/sources.list.d/orbita.sources
+set -eu
+DA=/usr/share/orbita/orbita.sources; A=/etc/apt/sources.list.d/orbita.sources
+[ ! -e "$A" ] || exit 0
+curl -fsSL -m 15 "$(sed -n 's/^URIs: //p' "$DA")/InRelease" 2>/dev/null | grep -q '^Origin: Orbita$' || exit 1
+cp "$DA" "$A.nuovo"; mv "$A.nuovo" "$A"

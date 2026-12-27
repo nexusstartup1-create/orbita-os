@@ -1,0 +1,5 @@
+#!/bin/sh
+# Gli strumenti forensi che stavano in DEFT Linux (che non esce più dal 2018): adesso li tiene Kali.
+#   deft               li elenca            deft COMANDO …     ne lancia uno
+[ $# = 0 ] && exec kali forense
+exec kali "$@"

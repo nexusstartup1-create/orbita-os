@@ -1,0 +1,2 @@
+Sound on iMacs: speakers and microphone work again even when the computer wrongly believes headphones are plugged in
+Mac audio driver: if an update fails, the previous driver stays in place

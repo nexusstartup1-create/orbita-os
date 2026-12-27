@@ -18,15 +18,6 @@ pipewire-pulse
 wireplumber
 pavucontrol
 
-# Firmware comune (Wi-Fi, schede grafiche)
-firmware-linux-free
-firmware-misc-nonfree
-firmware-iwlwifi
-firmware-realtek
-firmware-brcm80211
-firmware-amd-graphics
-firmware-atheros
-
 # Shell di Orbita (Hyprland arriva dai backports, vedi hook 0100)
 waybar
 fuzzel
@@ -37,6 +28,8 @@ wf-recorder
 pciutils
 slurp
 wl-clipboard
+# la voce scrive dove sta il cursore
+wtype
 brightnessctl
 playerctl
 libnotify-bin
@@ -63,6 +56,9 @@ libnss-mdns
 
 # App
 foot
+mesa-vulkan-drivers
+libvulkan1
+libgomp1
 thunar
 7zip
 unzip
@@ -113,8 +109,6 @@ qemu-guest-agent
 
 # Installare app in modo semplice: lo store (GNOME Software) con Flathub
 flatpak
-gnome-software
-gnome-software-plugin-flatpak
 
 # Installer su disco
 calamares
@@ -122,3 +116,27 @@ calamares-settings-debian
 
 # per chi programma
 zoxide ripgrep fd-find git-delta direnv lazygit btop jq
+
+# per chi gioca: processore al massimo, contatore dei fotogrammi, regole per i controller, profili di energia
+libsdl3-0 gamemode mangohud steam-devices power-profiles-daemon
+
+# il motore di Scrivi, Fogli e Presenta (senza la finestra di LibreOffice), con i dizionari e i caratteri larghi come quelli di Word
+libreoffice-writer-nogui
+libreoffice-calc-nogui
+libreoffice-impress-nogui
+libreoffice-math-nogui
+libreoffice-uiconfig-writer
+libreoffice-uiconfig-calc
+libreoffice-uiconfig-impress
+libreoffice-uiconfig-draw
+libreoffice-uiconfig-math
+libreoffice-l10n-it
+hunspell-it
+hunspell-en-us
+hunspell-fr
+hunspell-es
+hunspell-de-de
+hunspell-pt-br
+fonts-crosextra-carlito
+fonts-crosextra-caladea
+fonts-liberation

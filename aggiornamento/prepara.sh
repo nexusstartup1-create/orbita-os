@@ -15,25 +15,24 @@ if [ ! -f "$KEY" ]; then
 fi
 openssl ec -in "$KEY" -pubout -out $R/etc/orbita/aggiornamenti.pub 2>/dev/null
 echo "$V" > $R/etc/orbita/versione
-S=$(mktemp -d); trap 'rm -rf "$S"' EXIT; mkdir -p "$O"
-rsync -a --exclude __pycache__ --exclude .DS_Store --exclude vetro.frag $R/usr $R/etc "$S/"
-# fuori dal pacchetto: Ross (tolto), le impostazioni di sicurezza scelte all'installazione, i file di benvenuto
-( cd "$S" && rm -rf etc/mycroft etc/orbita/ross.json etc/systemd/user/{ovos*,ross*} usr/lib/orbita/ross usr/local/bin/orbita-{mani,assistente} \
-  etc/skel/.config/ovos_persona etc/skel/Scrivania etc/skel/.zshrc etc/calamares etc/apt etc/NetworkManager etc/sysctl.d/99-orbita-hardening.conf )
-[ -n "${PUBBLICO:-}" ] || { cat $R/etc/orbita/aggiornamenti.conf; printf '%s\n' ${SERVER:-"http://$(scutil --get LocalHostName).local:8765" "http://$IP:8765"}; } > "$S/etc/orbita/aggiornamenti.conf"
-( cd "$S" && find . \( -type f -o -type l \) | sed 's|^\./||' | LC_ALL=C sort > "$S.elenco" )
-COPYFILE_DISABLE=1 tar --no-xattrs --uid 0 --gid 0 -czf "$O/orbita.tar.gz" -C "$S" -T "$S.elenco"; rm -f "$S.elenco"
-sha() { shasum -a 256 "$1" | cut -d' ' -f1; }
-sha "$O/orbita.tar.gz" > "$O/orbita.tar.gz.sha256"
+S=$(mktemp -d); trap 'rm -rf "$S"' EXIT; mkdir -p "$O"; O="$(cd "$O" && pwd)"
+pacchetti/archivio.sh chiave
+if [ -z "${PUBBLICO:-}" ]; then            # quello di casa sa anche l'indirizzo di questo Mac
+  mkdir -p "$S/etc/orbita"
+  { cat $R/etc/orbita/aggiornamenti.conf; printf '%s\n' ${SERVER:-"http://$(scutil --get LocalHostName).local:8765" "http://$IP:8765"}; } > "$S/etc/orbita/aggiornamenti.conf"
+fi
+find "$O" -maxdepth 1 \( -name 'orbita-*.deb' -o -name 'orbita.tar.gz*' \) -delete
+pacchetti/contenitore.sh -v "$O":/uscita -v "$S":/altri:ro -- /orbita/pacchetti/fai.sh /uscita /altri
+( cd "$O" && shasum -a 256 orbita-*.deb > pacchetti.txt )
 CASA="https://github.com/nexusstartup1-create/orbita-os/releases/latest/download"; [ -n "${PUBBLICO:-}" ] || CASA="http://$IP:8765"
 sed "s|^SRV=.*|SRV=\"\${SRV:-$CASA}\"|" aggiornamento/installa.sh > "$O/installa.sh"; chmod 755 "$O/installa.sh"
 python3 - "$V" "$O" <<'PY'
-import hashlib, json, sys, datetime
+import glob, hashlib, json, os, sys, datetime
 v, o = sys.argv[1:]
 righe = lambda n: [l.strip() for l in open(f"aggiornamento/{n}.txt", encoding="utf-8") if l.strip()]
 h = lambda n: hashlib.sha256(open(f"{o}/{n}", "rb").read()).hexdigest()
 json.dump({"versione": v, "data": datetime.date.today().isoformat(), "novita": righe("novita"), "novita_en": righe("novita.en"),
-           "file": {n: h(n) for n in ("installa.sh", "orbita.tar.gz", "orbita.tar.gz.sha256")}}, open(f"{o}/versione.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+           "file": {n: h(n) for n in ["installa.sh", "pacchetti.txt", *sorted(os.path.basename(p) for p in glob.glob(f"{o}/orbita-*.deb"))]}}, open(f"{o}/versione.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 PY
 openssl dgst -sha256 -sign "$KEY" -out "$O/versione.json.firma" "$O/versione.json"
 openssl dgst -sha256 -verify $R/etc/orbita/aggiornamenti.pub -signature "$O/versione.json.firma" "$O/versione.json"

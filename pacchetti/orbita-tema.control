@@ -1,0 +1,3 @@
+Depends: orbita-base (= @V@), plymouth, plymouth-label, hicolor-icon-theme
+Description: Orbita OS - icons, cursor, wallpapers, sounds and boot logo
+ Everything that gives Orbita its look.

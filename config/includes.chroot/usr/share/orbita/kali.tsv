@@ -1,0 +1,1844 @@
+0trace.sh	0trace	information-gathering	0	traceroute tool that can run within an existing TCP connection
+1password2john	john	passwords	1	active password cracking tool
+7z	7zip	forensics	1	7-Zip file archiver with a high compression ratio
+7z2john	john	passwords	1	active password cracking tool
+7za	7zip	forensics	1	7-Zip file archiver with a high compression ratio
+7zr	7zip	forensics	1	7-Zip file archiver with a high compression ratio
+AzureHound	azurehound	altro	0	BloodHound data collector for Microsoft Azure (program)
+CAT	cisco-auditing-tool	passwords	0	Scans Cisco routers for vulnerabilities
+Crack	crack	altro	0	Password guessing program (crypt() variant)
+Crack-Reporter	crack	altro	0	Password guessing program (crypt() variant)
+DPAPImk2john	john	passwords	1	active password cracking tool
+DumpsterDiver	dumpsterdiver	altro	0	tool to analyze big volumes of data in search of hardcoded secrets
+PassDetective	passdetective	altro	0	CLI tool that scans shell command history
+PatchLeaks	patchleaks	altro	0	Go from a CVE number to the exact patched code and its vulnerability analysis
+SIPdump	john	passwords	1	active password cracking tool
+a2disconf	apache2	web	0	Apache HTTP Server
+a2dismod	apache2	web	0	Apache HTTP Server
+a2dissite	apache2	web	0	Apache HTTP Server
+a2enconf	apache2	web	0	Apache HTTP Server
+a2enmod	apache2	web	0	Apache HTTP Server
+a2ensite	apache2	web	0	Apache HTTP Server
+a2query	apache2	web	0	Apache HTTP Server
+ab	apache2	web	0	Apache HTTP Server
+above	above	sniffing-spoofing	0	Network security sniffer
+adaptixclient	adaptixc2	altro	0	extensible post-exploitation and adversarial emulation framework
+adaptixserver	adaptixc2	altro	0	extensible post-exploitation and adversarial emulation framework
+addr6	ipv6toolkit	altro	0	IPv6 assessment and troubleshooting tools
+addspn	krbrelayx	altro	0	Kerberos relaying and unconstrained delegation abuse toolkit
+adxcsouf2john	john	passwords	1	active password cracking tool
+aem2john	john	passwords	1	active password cracking tool
+aesfix	aesfix	crypto-stego	0	tool for correcting bit errors in an AES key schedule
+aeskeyfind	aeskeyfind	crypto-stego	0	tool for locating AES keys in a captured memory image
+affcat	afflib-tools	forensics	1	Advanced Forensics Format Library (utilities)
+affcompare	afflib-tools	forensics	1	Advanced Forensics Format Library (utilities)
+affconvert	afflib-tools	forensics	1	Advanced Forensics Format Library (utilities)
+affcopy	afflib-tools	forensics	1	Advanced Forensics Format Library (utilities)
+affcrypto	afflib-tools	forensics	1	Advanced Forensics Format Library (utilities)
+affdiskprint	afflib-tools	forensics	1	Advanced Forensics Format Library (utilities)
+affinfo	afflib-tools	forensics	1	Advanced Forensics Format Library (utilities)
+affix	afflib-tools	forensics	1	Advanced Forensics Format Library (utilities)
+affrecover	afflib-tools	forensics	1	Advanced Forensics Format Library (utilities)
+affsegment	afflib-tools	forensics	1	Advanced Forensics Format Library (utilities)
+affsign	afflib-tools	forensics	1	Advanced Forensics Format Library (utilities)
+affstats	afflib-tools	forensics	1	Advanced Forensics Format Library (utilities)
+affuse	afflib-tools	forensics	1	Advanced Forensics Format Library (utilities)
+affverify	afflib-tools	forensics	1	Advanced Forensics Format Library (utilities)
+affxml	afflib-tools	forensics	1	Advanced Forensics Format Library (utilities)
+afl-addseeds	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-analyze	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-c++	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-cc	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-clang	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-clang++	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-clang-fast	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-clang-fast++	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-clang-lto	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-clang-lto++	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-cmin	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-cmin.awk	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-cmin.bash	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-cmin.py	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-fuzz	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-g++	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-g++-fast	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-gcc	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-gcc-fast	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-gotcpu	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-health	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-ld-lto	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-lto	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-lto++	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-merge	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-network-client	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-network-server	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-persistent-config	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-plot	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-showmap	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-system-config	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-tmin	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+afl-whatsup	afl++	vulnerability	0	instrumentation-driven fuzzer for binary formats
+airbase-ng	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+aircrack-ng	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+airdecap-ng	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+airdecloak-ng	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+aireplay-ng	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+airgeddon	airgeddon	802-11	0	multi-use bash script for Linux systems to audit wireless networks
+airmon-ng	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+airodump-ng	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+airodump-ng-oui-update	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+airolib-ng	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+airserv-ng	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+airtun-ng	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+airventriloquist-ng	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+aix2john	john	passwords	1	active password cracking tool
+alias_generator	osrframework	identify	0	Open Sources Research Framework
+alias_generator.py	osrframework	identify	0	Open Sources Research Framework
+altdns	altdns	altro	0	Subdomain discovery through alterations and permutations
+amap	amap	altro	0	next-generation scanning tool for pentesters
+amap6	amap	altro	0	next-generation scanning tool for pentesters
+amapcrap	amap	altro	0	next-generation scanning tool for pentesters
+amass	amass	identify	0	In-depth DNS Enumeration and Network Mapping
+andotp2john	john	passwords	1	active password cracking tool
+androidbackup2john	john	passwords	1	active password cracking tool
+androidfde2john	john	passwords	1	active password cracking tool
+ansible2john	john	passwords	1	active password cracking tool
+apache-users	apache-users	web	0	Enumerate usernames on systems with Apache UserDir module
+apache2	apache2	web	0	Apache HTTP Server
+apache2ctl	apache2	web	0	Apache HTTP Server
+apachectl	apache2	web	0	Apache HTTP Server
+apex2john	john	passwords	1	active password cracking tool
+apktool	apktool	reverse-engineering	0	tool for reverse engineering Android apk files
+apop2john	john	passwords	1	active password cracking tool
+appid_detector_builder.sh	snort	altro	0	flexible Network Intrusion Detection System
+apple-bleee	apple-bleee	altro	0	scripts to show what an attacker get from Apple devices
+applenotes2john	john	passwords	1	active password cracking tool
+arjun	arjun	altro	0	HTTP parameter discovery suite
+armitage	armitage	exploitation	0	Cyber attack management for Metasploit
+arp-fingerprint	arp-scan	altro	0	arp scanning and fingerprinting tool
+arp-scan	arp-scan	altro	0	arp scanning and fingerprinting tool
+arp2ethers	arpwatch	altro	0	Ethernet/FDDI station activity monitor
+arpfetch	arpwatch	altro	0	Ethernet/FDDI station activity monitor
+arping	arping	information-gathering	0	sends IP and/or ARP pings (to the MAC address)
+arpsnmp	arpwatch	altro	0	Ethernet/FDDI station activity monitor
+arpspoof	dsniff	sniffing-spoofing	0	Various tools to sniff network traffic for cleartext insecurities
+arpwatch	arpwatch	altro	0	Ethernet/FDDI station activity monitor
+arsenal-ng	arsenal-ng	altro	0	Go-based command library equipped with 200+ cybersecurity cheat-sheets
+aruba2john	john	passwords	1	active password cracking tool
+ascii-xfr	minicom	hardware	0	menu-driven serial communication program
+asleap	asleap	802-11	0	A tool for exploiting Cisco LEAP networks
+ass	irpas	information-gathering	0	Internetwork Routing Protocol Attack Suite
+assetfinder	assetfinder	identify	0	Find domains and subdomains related to a given domain
+astraceroute	netsniff-ng	sniffing-spoofing	0	Linux network packet sniffer toolkit
+atk6-address6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-alive6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-connect6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-connsplit6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-covert_send6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-covert_send6d	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-denial6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-detect-new-ip6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-detect_sniffer6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-dnsdict6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-dnsrevenum6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-dnssecwalk	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-dos-new-ip6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-dump_dhcp6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-dump_router6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-exploit6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-extract_hosts6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-extract_networks6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-fake_advertise6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-fake_dhcps6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-fake_dns6d	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-fake_dnsupdate6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-fake_mipv6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-fake_mld26	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-fake_mld6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-fake_mldrouter6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-fake_pim6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-fake_router26	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-fake_router6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-fake_solicitate6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-firewall6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-flood_advertise6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-flood_dhcpc6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-flood_mld26	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-flood_mld6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-flood_mldrouter6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-flood_redir6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-flood_router26	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-flood_router6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-flood_rs6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-flood_solicitate6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-flood_unreach6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-four2six	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-fragmentation6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-fragrouter6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-fuzz_dhcpc6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-fuzz_dhcps6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-fuzz_ip6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-implementation6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-implementation6d	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-inject_alive6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-inverse_lookup6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-kill_router6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-ndpexhaust26	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-ndpexhaust6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-node_query6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-parasite6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-passive_discovery6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-randicmp6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-redir6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-redirsniff6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-rsmurf6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-sendpees6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-sendpeesmp6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-smurf6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-thcping6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-thcsyn6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-toobig6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-toobigsniff6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atk6-trace6	thc-ipv6	information-gathering	0	The Hacker Choice's IPv6 Attack Toolkit
+atmail2john	john	passwords	1	active password cracking tool
+atomic-operator	python3-atomic-operator	altro	0	module to execute Atomic Red Team tests (Python 3)
+atomic-operator-runner	python3-atomic-operator	altro	0	module to execute Atomic Red Team tests (Python 3)
+atomizer	sprayingtoolkit	altro	0	Scripts to make password spraying attacks against Lync/S4B, OWA & O365
+authenticator2john	john	passwords	1	active password cracking tool
+autopsy	autopsy	forensics	1	graphical interface to SleuthKit
+autorecon	autorecon	altro	0	Multi-threaded network reconnaissance tool
+axcrypt2john	john	passwords	1	active password cracking tool
+azurehound	azurehound	altro	0	BloodHound data collector for Microsoft Azure (program)
+b374k	b374k	altro	0	Remote management tool
+baksmali	libsmali-java	forensics	1	assembler/disassembler for Android's dex format
+base64conv	john	passwords	1	active password cracking tool
+bdeinfo	libbde-utils	forensics	1	Tools to access the BitLocker Drive Encryption format.
+bdemount	libbde-utils	forensics	1	Tools to access the BitLocker Drive Encryption format.
+bed	bed	vulnerability	0	A network protocol fuzzer
+beef-xss	beef-xss	web	0	Browser Exploitation Framework (BeEF)
+beef-xss-start	beef-xss	web	0	Browser Exploitation Framework (BeEF)
+beef-xss-stop	beef-xss	web	0	Browser Exploitation Framework (BeEF)
+berate_ap	berate-ap	altro	0	Script for orchestrating mana rogue Wi-Fi Access Points
+besside-ng	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+besside-ng-crawler	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+bestcrypt2john	john	passwords	1	active password cracking tool
+bestcryptve2john	john	passwords	1	active password cracking tool
+bettercap	bettercap	sniffing-spoofing	0	Complete, modular, portable and easily extensible MITM framework
+bgrep	cymothoa	post-exploitation	0	Stealth backdooring tool
+bihourly	arpwatch	altro	0	Ethernet/FDDI station activity monitor
+bing-ip2hosts	bing-ip2hosts	altro	0	Enumerate hostnames for an IP using bing.com
+binwalk	binwalk	forensics	1	tool library for analyzing binary blobs and executable code
+binwalk3	binwalk3	forensics	1	tool library for analyzing binary blobs and executable code
+bitcoin2john	john	passwords	1	active password cracking tool
+bitlocker2john	john	passwords	1	active password cracking tool
+bitshares2john	john	passwords	1	active password cracking tool
+bitwarden2john	john	passwords	1	active password cracking tool
+bks2john	john	passwords	1	active password cracking tool
+blackhole6	ipv6toolkit	altro	0	IPv6 assessment and troubleshooting tools
+blkcalc	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+blkcat	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+blkdeactivate	lvm2	forensics	1	Linux Logical Volume Manager
+blkls	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+blkstat	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+blockchain2john	john	passwords	1	active password cracking tool
+bloodhound	bloodhound	post-exploitation	0	Six Degrees of Domain Admin, BloodHound CE
+bloodhound-ce-python	bloodhound-ce-python	altro	0	Python based ingestor for BloodHound CE
+bloodhound-python	bloodhound.py	altro	0	ingestor for BloodHound, based on Impacket (Python 3)
+bloodhound-setup	bloodhound	post-exploitation	0	Six Degrees of Domain Admin, BloodHound CE
+bloodhound-start	bloodhound	post-exploitation	0	Six Degrees of Domain Admin, BloodHound CE
+bloodhound-stop	bloodhound	post-exploitation	0	Six Degrees of Domain Admin, BloodHound CE
+bloodyad	bloodyad	altro	0	Active Directory privilege escalation framework
+blue_hydra	blue-hydra	bluetooth	0	Bluetooth device discovery service
+bluelog	bluelog	bluetooth	0	Bluetooth scanner and logger
+bluemoon	bluez	bluetooth	0	Bluetooth tools and daemons
+blueranger	blueranger	bluetooth	0	Simple Bash script to locate Bluetooth devices
+bluesnarfer	bluesnarfer	bluetooth	0	Bluesnarfing utility
+bluetoothctl	bluez	bluetooth	0	Bluetooth tools and daemons
+bluetoothd	bluez	bluetooth	0	Bluetooth tools and daemons
+bombardment	siege	web	0	HTTP regression testing and benchmarking utility
+bopscrk	bopscrk	altro	0	Generate smart and powerful wordlists
+bpf-linker	bpf-linker	altro	0	simplify building modern BPF programs
+bpfc	netsniff-ng	sniffing-spoofing	0	Linux network packet sniffer toolkit
+braa	braa	information-gathering	0	Mass SNMP scanner
+bruteforce-luks	bruteforce-luks	altro	0	Try to find a password of a LUKS encrypted volume
+bruteforce-salted-openssl	bruteforce-salted-openssl	altro	0	try to find the passphrase for files encrypted with OpenSSL
+bruteforce-wallet	bruteforce-wallet	altro	0	try to find the password of an encrypted wallet file
+brutesharkcli	bruteshark	altro	0	Network Forensic Analysis Tool (NFAT)
+brutespray	brutespray	altro	0	Bruteforcing from various scanner output
+bsondump	mongo-tools	altro	0	MongoDB tools (program)
+btattach	bluez	bluetooth	0	Bluetooth tools and daemons
+btmgmt	bluez	bluetooth	0	Bluetooth tools and daemons
+btmon	bluez	bluetooth	0	Bluetooth tools and daemons
+btscanner	btscanner	bluetooth	0	ncurses-based scanner for Bluetooth devices
+buddy-ng	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+bulk_extractor	bulk-extractor	forensics	1	Extracts information without parsing filesystem
+bully	bully	802-11	0	Implementation of the WPS brute force attack, written in C
+burpsuite	burpsuite	web	0	platform for security testing of web applications
+bytecode-viewer	bytecode-viewer	reverse-engineering	0	Java 8+ Jar & Android APK Reverse Engineering Suite
+cabextract	cabextract	forensics	1	Microsoft Cabinet file unpacker
+cadaver	cadaver	web	0	command-line WebDAV client
+caido	caido	altro	0	security auditing toolkit (desktop)
+caido-cli	caido-cli	altro	0	security auditing toolkit (CLI)
+calc_stat	john	passwords	1	active password cracking tool
+caldera	caldera	altro	0	Scalable Automated Adversary Emulation Platform
+calicoctl	calicoctl	altro	0	networking and network security solution for Kubernetes
+capinfos	tshark	sniffing-spoofing	1	network traffic analyzer - console version
+captiveflask	wifipumpkin3	altro	0	Powerful framework for rogue access point attack
+captype	tshark	sniffing-spoofing	1	network traffic analyzer - console version
+cardano2john	john	passwords	1	active password cracking tool
+ccache2john	john	passwords	1	active password cracking tool
+ccat	ccrypt	crypto-stego	0	secure encryption and decryption of files and streams
+ccdecrypt	ccrypt	crypto-stego	0	secure encryption and decryption of files and streams
+ccencrypt	ccrypt	crypto-stego	0	secure encryption and decryption of files and streams
+ccguess	ccrypt	crypto-stego	0	secure encryption and decryption of files and streams
+ccrypt	ccrypt	crypto-stego	0	secure encryption and decryption of files and streams
+cdp	irpas	information-gathering	0	Internetwork Routing Protocol Attack Suite
+certgraph	certgraph	altro	0	tool to crawl the graph of certificate Alternate Names
+certi	certi	altro	0	Tool to ask certificates to ADCS and discover templates
+certipy-ad	certipy-ad	altro	0	Tool for attacking AD Certificate Services
+cewl	cewl	passwords	0	custom word list generator
+cge.pl	cisco-global-exploiter	vulnerability	0	Simple and fast Cisco exploitation tool
+chainsaw	chainsaw	altro	0	Rapidly search and hunt through Windows forensic artefacts
+changeme	changeme	altro	0	Default credential scanner
+chaosreader	chaosreader	altro	0	trace network sessions and export it to html format
+check_forensic	apache2	web	0	Apache HTTP Server
+checkfy	osrframework	identify	0	Open Sources Research Framework
+checkfy.py	osrframework	identify	0	Open Sources Research Framework
+checkgid	apache2	web	0	Apache HTTP Server
+chirpc	chirp	sdr	0	Configuration tool for amateur radios
+chirpw	chirp	sdr	0	Configuration tool for amateur radios
+chisel	chisel	altro	0	fast TCP/UDP tunnel over HTTP (program)
+chisel-common-binaries	chisel-common-binaries	altro	0	Prebuilt binaries for chisel
+chklastlog	chkrootkit	forensics	1	rootkit detector
+chkrootkit	chkrootkit	forensics	1	rootkit detector
+chkrootkit-daily	chkrootkit	forensics	1	rootkit detector
+chkwtmp	chkrootkit	forensics	1	rootkit detector
+chntpw	chntpw	passwords	1	NT SAM password recovery utility
+cilium	cilium-cli	altro	0	Cilium CLI (program)
+ciphey	python3-ciphey	altro	0	automated decryption/decoding/cracking tool (Python 3)
+ciptool	bluez	bluetooth	0	Bluetooth tools and daemons
+cisco-decrypt	vpnc	altro	0	Cisco-compatible VPN client
+cisco-ocs	cisco-ocs	vulnerability	0	Mass Cisco scanner
+cisco-torch	cisco-torch	vulnerability	0	Cisco device scanner
+cisco2john	john	passwords	1	active password cracking tool
+cisco7crack	cisco7crack	altro	0	Crypt and decrypt the cisco type 7 passwords
+citrix	spike	vulnerability	0	Network protocol fuzzer
+clambc	clamav	protect	1	anti-virus utility for Unix - command-line interface
+clamscan	clamav	protect	1	anti-virus utility for Unix - command-line interface
+clamsubmit	clamav	protect	1	anti-virus utility for Unix - command-line interface
+clang	clang	reverse-engineering	0	C, C++ and Objective-C compiler (LLVM based), clang binary
+clang++	clang	reverse-engineering	0	C, C++ and Objective-C compiler (LLVM based), clang binary
+clang++-21	clang	reverse-engineering	0	C, C++ and Objective-C compiler (LLVM based), clang binary
+clang-21	clang	reverse-engineering	0	C, C++ and Objective-C compiler (LLVM based), clang binary
+clang-cl	clang	reverse-engineering	0	C, C++ and Objective-C compiler (LLVM based), clang binary
+clang-cl-21	clang	reverse-engineering	0	C, C++ and Objective-C compiler (LLVM based), clang binary
+clang-cpp	clang	reverse-engineering	0	C, C++ and Objective-C compiler (LLVM based), clang binary
+clang-cpp-21	clang	reverse-engineering	0	C, C++ and Objective-C compiler (LLVM based), clang binary
+clang-scan-deps	clang	reverse-engineering	0	C, C++ and Objective-C compiler (LLVM based), clang binary
+clang-scan-deps-21	clang	reverse-engineering	0	C, C++ and Objective-C compiler (LLVM based), clang binary
+closed_source_web_server_fuzz	spike	vulnerability	0	Network protocol fuzzer
+cloud_enum	cloud-enum	altro	0	Multi-cloud open source intelligence tool
+cloudbrute	cloudbrute	altro	0	Awesome cloud enumerator (program)
+cmedb	crackmapexec	altro	0	Swiss army knife for pentesting networks
+cmospwd	cmospwd	passwords	1	decrypt BIOS passwords from CMOS
+cmseek	cmseek	altro	0	CMS Detection and Exploitation suite
+code-oss	code-oss	altro	0	Open Source package of vscode
+coercer	coercer	altro	0	coerce a Windows server to authenticate on an arbitrary machine
+coinomi2john	john	passwords	1	active password cracking tool
+colly	colly	altro	0	Elegant Scraper and Crawler Framework for Golang (program)
+colorize	forensics-colorize	forensics	1	show differences between files using color graphics
+commix	commix	web	0	automated tool for detecting OS command injection vulnerabilities
+copy-router-config.pl	copy-router-config	vulnerability	0	Copies Cisco configs via SNMP
+cowpatty	cowpatty	802-11	0	Brute-force WPA dictionary attack
+cprepair	john	passwords	1	active password cracking tool
+cracf2john	john	passwords	1	active password cracking tool
+crackle	crackle	bluetooth	0	Crack and decrypt BLE encryption
+crackmapexec	crackmapexec	altro	0	Swiss army knife for pentesting networks
+creddump7	creddump7	passwords	0	Python tool to extract credentials and secrets from Windows registry hives
+crictl	cri-tools	altro	0	command line tool used for creating OCI images
+critest	cri-tools	altro	0	command line tool used for creating OCI images
+crlfuzz	crlfuzz	altro	0	Fast tool to scan CRLF vulnerability written in Go
+crowbar	crowbar	altro	0	Brute forcing tool
+crunch	crunch	passwords	0	tool for creating wordlist
+cryptcat	cryptcat	altro	0	lightweight version netcat extended with twofish encryption
+cryptdisks_start	cryptsetup	protect	1	disk encryption support - startup scripts
+cryptdisks_stop	cryptsetup	protect	1	disk encryption support - startup scripts
+cryptsetup	cryptsetup	protect	1	disk encryption support - startup scripts
+cstool	capstone-tool	altro	0	lightweight multi-architecture disassembly framework - command line tool
+cupid-hostapd	cupid-hostapd	altro	0	Fork of hostapd to exploit hertbleed vulnerability on wireless networks
+cupid-hostapd_cli	cupid-hostapd	altro	0	Fork of hostapd to exploit hertbleed vulnerability on wireless networks
+cupid-wpa_cli	cupid-wpasupplicant	altro	0	Fork of wpasupplicant to exploit hertbleed vulnerability on wireless networks
+cupid-wpa_passphrase	cupid-wpasupplicant	altro	0	Fork of wpasupplicant to exploit hertbleed vulnerability on wireless networks
+cupid-wpa_supplicant	cupid-wpasupplicant	altro	0	Fork of wpasupplicant to exploit hertbleed vulnerability on wireless networks
+curvetun	netsniff-ng	sniffing-spoofing	0	Linux network packet sniffer toolkit
+cutecom	cutecom	hardware	0	Graphical serial terminal, like minicom
+cutter	rizin-cutter	reverse-engineering	0	reverse engineering platform powered by rizin
+cutycapt	cutycapt	web	0	utility to capture WebKit's rendering of a web page
+cymothoa	cymothoa	post-exploitation	0	Stealth backdooring tool
+d2j-apk-sign	dex2jar	reverse-engineering	0	Tools to work with android .dex and java .class files
+d2j-asm-verify	dex2jar	reverse-engineering	0	Tools to work with android .dex and java .class files
+d2j-baksmali	dex2jar	reverse-engineering	0	Tools to work with android .dex and java .class files
+d2j-class-version-switch	dex2jar	reverse-engineering	0	Tools to work with android .dex and java .class files
+d2j-decrypt-string	dex2jar	reverse-engineering	0	Tools to work with android .dex and java .class files
+d2j-dex-recompute-checksum	dex2jar	reverse-engineering	0	Tools to work with android .dex and java .class files
+d2j-dex-weaver	dex2jar	reverse-engineering	0	Tools to work with android .dex and java .class files
+d2j-dex2jar	dex2jar	reverse-engineering	0	Tools to work with android .dex and java .class files
+d2j-dex2smali	dex2jar	reverse-engineering	0	Tools to work with android .dex and java .class files
+d2j-jar-access	dex2jar	reverse-engineering	0	Tools to work with android .dex and java .class files
+d2j-jar-weaver	dex2jar	reverse-engineering	0	Tools to work with android .dex and java .class files
+d2j-jar2dex	dex2jar	reverse-engineering	0	Tools to work with android .dex and java .class files
+d2j-jar2jasmin	dex2jar	reverse-engineering	0	Tools to work with android .dex and java .class files
+d2j-jasmin2jar	dex2jar	reverse-engineering	0	Tools to work with android .dex and java .class files
+d2j-smali	dex2jar	reverse-engineering	0	Tools to work with android .dex and java .class files
+d2j-std-apk	dex2jar	reverse-engineering	0	Tools to work with android .dex and java .class files
+d2j_invoke	dex2jar	reverse-engineering	0	Tools to work with android .dex and java .class files
+dalfox	dalfox	altro	0	Powerful open-source XSS scanner and utility focused on automation
+darkstat	darkstat	sniffing-spoofing	0	network traffic analyzer
+dashlane2john	john	passwords	1	active password cracking tool
+davtest	davtest	web	0	Testing tool for WebDAV servers
+dbd	dbd	post-exploitation	0	Netcat clone with encryption
+dbeaver	dbeaver	altro	0	Universal Database Manager and SQL Client
+dc3dd	dc3dd	forensics	1	patched version of GNU dd with forensic features
+dceoversmb	spike	vulnerability	0	Network protocol fuzzer
+dcfldd	dcfldd	forensics	1	enhanced version of dd for forensics and security
+dcrack	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+dd_rescue	ddrescue	forensics	1	data recovery and protection tool
+ddrescue	gddrescue	forensics	1	GNU data recovery tool
+ddrescuelog	gddrescue	forensics	1	GNU data recovery tool
+dedupe	rling	altro	0	better rli
+deepsound2john	john	passwords	1	active password cracking tool
+defectdojo	defectdojo	identify	0	security orchestration and vulnerability management platform
+defectdojo-start	defectdojo	identify	0	security orchestration and vulnerability management platform
+defectdojo-stop	defectdojo	identify	0	security orchestration and vulnerability management platform
+dex-tools	dex2jar	reverse-engineering	0	Tools to work with android .dex and java .class files
+dfkaa	irpas	information-gathering	0	Internetwork Routing Protocol Attack Suite
+dhcpig	dhcpig	vulnerability	0	DHCP exhaustion and network-hardening validation tool
+dhcpig-web	dhcpig	vulnerability	0	DHCP exhaustion and network-hardening validation tool
+dhcpx	irpas	information-gathering	0	Internetwork Routing Protocol Attack Suite
+dictstat	pack	passwords	0	Password analysis and cracking kit
+die	detect-it-easy	altro	0	Program for determining types of files
+diec	detect-it-easy	altro	0	Program for determining types of files
+diel	detect-it-easy	altro	0	Program for determining types of files
+dirb	dirb	web	1	URL bruteforcing tool
+dirb-gendict	dirb	web	1	URL bruteforcing tool
+dirbuster	dirbuster	web	0	Web server directory brute-forcer
+dirsearch	dirsearch	altro	0	Web path scanner
+diskcryptor2john	john	passwords	1	active password cracking tool
+dislocker	dislocker	altro	1	read/write encrypted BitLocker volumes
+dislocker-bek	dislocker	altro	1	read/write encrypted BitLocker volumes
+dislocker-file	dislocker	altro	1	read/write encrypted BitLocker volumes
+dislocker-find	dislocker	altro	1	read/write encrypted BitLocker volumes
+dislocker-fuse	dislocker	altro	1	read/write encrypted BitLocker volumes
+dislocker-metadata	dislocker	altro	1	read/write encrypted BitLocker volumes
+dltest	spike	vulnerability	0	Network protocol fuzzer
+dmeventd	lvm2	forensics	1	Linux Logical Volume Manager
+dmg2john	john	passwords	1	active password cracking tool
+dmitry	dmitry	information-gathering	0	Deepmagic Information Gathering Tool
+dmsetup	lvm2	forensics	1	Linux Logical Volume Manager
+dmstats	lvm2	forensics	1	Linux Logical Volume Manager
+dns-rebind	rebind	sniffing-spoofing	0	DNS rebinding tool
+dns2tcpc	dns2tcp	post-exploitation	0	TCP-over-DNS tunnel server and client
+dns2tcpd	dns2tcp	post-exploitation	0	TCP-over-DNS tunnel server and client
+dnscat	dnscat2	altro	0	DNS tunnel (metapackage)
+dnscat2-server	dnscat2	altro	0	DNS tunnel (metapackage)
+dnschef	dnschef	sniffing-spoofing	0	DNS proxy for penetration testers
+dnsenum	dnsenum	information-gathering	0	tool to enumerate domain DNS information
+dnsgen	dnsgen	altro	0	DNS generator
+dnsmap	dnsmap	information-gathering	0	DNS domain name brute forcing tool
+dnsmap-bulk	dnsmap	information-gathering	0	DNS domain name brute forcing tool
+dnsrecon	dnsrecon	information-gathering	0	Powerful DNS enumeration script
+dnsspoof	dsniff	sniffing-spoofing	0	Various tools to sniff network traffic for cleartext insecurities
+dnstool	krbrelayx	altro	0	Kerberos relaying and unconstrained delegation abuse toolkit
+dnstracer	dnstracer	information-gathering	0	trace DNS queries to the source
+dnstwist	dnstwist	altro	0	Domain name permutation engine
+dnswalk	dnswalk	information-gathering	0	Checks dns zone information using nameserver lookups
+dnsx	dnsx	altro	0	perform multiple dns queries
+do_post	spike	vulnerability	0	Network protocol fuzzer
+domainfy	osrframework	identify	0	Open Sources Research Framework
+domainfy.py	osrframework	identify	0	Open Sources Research Framework
+donut	donut	altro	0	Generates position-independent shellcode from memory and runs them
+doona	doona	altro	0	Network fuzzer forked from bed
+dotdotpwn	dotdotpwn	web	0	Directory Traversal Fuzzer.
+dpl4hydra	hydra	passwords	1	very fast network logon cracker
+dploot	python3-dploot	altro	0	Python rewrite of SharpDPAPI
+dradis	dradis	reporting	0	Collaboration tools for penetration testing
+dradis-start	dradis	reporting	0	Collaboration tools for penetration testing
+dradis-stop	dradis	reporting	0	Collaboration tools for penetration testing
+driftnet	driftnet	sniffing-spoofing	0	picks out and displays images from network traffic
+dscan	dscan	altro	0	wrapper around nmap
+dsniff	dsniff	sniffing-spoofing	0	Various tools to sniff network traffic for cleartext insecurities
+dufflebag	dufflebag	altro	0	Search exposed EBS volumes for secrets (program)
+dumpcap	tshark	sniffing-spoofing	1	network traffic analyzer - console version
+dumpzilla	dumpzilla	forensics	1	Mozilla browser forensic tool
+dupemap	magicrescue	forensics	1	recover files by looking for magic bytes
+dwarf2json	dwarf2json	altro	0	utility to generat volatility 3 Intermediate Symbol File (ISF) JSON
+eaphammer	eaphammer	altro	0	toolkit for targeted evil twin attacks against WPA2-Enterprise networks
+eapmd5pass	eapmd5pass	802-11	0	Tool for extracting and cracking EAP-MD5
+eapmd5tojohn	john	passwords	1	active password cracking tool
+easside-ng	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+ecryptfs2john	john	passwords	1	active password cracking tool
+edb	edb-debugger	reverse-engineering	0	cross platform x86/x86-64 debugger
+editcap	tshark	sniffing-spoofing	1	network traffic analyzer - console version
+ejabberd2john	john	passwords	1	active password cracking tool
+eksctl	eksctl	altro	0	official CLI for Amazon EKS (program)
+electrum2john	john	passwords	1	active password cracking tool
+email2phonenumber	email2phonenumber	altro	0	OSINT tool to obtain a target's phone number by having their email address
+emailharvester	emailharvester	altro	0	Email addresses harvester
+encdatavault2john	john	passwords	1	active password cracking tool
+encfs2john	john	passwords	1	active password cracking tool
+enpass2john	john	passwords	1	active password cracking tool
+enpass5tojohn	john	passwords	1	active password cracking tool
+enum4linux	enum4linux	information-gathering	0	Enumerates info from Windows and Samba systems
+enum4linux-ng	enum4linux-ng	altro	0	Next generation version of enum4linux
+enumiax	enumiax	vulnerability	0	IAX protocol username enumerator
+esedbexport	libesedb-utils	forensics	1	Extensible Storage Engine DB access library -- Utilities
+esedbinfo	libesedb-utils	forensics	1	Extensible Storage Engine DB access library -- Utilities
+ethereum2john	john	passwords	1	active password cracking tool
+ettercap	ettercap-graphical	sniffing-spoofing	1	Ettercap GUI-enabled executable
+ettercap-pkexec	ettercap-graphical	sniffing-spoofing	1	Ettercap GUI-enabled executable
+etterfilter	ettercap-graphical	sniffing-spoofing	1	Ettercap GUI-enabled executable
+etterlog	ettercap-graphical	sniffing-spoofing	1	Ettercap GUI-enabled executable
+evil-ssdp	evil-ssdp	altro	0	Spoof SSDP replies to phish for NTLM hashes on a network
+evil-winrm	evil-winrm	altro	0	ultimate WinRM shell for hacking/pentesting
+evil-winrm-py	evil-winrm-py	altro	0	Execute commands on remote Windows machines using WinRM
+evilginx2	evilginx2	altro	0	man-in-the-middle attack framework
+evilgrade	isr-evilgrade	sniffing-spoofing	0	Evilgrade framework
+evilqr3	wifipumpkin3	altro	0	Powerful framework for rogue access point attack
+evtxexport	libevtx-utils	forensics	1	Windows XML Event Log format access library -- Utilities
+evtxinfo	libevtx-utils	forensics	1	Windows XML Event Log format access library -- Utilities
+ewfacquire	ewf-tools	forensics	1	collection of tools for reading and writing EWF files
+ewfacquirestream	ewf-tools	forensics	1	collection of tools for reading and writing EWF files
+ewfdebug	ewf-tools	forensics	1	collection of tools for reading and writing EWF files
+ewfexport	ewf-tools	forensics	1	collection of tools for reading and writing EWF files
+ewfinfo	ewf-tools	forensics	1	collection of tools for reading and writing EWF files
+ewfmount	ewf-tools	forensics	1	collection of tools for reading and writing EWF files
+ewfrecover	ewf-tools	forensics	1	collection of tools for reading and writing EWF files
+ewfverify	ewf-tools	forensics	1	collection of tools for reading and writing EWF files
+ewp	evil-winrm-py	altro	0	Execute commands on remote Windows machines using WinRM
+exe2hex	exe2hexbat	post-exploitation	0	Convert EXE to bat
+exifgrep	exifprobe	forensics	1	read metadata from digital pictures
+exiflooter	exiflooter	altro	0	finds geolocation on all image urls and directories
+exifprobe	exifprobe	forensics	1	read metadata from digital pictures
+exiftool	libimage-exiftool-perl	forensics	1	library and program to read and write meta information in multimedia files
+exiv2	exiv2	forensics	1	EXIF/IPTC/XMP metadata manipulation tool
+experttune	chirp	sdr	0	Configuration tool for amateur radios
+exploitdb	exploitdb	exploitation	0	Searchable Exploit Database archive
+exploitdb-bin-sploit	exploitdb-bin-sploits	altro	0	The Exploit Database's archive of binary exploits
+exploitdb-papers	exploitdb-papers	altro	0	The Exploit Database's archive of papers & ezines
+ext3grep	ext3grep	forensics	1	tool to help recover deleted files on ext3 filesystems
+ext4magic	ext4magic	forensics	1	recover deleted files from ext3 or ext4 partitions
+extundelete	extundelete	forensics	1	utility to recover deleted files from ext3/ext4 partition
+eyewitness	eyewitness	web	0	Rapid web application triage tool
+ezhexviewer	oletools	altro	0	analyze MS OLE2 files and MS Office documents
+fab-cewl	cewl	passwords	0	custom word list generator
+fang	redfang	bluetooth	0	Locates non-discoverable bluetooth devices
+fantaip	unicornscan	information-gathering	0	Userland distributed TCP/IP stack
+faraday	faraday	reporting	0	Collaborative Penetration Test IDE
+faraday-beat	faraday	reporting	0	Collaborative Penetration Test IDE
+faraday-cli	faraday-cli	altro	0	Faraday on the terminal
+faraday-dispatcher	faraday-agent-dispatcher	altro	0	helper to develop integrations with Faraday (Python 3)
+faraday-manage	faraday	reporting	0	Collaborative Penetration Test IDE
+faraday-server	faraday	reporting	0	Collaborative Penetration Test IDE
+faraday-start	faraday	reporting	0	Collaborative Penetration Test IDE
+faraday-stop	faraday	reporting	0	Collaborative Penetration Test IDE
+faraday-worker	faraday	reporting	0	Collaborative Penetration Test IDE
+faraday-worker-gevent	faraday	reporting	0	Collaborative Penetration Test IDE
+fatcat	fatcat	altro	0	FAT filesystem explore, extract, repair, and forensic tool
+fcat	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+fcgistarter	apache2	web	0	Apache HTTP Server
+fcrackzip	fcrackzip	passwords	1	password cracker for zip archives
+fcrackzipinfo	fcrackzip	passwords	1	password cracker for zip archives
+fern-wifi-cracker	fern-wifi-cracker	802-11	0	Automated Wi-Fi cracker
+feroxbuster	feroxbuster	altro	0	fast, simple, recursive content discovery tool written in Rust
+ferret-sidejack	ferret-sidejack	web	0	Monitors data and extracts interesting data
+ffind	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+fidentify	testdisk	forensics	1	Partition scanner and disk recovery tool
+fierce	fierce	information-gathering	0	Domain DNS scanner
+fiked	fiked	sniffing-spoofing	0	Cisco VPN attack tool
+file2cable	irpas	information-gathering	0	Internetwork Routing Protocol Attack Suite
+filecompare	forensics-colorize	forensics	1	show differences between files using color graphics
+filesnarf	dsniff	sniffing-spoofing	0	Various tools to sniff network traffic for cleartext insecurities
+filezilla2john	john	passwords	1	active password cracking tool
+finalrecon	finalrecon	altro	0	fast and simple Python script for web reconnaissance
+findomain	findomain	altro	0	Fastest and most complete solution for domain recognition
+firewalk	firewalk	information-gathering	0	active reconnaissance network security tool
+fiwalk	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+flashrom	flashrom	hardware	0	Identify, read, write, erase, and verify BIOS/ROM/flash chips
+flow6	ipv6toolkit	altro	0	IPv6 assessment and troubleshooting tools
+flowtop	netsniff-ng	sniffing-spoofing	0	Linux network packet sniffer toolkit
+fls	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+fluxion	fluxion	altro	0	security auditing and social-engineering research tool
+foremost	foremost	forensics	1	forensic program to recover lost files
+fpc	poshc2	altro	0	proxy aware C2 framework
+fping	fping	information-gathering	0	sends ICMP ECHO_REQUEST packets to network hosts
+fping6	fping	information-gathering	0	sends ICMP ECHO_REQUEST packets to network hosts
+frag6	ipv6toolkit	altro	0	IPv6 assessment and troubleshooting tools
+fragrouter	fragrouter	information-gathering	0	IDS evasion toolkit
+framework2	framework2	altro	0	Metasploit Framework 2
+freeradius-wpe	freeradius-wpe	802-11	0	FreeRadius Wireless Pawn Edition
+freport	ftester	web	0	Tool for testing firewalls and Intrusion Detection System (IDS)
+freshclam	clamav	protect	1	anti-virus utility for Unix - command-line interface
+freshquark	quark-engine	altro	0	Android Malware (Analysis | Scoring System)
+fsadm	lvm2	forensics	1	Linux Logical Volume Manager
+fsck.winregfs	winregfs	forensics	1	Windows registry FUSE filesystem
+fsstat	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+ftest	ftester	web	0	Tool for testing firewalls and Intrusion Detection System (IDS)
+ftestd	ftester	web	0	Tool for testing firewalls and Intrusion Detection System (IDS)
+ftguess	oletools	altro	0	analyze MS OLE2 files and MS Office documents
+fvde2john	john	passwords	1	active password cracking tool
+fwb_compile_all	fwbuilder	protect	0	Firewall administration tool GUI
+fwb_iosacl	fwbuilder	protect	0	Firewall administration tool GUI
+fwb_ipf	fwbuilder	protect	0	Firewall administration tool GUI
+fwb_ipfw	fwbuilder	protect	0	Firewall administration tool GUI
+fwb_ipt	fwbuilder	protect	0	Firewall administration tool GUI
+fwb_pf	fwbuilder	protect	0	Firewall administration tool GUI
+fwb_pix	fwbuilder	protect	0	Firewall administration tool GUI
+fwb_procurve_acl	fwbuilder	protect	0	Firewall administration tool GUI
+fwbedit	fwbuilder	protect	0	Firewall administration tool GUI
+fwbuilder	fwbuilder	protect	0	Firewall administration tool GUI
+galleta	galleta	forensics	1	Internet Explorer cookie forensic analysis tool
+gausscombinator	oclgausscrack	gpu	0	Cracks verification hashes of the Gauss Virus
+gaussfilter	oclgausscrack	gpu	0	Cracks verification hashes of the Gauss Virus
+gcore	gdb	forensics	1	GNU Debugger
+gdb	gdb	forensics	1	GNU Debugger
+gdb-add-index	gdb	forensics	1	GNU Debugger
+gdbtui	gdb	forensics	1	GNU Debugger
+geckodriver	eyewitness	web	0	Rapid web application triage tool
+gef	gef	altro	0	modern experience for GDB with advanced debugging capabilities
+geli2john	john	passwords	1	active password cracking tool
+gemini-cli	gemini-cli	altro	0	open-source AI agent
+generic_chunked	spike	vulnerability	0	Network protocol fuzzer
+generic_listen_tcp	spike	vulnerability	0	Network protocol fuzzer
+generic_send_tcp	spike	vulnerability	0	Network protocol fuzzer
+generic_send_udp	spike	vulnerability	0	Network protocol fuzzer
+generic_web_server_fuzz	spike	vulnerability	0	Network protocol fuzzer
+generic_web_server_fuzz2	spike	vulnerability	0	Network protocol fuzzer
+genkeys	asleap	802-11	0	A tool for exploiting Cisco LEAP networks
+genmkvpwd	john	passwords	1	active password cracking tool
+genpmk	cowpatty	802-11	0	Brute-force WPA dictionary attack
+get-iab	arp-scan	altro	0	arp scanning and fingerprinting tool
+get-oui	arp-scan	altro	0	arp scanning and fingerprinting tool
+getallurls	getallurls	altro	0	fetch known URLs from AlienVault's Open Threat Exchange (gau)
+getpass	rling	altro	0	better rli
+getsploit	getsploit	altro	0	Command line utility for searching and downloading exploits
+ghidra	ghidra	respond	0	Software Reverse Engineering Framework
+gitea2john	john	passwords	1	active password cracking tool
+gitxray	gitxray	altro	0	Scan GitHub repositories and contributors to collect data
+go-donut	golang-github-binject-go-donut	altro	0	Donut Injector in Go
+gobuster	gobuster	altro	0	high-performance discovery tool for directories, DNS and cloud storage
+godoh	godoh	altro	0	DNS-over-HTTPS Command & Control Proof of Concept
+goldeneye	goldeneye	altro	0	HTTP DoS test tool
+goofile	goofile	altro	0	Command line filetype search
+gopherd	spike	vulnerability	0	Network protocol fuzzer
+gophish	gophish	altro	0	Open-Source Phishing Toolkit
+gophish-start	gophish	altro	0	Open-Source Phishing Toolkit
+gophish-stop	gophish	altro	0	Open-Source Phishing Toolkit
+goshs	goshs	altro	0	SimpleHTTPServer written in Go
+gospider	gospider	altro	0	Fast web spider written in Go
+gowitness	gowitness	altro	0	Web screenshot utility using Chrome Headless
+gpart	gpart	forensics	1	Guess PC disk partition table, find lost partitions
+gparted	gparted	forensics	1	GNOME partition editor
+gpg2john	john	passwords	1	active password cracking tool
+gpp-decrypt	gpp-decrypt	passwords	0	Group Policy Preferences decrypter
+graudit	graudit	altro	0	grep rough audit - source code auditing tool
+grokevt-addlog	grokevt	forensics	1	scripts for reading Microsoft Windows event log files
+grokevt-builddb	grokevt	forensics	1	scripts for reading Microsoft Windows event log files
+grokevt-dumpmsgs	grokevt	forensics	1	scripts for reading Microsoft Windows event log files
+grokevt-findlogs	grokevt	forensics	1	scripts for reading Microsoft Windows event log files
+grokevt-parselog	grokevt	forensics	1	scripts for reading Microsoft Windows event log files
+grokevt-ripdll	grokevt	forensics	1	scripts for reading Microsoft Windows event log files
+gstack	gdb	forensics	1	GNU Debugger
+guymager	guymager	forensics	1	Forensic imaging tool based on Qt
+gvm-check-setup	gvm	vulnerability	0	remote network security auditor - metapackage and useful scripts
+gvm-cli	gvm	vulnerability	0	remote network security auditor - metapackage and useful scripts
+gvm-pyshell	gvm	vulnerability	0	remote network security auditor - metapackage and useful scripts
+gvm-script	gvm	vulnerability	0	remote network security auditor - metapackage and useful scripts
+gvm-setup	gvm	vulnerability	0	remote network security auditor - metapackage and useful scripts
+gvm-start	gvm	vulnerability	0	remote network security auditor - metapackage and useful scripts
+gvm-stop	gvm	vulnerability	0	remote network security auditor - metapackage and useful scripts
+gvmd	gvm	vulnerability	0	remote network security auditor - metapackage and useful scripts
+h8mail	h8mail	altro	0	email open source intelligence and breach hunting tool
+hURL	hurl	altro	0	Hexadecimal & URL encoder + decoder
+hackrf_biast	hackrf	sdr	0	Software defined radio peripheral - utilities
+hackrf_clock	hackrf	sdr	0	Software defined radio peripheral - utilities
+hackrf_cpldjtag	hackrf	sdr	0	Software defined radio peripheral - utilities
+hackrf_debug	hackrf	sdr	0	Software defined radio peripheral - utilities
+hackrf_info	hackrf	sdr	0	Software defined radio peripheral - utilities
+hackrf_operacake	hackrf	sdr	0	Software defined radio peripheral - utilities
+hackrf_spiflash	hackrf	sdr	0	Software defined radio peripheral - utilities
+hackrf_sweep	hackrf	sdr	0	Software defined radio peripheral - utilities
+hackrf_transfer	hackrf	sdr	0	Software defined radio peripheral - utilities
+hakrawler	hakrawler	web	0	Web crawler designed for easy, quick discovery of endpoints and assets
+halflife	spike	vulnerability	0	Network protocol fuzzer
+hamster-sidejack	hamster-sidejack	web	0	Sidejacking tool
+hash-identifier	hash-identifier	passwords	0	Tool to identify hash types
+hashcat	hashcat	802-11	1	World's fastest and most advanced password recovery utility
+hashdeep	hashdeep	forensics	1	recursively compute hashsums or piecewise hashings
+hashid	hashid	passwords	0	Identify the different types of hashes used to encrypt data
+hashrat	hashrat	respond	0	hashing tool supporting several hashes and recursivity
+havoc	havoc	altro	0	Modern and malleable post-exploitation C2 framework
+hb-honeypot	hb-honeypot	identify	0	Heartbleed Honeypot Script
+hb_honeypot.pl	hb-honeypot	identify	0	Heartbleed Honeypot Script
+hccap2john	john	passwords	1	active password cracking tool
+hccapx2john	john	passwords	1	active password cracking tool
+hciattach	bluez	bluetooth	0	Bluetooth tools and daemons
+hciconfig	bluez	bluetooth	0	Bluetooth tools and daemons
+hcitool	bluez	bluetooth	0	Bluetooth tools and daemons
+hcxeiutool	hcxtools	altro	0	Tools for converting captures to use with hashcat or John the Ripper
+hcxhash2cap	hcxtools	altro	0	Tools for converting captures to use with hashcat or John the Ripper
+hcxhashtool	hcxtools	altro	0	Tools for converting captures to use with hashcat or John the Ripper
+hcxpcapngtool	hcxtools	altro	0	Tools for converting captures to use with hashcat or John the Ripper
+hcxpmktool	hcxtools	altro	0	Tools for converting captures to use with hashcat or John the Ripper
+hcxpottool	hcxtools	altro	0	Tools for converting captures to use with hashcat or John the Ripper
+hcxpsktool	hcxtools	altro	0	Tools for converting captures to use with hashcat or John the Ripper
+hcxwltool	hcxtools	altro	0	Tools for converting captures to use with hashcat or John the Ripper
+heartleech	heartleech	web	0	Scanner detecting systems vulnerable to the heartbleed OpenSSL bug
+hekatomb	hekatomb	altro	0	Extract and decrypt all credentials from all domain computers
+helm	kubernetes-helm	altro	0	tool for managing Charts (helm)
+hex2hcd	bluez	bluetooth	0	Bluetooth tools and daemons
+hex2raw	hexinject	sniffing-spoofing	0	Versatile packet injector and sniffer
+hexinject	hexinject	sniffing-spoofing	0	Versatile packet injector and sniffer
+hexstrike_mcp	hexstrike-ai	altro	0	AI-Powered MCP Cybersecurity Automation Platform
+hexstrike_server	hexstrike-ai	altro	0	AI-Powered MCP Cybersecurity Automation Platform
+hfind	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+hivexget	libhivex-bin	forensics	1	utilities for reading and writing Windows Registry hives
+hivexml	libhivex-bin	forensics	1	utilities for reading and writing Windows Registry hives
+hivexsh	libhivex-bin	forensics	1	utilities for reading and writing Windows Registry hives
+hoaxshell	hoaxshell	altro	0	Windows reverse shell payload generator and handler that abuses http(s)
+hostapd-mana	hostapd-mana	altro	0	featureful rogue access point
+hostapd-mana_cli	hostapd-mana	altro	0	featureful rogue access point
+hostapd-wpe	hostapd-wpe	802-11	0	Modified hostapd to facilitate AP impersonation attacks
+hostapd-wpe_cli	hostapd-wpe	802-11	0	Modified hostapd to facilitate AP impersonation attacks
+hosthunter	hosthunter	altro	0	tool to discover and extract hostnames providing a set of target IP addresses
+hostsman	hostsman	altro	0	cross-platform command line tool for handling hosts files
+hotpatcher	hotpatch	altro	0	Hot patches Linux executables with .so file injection
+hping3	hping3	information-gathering	0	Active Network Smashing Tool
+hsrp	irpas	information-gathering	0	Internetwork Routing Protocol Attack Suite
+htcacheclean	apache2	web	0	Apache HTTP Server
+htdbm	apache2	web	0	Apache HTTP Server
+htdigest	apache2	web	0	Apache HTTP Server
+htdigest2john	john	passwords	1	active password cracking tool
+html2dic	dirb	web	1	URL bruteforcing tool
+htpasswd	apache2	web	0	Apache HTTP Server
+htshells	htshells	altro	0	Self contained htaccess shells and attacks
+httprint	httprint	web	0	Web server fingerprinting tool
+httprobe	httprobe	altro	0	Take a list of domains and probe for working HTTP and HTTPS servers
+httpx-toolkit	httpx-toolkit	altro	0	fast and multi-purpose HTTP toolkit
+httrack	httrack	web	0	Copy websites to your computer (Offline browser)
+httxt2dbm	apache2	web	0	Apache HTTP Server
+hubble	hubble	altro	0	Network, Service & Security Observability for Kubernetes using eBPF (program)
+humble	humble	altro	0	HTTP Headers Analyzer
+hydra	hydra	passwords	1	very fast network logon cracker
+hydra-wizard	hydra	passwords	1	very fast network logon cracker
+iaxflood	iaxflood	vulnerability	0	VoIP flooder tool
+ibmiscanner2john	john	passwords	1	active password cracking tool
+ibombshell	ibombshell	altro	0	Dynamic Remote Shell
+icat	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+icmp6	ipv6toolkit	altro	0	IPv6 assessment and troubleshooting tools
+icmp_redirect	irpas	information-gathering	0	Internetwork Routing Protocol Attack Suite
+ident-user-enum	ident-user-enum	altro	0	Query ident to determine the owner of a TCP network process
+ifind	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+ifpps	netsniff-ng	sniffing-spoofing	0	Linux network packet sniffer toolkit
+igrp	irpas	information-gathering	0	Internetwork Routing Protocol Attack Suite
+ike-scan	ike-scan	information-gathering	0	discover and fingerprint IKE hosts (IPsec VPN Servers)
+ikescan2john	john	passwords	1	active password cracking tool
+ils	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+img_cat	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+img_stat	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+imhex	imhex	altro	0	Hex Editor for Reverse Engineers, Programmers
+imhex-updater	imhex	altro	0	Hex Editor for Reverse Engineers, Programmers
+impacket-DumpNTLMInfo	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-Get-GPPPassword	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-GetADComputers	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-GetADUsers	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-GetLAPSPassword	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-GetNPUsers	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-GetUserSPNs	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-addcomputer	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-atexec	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-changepasswd	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-dacledit	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-dcomexec	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-describeTicket	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-dpapi	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-esentutl	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-exchanger	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-findDelegation	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-getArch	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-getPac	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-getST	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-getTGT	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-goldenPac	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-karmaSMB	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-keylistattack	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-lookupsid	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-machine_role	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-mimikatz	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-mqtt_check	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-mssqlclient	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-mssqlinstance	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-net	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-ntfs-read	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-ntlmrelayx	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-owneredit	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-ping	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-ping6	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-psexec	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-raiseChild	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-rbcd	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-rdp_check	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-reg	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-registry-read	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-rpcmap	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-sambaPipe	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-services	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-smbclient	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-smbexec	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-smbserver	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-sniff	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-sniffer	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-split	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-ticketConverter	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-ticketer	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-tstool	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-wmipersist	impacket-scripts	respond	0	Links to useful impacket scripts examples
+impacket-wmiquery	impacket-scripts	respond	0	Links to useful impacket scripts examples
+inetmask	irpas	information-gathering	0	Internetwork Routing Protocol Attack Suite
+inspectrum	inspectrum	sdr	0	tool for visualising captured radio signals
+inspy	inspy	altro	0	LinkedIn enumeration tool
+integritysetup	cryptsetup	protect	1	disk encryption support - startup scripts
+intrace	intrace	information-gathering	0	Traceroute-like application piggybacking on existing TCP connections
+inviteflood	inviteflood	vulnerability	0	SIP/SDP INVITE message flooding over UDP/IP
+iodine	iodine	post-exploitation	0	tool for tunneling IPv4 data through a DNS server
+iodine-client-start	iodine	post-exploitation	0	tool for tunneling IPv4 data through a DNS server
+iodined	iodine	post-exploitation	0	tool for tunneling IPv4 data through a DNS server
+ios7tojohn	john	passwords	1	active password cracking tool
+irdp	irpas	information-gathering	0	Internetwork Routing Protocol Attack Suite
+irdpresponder	irpas	information-gathering	0	Internetwork Routing Protocol Attack Suite
+ismtp	ismtp	altro	0	SMTP user enumeration and testing tool
+istat	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+itrace	irpas	information-gathering	0	Internetwork Routing Protocol Attack Suite
+itunes_backup2john	john	passwords	1	active password cracking tool
+ivre	ivre	altro	0	network recon framework IVRE or DRUNK
+ivstools	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+iw	iw	802-11	0	tool for configuring Linux wireless devices
+iwork2john	john	passwords	1	active password cracking tool
+jadx	jadx	reverse-engineering	0	Dex to Java decompiler
+jadx-gui	jadx	reverse-engineering	0	Dex to Java decompiler
+javasnoop	javasnoop	reverse-engineering	0	Intercept Java applications locally
+jboss-linux	jboss-autopwn	web	0	JBoss script for obtaining remote shell access
+jboss-win	jboss-autopwn	web	0	JBoss script for obtaining remote shell access
+jcat	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+jd-gui	jd-gui	reverse-engineering	0	GUI Java .class decompiler
+jls	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+john	john	passwords	1	active password cracking tool
+johnny	johnny	passwords	0	GUI for John the Ripper
+joomscan	joomscan	web	0	OWASP Joomla Vulnerability Scanner Project
+joplin	joplin	altro	0	open source note taking and to-do application
+jpeg_extract	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+jsp-file-browser	jsp-file-browser	altro	0	File browser java server page
+jsql	jsql-injection	web	0	Java tool for automatic database injection
+jsql-injection	jsql-injection	web	0	Java tool for automatic database injection
+jumbo6	ipv6toolkit	altro	0	IPv6 assessment and troubleshooting tools
+kal	kalibrate-rtl	sdr	0	Calculate local oscillator frequency offset using GSM base stations
+kali-server-mcp	mcp-kali-server	altro	0	API bridge connecting MCP Clients to the API server
+katana	katana	altro	0	Next-generation crawling and spidering framework.
+kdcdump2john	john	passwords	1	active password cracking tool
+keepass2john	john	passwords	1	active password cracking tool
+keplr2john	john	passwords	1	active password cracking tool
+kerberoast	kerberoast	altro	0	tools for attacking MS Kerberos implementations
+keychain2john	john	passwords	1	active password cracking tool
+keyring2john	john	passwords	1	active password cracking tool
+keystore2john	john	passwords	1	active password cracking tool
+kirbi2john	john	passwords	1	active password cracking tool
+kismet	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_antsdr_droneid	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_catsniffer_zigbee	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_cell_at	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_cell_diag	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_freaklabs_zigbee	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_hak5_wifi_coconut	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_kismetdb	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_linux_bluetooth	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_linux_wifi	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_lorapipe	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_mm8108_halow	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_nrf_51822	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_nrf_52840	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_nrf_mousejack	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_nxp_kw41z	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_pcapfile	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_radiacode_usb	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_rz_killerbee	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_sdr_rtl433	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_sdr_rtladsb	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_sdr_rtlais	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_sdr_rtlaisadsb	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_serial_radview	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_sniffle_ble	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_ti_cc_2531	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_ti_cc_2540	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_ubertooth_one	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_usbwifi	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_cap_wch_ble_analyzer_pro	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_server	kismet	802-11	1	wireless network and device detector (metapackage)
+kismet_usbserial	kismet	802-11	1	wireless network and device detector (metapackage)
+kismetdb_clean	kismet-logtools	altro	0	wireless network and device detector
+kismetdb_dump_devices	kismet-logtools	altro	0	wireless network and device detector
+kismetdb_statistics	kismet-logtools	altro	0	wireless network and device detector
+kismetdb_strip_packets	kismet-logtools	altro	0	wireless network and device detector
+kismetdb_to_atlog	kismet-logtools	altro	0	wireless network and device detector
+kismetdb_to_celllog	kismet-logtools	altro	0	wireless network and device detector
+kismetdb_to_cellndjson	kismet-logtools	altro	0	wireless network and device detector
+kismetdb_to_gpx	kismet-logtools	altro	0	wireless network and device detector
+kismetdb_to_hdlc	kismet-logtools	altro	0	wireless network and device detector
+kismetdb_to_kml	kismet-logtools	altro	0	wireless network and device detector
+kismetdb_to_pcap	kismet-logtools	altro	0	wireless network and device detector
+kismetdb_to_wiglecsv	kismet-logtools	altro	0	wireless network and device detector
+knocker	knocker	altro	0	Simple and easy to use TCP security port scanner
+known_hosts2john	john	passwords	1	active password cracking tool
+koadic	koadic	altro	0	Windows post-exploitation rootkit
+koi	koi	altro	0	Multi-session reverse shell handler
+koifuscator	koi	altro	0	Multi-session reverse shell handler
+koireview	koi	altro	0	Multi-session reverse shell handler
+krb2john	john	passwords	1	active password cracking tool
+krbrelayx	krbrelayx	altro	0	Kerberos relaying and unconstrained delegation abuse toolkit
+kstats	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+kvm	qemu-system-x86	hardware	0	QEMU full system emulation binaries (x86)
+kwallet2john	john	passwords	1	active password cracking tool
+l2ping	bluez	bluetooth	0	Bluetooth tools and daemons
+l2test	bluez	bluetooth	0	Bluetooth tools and daemons
+lapsdumper	lapsdumper	altro	0	Tool that dumps LAPS passwords
+lastpass2john	john	passwords	1	active password cracking tool
+laudanum	laudanum	web	0	Collection of injectable web files
+lbd	lbd	web	0	Load balancer detector
+ldeep	ldeep	altro	0	In-depth ldap enumeration utility
+ldif2john	john	passwords	1	active password cracking tool
+legba	legba	altro	0	Multiprotocol credentials bruteforcer / password sprayer and enumerator
+legion	legion	information-gathering	0	semi-automated network penetration testing tool
+libreoffice2john	john	passwords	1	active password cracking tool
+ligolo-agent	ligolo-ng	altro	0	Advanced, yet simple, tunneling/pivoting tool that uses a TUN interface
+ligolo-mp	ligolo-mp	altro	0	Multiplayer pivoting solution
+ligolo-mp-client	ligolo-mp	altro	0	Multiplayer pivoting solution
+ligolo-ng-common-binaries	ligolo-ng-common-binaries	altro	0	Prebuilt binaries for Advanced ligolo-ng
+ligolo-proxy	ligolo-ng	altro	0	Advanced, yet simple, tunneling/pivoting tool that uses a TUN interface
+line_send_tcp	spike	vulnerability	0	Network protocol fuzzer
+linkedin2username	linkedin2username	altro	0	Generate username lists for companies on LinkedIn
+linpeas	peass	vulnerability	0	Privilege Escalation Awesome Scripts SUITE
+linux-exploit-suggester	linux-exploit-suggester	altro	0	LES: Linux privilege escalation auditing tool
+lion2john	john	passwords	1	active password cracking tool
+logresolve	apache2	web	0	Apache HTTP Server
+lotus2john	john	passwords	1	active password cracking tool
+lspst	pst-utils	forensics	1	tools for reading Microsoft Outlook PST files
+luks2john	john	passwords	1	active password cracking tool
+luksformat	cryptsetup	protect	1	disk encryption support - startup scripts
+lvchange	lvm2	forensics	1	Linux Logical Volume Manager
+lvconvert	lvm2	forensics	1	Linux Logical Volume Manager
+lvcreate	lvm2	forensics	1	Linux Logical Volume Manager
+lvdisplay	lvm2	forensics	1	Linux Logical Volume Manager
+lvextend	lvm2	forensics	1	Linux Logical Volume Manager
+lvm	lvm2	forensics	1	Linux Logical Volume Manager
+lvmconfig	lvm2	forensics	1	Linux Logical Volume Manager
+lvmdiskscan	lvm2	forensics	1	Linux Logical Volume Manager
+lvmdump	lvm2	forensics	1	Linux Logical Volume Manager
+lvmpolld	lvm2	forensics	1	Linux Logical Volume Manager
+lvmsadc	lvm2	forensics	1	Linux Logical Volume Manager
+lvmsar	lvm2	forensics	1	Linux Logical Volume Manager
+lvreduce	lvm2	forensics	1	Linux Logical Volume Manager
+lvremove	lvm2	forensics	1	Linux Logical Volume Manager
+lvrename	lvm2	forensics	1	Linux Logical Volume Manager
+lvresize	lvm2	forensics	1	Linux Logical Volume Manager
+lvs	lvm2	forensics	1	Linux Logical Volume Manager
+lvscan	lvm2	forensics	1	Linux Logical Volume Manager
+lynis	lynis	vulnerability	0	security auditing tool for Unix based systems
+mac-robber	mac-robber	forensics	1	collects data about allocated files in mounted filesystems
+mac2john	john	passwords	1	active password cracking tool
+macchanger	macchanger	802-11	0	utility for manipulating the MAC address of network interfaces
+macof	dsniff	sniffing-spoofing	0	Various tools to sniff network traffic for cleartext insecurities
+mactime	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+magicrescue	magicrescue	forensics	1	recover files by looking for magic bytes
+magicsort	magicrescue	forensics	1	recover files by looking for magic bytes
+mailer	john	passwords	1	active password cracking tool
+mailfy	osrframework	identify	0	Open Sources Research Framework
+mailfy.py	osrframework	identify	0	Open Sources Research Framework
+mailsnarf	dsniff	sniffing-spoofing	0	Various tools to sniff network traffic for cleartext insecurities
+makeivs-ng	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+maltego	maltego	web	1	Open source intelligence and forensics application
+maryam	maryam	identify	0	OWASP Maryam is a modular/optional open source framework bas
+maskgen	pack	passwords	0	Password analysis and cracking kit
+massagevendor	arpwatch	altro	0	Ethernet/FDDI station activity monitor
+masscan	masscan	information-gathering	0	TCP port scanner
+massdns	massdns	altro	0	high-performance DNS stub resolver
+mausezahn	netsniff-ng	sniffing-spoofing	0	Linux network packet sniffer toolkit
+mcafee_epo2john	john	passwords	1	active password cracking tool
+mcp-server	mcp-kali-server	altro	0	API bridge connecting MCP Clients to the API server
+md5deep	hashdeep	forensics	1	recursively compute hashsums or piecewise hashings
+mdb-array	mdbtools	database	0	JET / MS Access database (MDB) tools
+mdb-count	mdbtools	database	0	JET / MS Access database (MDB) tools
+mdb-export	mdbtools	database	0	JET / MS Access database (MDB) tools
+mdb-header	mdbtools	database	0	JET / MS Access database (MDB) tools
+mdb-hexdump	mdbtools	database	0	JET / MS Access database (MDB) tools
+mdb-import	mdbtools	database	0	JET / MS Access database (MDB) tools
+mdb-json	mdbtools	database	0	JET / MS Access database (MDB) tools
+mdb-parsecsv	mdbtools	database	0	JET / MS Access database (MDB) tools
+mdb-prop	mdbtools	database	0	JET / MS Access database (MDB) tools
+mdb-queries	mdbtools	database	0	JET / MS Access database (MDB) tools
+mdb-schema	mdbtools	database	0	JET / MS Access database (MDB) tools
+mdb-sql	mdbtools	database	0	JET / MS Access database (MDB) tools
+mdb-tables	mdbtools	database	0	JET / MS Access database (MDB) tools
+mdb-ver	mdbtools	database	0	JET / MS Access database (MDB) tools
+mdk3	mdk3	802-11	0	Wireless attack tool for IEEE 802.11 networks
+mdk4	mdk4	802-11	0	Wireless attack tool for IEEE 802.11 networks
+medusa	medusa	passwords	0	fast, parallel, modular, login brute-forcer for network services
+memdump	memdump	forensics	1	utility to dump memory contents to standard output
+merge-router-config.pl	copy-router-config	vulnerability	0	Copies Cisco configs via SNMP
+mergebad	recoverdm	forensics	1	recover files on disks with damaged sectors
+mergecap	tshark	sniffing-spoofing	1	network traffic analyzer - console version
+merlin-agent	merlin-agent	altro	0	Cross-platform post-exploitation HTTP/2 Command & Control agent
+merlinserver	merlin-server	altro	0	Cross-platform post-exploitation HTTP/2 Command & Control server
+messi	ipv6toolkit	altro	0	IPv6 assessment and troubleshooting tools
+metacam	metacam	forensics	1	extract EXIF information from digital camera files
+metagoofil	metagoofil	information-gathering	0	Tool designed for extracting metadata of public documents
+metasploitmcp	metasploitmcp	altro	0	MCP Server for Metasploit
+mfbc	xplico	forensics	1	Network Forensic Analysis Tool (NFAT)
+mfile	xplico	forensics	1	Network Forensic Analysis Tool (NFAT)
+mimikatz	mimikatz	passwords	0	Uses admin rights on Windows to display passwords in plaintext
+minicom	minicom	hardware	0	menu-driven serial communication program
+miredo	miredo	post-exploitation	0	Teredo IPv6 tunneling through NATs
+miredo-checkconf	miredo	post-exploitation	0	Teredo IPv6 tunneling through NATs
+missidentify	missidentify	forensics	1	find win32 applications
+mitm6	mitm6	altro	0	pwning IPv4 via IPv6
+mitmdump	mitmproxy	web	0	SSL-capable man-in-the-middle HTTP proxy
+mitmproxy	mitmproxy	web	0	SSL-capable man-in-the-middle HTTP proxy
+mitmrelay	proxify	altro	0	Swiss Army knife Proxy tool for HTTP/HTTPS traffic capture, manipulation
+mitmweb	mitmproxy	web	0	SSL-capable man-in-the-middle HTTP proxy
+mkvcalcproba	john	passwords	1	active password cracking tool
+mldq6	ipv6toolkit	altro	0	IPv6 assessment and troubleshooting tools
+mmcat	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+mmdbresolve	tshark	sniffing-spoofing	1	network traffic analyzer - console version
+mmls	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+mmstat	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+monero2john	john	passwords	1	active password cracking tool
+money2john	john	passwords	1	active password cracking tool
+mongodump	mongo-tools	altro	0	MongoDB tools (program)
+mongoexport	mongo-tools	altro	0	MongoDB tools (program)
+mongofiles	mongo-tools	altro	0	MongoDB tools (program)
+mongoimport	mongo-tools	altro	0	MongoDB tools (program)
+mongorestore	mongo-tools	altro	0	MongoDB tools (program)
+mongostat	mongo-tools	altro	0	MongoDB tools (program)
+mosquitto2john	john	passwords	1	active password cracking tool
+mount.winregfs	winregfs	forensics	1	Windows registry FUSE filesystem
+mozilla2john	john	passwords	1	active password cracking tool
+mp32	maskprocessor	passwords	0	high-performance word generator with a per-position configurable charset
+mp64	maskprocessor	passwords	0	high-performance word generator with a per-position configurable charset
+mpaltalk	xplico	forensics	1	Network Forensic Analysis Tool (NFAT)
+mpris-proxy	bluez	bluetooth	0	Bluetooth tools and daemons
+mraptor	oletools	altro	0	analyze MS OLE2 files and MS Office documents
+msf-egghunter	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msf-exe2vba	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msf-exe2vbs	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msf-find_badchars	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msf-halflm_second	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msf-hmac_sha1_crack	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msf-java_deserializer	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msf-jsobfu	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msf-makeiplist	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msf-md5_lookup	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msf-metasm_shell	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msf-msf_irb_shell	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msf-nasm_shell	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msf-pattern_create	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msf-pattern_offset	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msf-pdf2xdp	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msf-virustotal	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msfconsole	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msfd	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msfdb	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msfpc	msfpc	exploitation	0	MSFvenom Payload Creator (MSFPC)
+msfrpc	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msfrpcd	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msfupdate	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msfvenom	metasploit-framework	exploitation	0	Framework for exploit development and vulnerability research
+msgsnarf	dsniff	sniffing-spoofing	0	Various tools to sniff network traffic for cleartext insecurities
+msodde	oletools	altro	0	analyze MS OLE2 files and MS Office documents
+msrpcfuzz	spike	vulnerability	0	Network protocol fuzzer
+msrpcfuzz_udp	spike	vulnerability	0	Network protocol fuzzer
+mssqlpwner	mssqlpwner	altro	0	Advanced and versatile pentesting tool
+multibit2john	john	passwords	1	active password cracking tool
+multiforcer	multiforcer	altro	0	GPU accelerated password cracking tool
+multimac	multimac	altro	0	Create multiple MACs on an adapter
+multimon-ng	multimon-ng	sdr	0	digital radio transmission decoder
+mwmail	xplico	forensics	1	Network Forensic Analysis Tool (NFAT)
+mxcheck	mxcheck	altro	0	Info and security scanner for e-mail servers
+myrescue	myrescue	forensics	1	rescue data from damaged disks
+myrescue-bitmap2ppm	myrescue	forensics	1	rescue data from damaged disks
+myrescue-stat	myrescue	forensics	1	rescue data from damaged disks
+na6	ipv6toolkit	altro	0	IPv6 assessment and troubleshooting tools
+naabu	naabu	altro	0	fast port scanner with a focus on reliability and simplicity
+name-that-hash	name-that-hash	altro	0	Identify MD5, SHA256 and 300+ other hash types
+nasm	nasm	forensics	1	General-purpose x86 assembler
+nasty	nasty	forensics	1	tool which helps you to recover your GPG passphrase
+nbtscan	nbtscan	information-gathering	1	scan networks searching for NetBIOS information
+nbtscan-unixwiz	nbtscan-unixwiz	altro	0	Scanner for open NETBIOS nameservers
+ncat	ncat	information-gathering	0	NMAP netcat reimplementation
+ncat-w32	ncat-w32	windows-resources	0	Netcat for the 21st century
+ncrack	ncrack	passwords	0	High-speed network authentication cracking tool
+ndiff	zenmap	information-gathering	0	The Network Mapper Front End
+ndisasm	nasm	forensics	1	General-purpose x86 assembler
+neo2john	john	passwords	1	active password cracking tool
+netdiscover	netdiscover	information-gathering	0	active/passive network address scanner using ARP requests
+netenum	irpas	information-gathering	0	Internetwork Routing Protocol Attack Suite
+netexec	netexec	exploitation	0	Network Execution Tool
+netmask	netmask	information-gathering	0	helps determine network masks
+netscanner	netscanner	altro	0	Network scanner & diagnostic tool with modern TUI
+netsniff-ng	netsniff-ng	sniffing-spoofing	0	Linux network packet sniffer toolkit
+nextnet	nextnet	altro	0	pivot point discovery tool in Go
+nexus-adb	google-nexus-tools	altro	0	ADB and Fastboot for use with Nexus devices
+nexus-fastboot	google-nexus-tools	altro	0	ADB and Fastboot for use with Nexus devices
+ngrep	ngrep	altro	0	grep for network traffic
+ni6	ipv6toolkit	altro	0	IPv6 assessment and troubleshooting tools
+nick2ldif	pst-utils	forensics	1	tools for reading Microsoft Outlook PST files
+nikto	nikto	web	1	web server security scanner
+nipper	nipper-ng	identify	0	Device security configuration review tool
+nishang	nishang	web	0	Collection of PowerShell scripts and payloads
+nmap	nmap	information-gathering	1	The Network Mapper
+nmapsi4	nmapsi4	altro	0	graphical interface to nmap, the network scanner
+nping	nmap	information-gathering	1	The Network Mapper
+ns6	ipv6toolkit	altro	0	IPv6 assessment and troubleshooting tools
+nth	name-that-hash	altro	0	Identify MD5, SHA256 and 300+ other hash types
+ntlm2	spike	vulnerability	0	Network protocol fuzzer
+ntlm_brute	spike	vulnerability	0	Network protocol fuzzer
+nuclei	nuclei	altro	0	Fast and customizable vulnerability scanner based on simple YAML based DSL
+nxc	netexec	exploitation	0	Network Execution Tool
+nxcdb	netexec	exploitation	0	Network Execution Tool
+obexctl	bluez	bluetooth	0	Bluetooth tools and daemons
+oclgausscrack	oclgausscrack	gpu	0	Cracks verification hashes of the Gauss Virus
+odat	odat	altro	0	Oracle Database Attacking Tool
+office2john	john	passwords	1	active password cracking tool
+ofs2rva	readpe	forensics	1	command-line tools to manipulate Windows PE files
+ohrwurm	ohrwurm	vulnerability	0	RTP fuzzer
+olebrowse	oletools	altro	0	analyze MS OLE2 files and MS Office documents
+oledir	oletools	altro	0	analyze MS OLE2 files and MS Office documents
+olefile	oletools	altro	0	analyze MS OLE2 files and MS Office documents
+oleid	oletools	altro	0	analyze MS OLE2 files and MS Office documents
+olemap	oletools	altro	0	analyze MS OLE2 files and MS Office documents
+olemeta	oletools	altro	0	analyze MS OLE2 files and MS Office documents
+oleobj	oletools	altro	0	analyze MS OLE2 files and MS Office documents
+oletimes	oletools	altro	0	analyze MS OLE2 files and MS Office documents
+olevba	oletools	altro	0	analyze MS OLE2 files and MS Office documents
+ollydbg	ollydbg	reverse-engineering	0	32-bit assembler level analysing debugger
+onesixtyone	onesixtyone	passwords	0	fast and simple SNMP scanner
+openbsd_softraid2john	john	passwords	1	active password cracking tool
+openocd	openocd	hardware	0	Open on-chip JTAG/SWD debug solution for embedded target devices
+openssl2john	john	passwords	1	active password cracking tool
+opentaxii-add-api-root	opentaxii	altro	0	TAXII server implementation from EclecticIQ
+opentaxii-add-collection	opentaxii	altro	0	TAXII server implementation from EclecticIQ
+opentaxii-create-account	opentaxii	altro	0	TAXII server implementation from EclecticIQ
+opentaxii-delete-blocks	opentaxii	altro	0	TAXII server implementation from EclecticIQ
+opentaxii-job-cleanup	opentaxii	altro	0	TAXII server implementation from EclecticIQ
+opentaxii-run-dev	opentaxii	altro	0	TAXII server implementation from EclecticIQ
+opentaxii-sync-data	opentaxii	altro	0	TAXII server implementation from EclecticIQ
+opentaxii-update-account	opentaxii	altro	0	TAXII server implementation from EclecticIQ
+ophcrack	ophcrack	passwords	1	Microsoft Windows password cracker using rainbow tables (gui)
+ophcrack-cli	ophcrack-cli	passwords	0	Microsoft Windows password cracker using rainbow tables (cmdline)
+oracle2john	john	passwords	1	active password cracking tool
+oscanner	oscanner	web	0	Oracle assessment framework
+osrf	osrframework	identify	0	Open Sources Research Framework
+osrframework-cli	osrframework	identify	0	Open Sources Research Framework
+oubliette2john	john	passwords	1	active password cracking tool
+owasp-mantra-ff	owasp-mantra-ff	web	0	Web application security testing framework built on top of Firefox
+owasp-zap	zaproxy	web	0	Testing tool for finding vulnerabilities in web applications
+owl	owl	altro	0	open Apple Wireless Direct Link (AWDL)
+p0f	p0f	information-gathering	1	Passive OS fingerprinting tool
+p7zip	7zip	forensics	1	7-Zip file archiver with a high compression ratio
+pack2	pack2	passwords	0	Password analysis and cracking kit 2
+packetforge-ng	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+packets.tcl	hexinject	sniffing-spoofing	0	Versatile packet injector and sniffer
+pacu	pacu	altro	0	Open Source AWS Exploitation Framework
+padbuster	padbuster	web	0	Script for performing Padding Oracle attacks
+padlock2john	john	passwords	1	active password cracking tool
+paros	paros	web	0	Web application proxy
+parsero	parsero	altro	0	Robots.txt audit tool
+parted	parted	forensics	1	disk partition manipulator
+partprobe	parted	forensics	1	disk partition manipulator
+pasco	pasco	forensics	1	Internet Explorer cache forensic analysis tool
+patator	patator	passwords	0	Multi-purpose brute-forcer
+patchleaks	patchleaks	altro	0	Go from a CVE number to the exact patched code and its vulnerability analysis
+path6	ipv6toolkit	altro	0	IPv6 assessment and troubleshooting tools
+payloadsallthethings	payloadsallthethings	altro	0	Collection of useful payloads and bypasses
+pcap2john	john	passwords	1	active password cracking tool
+pcf2vpnc	vpnc	altro	0	Cisco-compatible VPN client
+pdf-parser	pdf-parser	forensics	1	Parses PDF files to identify fundamental elements
+pdf2john	john	passwords	1	active password cracking tool
+pdfcrack	pdfcrack	passwords	1	PDF files password cracker
+pdfid	pdfid	forensics	1	Scans PDF files for certain PDF keywords
+peass	peass	vulnerability	0	Privilege Escalation Awesome Scripts SUITE
+pedis	readpe	forensics	1	command-line tools to manipulate Windows PE files
+pedump-ruby	ruby-pedump	altro	0	dump win32 PE executable files with a pure ruby
+pehash	readpe	forensics	1	command-line tools to manipulate Windows PE files
+peirates	peirates	altro	0	Kubernetes Penetration Testing tool
+peldd	readpe	forensics	1	command-line tools to manipulate Windows PE files
+pem2john	john	passwords	1	active password cracking tool
+penelope	penelope	altro	0	advanced shell handler for penetration testing and CTFs
+pepack	readpe	forensics	1	command-line tools to manipulate Windows PE files
+peres	readpe	forensics	1	command-line tools to manipulate Windows PE files
+pescan	readpe	forensics	1	command-line tools to manipulate Windows PE files
+pesec	readpe	forensics	1	command-line tools to manipulate Windows PE files
+pestr	readpe	forensics	1	command-line tools to manipulate Windows PE files
+pfx2john	john	passwords	1	active password cracking tool
+pgpdisk2john	john	passwords	1	active password cracking tool
+pgpsda2john	john	passwords	1	active password cracking tool
+pgpwde2john	john	passwords	1	active password cracking tool
+phishery	phishery	altro	0	Basic Auth Credential Harvester with Word Doc Template Injector
+phishkin3	wifipumpkin3	altro	0	Powerful framework for rogue access point attack
+phonefy	osrframework	identify	0	Open Sources Research Framework
+phonefy.py	osrframework	identify	0	Open Sources Research Framework
+photon	photon	altro	0	Incredibly fast crawler designed for open source intelligence
+photorec	testdisk	forensics	1	Partition scanner and disk recovery tool
+phpdismod	php-mysql	web	0	MySQL module for PHP [default]
+phpenmod	php-mysql	web	0	MySQL module for PHP [default]
+phpggc	phpggc	altro	0	Generate payloads that exploit unsafe object deserialization
+phpquery	php-mysql	web	0	MySQL module for PHP [default]
+phpsploit	phpsploit	altro	0	Stealth post-exploitation framework
+pipal	pipal	passwords	0	Statistical analysis on password dumps
+pixiewps	pixiewps	802-11	0	Offline WPS bruteforce tool
+plaso-image_export	plaso	forensics	1	super timeline all the things -- metapackage
+plaso-log2timeline	plaso	forensics	1	super timeline all the things -- metapackage
+plaso-pinfo	plaso	forensics	1	super timeline all the things -- metapackage
+plaso-psort	plaso	forensics	1	super timeline all the things -- metapackage
+plaso-psteal	plaso	forensics	1	super timeline all the things -- metapackage
+pm3	proxmark3	rfid	0	Firmware, flasher, and client for the Proxmark3
+pm3-flash	proxmark3	rfid	0	Firmware, flasher, and client for the Proxmark3
+pm3-flash-all	proxmark3	rfid	0	Firmware, flasher, and client for the Proxmark3
+pm3-flash-bootrom	proxmark3	rfid	0	Firmware, flasher, and client for the Proxmark3
+pm3-flash-fullimage	proxmark3	rfid	0	Firmware, flasher, and client for the Proxmark3
+pmspike	spike	vulnerability	0	Network protocol fuzzer
+pnscan	pnscan	altro	0	Multi threaded port scanner
+poc-console	pocsuite3	altro	0	Open-sourced remote vulnerability testing framework
+pocsuite	pocsuite3	altro	0	Open-sourced remote vulnerability testing framework
+polenum	polenum	passwords	0	Extracts the password policy from a Windows system
+policygen	pack	passwords	0	Password analysis and cracking kit
+pompem	pompem	altro	0	Exploit and Vulnerability Finder
+portspoof	portspoof	altro	0	enhance OS security through a set of techniques
+portspoof-start	portspoof	altro	0	enhance OS security through a set of techniques
+portspoof-stop	portspoof	altro	0	enhance OS security through a set of techniques
+posh	poshc2	altro	0	proxy aware C2 framework
+posh-api-server	poshc2	altro	0	proxy aware C2 framework
+posh-config	poshc2	altro	0	proxy aware C2 framework
+posh-cookie-decrypter	poshc2	altro	0	proxy aware C2 framework
+posh-log	poshc2	altro	0	proxy aware C2 framework
+posh-project	poshc2	altro	0	proxy aware C2 framework
+posh-server	poshc2	altro	0	proxy aware C2 framework
+posh-service	poshc2	altro	0	proxy aware C2 framework
+posh-stop-service	poshc2	altro	0	proxy aware C2 framework
+post_fuzz	spike	vulnerability	0	Network protocol fuzzer
+post_spike	spike	vulnerability	0	Network protocol fuzzer
+powercat	powercat	windows-resources	0	netcat features all in powershell v2
+powershell-empire	powershell-empire	altro	0	PowerShell and Python post-exploitation agent
+powersploit	powersploit	post-exploitation	0	PowerShell Post-Exploitation Framework
+prettypacket	hexinject	sniffing-spoofing	0	Versatile packet injector and sniffer
+princeprocessor	princeprocessor	altro	0	standalone password candidate generator using the PRINCE algorithm
+printerbug	krbrelayx	altro	0	Kerberos relaying and unconstrained delegation abuse toolkit
+prosody2john	john	passwords	1	active password cracking tool
+protos	irpas	information-gathering	0	Internetwork Routing Protocol Attack Suite
+protos-sip	protos-sip	vulnerability	0	SIP test suite
+proxify	proxify	altro	0	Swiss Army knife Proxy tool for HTTP/HTTPS traffic capture, manipulation
+proximoth	proximoth	altro	0	Control Frame Attack Vulnerability Detection Tool
+proxmark3	proxmark3	rfid	0	Firmware, flasher, and client for the Proxmark3
+proxychains4	proxychains4	web	0	redirect connections through socks/http proxies (proxychains-ng)
+proxychains4-daemon	proxychains4	web	0	redirect connections through socks/http proxies (proxychains-ng)
+proxytunnel	proxytunnel	web	0	Help SSH and other protocols through HTTP(S) proxies
+ps_token2john	john	passwords	1	active password cracking tool
+pse2john	john	passwords	1	active password cracking tool
+psk-crack	ike-scan	information-gathering	0	discover and fingerprint IKE hosts (IPsec VPN Servers)
+pskracker	pskracker	altro	0	collection of WPA/WPA2/WPS default keys generators/pingens
+pspy	pspy	altro	0	Monitor Linux processes without root permissions
+pspy-binaries	pspy	altro	0	Monitor Linux processes without root permissions
+pst2dii	pst-utils	forensics	1	tools for reading Microsoft Outlook PST files
+pst2ldif	pst-utils	forensics	1	tools for reading Microsoft Outlook PST files
+pstat	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+pth-curl	passing-the-hash	passwords	0	Patched tools to use password hashes as authentication input
+pth-net	passing-the-hash	passwords	0	Patched tools to use password hashes as authentication input
+pth-rpcclient	passing-the-hash	passwords	0	Patched tools to use password hashes as authentication input
+pth-smbclient	passing-the-hash	passwords	0	Patched tools to use password hashes as authentication input
+pth-smbget	passing-the-hash	passwords	0	Patched tools to use password hashes as authentication input
+pth-sqsh	passing-the-hash	passwords	0	Patched tools to use password hashes as authentication input
+pth-winexe	passing-the-hash	passwords	0	Patched tools to use password hashes as authentication input
+pth-wmic	passing-the-hash	passwords	0	Patched tools to use password hashes as authentication input
+pth-wmis	passing-the-hash	passwords	0	Patched tools to use password hashes as authentication input
+ptunnel	ptunnel	post-exploitation	0	Tunnel TCP connections over ICMP packets
+putty2john	john	passwords	1	active password cracking tool
+pvchange	lvm2	forensics	1	Linux Logical Volume Manager
+pvck	lvm2	forensics	1	Linux Logical Volume Manager
+pvcreate	lvm2	forensics	1	Linux Logical Volume Manager
+pvdisplay	lvm2	forensics	1	Linux Logical Volume Manager
+pvmove	lvm2	forensics	1	Linux Logical Volume Manager
+pvremove	lvm2	forensics	1	Linux Logical Volume Manager
+pvresize	lvm2	forensics	1	Linux Logical Volume Manager
+pvs	lvm2	forensics	1	Linux Logical Volume Manager
+pvscan	lvm2	forensics	1	Linux Logical Volume Manager
+pw-inspector	hydra	passwords	1	very fast network logon cracker
+pwnat	pwnat	post-exploitation	0	NAT to NAT client-server communication
+pwncat	pwncat	altro	0	netcat on steroids
+pwsafe2john	john	passwords	1	active password cracking tool
+pyinstxtractor	pyinstxtractor	altro	0	PyInstalller Extractor
+python-faraday	faraday	reporting	0	Collaborative Penetration Test IDE
+pyxswf	oletools	altro	0	analyze MS OLE2 files and MS Office documents
+qemu-aarch64	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-aarch64_be	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-alpha	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-amd64	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-arm	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-arm64	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-armeb	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-armel	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-armhf	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-hexagon	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-hppa	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-i386	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-img	qemu-system-x86	hardware	0	QEMU full system emulation binaries (x86)
+qemu-io	qemu-system-x86	hardware	0	QEMU full system emulation binaries (x86)
+qemu-loong64	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-loongarch64	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-m68k	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-microblaze	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-microblazeel	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-mips	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-mips64	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-mips64el	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-mipsel	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-mipsn32	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-mipsn32el	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-nbd	qemu-system-x86	hardware	0	QEMU full system emulation binaries (x86)
+qemu-or1k	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-powerpc	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-ppc	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-ppc64	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-ppc64el	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-ppc64le	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-pr-helper	qemu-system-x86	hardware	0	QEMU full system emulation binaries (x86)
+qemu-riscv32	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-riscv64	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-s390x	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-sh4	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-sh4eb	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-sparc	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-sparc32plus	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-sparc64	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-storage-daemon	qemu-system-x86	hardware	0	QEMU full system emulation binaries (x86)
+qemu-system-amd64	qemu-system-x86	hardware	0	QEMU full system emulation binaries (x86)
+qemu-system-i386	qemu-system-x86	hardware	0	QEMU full system emulation binaries (x86)
+qemu-system-x86_64	qemu-system-x86	hardware	0	QEMU full system emulation binaries (x86)
+qemu-system-x86_64-microvm	qemu-system-x86	hardware	0	QEMU full system emulation binaries (x86)
+qemu-vmsr-helper	qemu-system-x86	hardware	0	QEMU full system emulation binaries (x86)
+qemu-x86_64	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-xtensa	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qemu-xtensaeb	qemu-user	hardware	0	QEMU user mode emulation (static binaries)
+qsreplace	qsreplace	altro	0	Accept URLs on stdin, replace all query string values with a user-supplied value
+qsslcaudit	qsslcaudit	web	0	test SSL/TLS clients how secure they are
+quake	spike	vulnerability	0	Network protocol fuzzer
+quakeserver	spike	vulnerability	0	Network protocol fuzzer
+quark	quark-engine	altro	0	Android Malware (Analysis | Scoring System)
+r2	radare2	reverse-engineering	0	free and advanced command line hexadecimal editor
+r2agent	radare2	reverse-engineering	0	free and advanced command line hexadecimal editor
+r2pm	radare2	reverse-engineering	0	free and advanced command line hexadecimal editor
+r2r	radare2	reverse-engineering	0	free and advanced command line hexadecimal editor
+r2sdb	radare2	reverse-engineering	0	free and advanced command line hexadecimal editor
+ra6	ipv6toolkit	altro	0	IPv6 assessment and troubleshooting tools
+rabin2	radare2	reverse-engineering	0	free and advanced command line hexadecimal editor
+racf2john	john	passwords	1	active password cracking tool
+radare2	radare2	reverse-engineering	0	free and advanced command line hexadecimal editor
+radiff2	radare2	reverse-engineering	0	free and advanced command line hexadecimal editor
+radius2john	john	passwords	1	active password cracking tool
+rafind2	radare2	reverse-engineering	0	free and advanced command line hexadecimal editor
+ragg2	radare2	reverse-engineering	0	free and advanced command line hexadecimal editor
+rahash2	radare2	reverse-engineering	0	free and advanced command line hexadecimal editor
+randpkt	tshark	sniffing-spoofing	1	network traffic analyzer - console version
+rapatch2	radare2	reverse-engineering	0	free and advanced command line hexadecimal editor
+rar2john	john	passwords	1	active password cracking tool
+rarcrack	rarcrack	passwords	0	Password cracker for rar archives
+rarun2	radare2	reverse-engineering	0	free and advanced command line hexadecimal editor
+rasign2	radare2	reverse-engineering	0	free and advanced command line hexadecimal editor
+rasm2	radare2	reverse-engineering	0	free and advanced command line hexadecimal editor
+ravc2	radare2	reverse-engineering	0	free and advanced command line hexadecimal editor
+raven	raven	altro	0	Python tool that extends the capabilities of the http.server Python module
+raw2dyna	john	passwords	1	active password cracking tool
+rawshark	tshark	sniffing-spoofing	1	network traffic analyzer - console version
+rax2	radare2	reverse-engineering	0	free and advanced command line hexadecimal editor
+rcrack	rainbowcrack	passwords	0	Rainbow table password cracker
+rcracki_mt	rcracki-mt	passwords	0	Version of rcrack that supports hybrid and indexed tables
+rctest	bluez	bluetooth	0	Bluetooth tools and daemons
+rd6	ipv6toolkit	altro	0	IPv6 assessment and troubleshooting tools
+readpe	readpe	forensics	1	command-line tools to manipulate Windows PE files
+readpst	pst-utils	forensics	1	tools for reading Microsoft Outlook PST files
+reaver	reaver	802-11	0	brute force attack tool against Wi-Fi Protected Setup PIN number
+recon-cli	recon-ng	information-gathering	1	Web Reconnaissance framework written in Python
+recon-ng	recon-ng	information-gathering	1	Web Reconnaissance framework written in Python
+recon-web	recon-ng	information-gathering	1	Web Reconnaissance framework written in Python
+reconspider	reconspider	altro	0	OSINT Framework for scanning IP Address, Emails, Websites, Organizations
+recordmydesktop	recordmydesktop	reporting	0	Captures audio-video data of a Linux desktop session
+recoverdm	recoverdm	forensics	1	recover files on disks with damaged sectors
+recoverjpeg	recoverjpeg	forensics	1	recover JFIF (JPEG) pictures and MOV movies
+recovermov	recoverjpeg	forensics	1	recover JFIF (JPEG) pictures and MOV movies
+redsnarf	redsnarf	altro	0	Pentesting tool for retrieving credentials from Windows workstations
+redsocks	redsocks	web	0	arbitrary TCP connection redirector to a SOCKS or HTTPS proxy server
+reged	chntpw	passwords	1	NT SAM password recovery utility
+reglookup	reglookup	forensics	1	utility to analysis for Windows NT-based registry
+reglookup-recover	reglookup	forensics	1	utility to analysis for Windows NT-based registry
+reglookup-timeline	reglookup	forensics	1	utility to analysis for Windows NT-based registry
+regripper	regripper	forensics	1	perform forensic analysis of registry hives
+rehex	rling	altro	0	better rli
+rekono	rekono	altro	0	offensive security platform that automates attack surface discovery
+remove-duplicates	recoverjpeg	forensics	1	recover JFIF (JPEG) pictures and MOV movies
+reordercap	tshark	sniffing-spoofing	1	network traffic analyzer - console version
+rephrase	rephrase	forensics	1	Specialized passphrase recovery tool for GnuPG
+replay	nikto	web	1	web server security scanner
+replay-proxify	proxify	altro	0	Swiss Army knife Proxy tool for HTTP/HTTPS traffic capture, manipulation
+responder	responder	sniffing-spoofing	0	LLMNR/NBT-NS/mDNS Poisoner
+responder-BrowserListener	responder	sniffing-spoofing	0	LLMNR/NBT-NS/mDNS Poisoner
+responder-DHCP_Auto	responder	sniffing-spoofing	0	LLMNR/NBT-NS/mDNS Poisoner
+responder-FindSQLSrv	responder	sniffing-spoofing	0	LLMNR/NBT-NS/mDNS Poisoner
+responder-Icmp-Redirect	responder	sniffing-spoofing	0	LLMNR/NBT-NS/mDNS Poisoner
+responder-MultiRelay	responder	sniffing-spoofing	0	LLMNR/NBT-NS/mDNS Poisoner
+responder-RunFinger	responder	sniffing-spoofing	0	LLMNR/NBT-NS/mDNS Poisoner
+restfulHarvest	theharvester	information-gathering	0	tool for gathering e-mail accounts and subdomain names from public sources
+restic2john	john	passwords	1	active password cracking tool
+rev-proxy-grapher	rev-proxy-grapher	altro	0	Reverse proxy grapher
+rfcat	rfcat	wireless	0	Swiss army knife of sub-GHz radio
+rfcat_bootloader	rfcat	wireless	0	Swiss army knife of sub-GHz radio
+rfcat_msfrelay	rfcat	wireless	0	Swiss army knife of sub-GHz radio
+rfcat_server	rfcat	wireless	0	Swiss army knife of sub-GHz radio
+rfcomm	bluez	bluetooth	0	Bluetooth tools and daemons
+rfdump	rfdump	rfid	0	tool to decode RFID tag data
+rfkill	rfkill	wireless	0	tool for enabling and disabling wireless devices
+rfkill-reset	blue-hydra	bluetooth	0	Bluetooth device discovery service
+rfnoc_image_builder	uhd-host	sdr	0	universal hardware driver for Ettus Research products - host apps
+rfnoc_modtool	uhd-host	sdr	0	universal hardware driver for Ettus Research products - host apps
+ridenum	ridenum	altro	0	Null session RID cycle attack tool
+rifiuti	rifiuti	forensics	1	MS Windows recycle bin analysis tool
+rifiuti-vista	rifiuti2	forensics	1	replacement for rifiuti, a MS Windows recycle bin analysis tool
+rifiuti2	rifiuti2	forensics	1	replacement for rifiuti, a MS Windows recycle bin analysis tool
+rizin	rizin	reverse-engineering	0	reverse engineering framework and command-line toolset
+rkhunter	rkhunter	forensics	1	rootkit, backdoor, sniffer and exploit scanner
+rling	rling	altro	0	better rli
+robots.txt-check	robotstxt	altro	0	robots.txt exclusion protocol implementation for Go language
+ropper	ropper	altro	0	rop gadget finder and binary information tool
+rotatelogs	apache2	web	0	Apache HTTP Server
+routerkeygen	routerkeygenpc	altro	0	Router Keygen generate default WPA/WEP keys
+routerkeygen-cli	routerkeygenpc	altro	0	Router Keygen generate default WPA/WEP keys
+routersploit	routersploit	altro	0	Exploitation Framework for Embedded Devices
+rs6	ipv6toolkit	altro	0	IPv6 assessment and troubleshooting tools
+rsakeyfind	rsakeyfind	forensics	1	locates BER-encoded RSA private keys in memory images
+rsf.py	routersploit	altro	0	Exploitation Framework for Embedded Devices
+rsmangler	rsmangler	passwords	0	Wordlist mangling tool
+rt2rtc	rainbowcrack	passwords	0	Rainbow table password cracker
+rtc2rt	rainbowcrack	passwords	0	Rainbow table password cracker
+rtfobj	oletools	altro	0	analyze MS OLE2 files and MS Office documents
+rtgen	rainbowcrack	passwords	0	Rainbow table password cracker
+rtmerge	rainbowcrack	passwords	0	Rainbow table password cracker
+rtpbreak	rtpbreak	vulnerability	0	Detects, reconstructs, and analyzes RTP sessions
+rtpflood	rtpflood	vulnerability	0	Tool to flood any RTP device
+rtpinsertsound	rtpinsertsound	vulnerability	0	Inserts audio into a specified stream
+rtpmixsound	rtpmixsound	vulnerability	0	Mixes pre-recorded audio in real-time
+rtsort	rainbowcrack	passwords	0	Rainbow table password cracker
+rubeus	rubeus	altro	0	Raw Kerberos interaction and abuses
+rulegen	pack	passwords	0	Password analysis and cracking kit
+runscript	minicom	hardware	0	menu-driven serial communication program
+rustscan	rustscan	altro	0	Modern Port Scanner
+rva2ofs	readpe	forensics	1	command-line tools to manipulate Windows PE files
+rz-ar	rizin	reverse-engineering	0	reverse engineering framework and command-line toolset
+rz-asm	rizin	reverse-engineering	0	reverse engineering framework and command-line toolset
+rz-ax	rizin	reverse-engineering	0	reverse engineering framework and command-line toolset
+rz-bin	rizin	reverse-engineering	0	reverse engineering framework and command-line toolset
+rz-diff	rizin	reverse-engineering	0	reverse engineering framework and command-line toolset
+rz-find	rizin	reverse-engineering	0	reverse engineering framework and command-line toolset
+rz-gg	rizin	reverse-engineering	0	reverse engineering framework and command-line toolset
+rz-hash	rizin	reverse-engineering	0	reverse engineering framework and command-line toolset
+rz-run	rizin	reverse-engineering	0	reverse engineering framework and command-line toolset
+rz-sign	rizin	reverse-engineering	0	reverse engineering framework and command-line toolset
+rz-test	rizin	reverse-engineering	0	reverse engineering framework and command-line toolset
+s3scanner	s3scanner	altro	0	tool to find open S3 buckets and dump their contents
+safecopy	safecopy	forensics	1	data recovery tool for problematic or damaged media
+sakis3g	sakis3g	wireless	0	Tool for establishing 3G connections
+samdump2	samdump2	passwords	1	Dump Windows 2k/NT/XP password hashes
+sampasswd	chntpw	passwords	1	NT SAM password recovery utility
+samunlock	chntpw	passwords	1	NT SAM password recovery utility
+samusrgrp	chntpw	passwords	1	NT SAM password recovery utility
+sap2john	john	passwords	1	active password cracking tool
+sara	sara	altro	0	RouterOS Security Inspector
+sbd	sbd	post-exploitation	0	Secure backdoor for Linux and Windows
+scalpel	scalpel	forensics	1	fast filesystem-independent file recovery
+scan6	ipv6toolkit	altro	0	IPv6 assessment and troubleshooting tools
+scapy	python3-scapy	altro	0	Packet generator/sniffer and network scanner/discovery (Python 3)
+scapy3	python3-scapy	altro	0	Packet generator/sniffer and network scanner/discovery (Python 3)
+scrappy	scrappy	altro	0	Generate targeted wordlists from PDF documents
+script6	ipv6toolkit	altro	0	IPv6 assessment and troubleshooting tools
+scrounge-ntfs	scrounge-ntfs	forensics	1	Data recovery program for NTFS filesystems
+sctpscan	sctpscan	vulnerability	0	SCTP network scanner for discovery and security
+sd-c	snowdrop	altro	0	plain text watermarking and watermark recovery
+sd-eng	snowdrop	altro	0	plain text watermarking and watermark recovery
+sd-engf	snowdrop	altro	0	plain text watermarking and watermark recovery
+sdptool	bluez	bluetooth	0	Bluetooth tools and daemons
+se-toolkit	set	exploitation	0	Social-Engineer Toolkit
+searchfy	osrframework	identify	0	Open Sources Research Framework
+searchfy.py	osrframework	identify	0	Open Sources Research Framework
+searchsploit	exploitdb	exploitation	0	Searchable Exploit Database archive
+seclists	seclists	passwords	0	Collection of multiple types of security lists
+sendmsrpc	spike	vulnerability	0	Network protocol fuzzer
+sendprobe	0trace	information-gathering	0	traceroute tool that can run within an existing TCP connection
+sense2john	john	passwords	1	active password cracking tool
+sentrypeer	sentrypeer	detect	0	SIP peer to peer honeypot for VoIP
+setoolkit	set	exploitation	0	Social-Engineer Toolkit
+sfo	sfuzz	vulnerability	0	Black Box testing utilities
+sfuzz	sfuzz	vulnerability	0	Black Box testing utilities
+sgpt	shell-gpt	altro	0	Command-line productivity tool powered by AI large language models
+sha1deep	hashdeep	forensics	1	recursively compute hashsums or piecewise hashings
+sha256deep	hashdeep	forensics	1	recursively compute hashsums or piecewise hashings
+sharkd	tshark	sniffing-spoofing	1	network traffic analyzer - console version
+sharphound	sharphound	altro	0	C# Data Collector for BloodHound
+sharpshooter	sharpshooter	altro	0	Payload Generation Framework
+shed	shed	altro	0	simple hex editor with a pico-style interface
+shellfire	shellfire	altro	0	exploiting LFI, RFI, and command injection vulnerabilities
+shellnoob	shellnoob	exploitation	0	Shellcode writing toolkit
+shellter	shellter	post-exploitation	0	Dynamic shellcode injection tool and dynamic PE infector
+sherlock	sherlock	altro	1	Find usernames across social networks
+show_flows	snort	altro	0	flexible Network Intrusion Detection System
+showconfig-opencl	multiforcer	altro	0	GPU accelerated password cracking tool
+sickle-pdk	sickle-pdk	altro	0	Payload development kit
+sidguess	sidguesser	web	0	Guesses sids against an Oracle database
+siege	siege	web	0	HTTP regression testing and benchmarking utility
+siege.config	siege	web	0	HTTP regression testing and benchmarking utility
+siege2csv	siege	web	0	HTTP regression testing and benchmarking utility
+sigfind	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+sigma-cli	sigma-cli	altro	0	Sigma command line interface
+signal2john	john	passwords	1	active password cracking tool
+sigtool	clamav	protect	1	anti-virus utility for Unix - command-line interface
+silenttrinity	silenttrinity	altro	0	asynchronous, collaborative post-exploitation agent
+siparmyknife	siparmyknife	vulnerability	0	SIP fuzzing tool
+sipcrack	sipcrack	passwords	0	SIP login dumper/cracker
+sipdump	sipcrack	passwords	0	SIP login dumper/cracker
+sipdump2john	john	passwords	1	active password cracking tool
+sipp	sipp	vulnerability	0	Traffic generator for the SIP protocol
+sippts	sippts	altro	0	Set of tools to audit SIP based VoIP Systems
+sippts-gui	sippts	altro	0	Set of tools to audit SIP based VoIP Systems
+sipsak	sipsak	vulnerability	0	SIP Swiss army knife
+sj-commit-results	sniffjoke	sniffing-spoofing	0	Transparent TCP connection scrambler
+sj-iptcpopt-probe	sniffjoke	sniffing-spoofing	0	Transparent TCP connection scrambler
+skipfish	skipfish	web	0	fully automated, active web application security reconnaissance tool
+slim-sensor	slimtoolkit	altro	0	optimization of your containers
+slimtoolkit	slimtoolkit	altro	0	optimization of your containers
+sliver-client	sliver	post-exploitation	0	Implant framework
+sliver-server	sliver	post-exploitation	0	Implant framework
+slowhttptest	slowhttptest	web	0	application layer Denial of Service attacks simulation tool
+smali	libsmali-java	forensics	1	assembler/disassembler for Android's dex format
+smbmap	smbmap	passwords	0	handy SMB enumeration tool
+smtp-user-enum	smtp-user-enum	information-gathering	0	Username guessing tool for the SMTP service
+sn0int	sn0int	altro	0	Semi-automatic OSINT framework and package manager
+snaffler	snaffler-ng	altro	0	SMB share credential and sensitive data scanner
+sniffjoke	sniffjoke	sniffing-spoofing	0	Transparent TCP connection scrambler
+sniffjoke-autotest	sniffjoke	sniffing-spoofing	0	Transparent TCP connection scrambler
+sniffjokectl	sniffjoke	sniffing-spoofing	0	Transparent TCP connection scrambler
+snmp-check	snmpcheck	information-gathering	0	SNMP service enumeration tool
+snmpenum	snmpenum	altro	0	SNMP tabledump
+snort	snort	altro	0	flexible Network Intrusion Detection System
+snort2lua	snort	altro	0	flexible Network Intrusion Detection System
+sort-pictures	recoverjpeg	forensics	1	recover JFIF (JPEG) pictures and MOV movies
+sorter	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+sp32	statsprocessor	passwords	0	word generator based on per-position Markov chains
+sp64	statsprocessor	passwords	0	word generator based on per-position Markov chains
+sparrow-wifi	sparrow-wifi	altro	0	Graphical Wi-Fi Analyzer for Linux
+sparrowwifiagent	sparrow-wifi	altro	0	Graphical Wi-Fi Analyzer for Linux
+spiderfoot	spiderfoot	identify	0	OSINT collection and reconnaissance tool
+spiderfoot-cli	spiderfoot	identify	0	OSINT collection and reconnaissance tool
+spindrift	sprayingtoolkit	altro	0	Scripts to make password spraying attacks against Lync/S4B, OWA & O365
+spire-agent	spire	altro	0	toolchain of APIs for establishing trust between software systems
+spire-server	spire	altro	0	toolchain of APIs for establishing trust between software systems
+split-logfile	apache2	web	0	Apache HTTP Server
+splitlen	rling	altro	0	better rli
+sploitscan	sploitscan	altro	0	Search for CVE information
+spooftooph	spooftooph	bluetooth	0	Automates spoofing or cloning Bluetooth devices
+spray	spray	altro	0	Password Spraying tool for Active Directory Credentials
+sprayhound	sprayhound	altro	0	Password spraying tool and Bloodhound integration
+sprayingtoolkit	sprayingtoolkit	altro	0	Scripts to make password spraying attacks against Lync/S4B, OWA & O365
+spraykatz	spraykatz	altro	0	tool able to retrieve credentials on Windows machines
+sqldict	sqldict	passwords	0	Dictionary attack tool for SQL Server
+sqlitebrowser	sqlitebrowser	web	1	GUI editor for SQLite databases
+sqlmap	sqlmap	web	0	automatic SQL injection tool
+sqlmapapi	sqlmap	web	0	automatic SQL injection tool
+sqlmc	sqlmc	altro	0	Check all urls of a domain for SQL injections
+sqlninja	sqlninja	web	0	SQL server injection and takeover tool
+sqlsus	sqlsus	web	0	MySQL injection tool
+srch_strings	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+ss_spike	spike	vulnerability	0	Network protocol fuzzer
+ssdeep	ssdeep	forensics	1	recursive piecewise hashing tool
+ssh2john	john	passwords	1	active password cracking tool
+sshmitm	dsniff	sniffing-spoofing	0	Various tools to sniff network traffic for cleartext insecurities
+sshow	dsniff	sniffing-spoofing	0	Various tools to sniff network traffic for cleartext insecurities
+ssldump	ssldump	web	0	SSLv3/TLS network protocol analyzer
+sslh	sslh	web	0	Applicative protocol multiplexer
+sslh-ev	sslh	web	0	Applicative protocol multiplexer
+sslh-select	sslh	web	0	Applicative protocol multiplexer
+sslscan	sslscan	web	0	Tests SSL/TLS enabled services to discover supported cipher suites
+sslsniff	sslsniff	web	0	SSL/TLS man-in-the-middle attack tool
+sslsplit	sslsplit	web	0	transparent and scalable SSL/TLS interception
+sslstrip	sslstrip	altro	0	SSL/TLS man-in-the-middle attack tool
+sslstrip3	wifipumpkin3	altro	0	Powerful framework for rogue access point attack
+sslyze	sslyze	web	0	Fast and full-featured SSL scanner
+sspr2john	john	passwords	1	active password cracking tool
+sstimap	sstimap	altro	0	Automatic SSTI detection tool with interactive interface
+starkiller	powershell-empire	altro	0	PowerShell and Python post-exploitation agent
+starkiller-start	powershell-empire	altro	0	PowerShell and Python post-exploitation agent
+starkiller-stop	powershell-empire	altro	0	PowerShell and Python post-exploitation agent
+staroffice2john	john	passwords	1	active password cracking tool
+statd_spike	spike	vulnerability	0	Network protocol fuzzer
+statsgen	pack	passwords	0	Password analysis and cracking kit
+stegcracker	stegcracker	altro	1	steganography brute-force tool
+steghide	steghide	crypto-stego	1	steganography hiding tool
+stegosuite	stegosuite	crypto-stego	0	steganography tool to hide information in image files
+stegsnow	stegsnow	crypto-stego	0	steganography using ASCII files
+strip2john	john	passwords	1	active password cracking tool
+stunnel4	stunnel4	web	0	Universal SSL tunnnel for network daemons - compatibility package
+subfinder	subfinder	altro	0	subdomain discovery tool
+subjack	subjack	altro	0	Subdomain Takeover tool
+sublist3r	sublist3r	altro	0	Fast subdomains enumeration tool for penetration testers
+sucrack	sucrack	passwords	0	multithreaded su bruteforcer
+sunrpcfuzz	spike	vulnerability	0	Network protocol fuzzer
+svcrack	sipvicious	passwords	0	tools to audit SIP based VoIP systems
+svcrash	sipvicious	passwords	0	tools to audit SIP based VoIP systems
+svmap	sipvicious	passwords	0	tools to audit SIP based VoIP systems
+svreport	sipvicious	passwords	0	tools to audit SIP based VoIP systems
+svwar	sipvicious	passwords	0	tools to audit SIP based VoIP systems
+swaks	swaks	information-gathering	0	SMTP command-line test tool
+syft	syft	altro	0	CLI tool for generating a SBOM from container images and filesystems
+t50	t50	vulnerability	0	Multi-protocol packet injector tool
+t_listen	pnscan	altro	0	Multi threaded port scanner
+tailscale	tailscale	altro	0	secure connectivity platform
+tailscaled	tailscale	altro	0	secure connectivity platform
+tcp6	ipv6toolkit	altro	0	IPv6 assessment and troubleshooting tools
+tcpbridge	tcpreplay	sniffing-spoofing	1	Tool to replay saved tcpdump files at arbitrary speeds
+tcpcapinfo	tcpreplay	sniffing-spoofing	1	Tool to replay saved tcpdump files at arbitrary speeds
+tcpdump	tcpdump	sniffing-spoofing	1	command-line network traffic analyzer
+tcpflow	tcpflow	sniffing-spoofing	1	TCP flow recorder
+tcpick	tcpick	forensics	1	TCP stream sniffer and connection tracker
+tcpkill	dsniff	sniffing-spoofing	0	Various tools to sniff network traffic for cleartext insecurities
+tcpliveplay	tcpreplay	sniffing-spoofing	1	Tool to replay saved tcpdump files at arbitrary speeds
+tcpnice	dsniff	sniffing-spoofing	0	Various tools to sniff network traffic for cleartext insecurities
+tcpprep	tcpreplay	sniffing-spoofing	1	Tool to replay saved tcpdump files at arbitrary speeds
+tcpreplay	tcpreplay	sniffing-spoofing	1	Tool to replay saved tcpdump files at arbitrary speeds
+tcpreplay-edit	tcpreplay	sniffing-spoofing	1	Tool to replay saved tcpdump files at arbitrary speeds
+tcprewrite	tcpreplay	sniffing-spoofing	1	Tool to replay saved tcpdump files at arbitrary speeds
+tctrace	irpas	information-gathering	0	Internetwork Routing Protocol Attack Suite
+teamserver	armitage	exploitation	0	Cyber attack management for Metasploit
+teamsploit	teamsploit	altro	0	Tools for group based penetration testing
+telegram2john	john	passwords	1	active password cracking tool
+teredo-mire	miredo	post-exploitation	0	Teredo IPv6 tunneling through NATs
+termineter	termineter	exploitation	0	Smart meter testing framework
+terraform	terraform	altro	0	tool for building, changing, and versioning infrastructure
+test-discovery	blue-hydra	bluetooth	0	Bluetooth device discovery service
+test_tezos2john	john	passwords	1	active password cracking tool
+testdisk	testdisk	forensics	1	Partition scanner and disk recovery tool
+testssl	testssl.sh	altro	0	Command line tool to check TLS/SSL ciphers, protocols and cryptographic flaws
+tetra	tetragon	altro	0	eBPF-based Security Observability and Runtime Enforcement (tetra CLI)
+text2pcap	tshark	sniffing-spoofing	1	network traffic analyzer - console version
+tezos2john	john	passwords	1	active password cracking tool
+tftpd32	tftpd32	windows-resources	0	Open source ipv6-ready TFTP server for Windows
+tgtsnarf	john	passwords	1	active password cracking tool
+thc-pptp-bruter	thc-pptp-bruter	passwords	0	THC PPTP Brute Force
+thc-ssl-dos	thc-ssl-dos	web	0	Stress tester for the SSL handshake
+theHarvester	theharvester	information-gathering	0	tool for gathering e-mail accounts and subdomain names from public sources
+theharvester	theharvester	information-gathering	0	tool for gathering e-mail accounts and subdomain names from public sources
+tiger	tiger	identify	0	security auditing and intrusion detection tools for Linux
+tigercron	tiger	identify	0	security auditing and intrusion detection tools for Linux
+tigerdeep	hashdeep	forensics	1	recursively compute hashsums or piecewise hashings
+tigexp	tiger	identify	0	security auditing and intrusion detection tools for Linux
+timestamp	irpas	information-gathering	0	Internetwork Routing Protocol Attack Suite
+tinja	tinja	altro	0	CLI tool for testing web pages for template injection
+tkiptun-ng	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+tlssled	tlssled	web	0	Evaluates the security of a target SSL/TLS (HTTPS) server
+tnscmd10g	tnscmd10g	web	0	Tool to prod the oracle tnslsnr process
+tookie-osint	tookie-osint	altro	0	OSINT information gathering tool for finding social media accounts
+trafgen	netsniff-ng	sniffing-spoofing	0	Linux network packet sniffer toolkit
+trigcap	xplico	forensics	1	Network Forensic Analysis Tool (NFAT)
+trivy	trivy	altro	0	comprehensive and versatile security scanner
+truecrack	truecrack	passwords	0	Bruteforce password cracker for TrueCrypt volumes
+truecrypt2john	john	passwords	1	active password cracking tool
+trufflehog	trufflehog	altro	0	Searches through git repositories for secrets
+tshark	tshark	sniffing-spoofing	1	network traffic analyzer - console version
+tsk_comparedir	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+tsk_gettimes	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+tsk_imageinfo	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+tsk_loaddb	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+tsk_recover	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+tundeep	tundeep	altro	0	Layer 2 VPN/injection tool
+twofi	twofi	passwords	0	Twitter words of interest
+u2boat	snort	altro	0	flexible Network Intrusion Detection System
+u2spewfoo	snort	altro	0	flexible Network Intrusion Detection System
+uaf2john	john	passwords	1	active password cracking tool
+ubertooth-afh	ubertooth	bluetooth	0	2.4 GHz wireless development platform for Bluetooth experimentation
+ubertooth-btbr	ubertooth	bluetooth	0	2.4 GHz wireless development platform for Bluetooth experimentation
+ubertooth-btle	ubertooth	bluetooth	0	2.4 GHz wireless development platform for Bluetooth experimentation
+ubertooth-debug	ubertooth	bluetooth	0	2.4 GHz wireless development platform for Bluetooth experimentation
+ubertooth-dfu	ubertooth	bluetooth	0	2.4 GHz wireless development platform for Bluetooth experimentation
+ubertooth-ducky	ubertooth	bluetooth	0	2.4 GHz wireless development platform for Bluetooth experimentation
+ubertooth-dump	ubertooth	bluetooth	0	2.4 GHz wireless development platform for Bluetooth experimentation
+ubertooth-ego	ubertooth	bluetooth	0	2.4 GHz wireless development platform for Bluetooth experimentation
+ubertooth-follow	ubertooth	bluetooth	0	2.4 GHz wireless development platform for Bluetooth experimentation
+ubertooth-rx	ubertooth	bluetooth	0	2.4 GHz wireless development platform for Bluetooth experimentation
+ubertooth-scan	ubertooth	bluetooth	0	2.4 GHz wireless development platform for Bluetooth experimentation
+ubertooth-specan	ubertooth	bluetooth	0	2.4 GHz wireless development platform for Bluetooth experimentation
+ubertooth-specan-ui	ubertooth	bluetooth	0	2.4 GHz wireless development platform for Bluetooth experimentation
+ubertooth-util	ubertooth	bluetooth	0	2.4 GHz wireless development platform for Bluetooth experimentation
+udp6	ipv6toolkit	altro	0	IPv6 assessment and troubleshooting tools
+udp_server	cymothoa	post-exploitation	0	Stealth backdooring tool
+udptunnel	udptunnel	post-exploitation	0	tunnel UDP packets over a TCP connection
+uhd_adc_self_cal	uhd-host	sdr	0	universal hardware driver for Ettus Research products - host apps
+uhd_cal_rx_iq_balance	uhd-host	sdr	0	universal hardware driver for Ettus Research products - host apps
+uhd_cal_tx_dc_offset	uhd-host	sdr	0	universal hardware driver for Ettus Research products - host apps
+uhd_cal_tx_iq_balance	uhd-host	sdr	0	universal hardware driver for Ettus Research products - host apps
+uhd_config_info	uhd-host	sdr	0	universal hardware driver for Ettus Research products - host apps
+uhd_find_devices	uhd-host	sdr	0	universal hardware driver for Ettus Research products - host apps
+uhd_image_loader	uhd-host	sdr	0	universal hardware driver for Ettus Research products - host apps
+uhd_images_downloader	uhd-host	sdr	0	universal hardware driver for Ettus Research products - host apps
+uhd_usrp_probe	uhd-host	sdr	0	universal hardware driver for Ettus Research products - host apps
+unafs	john	passwords	1	active password cracking tool
+unblob	unblob	altro	0	accurate, fast, and easy-to-use extraction suite (Python 3)
+undbx	undbx	forensics	1	tool to extract, recover and undelete e-mail messages from .dbx files
+undrop	john	passwords	1	active password cracking tool
+unhide	unhide	forensics	1	forensic tool to find hidden processes and ports
+unhide-linux	unhide	forensics	1	forensic tool to find hidden processes and ports
+unhide-posix	unhide	forensics	1	forensic tool to find hidden processes and ports
+unhide-tcp	unhide	forensics	1	forensic tool to find hidden processes and ports
+unhide.rb	unhide.rb	altro	0	Forensics tool to find processes hidden by rootkits
+unhide_rb	unhide	forensics	1	forensic tool to find hidden processes and ports
+unibrow	unicornscan	information-gathering	0	Userland distributed TCP/IP stack
+unicfgtst	unicornscan	information-gathering	0	Userland distributed TCP/IP stack
+unicorn-magic	unicorn-magic	altro	0	Tool for a PowerShell downgrade attack and inject shellcode
+unicornscan	unicornscan	information-gathering	0	Userland distributed TCP/IP stack
+unique	john	passwords	1	active password cracking tool
+uniscan	uniscan	web	0	LFI, RFI, and RCE vulnerability scanner
+uniscan-gui	uniscan	web	0	LFI, RFI, and RCE vulnerability scanner
+unix-privesc-check	unix-privesc-check	vulnerability	0	Script to check for simple privilege escalation vectors
+unrar-nonfree	unrar	forensics	1	Unarchiver for .rar files (non-free version)
+unshadow	john	passwords	1	active password cracking tool
+upx-ucl	upx-ucl	forensics	1	efficient live-compressor for executables
+urlcrazy	urlcrazy	information-gathering	0	Domain typo generator
+urlsnarf	dsniff	sniffing-spoofing	0	Various tools to sniff network traffic for cleartext insecurities
+uro	uro	altro	0	Declutter URLs for crawling/pentesting
+us	unicornscan	information-gathering	0	Userland distributed TCP/IP stack
+usleep	0trace	information-gathering	0	traceroute tool that can run within an existing TCP connection
+usnjls	sleuthkit	forensics	1	tools for forensics analysis on volume and filesystem data
+usrp2_card_burner	uhd-host	sdr	0	universal hardware driver for Ettus Research products - host apps
+usrpctl	uhd-host	sdr	0	universal hardware driver for Ettus Research products - host apps
+usufy	osrframework	identify	0	Open Sources Research Framework
+usufy.py	osrframework	identify	0	Open Sources Research Framework
+vdi2john	john	passwords	1	active password cracking tool
+veil	veil	social-engineering	0	Generates payloads to bypass anti-virus solutions
+veritysetup	cryptsetup	protect	1	disk encryption support - startup scripts
+vgcfgbackup	lvm2	forensics	1	Linux Logical Volume Manager
+vgcfgrestore	lvm2	forensics	1	Linux Logical Volume Manager
+vgchange	lvm2	forensics	1	Linux Logical Volume Manager
+vgck	lvm2	forensics	1	Linux Logical Volume Manager
+vgconvert	lvm2	forensics	1	Linux Logical Volume Manager
+vgcreate	lvm2	forensics	1	Linux Logical Volume Manager
+vgdisplay	lvm2	forensics	1	Linux Logical Volume Manager
+vgexport	lvm2	forensics	1	Linux Logical Volume Manager
+vgextend	lvm2	forensics	1	Linux Logical Volume Manager
+vgimport	lvm2	forensics	1	Linux Logical Volume Manager
+vgimportclone	lvm2	forensics	1	Linux Logical Volume Manager
+vgmerge	lvm2	forensics	1	Linux Logical Volume Manager
+vgmknodes	lvm2	forensics	1	Linux Logical Volume Manager
+vgreduce	lvm2	forensics	1	Linux Logical Volume Manager
+vgremove	lvm2	forensics	1	Linux Logical Volume Manager
+vgrename	lvm2	forensics	1	Linux Logical Volume Manager
+vgs	lvm2	forensics	1	Linux Logical Volume Manager
+vgscan	lvm2	forensics	1	Linux Logical Volume Manager
+vgsplit	lvm2	forensics	1	Linux Logical Volume Manager
+villain	villain	altro	0	High level C2 framework
+vinetto	vinetto	forensics	1	forensics tool to examine Thumbs.db files
+vmx2john	john	passwords	1	active password cracking tool
+vncpcap2john	john	passwords	1	active password cracking tool
+voiphopper	voiphopper	vulnerability	0	Runs a VLAN hop security test
+vopono	vopono	altro	0	Run applications through VPN tunnels with temporary network namespaces
+vpnc	vpnc	altro	0	Cisco-compatible VPN client
+vpnc-connect	vpnc	altro	0	Cisco-compatible VPN client
+vpnc-disconnect	vpnc	altro	0	Cisco-compatible VPN client
+vscode	code-oss	altro	0	Open Source package of vscode
+vshadowdebug	libvshadow-utils	forensics	1	Volume Shadow Snapshot format access library -- Utilities
+vshadowinfo	libvshadow-utils	forensics	1	Volume Shadow Snapshot format access library -- Utilities
+vshadowmount	libvshadow-utils	forensics	1	Volume Shadow Snapshot format access library -- Utilities
+vwifi-tool	vwifi-tool	altro	0	userspace tool which supports user-specific utilization for vwifi-dkms
+wafw00f	wafw00f	web	0	identify and fingerprint Web Application Firewall products
+wapiti	wapiti	web	0	web application vulnerability scanner
+wapiti-getcookie	wapiti	web	0	web application vulnerability scanner
+wash	reaver	802-11	0	brute force attack tool against Wi-Fi Protected Setup PIN number
+watobo	watobo	web	0	Semi-automated web application scanner
+waybackpy	waybackpy	altro	0	Access Wayback Machine's API using Python
+wce	wce	forensics	1	Windows Credentials Editor
+wcvs	web-cache-vulnerability-scanner	altro	0	Go-based CLI tool for testing for web cache poisoning
+web-cache-vulnerability-scanner	web-cache-vulnerability-scanner	altro	0	Go-based CLI tool for testing for web cache poisoning
+webacoo	webacoo	web	0	Web backdoor cookie script kit
+webfuzz	spike	vulnerability	0	Network protocol fuzzer
+webmitm	dsniff	sniffing-spoofing	0	Various tools to sniff network traffic for cleartext insecurities
+webscarab	webscarab	web	0	Web application review tool
+webshells	webshells	web	0	Collection of webshells
+websploit	websploit	altro	0	Web exploitation framework
+webspy	dsniff	sniffing-spoofing	0	Various tools to sniff network traffic for cleartext insecurities
+weevely	weevely	web	0	Stealth tiny web shell
+wesside-ng	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+wfuzz	wfuzz	web	0	Web application bruteforcer
+wgetpaste	wgetpaste	altro	0	Command-line interface to various online pastebin services
+whatmask	whatmask	altro	0	helper for network settings
+whatweb	whatweb	web	0	Next generation web scanner
+whirlpooldeep	hashdeep	forensics	1	recursively compute hashsums or piecewise hashings
+whoismac	hcxtools	altro	0	Tools for converting captures to use with hashcat or John the Ripper
+wifi-honey	wifi-honey	802-11	0	Wi-Fi honeypot
+wifi_coconut	hak5-wifi-coconut	altro	0	Userspace driver for the Hak5 Wi-Fi Coconut
+wifiphisher	wifiphisher	altro	0	Automated phishing attacks against Wi-Fi networks
+wifipumpkin3	wifipumpkin3	altro	0	Powerful framework for rogue access point attack
+wifite	wifite	802-11	0	Python script to automate wireless auditing using aircrack-ng tools
+wig	wig	altro	0	WebApp Information Gatherer
+wig-ng	wig-ng	altro	0	utility for Wi-Fi device fingerprinting
+wig-ng.py	wig-ng	altro	0	utility for Wi-Fi device fingerprinting
+windows-binaries	windows-binaries	windows-resources	0	Various pentesting Windows binaries
+windows-privesc-check	windows-privesc-check	windows-resources	0	Windows privilege escalation checking tool
+windows-resources	windows-binaries	windows-resources	0	Various pentesting Windows binaries
+winpeas	peass	vulnerability	0	Privilege Escalation Awesome Scripts SUITE
+wireshark	wireshark	sniffing-spoofing	1	network traffic analyzer - graphical interface
+witnessme	witnessme	identify	0	Web Inventory tool
+wlancap2wpasec	hcxtools	altro	0	Tools for converting captures to use with hashcat or John the Ripper
+wmapi	witnessme	identify	0	Web Inventory tool
+wmdb	witnessme	identify	0	Web Inventory tool
+wmic	wmi-client	altro	0	DCOM/WMI client implementation
+wmis	wmi-client	altro	0	DCOM/WMI client implementation
+wordlistraider	wordlistraider	altro	0	Tool to prepare existing wordlists
+wordlists	wordlists	passwords	0	Contains the rockyou wordlist
+wotmate	wotmate	altro	0	reimplement the defunct PGP pathfinder with only your own keyring
+wp3	wifipumpkin3	altro	0	Powerful framework for rogue access point attack
+wpa_sycophant	wpa-sycophant	altro	0	tool to relay phase 2 authentication attempts to access corporate wireless
+wpaclean	aircrack-ng	802-11	1	wireless WEP/WPA cracking utilities
+wpapcap2john	john	passwords	1	active password cracking tool
+wpprobe	wpprobe	altro	0	Fast WordPress plugin enumeration tool
+wpscan	wpscan	web	0	Black box WordPress vulnerability scanner
+wsgidav	python3-wsgidav	altro	0	generic and extendable WebDAV server (Python 3)
+x11_spike	spike	vulnerability	0	Network protocol fuzzer
+xfreerdp	freerdp-x11	passwords	0	RDP client for Windows Terminal Services (X11 client)
+xhydra	hydra-gtk	passwords	0	very fast network logon cracker - GTK+ based GUI
+xminicom	minicom	hardware	0	menu-driven serial communication program
+xmount	xmount	forensics	1	tool for crossmounting between disk image formats
+xplico	xplico	forensics	1	Network Forensic Analysis Tool (NFAT)
+xplico-webui	xplico	forensics	1	Network Forensic Analysis Tool (NFAT)
+xplico-webui-start	xplico	forensics	1	Network Forensic Analysis Tool (NFAT)
+xplico-webui-stop	xplico	forensics	1	Network Forensic Analysis Tool (NFAT)
+xspy	xspy	altro	0	X server sniffer
+xsrfprobe	xsrfprobe	altro	0	Prime Cross Site Request Forgery Audit and Exploitation Toolkit
+xsser	xsser	web	0	XSS testing framework
+xsstrike	xsstrike	altro	0	Most advanced XSS scanner
+yara	yara	forensics	1	Pattern matching swiss knife for malware researchers
+yarac	yara	forensics	1	Pattern matching swiss knife for malware researchers
+yersinia	yersinia	vulnerability	0	Network vulnerabilities check software
+zaproxy	zaproxy	web	0	Testing tool for finding vulnerabilities in web applications
+zed2john	john	passwords	1	active password cracking tool
+zeditor	zeditor	altro	0	High-performance, multiplayer code editor
+zenmap	zenmap	information-gathering	0	The Network Mapper Front End
+zip2john	john	passwords	1	active password cracking tool
+zonedb	zonedb	altro	0	Public Zone Database (program)

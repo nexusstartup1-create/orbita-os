@@ -64,6 +64,23 @@ Window {
     function when(t) { const d = new Date(t * 1000), n = new Date(); const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); const g = Math.round((day(n) - day(d)) / 864e5); return (g === 0 ? Ui.t("Oggi") : g === 1 ? Ui.t("Ieri") : d.toLocaleDateString(Ui.loc, Locale.ShortFormat)) + ", " + Qt.formatTime(d, "HH:mm"); }
     function newFolder() { ask.show(Ui.t("Nuova cartella"), "", Ui.t("Crea"), Ui.t("Nuova cartella"), n => { const p = Sys.mkdir(cwd, n); if (p) { pending = p; reload(); } }); }
     function rename() { if (sel.length === 1) { const p = sel[0]; ask.show(Ui.t("Rinomina"), "", Ui.t("Rinomina"), name(p), n => { const q = Sys.rename(p, n); if (q) { pending = q; reload(); } }); } }
+    // a voce
+    function voce(cosa, d) {
+        const chiaro = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+        if (cosa === "cartella") { if (inTrash) return null; const p = Sys.mkdir(cwd, d === "" ? Ui.t("Nuova cartella") : d.charAt(0).toUpperCase() + d.slice(1)); if (!p) return null; pending = p; reload(); return ""; }
+        if (cosa === "indietro") { if (!back.length) return null; goBack(); return ""; }
+        if (cosa === "avanti") { if (!fwd.length) return null; goFwd(); return ""; }
+        if (cosa === "su") { go(Sys.parent(cwd)); return ""; }
+        if (cosa === "nascosti") { hidden = !hidden; return ""; }
+        if (cosa === "ordina" && ["name", "time", "size"].includes(d)) { order = d; return ""; }
+        if (cosa === "vista") { grid = !grid; return ""; }
+        if (cosa === "cerca") { search.text = d; return ""; }
+        if (cosa === "apri") {
+            const n = chiaro(d), senza = x => chiaro(x.dir ? x.name : x.name.replace(/\.[^.]+$/, "")), l = items.filter(x => senza(x) === n || chiaro(x.name) === n), m = l.length ? l : items.filter(x => n.length > 2 && senza(x).startsWith(n));
+            if (m.length !== 1) return null; open(m[0]); return "";
+        }
+        return null;
+    }
     function trash() {
         if (!sel.length || inTrash) return;
         const s = sel; Sys.trash(s); sel = []; reload();
@@ -157,7 +174,7 @@ Window {
         Rectangle {
             visible: win.height > 560 + win.disks.length * 45; x: 10; width: parent.width - 20; height: 74; radius: 18; anchors.bottom: parent.bottom; anchors.bottomMargin: 10; color: Ui.alpha(Ui.card, Ui.dark ? 0.6 : 0.75)
             Og { nome: "disco"; width: 44; height: 44; x: 10; anchors.verticalCenter: parent.verticalCenter }
-            Text { horizontalAlignment: Text.AlignLeft; x: 62; y: 17; width: parent.width - 74; elide: Text.ElideRight; text: Ui.t("%1 liberi su %2", win.bytes(win.spazio[0]), win.bytes(win.spazio[1])); color: Ui.ink; font.family: Ui.font; font.pixelSize: 12; font.weight: Font.Bold }
+            Text { horizontalAlignment: Text.AlignLeft; x: 62; y: 17; width: parent.width - 74; elide: Text.ElideRight; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9; text: Ui.t("%1 liberi su %2", win.bytes(win.spazio[0]), win.bytes(win.spazio[1])); color: Ui.ink; font.family: Ui.font; font.pixelSize: 12; font.weight: Font.Bold }
             Rectangle { x: 62; y: 44; width: parent.width - 76; height: 8; radius: 4; color: Ui.line
                 Rectangle { height: 8; radius: 4; width: Math.max(8, parent.width * (1 - win.spazio[0] / Math.max(1, win.spazio[1]))); color: win.spazio[0] < win.spazio[1] * 0.08 ? Ui.danger : Ui.accent } }
         }

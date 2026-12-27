@@ -49,6 +49,7 @@ EOF
     rm -rf /build/orbita
     mkdir -p /build/orbita
     cp -a /orbita/auto /orbita/config /orbita/build.sh /build/orbita/
+    mkdir /build/orbita/pacchetti; find /orbita/pacchetti -mindepth 1 -maxdepth 1 ! -name archivio -exec cp -a {} /build/orbita/pacchetti/ \;
     cd /build/orbita
     status=0
     ./build.sh || status=$?

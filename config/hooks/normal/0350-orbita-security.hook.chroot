@@ -25,18 +25,9 @@ install_soft ufw apparmor apparmor-utils apparmor-profiles firejail lynis rkhunt
 install_soft tor torsocks proxychains4 wireguard-tools openvpn network-manager-openvpn-gnome \
              cryptsetup gnupg age macchanger keepassxc
 
-# Reti
-install_soft nmap ncat masscan wireshark tshark tcpdump netcat-openbsd socat iperf3 mtr-tiny \
-             dnsutils whois traceroute arp-scan bettercap aircrack-ng ettercap-text-only
-
-# Web
-install_soft sqlmap nikto gobuster ffuf wfuzz dirb whatweb httpie curl
-
-# Password e hash
-install_soft john hashcat hydra hashid crunch
-
-# Analisi di file e programmi (reverse engineering e forense)
-install_soft gdb radare2 binwalk ltrace strace yara exiftool foremost sleuthkit hexyl xxd python3-pwntools
+# Quello che usano i comandi di Orbita (esamina, traffico, pulisci, sito…) e poche cose piccole per la rete.
+# Gli altri, da hashcat a sqlmap, pesano troppo per stare nella ISO: li mette "strumenti installa".
+install_soft nmap tshark tcpdump netcat-openbsd mtr-tiny dnsutils whois traceroute curl exiftool xxd
 
 # Firewall attivo all'avvio: blocca tutte le connessioni in entrata, consente quelle in uscita
 if [ -f /etc/ufw/ufw.conf ]; then

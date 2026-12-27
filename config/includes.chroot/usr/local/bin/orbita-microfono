@@ -1,0 +1,59 @@
+#!/usr/bin/python3 -I
+"""orbita-microfono — se il microfono è muto per colpa del sistema lo rimette a posto da solo.
+
+Due casi: il volume è rimasto a zero; oppure la presa delle cuffie dice «occupata» anche se è vuota (succede sugli iMac con chip
+CS8409) e il sistema ascolta un microfono esterno che non c'è, spegnendo quello interno. Un microfono vero ha sempre un filo di
+fruscio: si cambia solo se arriva silenzio perfetto, così le cuffie con microfono restano come sono. Se è spento apposta (muto) non si tocca.
+Esce con 0 se ha cambiato qualcosa, 1 se andava bene così. Ascolta mezzo secondo e butta via tutto."""
+import array, json, os, subprocess, sys, threading, time
+
+
+def esegui(*c):
+    try: return subprocess.run(c, capture_output=True, text=True, timeout=6).stdout
+    except (OSError, subprocess.TimeoutExpired): return ""
+
+
+def silenzio(serie):
+    """silenzio perfetto, da computer: nemmeno il fruscio"""
+    try: p = subprocess.Popen(["pw-record", "--raw", "--target", str(serie), "--rate", "44100", "--channels", "2", "--format", "f32", "-"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    except OSError: return False
+    b = bytearray()
+    def leggi():
+        while x := p.stdout.read1(65536): b.extend(x)
+    t = threading.Thread(target=leggi, daemon=True); t.start(); time.sleep(.9); p.kill(); p.wait(); t.join(1)
+    a = array.array("f", bytes(b[:len(b) // 4 * 4]))[35280:]                # i primi quattro decimi: la scheda si sta svegliando
+    return len(a) > 8000 and max(map(abs, a)) < 1e-6
+
+
+def main():
+    try: tutto = json.loads(esegui("pw-dump") or "[]")
+    except ValueError: return 1
+    P = lambda o: (o.get("info") or {}).get("props") or {}
+    Q = lambda o: (o.get("info") or {}).get("params") or {}
+    nome = next((v["value"].get("name") for o in tutto for v in o.get("metadata", []) if v.get("key") == "default.audio.source" and isinstance(v.get("value"), dict)), None)
+    mic = [o for o in tutto if P(o).get("media.class") == "Audio/Source"]
+    scheda = lambda n: next((o for o in tutto if P(o).get("media.class") == "Audio/Device" and o["id"] == P(n).get("device.id")), None)
+    interno = lambda d: next((r for r in Q(d).get("EnumRoute", []) if r.get("direction") == "Input" and "internal-mic" in r.get("name", "")), None) if d else None
+    n = next((o for o in mic if P(o).get("node.name") == nome), None) or next((o for o in mic if interno(scheda(o))), None)      # se per il sistema non c'è nessun microfono: quello interno
+    if not n: punta(None); return 1
+    v = next((x for x in Q(n).get("Props", []) if "channelVolumes" in x), {}); fatto = False
+    if v.get("mute"): return 1
+    if v.get("channelVolumes") and max(v["channelVolumes"]) < 1e-4: esegui("wpctl", "set-volume", str(n["id"]), "1.0"); fatto = True; time.sleep(.2)
+    d = scheda(n); dentro = interno(d); ora = next((r for r in Q(d).get("Route", []) if r.get("direction") == "Input"), None) if d else None
+    if ora and dentro and ora.get("index") != dentro["index"] and ora.get("profile") in dentro.get("profiles", []) and silenzio(P(n).get("object.serial", n["id"])):
+        esegui("pw-cli", "set-param", str(d["id"]), "Route", json.dumps({"index": dentro["index"], "device": ora["device"], "props": {"mute": False, "channelVolumes": [1.0, 1.0]}, "save": True})); fatto = True; ora = dentro
+    # finché la presa dice «occupata» il sistema non considera l'interno e fa ascoltare l'uscita degli altoparlanti: la voce lo chiama per nome
+    return 0 if punta(P(n).get("node.name") if dentro and ora and ora.get("index") == dentro["index"] and dentro.get("available") == "no" else None) or fatto else 1
+
+
+def punta(nome):
+    """il microfono che la voce deve usare per forza (vuoto: quello del sistema); dice se è cambiato"""
+    f = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "orbita-microfono")
+    try: prima = open(f).read()
+    except OSError: prima = ""
+    if nome: open(f, "w").write(nome)
+    elif prima: os.unlink(f)
+    return (nome or "") != prima
+
+
+if __name__ == "__main__": sys.exit(main())

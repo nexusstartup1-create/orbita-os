@@ -709,3 +709,476 @@ Otro día, otra contraseña olvidada.
 Eres como un lunes, pero más largo.
 Sonríe: desconcierta a la gente.
 Podrías hacer grandes cosas. Después de la siesta.
+%1 encontrados
+A la derecha
+A la izquierda
+Aceptar el cambio
+Ajustar el ancho
+Ajustar las columnas
+En el centro
+Alineación
+Anillo
+Notas para ti
+Abrir como estaba al principio
+Abrir el enlace
+Abrir un archivo
+Abriendo…
+Área
+Tachado
+Barras
+Basta con estar en una celda de la tabla: se toma entera.
+Capítulo
+Fuente
+Celda
+Círculo
+Cita
+Añadir un enlace
+Columna a la derecha
+Columna a la izquierda
+Columnas
+Empezar
+Comentar
+Comentarios
+Comentario
+Cuentas, listas, gráficos. También se abren en Excel.
+Revisión
+Cursiva
+¿Qué quieres hacer?
+Así se lee el texto del documento.
+Justificar
+Fecha
+Datos
+Delante
+Diapositiva
+Diapositiva %1 de %2
+Diapositiva nueva
+Detrás
+Disposición
+Documento
+Duplicar
+Lista numerada
+Lista con viñetas
+Eliminar
+Eliminar la columna
+Eliminar la fila
+Eliminar la tabla
+¿Eliminar la hoja «%1»?
+Exportar
+Resaltador
+Filtro
+Hojas
+Hoja
+Hoja %1
+Forma
+Bocadillo
+Gráfico
+Gráfico de las celdas elegidas
+Negrita
+Los títulos del documento aparecen aquí: un clic y llegas.
+Ideas para enseñar a todos. También se abren en PowerPoint.
+Ignorar esta palabra
+El archivo está dañado o protegido.
+Imagen
+Vertical
+Pegar solo el texto
+Anchos
+Carta
+Cartas, informes, tesis. También se abren en Word.
+Líneas
+Enlace
+Falta el motor de documentos.
+Falta el motor de documentos. Conéctate a internet y actualiza.
+Márgenes
+Promedio
+Menos decimales
+Menos sangría
+Mostrar las ocultas
+Mostrar espacios y saltos
+Ocultar o mostrar
+Nada
+Nada con este nombre
+No puedo guardar la copia.
+No puedo abrir este archivo
+Normales
+Número
+Nuevo comentario
+Objeto
+Ordenar y fijar
+Página %1 de %2
+Página nueva
+Párrafo
+Porcentaje
+Más decimales
+Más sangría
+Traer al frente
+Enviar al fondo
+Posición
+Presenta
+Proyectar
+Lo que quieres recordar decir. Al proyectar se ve pulsando N.
+Este archivo está protegido
+Rectángulo
+Rectángulo redondeado
+Relleno
+Rechazar el cambio
+Fila encima
+Fila debajo
+Interlineado doble
+Interlineado amplio
+Interlineado normal
+Interlineado sencillo
+Cambiar el nombre de la hoja
+Retomar
+Guardado
+Guardado como «%1»
+Guardando…
+Elige una imagen
+Escribe
+Escribe la dirección.
+Escribe la contraseña para abrirlo.
+Escribe aquí
+Horizontal
+Marcar los errores
+Sin título
+Sección
+Fondo de la celda
+Fondo de esta diapositiva
+Se guarda solo al empezar
+Solo texto
+Suma
+Reemplazar por
+Subrayado
+Subtítulo
+Estrella
+Estilo
+Estrechos
+Estructura
+Tabla
+Tema de toda la presentación
+Ajustar texto
+Fijar la primera fila
+Registrar los cambios
+Formato de número
+Título
+Quitar el enlace
+Circular
+Triángulo
+Todos
+Un valor, o = y una fórmula
+Combinar celdas
+Moneda
+Dar estilo a la tabla
+Ya está todo guardado
+Presentación
+Guardo en un archivo nuevo al lado: este formato es de solo lectura.
+Aquí solo se puede leer: guardo tu copia en Documentos.
+Otro programa cambió el archivo: guardo una copia tuya.
+Documentos, cartas e informes
+Cuentas, tablas y gráficos
+Presentaciones y diapositivas
+Apps y archivos
+Abre, cierra, busca y ajusta
+
+
+Abro %1
+
+Tipografías
+Tipografías e imágenes
+
+
+Busco «%1»
+
+
+Controla Orbita con la voz
+Qué puedo decir
+Créditos
+Dentro de las apps
+Dicta un texto
+Dicta, yo escribo
+Di qué hacer
+Dime qué hago
+Dibuja el escritorio
+Dibuja las apps
+Ejecuta el reconocimiento en el ordenador
+
+
+Los nombres y marcas son de sus propietarios, que no respaldan Orbita. La lista completa está en THIRD_PARTY.md, junto al código.
+El motor de Cometa
+El motor de los documentos, hojas y presentaciones
+El núcleo
+Lo he copiado al portapapeles
+La base del sistema
+La navegación anónima de Cometa
+Preparándola…
+Descargando…
+La voz aún no está instalada
+Los cimientos
+Las fotos del espacio en Cometa
+Mayús
+
+Mueve las ventanas
+No te he oído
+No sé hacerlo
+Habla con Astro
+Siempre pregunta antes de apagar, reiniciar o vaciar la papelera.
+Probar
+¿Reinicio el ordenador?
+Reconoce la voz
+Descargar
+Pantalla completa
+El escritorio, las apps, los iconos y los comandos de Orbita los hemos hecho nosotros, con licencia GPL-3.0. Debajo trabajan estos proyectos libres. Gracias a quienes los hacen.
+Escribe donde está el cursor, en cualquier app
+Se descarga una sola vez
+Una sola descarga, unos 510 MB. Los comandos son en inglés y en italiano.
+
+¿Apago el ordenador?
+Sonido y micrófono
+Sonido y pantalla
+¿Vacío la papelera?
+Sí
+Mantén Super+D y habla
+Mantén y habla. Si solo das un toque, te escucha hasta que dejas de hablar.
+
+Quitar la voz y liberar espacio
+Todo lo demás
+Tu voz no se guarda y nunca sale de este ordenador.
+
+Voz
+
+No se puede usar en este ordenador.
+Hacen falta al menos 2 GB libres.
+El archivo descargado está dañado. Inténtalo de nuevo.
+Se cortó la conexión. Inténtalo de nuevo y seguirá donde estaba.
+El micrófono no responde.
+No llega nada del micrófono.
+El reconocimiento no arranca. Descárgalo de nuevo.
+Me he parado aquí: «%1»
+También varias cosas a la vez
+Esta cuenta no se puede hacer
+
+
+
+
+
+
+
+
+Ejecuto «%1»
+¿Ejecuto «%1»?
+¿Qué busco? Di «busca…»
+El comando «%1» no existe
+El terminal sigue trabajando
+No encuentro la carpeta «%1»
+Lanza un comando al azar en el terminal
+Busca recetas rápidas en Cometa
+Abre el primer resultado
+Haz preguntas a Astro
+Responde, escribe textos y entiende lo que pides con tus palabras. Se descarga una sola vez, unos %1.
+Es gratis y funciona en este ordenador: tus preguntas no salen a internet. Necesita al menos 8 GB de memoria.
+Cuando lo que pides no es una orden, responde la inteligencia. Puede equivocarse: comprueba lo importante.
+«¿Por qué el cielo es azul?», «Escribe a mi jefe que mañana llego tarde»
+Responde a las preguntas
+Genera las respuestas en el ordenador
+La inteligencia no responde: inténtalo de nuevo.
+Se necesitan al menos 8 GB de memoria.
+Se necesitan al menos 4 GB libres.
+No funciona en este ordenador.
+%1 no se cierra
+%1 núcleos
+%1 de %2
+Actualizar
+Actualizar todas
+Añadir una VPN desde un archivo
+Más opciones
+Apps abiertas
+Autor verificado
+Buscar en el texto
+¿Cerrar %1?
+Cierra algunas apps para hacer sitio.
+Código abierto
+Conecta el ordenador y vuelve a abrir la Tienda.
+Cómo funciona el audio
+Crear
+Disco: %1 libres
+Juegos
+El ordenador puede con más.
+El ordenador está muy caliente
+El disco está lleno: libera espacio y vuelve a intentarlo.
+El disco está casi lleno
+El archivo te lo da tu proveedor de VPN: termina en .conf o .ovpn.
+Tu nombre de usuario
+En cola
+Dirección
+Dirección de «%1»
+Internet no responde. Revisa la red y vuelve a intentarlo.
+La app se va. Los documentos que creaste se quedan.
+La memoria está casi llena
+La primera vez tarda un minuto.
+Tu contraseña
+Deja libres las rejillas de ventilación.
+Mis apps
+Las más queridas
+Lo decide el router: casi siempre es lo mejor
+Menos opciones
+Monitor
+Música y vídeo
+Tienda
+Nada para «%1»
+No
+Hablar y navegar
+Para crear
+Para jugar
+Para trabajar
+Para «%1»
+Puedo detenerla a la fuerza.
+Prueba con menos palabras o con el nombre en inglés.
+Algo ha salido mal. Vuelve a intentarlo en un rato.
+Aquí verás las apps que instales
+Red oculta
+Router
+Elige el archivo de la VPN
+Elegidas para ti
+Tarjeta gráfica
+Escribe el código del dispositivo
+Escribe este código en el dispositivo y pulsa Intro
+Si una salida no suena, prueba otro modo.
+Se necesita internet
+Ordenando los estantes…
+Sitio de la app
+Sobre todo %1.
+Está trabajando mucho
+Estudiar
+Desarrollo
+Vacía la papelera o mueve algo.
+Sí, es igual
+¿Quitar «%1»?
+Quitando…
+Oficina
+Último minuto
+Una red que no muestra su nombre: escríbelo igual, con sus mayúsculas.
+Todo va bien
+¿Ves el mismo número en el dispositivo?
+Ver todas
+encendido desde hace %1 días
+encendido desde hace %1 h %2 min
+encendido desde hace %1 min
+lee
+escribe
+Voz y respuestas
+El DNS no es válido: usa números como 1.1.1.1.
+La dirección no es válida: usa algo como 192.168.1.20.
+El router debe estar en la misma red que la dirección.
+Así la red no funciona: la he dejado como estaba.
+Hecho: la red usa los nuevos ajustes.
+La VPN no responde.
+Este archivo no vale: usa el que te dio tu VPN, .conf o .ovpn.
+VPN añadida: actívala cuando quieras.
+El nombre o la contraseña no son correctos, o esta red pide algo más: pregunta a quien la gestiona.
+No puedo vincularlo. Ponlo en modo de emparejamiento y vuelve a intentarlo.
+Pantalla completa: sin avisos, sin efectos, procesador al máximo
+Añadir desde Windows
+Todavía no hay juegos
+Abrir GitHub
+Buscar con Bluetooth
+Buscar un juego
+Conéctalo con el cable o mantén pulsado su botón de emparejamiento y búscalo por Bluetooth. Funcionan los de todas las marcas.
+Con cable
+Con las temperaturas, arriba a la izquierda
+Mando
+Mandos reconocidos
+Cópiala, abre GitHub y pégala allí: desde ese momento este ordenador puede descargar y subir tus proyectos sin contraseña. La parte secreta nunca sale de aquí.
+Dónde encontrar más
+Jugar
+Juegos de Windows
+Git la escribe junto a cada cambio que guardas. Si publicas un proyecto, la ve todo el mundo.
+Los demás programas esperan
+Tus juegos
+El juego no se ha abierto. Prueba a abrirlo desde el programa con el que lo instalaste.
+Cargando
+Pega la dirección del proyecto: GitHub, GitLab o cualquier otra. Se guarda en la carpeta Proyectos.
+Instala un juego desde uno de estos programas o desde la Tienda: aparece aquí solo.
+La clave para GitHub
+La clave está lista
+Tu firma
+Descargando…
+Aún falta algo para jugar al máximo
+Mientras juegas
+Modo Juego automático
+Mostrar los fotogramas por segundo
+Ningún mando conectado
+Todavía no tienes una clave
+Correo
+Prioridad al juego
+Pulsa un botón
+Preparar
+Rendimiento
+Primero pulsa Preparar
+Procesador al máximo
+Listo
+¿Cuáles de estos son juegos?
+Mientras juegas; luego vuelve a lo normal
+Lo que pulsas se ilumina en el dibujo. En la biblioteca: palanca para elegir, botón inferior para jugar.
+Resultados
+Descargar de internet
+Inalámbrico
+Explorar los juegos de la Tienda
+Se prepara en la app Programas de Windows
+Son pocos MB. Hace falta la contraseña.
+Abriendo…
+Olvidar los botones
+Enseñar los botones
+Enséñanos sus botones una sola vez: luego funciona aquí y en los juegos.
+Pulsa el botón iluminado
+Este mando es nuevo
+Saltar
+Si tu mando no lo tiene, salta.
+Empuja la palanca iluminada a la derecha
+Empuja la palanca iluminada hacia abajo
+Abrir Kali
+Abrir VS Code
+Buscar una herramienta
+Instalar VS Code
+Instalar el grupo
+El Kali de verdad, aparte: no toca los programas de Orbita. Se prepara la primera vez, unos 200 MB.
+En la terminal basta con escribir el nombre: si falta, se instala solo. Úsalas solo en sistemas tuyos o con autorización.
+Preparar Kali
+Descubrir redes y ordenadores
+Buscar puntos débiles
+Sitios y aplicaciones web
+Contraseñas y hashes
+Bluetooth, RFID y radio
+Observar el tráfico
+Pruebas de ataque
+Análisis forense
+Desmontar programas
+Placas y firmware
+Defensa e informes
+Otras herramientas
+Preparo el prompt
+Presentación: %1
+El prompt está listo
+La presentación está lista
+«%1» está en Documentos
+Ya está escrito: revísalo y pulsa Intro
+Está en el portapapeles: pégalo con Ctrl+V
+Leo sobre «%1»
+Elijo qué contar
+Busco las imágenes
+Escribo la diapositiva %1
+Coloco las fotos
+Abro Presenta
+Escribo el prompt
+Leo lo que he encontrado
+Leo su web
+Compruebo en el mapa
+Internet no responde: inténtalo en un rato.
+No he encontrado suficiente sobre «%1»
+No he encontrado nada sobre «%1»
+Todavía estoy trabajando: espera a que termine
+Trabajos completos
+Create a presentation about Napoleon
+Create a presentation of five slides about volcanoes for kids
+Write a prompt for Claude to build a website for the restaurant Brandi in Naples
+Para presentaciones y prompts Astro busca en internet: solo salen las palabras buscadas. Los textos vienen de Wikipedia y de las webs encontradas, las fotos de Wikimedia Commons.
+Textos y fotos para las presentaciones
+Direcciones y horarios de los negocios

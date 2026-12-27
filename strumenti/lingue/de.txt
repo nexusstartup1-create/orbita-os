@@ -709,3 +709,476 @@ Neuer Tag, neues vergessenes Passwort.
 Du bist wie ein Montag, nur länger.
 Lächle: Das verwirrt die Leute.
 Du könntest Großes tun. Nach dem Nickerchen.
+%1 gefunden
+Rechts
+Links
+Änderung annehmen
+Breite anpassen
+Spalten anpassen
+Mitte
+Ausrichtung
+Ring
+Notizen für dich
+Ursprüngliche Fassung öffnen
+Link öffnen
+Datei öffnen
+Wird geöffnet…
+Fläche
+Durchgestrichen
+Balken
+Klick einfach in eine Zelle der Tabelle: sie wird ganz übernommen.
+Kapitel
+Schrift
+Zelle
+Kreis
+Zitat
+Link hinzufügen
+Spalte rechts
+Spalte links
+Säulen
+Loslegen
+Kommentieren
+Kommentare
+Kommentar
+Rechnungen, Listen, Diagramme. Öffnen sich auch in Excel.
+Prüfung
+Kursiv
+Was möchtest du tun?
+So liest sich der Text des Dokuments.
+Blocksatz
+Datum
+Daten
+Nach vorn
+Folie
+Folie %1 von %2
+Neue Folie
+Nach hinten
+Layout
+Dokument
+Duplizieren
+Nummerierte Liste
+Aufzählung
+Löschen
+Spalte löschen
+Zeile löschen
+Tabelle löschen
+Blatt „%1“ löschen?
+Exportieren
+Textmarker
+Filter
+Tabellen
+Blatt
+Tabelle %1
+Form
+Sprechblase
+Diagramm
+Diagramm aus den gewählten Zellen
+Fett
+Hier erscheinen die Überschriften: ein Klick und du bist dort.
+Ideen für alle. Öffnen sich auch in PowerPoint.
+Dieses Wort ignorieren
+Die Datei ist beschädigt oder geschützt.
+Bild
+Hochformat
+Nur Text einfügen
+Breit
+Letter
+Briefe, Berichte, Arbeiten. Öffnen sich auch in Word.
+Linien
+Link
+Die Dokument-Engine fehlt.
+Die Dokument-Engine fehlt. Verbinde dich mit dem Internet und aktualisiere.
+Ränder
+Mittelwert
+Weniger Dezimalstellen
+Einzug verkleinern
+Ausgeblendete zeigen
+Leerzeichen und Umbrüche zeigen
+Aus- oder einblenden
+Nichts
+Nichts mit diesem Namen
+Die Kopie lässt sich nicht speichern.
+Diese Datei lässt sich nicht öffnen
+Normal
+Zahl
+Neuer Kommentar
+Objekt
+Sortieren und fixieren
+Seite %1 von %2
+Neue Seite
+Absatz
+Prozent
+Mehr Dezimalstellen
+Einzug vergrößern
+In den Vordergrund
+In den Hintergrund
+Position
+Präsentieren
+Vorführen
+Was du sagen möchtest. Beim Vorführen mit N einblenden.
+Diese Datei ist geschützt
+Rechteck
+Abgerundetes Rechteck
+Füllung
+Änderung ablehnen
+Zeile darüber
+Zeile darunter
+Doppelter Zeilenabstand
+Weiter Zeilenabstand
+Normaler Zeilenabstand
+Einfacher Zeilenabstand
+Blatt umbenennen
+Weitermachen
+Gespeichert
+Gespeichert als „%1“
+Wird gespeichert…
+Bild auswählen
+Schreiben
+Gib die Adresse ein.
+Gib das Passwort ein, um sie zu öffnen.
+Hier schreiben
+Querformat
+Fehler markieren
+Ohne Titel
+Abschnitt
+Zellenhintergrund
+Hintergrund dieser Folie
+Speichert von selbst, sobald du beginnst
+Nur Text
+Summe
+Ersetzen durch
+Unterstrichen
+Untertitel
+Stern
+Stil
+Schmal
+Gliederung
+Tabelle
+Design der ganzen Präsentation
+Textumbruch
+Erste Zeile fixieren
+Änderungen nachverfolgen
+Zahlenformat
+Titel
+Link entfernen
+Kreisdiagramm
+Dreieck
+Alle
+Ein Wert oder = und eine Formel
+Zellen verbinden
+Währung
+Tabelle gestalten
+Alles ist schon gespeichert
+Präsentation
+Wird daneben als neue Datei gespeichert: dieses Format ist schreibgeschützt.
+Hier kann man nur lesen: deine Kopie kommt in Dokumente.
+Ein anderes Programm hat die Datei geändert: deine eigene Kopie wird gespeichert.
+Dokumente, Briefe und Berichte
+Rechnungen, Tabellen und Diagramme
+Präsentationen und Folien
+Apps und Dateien
+Öffnet, schließt, sucht und regelt
+
+
+Ich öffne %1
+
+Schriften
+Schriften und Bilder
+
+
+Ich suche „%1“
+
+
+Steuere Orbita mit der Stimme
+Was kann ich sagen
+Danksagungen
+In den Apps
+Text diktieren
+Diktiere, ich schreibe
+Sag, was zu tun ist
+Sag mir, was ich tun soll
+Zeichnet den Schreibtisch
+Zeichnet die Apps
+Führt die Erkennung auf dem Computer aus
+
+
+Namen und Marken gehören ihren Inhabern, die Orbita nicht unterstützen. Die vollständige Liste steht in THIRD_PARTY.md beim Quellcode.
+Der Motor von Cometa
+Der Motor für Dokumente, Tabellen und Präsentationen
+Der Kern
+Es liegt in der Zwischenablage
+Die Basis des Systems
+Anonymes Surfen in Cometa
+Wird vorbereitet…
+Wird geladen…
+Die Stimme ist noch nicht installiert
+Das Fundament
+Die Weltraumfotos in Cometa
+Umschalt
+
+Bewegt die Fenster
+Ich habe nichts gehört
+Das kann ich nicht
+Mit Astro sprechen
+Vor dem Ausschalten, Neustarten oder Leeren des Papierkorbs wird immer gefragt.
+Ausprobieren
+Computer neu starten?
+Erkennt die Stimme
+Laden
+Vollbild
+Schreibtisch, Apps, Symbole und Befehle von Orbita sind von uns, unter GPL-3.0. Darunter arbeiten diese freien Projekte. Danke an alle, die sie machen.
+Schreibt an der Cursorposition, in jeder App
+Wird nur einmal geladen
+Ein Download, etwa 510 MB. Die Befehle gibt es auf Englisch und Italienisch.
+
+Computer ausschalten?
+Ton und Mikrofon
+Ton und Bildschirm
+Papierkorb leeren?
+Ja
+Halte Super+D und sprich
+Halten und sprechen. Tippst du nur kurz, hört es zu, bis du aufhörst zu reden.
+
+Stimme entfernen und Platz schaffen
+Alles andere
+Deine Stimme wird nie gespeichert und verlässt diesen Computer nie.
+
+Stimme
+
+Auf diesem Computer nicht verwendbar.
+Es werden mindestens 2 GB frei benötigt.
+Die Datei ist beschädigt. Versuche es noch einmal.
+Verbindung verloren. Versuche es noch einmal, es geht dort weiter.
+Das Mikrofon antwortet nicht.
+Vom Mikrofon kommt nichts an.
+Die Erkennung startet nicht. Lade sie noch einmal.
+Hier habe ich angehalten: „%1“
+Auch mehrere Dinge auf einmal
+Das lässt sich nicht berechnen
+
+
+
+
+
+
+
+
+Ich starte „%1“
+„%1“ starten?
+Was soll ich suchen? Sag „such nach …“
+Den Befehl „%1“ gibt es nicht
+Das Terminal arbeitet noch
+Ich finde den Ordner „%1“ nicht
+Starte irgendeinen Befehl im Terminal
+Such in Cometa nach schnellen Rezepten
+Öffne das erste Ergebnis
+Stell Astro Fragen
+Sie antwortet, schreibt Texte und versteht Wünsche in deinen eigenen Worten. Einmaliger Download, etwa %1.
+Kostenlos und nur auf diesem Computer: Deine Fragen gehen nicht ins Internet. Braucht mindestens 8 GB Speicher.
+Ist es kein Befehl, antwortet die KI. Sie kann sich irren: Prüf Wichtiges nach.
+„Warum ist der Himmel blau?“, „Schreib meinem Chef, dass ich morgen später komme“
+Beantwortet Fragen
+Erzeugt die Antworten auf dem Computer
+Die KI antwortet nicht: Versuch es noch einmal.
+Es werden mindestens 8 GB Speicher benötigt.
+Es werden mindestens 4 GB freier Platz benötigt.
+Läuft auf diesem Computer nicht.
+%1 lässt sich nicht schließen
+%1 Kerne
+%1 von %2
+Aktualisieren
+Alle aktualisieren
+VPN aus einer Datei hinzufügen
+Weitere Optionen
+Offene Apps
+Verifizierter Autor
+Im Text suchen
+%1 schließen?
+Schließe ein paar Apps, um Platz zu schaffen.
+Offener Quellcode
+Verbinde den Computer und öffne den Store erneut.
+Audiomodus
+Gestalten
+Festplatte: %1 frei
+Spiele
+Der Computer hat noch Reserven.
+Der Computer ist heiß
+Die Festplatte ist voll: Schaffe Platz und versuche es erneut.
+Die Festplatte ist fast voll
+Die Datei bekommst du von deinem VPN-Anbieter: Sie endet auf .conf oder .ovpn.
+Dein Benutzername
+In Warteschlange
+Adresse
+Adresse von „%1“
+Das Internet antwortet nicht. Prüfe das Netzwerk und versuche es erneut.
+Die App wird entfernt. Deine Dokumente bleiben.
+Der Speicher ist fast voll
+Beim ersten Mal dauert es eine Minute.
+Dein Passwort
+Halte die Lüftungsschlitze frei.
+Meine Apps
+Die beliebtesten
+Der Router entscheidet: fast immer richtig
+Weniger Optionen
+Monitor
+Musik und Video
+Store
+Nichts zu „%1“
+Nein
+Chatten und surfen
+Zum Gestalten
+Zum Spielen
+Zum Arbeiten
+Zu „%1“
+Ich kann sie zwangsweise beenden.
+Versuche weniger Wörter oder den englischen Namen.
+Etwas ist schiefgelaufen. Versuche es gleich noch einmal.
+Hier findest du deine installierten Apps
+Verstecktes Netzwerk
+Router
+VPN-Datei auswählen
+Für dich ausgewählt
+Grafikkarte
+Gib den Code des Geräts ein
+Gib diesen Code auf dem Gerät ein und drücke die Eingabetaste
+Wenn ein Ausgang stumm bleibt, probiere einen anderen Modus.
+Internet erforderlich
+Ich räume die Regale ein…
+Website der App
+Vor allem %1.
+Er arbeitet gerade viel
+Lernen
+Entwicklung
+Leere den Papierkorb oder verschiebe etwas.
+Ja, stimmt überein
+„%1“ entfernen?
+Wird entfernt…
+Büro
+Letzte Minute
+Ein Netzwerk, das seinen Namen nicht zeigt: Gib ihn genau ein, auch Großbuchstaben.
+Alles in Ordnung
+Siehst du dieselbe Nummer auf dem Gerät?
+Alle ansehen
+seit %1 Tagen an
+seit %1 Std. %2 Min. an
+seit %1 Min. an
+liest
+schreibt
+Sprache und Antworten
+Der DNS stimmt nicht: Verwende Zahlen wie 1.1.1.1.
+Die Adresse stimmt nicht: Verwende etwas wie 192.168.1.20.
+Der Router muss im selben Netz wie die Adresse sein.
+So funktioniert das Netz nicht: Ich habe alles zurückgesetzt.
+Fertig: Das Netz nutzt die neuen Einstellungen.
+Das VPN antwortet nicht.
+Diese Datei passt nicht: Nimm die von deinem VPN, .conf oder .ovpn.
+VPN hinzugefügt: Schalte es ein, wann du willst.
+Name oder Passwort stimmen nicht, oder das Netz braucht mehr: Frag den Betreiber.
+Koppeln nicht möglich. Versetze es in den Kopplungsmodus und versuche es erneut.
+Vollbild: keine Mitteilungen, keine Effekte, volle Prozessorleistung
+Aus Windows hinzufügen
+Noch keine Spiele
+GitHub öffnen
+Per Bluetooth suchen
+Spiel suchen
+Schließ ihn per Kabel an oder halte seine Kopplungstaste gedrückt und such ihn per Bluetooth. Alle Marken funktionieren.
+Mit Kabel
+Mit Temperaturen, oben links
+Controller
+Controller erkannt
+Kopier ihn, öffne GitHub und füge ihn dort ein: Ab dann kann dieser Computer deine Projekte ohne Passwort laden und hochladen. Der geheime Teil bleibt immer hier.
+Wo es mehr gibt
+Spielen
+Windows-Spiele
+Git schreibt sie neben jede gespeicherte Änderung. Wenn du ein Projekt veröffentlichst, sehen sie alle.
+Andere Programme warten
+Deine Spiele
+Das Spiel ist nicht gestartet. Öffne es in dem Programm, mit dem du es installiert hast.
+Wird geladen
+Füge die Adresse des Projekts ein: GitHub, GitLab oder eine andere. Es landet im Ordner Projekte.
+Installiere ein Spiel aus einem dieser Programme oder aus dem Store: Es erscheint hier von selbst.
+Der Schlüssel für GitHub
+Der Schlüssel ist bereit
+Deine Signatur
+Wird heruntergeladen…
+Zum besten Spielen fehlt noch etwas
+Während du spielst
+Automatischer Spielmodus
+Bilder pro Sekunde anzeigen
+Kein Controller verbunden
+Du hast noch keinen Schlüssel
+E-Mail
+Vorrang fürs Spiel
+Drück eine Taste
+Einrichten
+Leistung
+Drück zuerst Einrichten
+Prozessor auf Maximum
+Bereit
+Welche davon sind Spiele?
+Beim Spielen, danach wieder normal
+Was du drückst, leuchtet im Bild auf. In der Bibliothek: Stick zum Auswählen, untere Taste zum Spielen.
+Ergebnisse
+Aus dem Internet laden
+Kabellos
+Spiele im Store ansehen
+Wird in der App Windows-Programme eingerichtet
+Nur wenige MB. Das Passwort wird benötigt.
+Startet…
+Tasten vergessen
+Tasten beibringen
+Zeig uns seine Tasten nur einmal: Dann geht er hier und in Spielen.
+Drück die leuchtende Taste
+Dieser Controller ist neu
+Überspringen
+Wenn dein Controller sie nicht hat, überspring sie.
+Drück den leuchtenden Stick nach rechts
+Drück den leuchtenden Stick nach unten
+Kali öffnen
+VS Code öffnen
+Werkzeug suchen
+VS Code installieren
+Gruppe installieren
+Das echte Kali, getrennt: Es rührt Orbitas Programme nicht an. Es wird beim ersten Mal eingerichtet, etwa 200 MB.
+Im Terminal genügt der Name: Fehlt das Werkzeug, installiert es sich selbst. Nur auf eigenen Systemen oder mit Genehmigung verwenden.
+Kali einrichten
+Netze und Rechner finden
+Schwachstellen suchen
+Websites und Web-Apps
+Passwörter und Hashes
+Bluetooth, RFID und Funk
+Datenverkehr ansehen
+Angriffstests
+Forensik
+Programme zerlegen
+Platinen und Firmware
+Schutz und Berichte
+Weitere Werkzeuge
+Ich bereite den Prompt vor
+Präsentation: %1
+Der Prompt ist fertig
+Die Präsentation ist fertig
+„%1“ liegt in Dokumente
+Schon eingetragen: lies ihn durch und drücke Enter
+In der Zwischenablage: mit Strg+V einfügen
+Ich lese über „%1“
+Ich wähle die Themen aus
+Ich suche Bilder
+Ich schreibe Folie %1
+Ich setze die Bilder ein
+Ich öffne Presenta
+Ich schreibe den Prompt
+Ich lese, was ich gefunden habe
+Ich lese die Website
+Ich prüfe die Karte
+Das Internet antwortet nicht: versuch es gleich noch einmal.
+Zu „%1“ habe ich nicht genug gefunden
+Zu „%1“ habe ich nichts gefunden
+Ich arbeite noch: warte, bis ich fertig bin
+Ganze Aufgaben
+Create a presentation about Napoleon
+Create a presentation of five slides about volcanoes for kids
+Write a prompt for Claude to build a website for the restaurant Brandi in Naples
+Für Präsentationen und Prompts sucht Astro im Internet: nur die Suchwörter verlassen diesen Computer. Texte stammen von Wikipedia und den gefundenen Seiten, Bilder von Wikimedia Commons.
+Texte und Bilder für Präsentationen
+Adressen und Öffnungszeiten

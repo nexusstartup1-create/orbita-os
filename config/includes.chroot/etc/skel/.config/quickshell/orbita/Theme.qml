@@ -25,6 +25,10 @@ Singleton {
         onLoaded: { const m = text().trim(); if (["auto", "chiaro", "scuro"].indexOf(m) >= 0) { Theme.themeMode = m; if (!themeProc.running) { themeProc.command = ["orbita-tema"]; themeProc.running = true; } } }
     }
 
+    // come si chiama davvero, sulla tastiera di questo computer, il tasto che Linux chiama Super
+    property string tasto: "Win"
+    Process { running: true; command: ["sh", "-c", "[ \"$(uname -m)\" = aarch64 ] || grep -qi apple /sys/class/dmi/id/sys_vendor"]; onExited: c => Theme.tasto = c === 0 ? "Cmd" : "Win" }
+
     // ── Colori (sezione 2) ──
     property color space950: dark ? "#1E2634" : "#FFFFFF"
     Behavior on space950 { ColorAnimation { duration: 900 } }
