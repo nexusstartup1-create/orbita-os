@@ -553,7 +553,7 @@ Window {
                 Line { visible: ga.a.pronta; first: true; height: 62; title: Ui.t("Fai domande ad Astro"); sub: Ui.t("«Perché il cielo è blu?», «Scrivi al capo che domani arrivo tardi»"); Btn { text: Ui.t("Togli"); onClicked: win.act("togli-ai") } }
             }
             Repeater {
-                model: [[Ui.t("Lavori interi"), [Ui.t("Crea una presentazione su Napoleone"), Ui.t("Crea una presentazione di cinque diapositive sui vulcani per bambini"), Ui.t("Fai un prompt su Claude per creare il sito della pizzeria Brandi a Napoli")]],
+                model: [[Ui.t("Lavori interi"), [Ui.t("Crea una presentazione su Napoleone"), Ui.t("Crea una presentazione di cinque diapositive sui vulcani per bambini"), Ui.t("Scrivi una relazione sulla fotosintesi per la scuola"), Ui.t("Scrivi una lettera di disdetta per la palestra"), Ui.t("Fammi un foglio Excel con la popolazione delle regioni italiane"), Ui.t("Fammi un foglio per le spese di casa"), Ui.t("Calcola in Excel un mutuo di 150 mila euro al 3 per cento in 25 anni"), Ui.t("Fai un prompt su Claude per creare il sito della pizzeria Brandi a Napoli")]],
                         [Ui.t("App e file"), [Ui.t("Apri Scrivi"), Ui.t("Apri la cartella documenti"), Ui.t("Cerca la fattura di novembre"), Ui.t("Cerca su internet ristoranti a Milano")]],
                         [Ui.t("Dentro le app"), [Ui.t("Apri la calcolatrice e fammi due per tre"), Ui.t("Apri Note e scrivi comprare il latte"), Ui.t("Crea una cartella vacanze"), Ui.t("Lancia un comando a caso sul terminale"), Ui.t("Fai una ricerca su Cometa di ricette veloci"), Ui.t("Apri il primo risultato"), Ui.t("Apri Cometa e vai su YouTube"), Ui.t("Metti in grassetto"), Ui.t("Tabella tre per quattro"), Ui.t("Scrivi 25 nella cella B3"), Ui.t("Nuova diapositiva"), Ui.t("Copia"), Ui.t("Salva")]],
                         [Ui.t("Finestre"), [Ui.t("Chiudi la finestra"), Ui.t("Finestra a sinistra"), Ui.t("Schermo intero"), Ui.t("Vai alla scrivania due")]],
@@ -565,7 +565,7 @@ Window {
                         Repeater { model: vf.modelData[1]
                             Rectangle { id: fr; required property string modelData; width: ft.implicitWidth + 28; height: 36; radius: 18; color: Ui.card; border.width: 1; border.color: Ui.line; T { id: ft; anchors.centerIn: parent; text: "«" + fr.modelData + "»"; font.pixelSize: 13 } } } } }
             }
-            T { x: 4; width: parent.width - 8; wrapMode: Text.Wrap; color: Ui.subtle; font.pixelSize: 12; text: Ui.t("Per presentazioni e prompt Astro cerca su internet: escono solo le parole da cercare. I testi vengono da Wikipedia e dai siti trovati, le foto da Wikimedia Commons.") }
+            T { x: 4; width: parent.width - 8; wrapMode: Text.Wrap; color: Ui.subtle; font.pixelSize: 12; text: Ui.t("Per questi lavori Astro cerca su internet: escono solo le parole da cercare. I testi vengono da Wikipedia e dai siti trovati, le foto da Wikimedia Commons. Ogni riga viene confrontata con la sua fonte, ma rileggi sempre prima di consegnare.") }
             T { x: 4; width: parent.width - 8; wrapMode: Text.Wrap; color: Ui.subtle; font.pixelSize: 12; text: Ui.t("Prima di spegnere, riavviare o svuotare il cestino chiede sempre conferma.") }
             Btn { visible: win.d.pronta; text: Ui.t("Togli la voce e libera spazio"); onClicked: win.act("togli") }
         }

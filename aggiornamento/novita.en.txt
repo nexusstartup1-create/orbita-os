@@ -1,3 +1,7 @@
+Astro works like an office colleague: presentations, documents and spreadsheets made with method, and proofread before opening
+New presentations: more sources, captioned photos, key dates, real charts and speaker notes. Every line is checked against its source
+“Write a report about photosynthesis for school”: a document with cover, table of contents, footnotes and sources. It can prepare letters too
+“Make an Excel sheet with the population of the Italian regions”: it finds the data and adds formulas and a chart. Expenses, quotes, working hours and mortgages too
 Astro: hold Super+D and talk. It opens apps, works inside them, answers questions and now takes on whole jobs. Everything runs on your computer; only the words to search for go out
 Presentations: say "create a presentation about Napoleon". Astro reads Wikipedia, picks the pictures, writes the slides and opens them, with all the sources at the end
 Prompts: say "write a prompt for Claude to build a website for the restaurant Brandi in Naples". It looks up the real information and leaves the prompt ready in Claude

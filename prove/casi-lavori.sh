@@ -25,6 +25,7 @@ parti; foto 95-lavora; [ "$(e)" = lavora ]; verifica "si vede a che punto è" $?
 ipc voce comandi; sleep 1.2; [ "$(e)" = ascolta ]; verifica "intanto si può parlare" $?
 printf '{"stato":"pronto","che":"presentazione","tema":"Napoleone Bonaparte","file":"/x"}' > /tmp/fine; sleep 1; [ "$(e)" = ascolta ]; verifica "la fine non interrompe chi parla" $?
 via; sleep .6; [ "$(e)" = pronto ]; verifica "appena libero lo dice" $?; sleep .6; foto 96-pronta; via
+printf '{"stato":"pronto","che":"foglio","tema":"Popolazione delle regioni","file":"/x"}' > /tmp/fine2; parti; mv /tmp/fine2 /tmp/fine; sleep 1.6; foto 96-foglio; [ "$(e)" = pronto ]; verifica "un foglio pronto" $?; via
 parti; clic $((W/2+235)) 47 1.2; [ "$(e)" = "" ]; verifica "Nascondi" $?
 printf '{"stato":"pronto","che":"prompt","tema":"Pizzeria Brandi","file":"/x","dentro":true,"copiato":true}' > /tmp/fine; sleep 1.6; foto 97-prompt; [ "$(e)" = pronto ]; verifica "nascosto, ma alla fine torna" $?; via
 parti; clic $((W/2+130)) 47 1.4; [ "$(e)" = "" ]; verifica "Annulla" $?

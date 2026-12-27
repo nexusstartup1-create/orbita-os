@@ -1,0 +1,4 @@
+Astro: l'assistente ha un nome. Si chiama sempre con Super+D
+«Crea una presentazione su Napoleone»: Astro legge Wikipedia, sceglie le immagini, scrive le diapositive e le apre in Presenta, con le fonti in fondo
+«Fai un prompt su Claude per creare il sito della pizzeria Brandi a Napoli»: cerca le informazioni vere, scrive il prompt e te lo fa trovare già pronto in Claude
+Mentre lavora vedi a che punto è, e puoi continuare a usare il computer

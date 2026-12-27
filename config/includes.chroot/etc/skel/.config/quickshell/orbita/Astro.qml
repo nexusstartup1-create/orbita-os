@@ -58,7 +58,7 @@ PanelWindow {
         const occupata = stato !== "" && stato !== "lavora";
         if (o.stato === "lavora") {
             fatta = o.quanto; if (o.inizio) nascosto = false; else if (nascosto || occupata) return;
-            titolo = o.che === "prompt" ? Tr.t("Preparo il prompt") : Tr.t("Presentazione: %1", maiuscola(o.tema)); sotto = Tr.t(o.testo, o.con); stato = "lavora"; via.stop(); return;
+            titolo = o.che === "prompt" ? Tr.t("Preparo il prompt") : o.che === "documento" ? Tr.t("Documento: %1", maiuscola(o.tema)) : o.che === "foglio" ? Tr.t("Foglio: %1", maiuscola(o.tema)) : Tr.t("Presentazione: %1", maiuscola(o.tema)); sotto = Tr.t(o.testo, o.con); stato = "lavora"; via.stop(); return;
         }
         if (o.stato === "fermato") { nascosto = false; if (stato === "lavora") stato = ""; return; }
         if (o.stato === "pronto" || o.lavoro) { nascosto = false; if (occupata) { arrivo = o; return; } }
@@ -77,7 +77,7 @@ PanelWindow {
         else if (o.stato === "errore") { titolo = o.con ? Tr.t(t, o.con) : Tr.t(t); sotto = ""; }
         else if (o.stato === "pronto") {
             file = o.file;
-            titolo = o.che === "prompt" ? Tr.t("Il prompt è pronto") : Tr.t("La presentazione è pronta");
+            titolo = o.che === "prompt" ? Tr.t("Il prompt è pronto") : o.che === "documento" ? Tr.t("Il documento è pronto") : o.che === "foglio" ? Tr.t("Il foglio è pronto") : Tr.t("La presentazione è pronta");
             sotto = o.che !== "prompt" ? Tr.t("«%1» è in Documenti", o.tema) : o.dentro ? Tr.t("È già scritto: rileggilo e premi Invio") : o.copiato ? Tr.t("È negli appunti: incollalo con Ctrl+V") : Tr.t("«%1» è in Documenti", "Prompt");
         }
         else if (o.stato === "manca") { titolo = Tr.t("La voce non è ancora installata"); sotto = Tr.t("Si scarica una volta sola"); }

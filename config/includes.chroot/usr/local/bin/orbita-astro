@@ -415,6 +415,9 @@ def trova_cartella(nome, qui):
     return max(v, key=lambda x: x[0])[1] if v else None
 
 
+UFFICIO = {"presentazione": "orbita-presenta", "documento": "orbita-scrivi", "foglio": "orbita-fogli"}      # chi apre che cosa
+
+
 class Voce:
     PAUSA = {"comandi": 1.0, "detta": 2.2}; LIMITE = {"comandi": 20, "detta": 90}
 
@@ -516,7 +519,7 @@ class Voce:
         return []
 
     def lavora(s, c, stop):
-        L = carica("lavori"); li = lingua(); detto = []
+        L = carica("lavori"); li = c.get("lingua") or lingua(); detto = []
         try: doc = subprocess.run(["xdg-user-dir", "DOCUMENTS"], capture_output=True, text=True).stdout.strip() or HOME
         except OSError: doc = HOME
 
@@ -530,11 +533,11 @@ class Voce:
             except (OSError, ValueError) as x: print("ai:", x, file=sys.stderr); return ""         # senza, si usano le frasi della pagina così come sono
         try: svelta = json.load(open(CASA_AI + "/scelta")); svelta = max(svelta.get("video") or 0, svelta.get("processore") or 0) >= 4
         except (OSError, ValueError, AttributeError): svelta = True
-        ai = chiedi if pronta_ai() and svelta else None; basta = time.monotonic() + 240
+        ai = chiedi if pronta_ai() and svelta else None; basta = time.monotonic() + 600
         if ai: threading.Thread(target=s.sveglia_ai, daemon=True).start()
         try:
-            if c["che"] == "presentazione":
-                f = L.presentazione(c, ai, di, stop.is_set, doc, li); lancia("orbita-presenta", f); s.di(stato="pronto", che=c["che"], tema=os.path.basename(f)[:-5], file=f)
+            if c["che"] in UFFICIO:
+                f = getattr(L, c["che"])(c, ai, di, stop.is_set, doc, li, s.cerca_web); lancia(UFFICIO[c["che"]], f); s.di(stato="pronto", che=c["che"], tema=os.path.splitext(os.path.basename(f))[0], file=f)
             else:
                 nome, t = L.prompt(c, s.cerca_web, ai, di, stop.is_set, li); f = L._nome_libero(doc, ("Prompt per " if li == "it" else "Prompt for ") + nome, ".txt"); os.makedirs(doc, exist_ok=True)
                 with open(f, "w") as o: o.write(t + "\n")
@@ -694,7 +697,7 @@ if __name__ == "__main__":
         finally: t.dormi()
     elif len(a) > 1 and a[0] == "fai":
         c = carica("lavori").capisci(" ".join(a[1:]), lingua())
-        if not c: sys.exit("Così so fare presentazioni e prompt: «crea una presentazione su Napoleone»")
+        if not c: sys.exit("Così so fare presentazioni, relazioni, lettere, fogli e prompt: «crea una presentazione su Napoleone»")
         v = Voce(); v.lavoro = threading.Event(); v.lavora(c, v.lavoro); v.testa and v.testa.dormi()
     elif len(a) == 2 and a[0] == "prova": prova(a[1])
     else: sys.exit(__doc__)

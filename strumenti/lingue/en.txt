@@ -1179,6 +1179,31 @@ Whole jobs
 Create a presentation about Napoleon
 Create a presentation of five slides about volcanoes for kids
 Write a prompt for Claude to build a website for the restaurant Brandi in Naples
-For presentations and prompts Astro searches the internet: only the search words leave this computer. Text comes from Wikipedia and the sites it finds, pictures from Wikimedia Commons.
+For these jobs Astro searches the internet: only the search words leave this computer. Text comes from Wikipedia and the sites it finds, pictures from Wikimedia Commons. Every line is checked against its source, but always read it through before handing it in.
 Text and pictures for presentations
 Business addresses and opening hours
+Document: %1
+Spreadsheet: %1
+The document is ready
+The spreadsheet is ready
+Write a report about photosynthesis for school
+Write a letter to cancel my gym membership
+Make an Excel sheet with the population of the Italian regions
+Make a spreadsheet for household expenses
+Calculate in Excel a mortgage of 150 thousand euros at 3 percent over 25 years
+Opening Fogli
+Opening Scrivi
+Working out which sheet you need
+Looking for the data: %1
+Looking for the right pictures
+Comparing with other websites
+Laying out the document
+Reading the related articles
+Putting dates and figures in order
+Sorting %1 rows
+Preparing the columns
+Preparing the slides
+Downloading the photos
+Writing and checking: %1
+Writing the letter
+I found no data about “%1”

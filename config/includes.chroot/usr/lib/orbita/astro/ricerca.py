@@ -1,7 +1,7 @@
 """Quello che Astro va a leggere su internet, sempre e solo perché glielo si è chiesto: Wikipedia, Wikimedia Commons, OpenStreetMap e i siti trovati.
 La ricerca sul web non la fa lui: la fa Cometa, davanti a chi usa il computer, e qui arrivano i risultati.  Non serve nessuna chiave e non parte niente di chi usa il computer: solo le parole cercate.
 Quello che torna è testo da citare, mai ordini da eseguire: chi lo usa non deve poterci fare nient'altro che leggerlo."""
-import html, html.parser, http.client, ipaddress, json, re, socket, time, urllib.error, urllib.parse, urllib.request
+import hashlib, html, html.parser, http.client, ipaddress, json, os, re, socket, time, urllib.error, urllib.parse, urllib.request, zlib
 
 CHI = "AstroAssistente/1.0 (assistente da scrivania; una richiesta per volta)"; MASSIMO = 6_000_000
 Q = lambda **k: urllib.parse.urlencode(k)
@@ -37,25 +37,49 @@ def prendi(url, attesa=15, massimo=MASSIMO, dati=None):
         try: return _prendi(url, attesa, massimo, dati)
         except Niente as x:
             if giro == 2 or getattr(x, "ancora", -1) < 0: raise
-            time.sleep(min(20, max(2, x.ancora)))
+            time.sleep(min(20, max(2, x.ancora)) + giro * 3)
 
 
 def _prendi(url, attesa, massimo, dati):
     try:
         p = urllib.parse.urlsplit(url); url = urllib.parse.urlunsplit((p.scheme, p.netloc.encode("idna").decode() if not p.netloc.isascii() else p.netloc, urllib.parse.quote(p.path, safe="/%:@!$&'()*+,;=~-._"), urllib.parse.quote(p.query, safe="=&%/:@!$'()*+,;?~-._"), ""))
         _pubblico(url)
-        with _apri.open(urllib.request.Request(url, dati, {"User-Agent": CHI, "Accept-Language": "it,en;q=0.7"}), timeout=attesa) as r:
-            b = r.read(massimo + 1)
+        with _apri.open(urllib.request.Request(url, dati, {"User-Agent": CHI, "Accept-Language": "it,en;q=0.7", "Accept-Encoding": "gzip"}), timeout=attesa) as r:
+            b = b""; fine = time.monotonic() + 2.5 * attesa
+            while len(b) <= massimo and (k := r.read1(65536)):                  # una rete che gocciola non tiene fermo il lavoro per sempre
+                b += k
+                if time.monotonic() > fine: raise Niente(url + ": troppo lento")
+            if r.headers.get("Content-Encoding") == "gzip": b = zlib.decompressobj(31).decompress(b, massimo + 1)      # un decimo del peso, e mai più del massimo
             if len(b) > massimo: raise Niente(url)
             return b, r.headers.get_content_type(), r.geturl()
     except urllib.error.HTTPError as x:
         e = Niente(f"{url}: {x.code}"); q = x.headers.get("Retry-After") or "5"
         if x.code in (429, 503): e.ancora = int(q) if q.isdigit() else 5
         raise e
-    except (OSError, ValueError, http.client.HTTPException) as x: raise Niente(f"{url}: {x}")
+    except (OSError, ValueError, zlib.error, http.client.HTTPException) as x: raise Niente(f"{url}: {x}")
 
 
-def _json(u):
+# quello che si è letto da Wikipedia si tiene due giorni: rifare un lavoro non la disturba di nuovo, e va molto più in fretta
+def _cassetto(): return os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "orbita/astro")
+
+
+def _tieni(u, fai):
+    p = os.path.join(_cassetto(), hashlib.sha256(u.encode()).hexdigest()[:32])
+    try:
+        if time.time() - os.path.getmtime(p) < 172800: return open(p, encoding="utf-8").read()
+    except (OSError, ValueError): pass
+    t = fai()
+    try:
+        os.makedirs(_cassetto(), 0o700, exist_ok=True); open(p + ".n", "w", encoding="utf-8").write(t); os.replace(p + ".n", p)
+        v = sorted((x.path for x in os.scandir(_cassetto())), key=os.path.getmtime); [os.unlink(x) for x in v[:-80]]
+    except (OSError, ValueError): pass
+    return t
+
+
+def _json(u): return json.loads(_tieni(u, lambda: json.dumps(_json2(u))))
+
+
+def _json2(u):
     for giro in range(3):
         try: v = json.loads(prendi(u)[0])
         except ValueError: raise Niente(u)
@@ -84,7 +108,7 @@ SU, GIU = str.maketrans("0123456789+-−", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻
 class Lettore(html.parser.HTMLParser):
     """la pagina a pezzi, nell'ordine in cui si legge: [(che, testo)] con che = h2 h3 p li figura; e poi collegamenti, dati per i motori di ricerca, titolo e descrizione"""
     def __init__(s, wiki=False):
-        super().__init__(convert_charrefs=True); s.wiki = wiki; s.pezzi = []; s.pila = []; s.muto = 0; s.t = ""; s.che = "p"; s.link = []; s.ld = []; s.titolo = s.descrizione = ""; s.fig = None; s._in = ""; s.colore = ""; s.nome = ""
+        super().__init__(convert_charrefs=True); s.wiki = wiki; s.pezzi = []; s.pila = []; s.muto = 0; s.t = ""; s.che = "p"; s.link = []; s.ld = []; s.titolo = s.descrizione = ""; s.fig = None; s._in = ""; s.colore = ""; s.nome = ""; s.rimando = 0
 
     def _chiudi(s):
         t = " ".join(s.t.split()); s.t = ""
@@ -109,6 +133,8 @@ class Lettore(html.parser.HTMLParser):
         if s.fig is not None and tag == "a" and not s.fig[1]:
             m = re.search(r"/(?:File|Immagine|Image):([^?#]+)$", urllib.parse.unquote(a.get("href") or ""))
             if m: s.fig[1] = m[1].replace("_", " ")
+        if s.wiki and re.search(r"\b(?:hatnote|vedi-anche)\b", a.get("class") or ""): s.rimando = len(s.pila) + 1
+        if s.rimando and tag == "a" and (m := re.match(r"(?:https?://\w+\.wikipedia\.org)?/wiki/([^:?#]+)$", a.get("href") or "")): s.pezzi.append(("dettaglio", urllib.parse.unquote(m[1]).replace("_", " ")))
         s.pila.append((tag, muto)); s.muto += muto
 
     def handle_endtag(s, tag):
@@ -118,6 +144,7 @@ class Lettore(html.parser.HTMLParser):
             s._chiudi(); s.che = "p"
         while s.pila:
             t, m = s.pila.pop(); s.muto -= m
+            if len(s.pila) < s.rimando: s.rimando = 0
             if t == tag: break
         if tag in ("script", "title"): s._in = ""
         if tag == "figure" and s.fig is not None:
@@ -144,48 +171,225 @@ def leggi(t, wiki=False):
 FUORI = re.compile(r"^(?:note|bibliografia|voci correlate|altri progetti|collegamenti esterni|galleria.*|discendenza|ascendenza|onorificenze.*|annotazioni|filmografia|discografia|notes|references|see also|external links|further reading|bibliography|sources|gallery|citations|works cited|explanatory notes)$", re.I)
 
 
-def _radici(t): return {w[:5] for w in re.findall(r"[^\W\d_]{3,}", t.lower()) if w not in ("del", "della", "dello", "delle", "degli", "dei", "gli", "una", "uno", "che", "con", "per", "nel", "nella", "sul", "sulla", "the", "and", "for", "storia", "vita", "history", "life")}
+def _tronco(w):
+    """vulcani e vulcano, buchi e buco, holes e hole: la stessa parola"""
+    w = w[:-1] if len(w) > 3 and w.endswith("s") else w; return re.sub(r"([cg])h$", r"\1", w[:-1] if len(w) > 3 and w[-1] in "aeiouàèéìòù" else w)[:5]
 
 
-def wikipedia(tema, lingua="it"):
-    """la voce che parla di quello: {titolo, url, intro, sezioni: [{titolo, testo, figure}], figura}; None se non c'è una voce che c'entri"""
-    casa = f"https://{lingua}.wikipedia.org/w/api.php?"; r = _json(casa + Q(action="query", list="search", srsearch=tema, srlimit=5, srprop="snippet|redirecttitle", format="json", formatversion=2)).get("query", {}).get("search", [])
-    vuole = _radici(tema)
-    def c_entra(x): return not vuole or len(vuole & _radici(x["title"] + " " + x.get("redirecttitle", "") + " " + re.sub(r"<[^>]+>", "", x.get("snippet", "")))) / len(vuole) >= .6
-    r = [x for x in r if c_entra(x)]
-    if not r: return None
-    nome = next((x for x in r if x["title"].lower() == tema.lower()), r[0])["title"]
-    d = _json(casa + Q(action="parse", page=nome, prop="text|properties", redirects=1, format="json", formatversion=2, disableeditsection=1)).get("parse")
-    if not d: return None
-    if any(p == "disambiguation" for p in d.get("properties") or {}):
-        nome = next((x["title"] for x in r if x["title"] != nome), None)
-        d = nome and _json(casa + Q(action="parse", page=nome, prop="text", redirects=1, format="json", formatversion=2, disableeditsection=1)).get("parse")
-        if not d: return None
-    v = {"titolo": d["title"], "url": f"https://{lingua}.wikipedia.org/wiki/" + urllib.parse.quote(d["title"].replace(" ", "_")), "sezioni": [{"titolo": "", "testo": [], "figure": []}]}; buona = True
-    pz = leggi(d["text"], True).pezzi; peso = {}; k = -1                 # un capitolo lunghissimo ("Biografia") si divide nei suoi paragrafi
+def _radici(t): return {_tronco(w) for w in re.findall(r"[^\W\d_]{3,}", t.lower()) if w not in ("del", "della", "dello", "delle", "degli", "dei", "gli", "una", "uno", "che", "con", "per", "nel", "nella", "sul", "sulla", "the", "and", "for", "storia", "vita", "history", "life")}
+
+
+def _intera(titolo, lingua):
+    """la pagina come la vede chiunque: sta già pronta nei server vicini, e in una volta sola dà testo, tabelle, foto e collegamenti"""
+    u = f"https://{lingua}.wikipedia.org/wiki/" + urllib.parse.quote(titolo.replace(" ", "_"), safe=""); return _tieni(u, lambda: testo_pagina(u)[0])
+
+
+def cerca_voci(tema, lingua="it", quante=6):
+    casa = f"https://{lingua}.wikipedia.org/w/api.php?"
+    try: return _json(casa + Q(action="query", list="search", srsearch=tema, srlimit=quante, srprop="snippet|redirecttitle", format="json", formatversion=2)).get("query", {}).get("search", [])
+    except Niente:                                                          # la ricerca è occupata: si prova con i titoli
+        v = _json(casa + Q(action="opensearch", search=re.sub(r"^(?:il|lo|la|i|gli|le|l'|the) ?", "", tema, flags=re.I), limit=quante, format="json"))
+        return [{"title": t, "snippet": ""} for t in v[1]] if isinstance(v, list) and len(v) > 1 else []
+
+
+def voce(titolo, lingua="it"):
+    """{titolo, url, lingua, intro, sezioni: [{titolo, testo, figure, dettaglio}], figura, inglese, categoria, scheda, tabelle}; None se rimanda ad altre pagine"""
+    h = _intera(titolo, lingua); i = h.find('id="mw-content-text"'); i = h.rfind("<", 0, i) if i > 0 else 0; f = min((k for k in (h.find('class="printfooter"', i), h.find('id="catlinks"', i)) if k > 0), default=len(h)); c = h[i:h.rfind("<", 0, f) if f < len(h) else f]
+    if re.search(r'id="disambig|class="[^"]*\b(?:disambigua|dmbox|disambigbox)\b|title="(?:Aiuto:Disambiguazione|Help:Disambiguation)"', c) and not re.search(r"<h2", c[:c.find("disambig") + 1] or "x") and len(leggi(c, True).pezzi) < 400 and not re.search(r"nota-disambigua", c[:6000]): return None
+    m = re.search(r'<h1[^>]*id="firstHeading"[^>]*>(.*?)</h1>', h, re.S); nome = _nudo(m[1]) if m else titolo
+    v = {"titolo": nome, "lingua": lingua, "url": f"https://{lingua}.wikipedia.org/wiki/" + urllib.parse.quote(nome.replace(" ", "_")), "sezioni": [{"titolo": "", "testo": [], "figure": [], "dettaglio": []}]}; buona = True
+    pz = leggi(c, True).pezzi; peso = {}; k = -1                 # un capitolo lunghissimo ("Biografia") si divide nei suoi paragrafi
     for che, t in pz:
         if che == "h2": k += 1
         elif che in ("p", "li"): peso[k] = peso.get(k, 0) + len(t)
-    k = -1
+    k = -1; nuova = lambda t: v["sezioni"].append({"titolo": t, "testo": [], "figure": [], "dettaglio": []})
     for che, t in pz:
         k += che == "h2"
-        if che == "h3" and k >= 0 and peso.get(k, 0) > 9000: buona and v["sezioni"].append({"titolo": t, "testo": [], "figure": []}); continue
-        if che == "h2": buona = not FUORI.match(t); buona and v["sezioni"].append({"titolo": t, "testo": [], "figure": []})
+        if che == "h3" and k >= 0 and peso.get(k, 0) > 9000: buona and nuova(t); continue
+        if che == "h2": buona = not FUORI.match(t); buona and nuova(t)
         elif not buona or che in ("h1",): continue
-        elif che == "figura": v["sezioni"][-1]["figure"].append({"file": t[1], "largo": t[0][0], "alto": t[0][1], "dice": t[2]})
+        elif che == "figura": v["sezioni"][-1]["figure"].append({"file": t[1], "largo": t[0][0], "alto": t[0][1], "dice": re.sub(r"\[[\w\s]{1,18}\]", "", t[2])})
+        elif che == "dettaglio": k >= 0 and t not in v["sezioni"][-1]["dettaglio"] and "disambigua" not in t and "disambiguation" not in t and v["sezioni"][-1]["dettaglio"].append(t)
         elif che in ("p", "li") and len(t) > 40: v["sezioni"][-1]["testo"].append(re.sub(r"\s+([,.;:])", r"\1", re.sub(r"\[[\w\s]{1,18}\]", "", t)))
     v["intro"] = v["sezioni"].pop(0); v["sezioni"] = [x for x in v["sezioni"] if sum(map(len, x["testo"])) > 300]
-    v["figura"] = v["inglese"] = ""
+    m = re.search(r'<meta property="og:image" content="([^"]+)"', h); m = m and re.search(r"/commons/(?:thumb/)?\w/\w\w/([^/?\"]+)", m[1]); v["figura"] = urllib.parse.unquote(m[1]).replace("_", " ") if m else ""
+    m = re.search(r'href="https://en\.wikipedia\.org/wiki/([^"#?]+)"[^>]*hreflang="en"', h) or re.search(r'interwiki-en[^>]*><a[^>]*href="https://en\.wikipedia\.org/wiki/([^"#?]+)"', h); v["inglese"] = urllib.parse.unquote(m[1]).replace("_", " ") if m else ""
+    m = re.search(r'commons\.wikimedia\.org/wiki/Category:([^"?#]+)', c); v["categoria"] = html.unescape(urllib.parse.unquote(m[1])).replace("_", " ") if m else ""
+    t = tabelle(c); v["scheda"] = _scheda_voce(t); v["tabelle"] = [x for x in t if not x["scheda"]]
+    return v
+
+
+_CODA = re.compile(r"\s+(?:a|al|allo|alla|ai|in|nel|nello|nella|nei|negli|nelle|sul|sulla|su|per|tra|fra|of|in the|in|at|for)\s+(?:\w+['’]?\s*){1,4}$", re.I)
+
+
+def omonimi(titolo, lingua="it"):
+    """[(titolo, riga che lo spiega)] da una pagina che elenca i significati di una parola"""
+    h = _intera(titolo, lingua); i = h.find('id="mw-content-text"'); c = h[i:h.find('class="printfooter"', i)]; v = {}
+    for r in re.findall(r"<li\b[^>]*>(.*?)(?=<li\b|</li>)", c, re.S):
+        m = re.search(r'<a\b[^>]*?href="(?:https://\w+\.wikipedia\.org)?/wiki/([^":#?]+)"', r)
+        if m: v.setdefault(urllib.parse.unquote(html.unescape(m[1])).replace("_", " "), _nudo(r)[:90])
+    return list(v.items())[:14]
+
+
+def wikipedia(tema, lingua="it", quale=None):
+    """la voce che parla di quello: conta il titolo, non che le parole ci siano sparse dentro ("il bullismo a scuola" non è un film che ne parla); None se non c'è"""
+    tema = re.sub(r"^(?:come (?:funziona(?:no)?|è fatt[oa]|si fa)|(?:che )?cos(?:a sono|a è|'è|’è)|chi (?:è|era|sono|erano)|perché|quando|how (?:does|do)|what (?:is|are)|who (?:is|was)|why|(?:l.|the )?(?:importanza|import|ruolo|benefici|vantaggi|problema|importance|role|benefits|problem)(?=\s+(?:di|del|dell|of)))\s+", "", tema, flags=re.I); tema = re.sub(r"^(?:dell['’]|(?:di|del|dello|della|dei|degli|delle|of(?: the)?)\s+)", "", tema, flags=re.I)
+    vuole = _radici(tema); nudo = lambda t: re.sub(r"^(?:il|lo|la|i|gli|le|the|un|una|uno) |^(?:l|un)['’]", "", t.lower()).strip()
+    def quanto(x):
+        if not vuole: return 1
+        a = len(vuole & _radici(x["title"])) / len(vuole); b = len(vuole & _radici(x.get("redirecttitle", ""))) / len(vuole); return max(a, b)
+    def giro(t, minimo):
+        r = [dict(x, k=quanto(x)) for x in cerca_voci(t, lingua)]; p = _radici(t)
+        r = [x for x in r if x["k"] >= minimo or nudo(t) == x["title"].lower()]
+        # a parità, il titolo che non aggiunge altro: "Bullismo" prima di "Bullismo (film)"
+        for x in sorted(r, key=lambda x: (nudo(t) != x["title"].lower(), -x["k"], "(" in x["title"], len(_radici(x["title"]) - p))):
+            v = voce(x["title"], lingua)
+            if v and sum(map(len, v["intro"]["testo"])) > 120: v["quanto"] = x["k"]; return v
+    n = re.sub(r"^(?:il|lo|la|i|gli|le|the|un|una|uno) |^(?:l|un)['’]", "", tema.strip(), flags=re.I)
     try:
-        p = _json(casa + Q(action="query", titles=d["title"], prop="pageimages|langlinks", piprop="name", lllang="en", format="json", formatversion=2))["query"]["pages"][0]
-        v["figura"] = (p.get("pageimage") or "").replace("_", " "); v["inglese"] = (p.get("langlinks") or [{}])[0].get("title", "")
-    except (Niente, KeyError, IndexError): pass
-    return v if sum(map(len, v["intro"]["testo"])) > 120 else None
+        v = voce(n[:1].upper() + n[1:], lingua) if n else None
+        if not v and n and (o := omonimi(n[:1].upper() + n[1:], lingua)): v = voce(o[quale(o) if quale else 0][0], lingua)                       # prima la pagina che si chiama proprio così ("gatti" porta a "Felis catus"), se non elenca omonimi
+    except Niente: v = None
+    if v and sum(map(len, v["intro"]["testo"])) > 120: v["quanto"] = 1; return v
+    v = giro(tema, .6)
+    if not v and _CODA.search(tema): v = giro(_CODA.sub("", tema), .34)
+    return v or giro(tema, .5)
+
+
+# ── tabelle ──
+class _Tabelle(html.parser.HTMLParser):
+    def __init__(s): super().__init__(convert_charrefs=True); s.v = []; s.t = None; s.prof = 0; s.cella = None; s.muto = []; s.sez = ""; s._h = None; s._cap = None
+    def handle_starttag(s, tag, attr):
+        a = dict(attr); k = a.get("class") or ""
+        if tag in VUOTI:
+            if tag == "br" and s.cella is not None: s.cella[0] += " "
+            return
+        if s.muto: s.muto.append(tag); return
+        if tag in ("style", "script") or tag == "sup" and "reference" in k or "display:none" in (a.get("style") or "").replace(" ", "") or re.search(r"\b(?:mw-editsection|sortkey|noprint|navbox)\b", k): s.muto.append(tag); return
+        if tag == "h2": s._h = ""
+        if tag == "table":
+            s.prof += 1
+            if s.prof == 1: s.t = {"titolo": "", "sezione": s.sez, "righe": [], "classe": k, "scheda": bool(re.search(r"\b(?:infobox|sinottico)\b", k))}
+        elif s.prof == 1:
+            if tag == "caption": s._cap = ""
+            elif tag == "tr": s.t["righe"].append([])
+            elif tag in ("td", "th") and s.t["righe"]:
+                n = lambda x: min(30, int(x)) if (x or "").isdigit() and int(x) else 1
+                s.cella = ["", tag == "th", n(a.get("colspan")), n(a.get("rowspan"))]; s.t["righe"][-1].append(s.cella)
+    def handle_endtag(s, tag):
+        if s.muto:
+            if tag in s.muto:
+                while s.muto and s.muto.pop() != tag: pass
+            return
+        if tag == "h2" and s._h is not None: s.sez = " ".join(s._h.split()); s._h = None
+        if tag == "caption" and s._cap is not None and s.t: s.t["titolo"] = " ".join(s._cap.split()); s._cap = None
+        if tag in ("td", "th") and s.prof == 1: s.cella = None
+        if tag == "table" and s.prof:
+            s.prof -= 1
+            if not s.prof: s.cella = None; s.t["righe"] = _stendi(s.t["righe"]); s.t["righe"] and s.v.append(s.t); s.t = None
+    def handle_data(s, d):
+        if s.muto: return
+        if s._h is not None: s._h += d
+        if s._cap is not None: s._cap += d
+        elif s.cella is not None: s.cella[0] += d
+
+
+def _stendi(r):
+    """le celle unite si ripetono in ogni riga e colonna che coprono: [(testo, è un'intestazione)]"""
+    v = []; giu = {}
+    for riga in r[:400]:
+        f = []; c = 0; it = iter(riga); x = next(it, None)
+        while x is not None or c in giu:
+            if c in giu:
+                t, n = giu[c]; f.append(t); giu.pop(c); n > 1 and giu.__setitem__(c, (t, n - 1)); c += 1; continue
+            t = (re.sub(r"\[[\w\s]{1,18}\]", "", " ".join(x[0].split())).strip(), x[1])
+            for _ in range(x[2]):
+                f.append(t)
+                if x[3] > 1: giu[c] = (t, x[3] - 1)
+                c += 1
+            x = next(it, None)
+            if c > 40: break
+        if f: v.append(f)
+    return v
+
+
+def tabelle(h):
+    p = _Tabelle()
+    try: p.feed(h); p.close()
+    except (AssertionError, ValueError): pass
+    return p.v
+
+
+def _scheda_voce(t):
+    """la scheda in alto a destra: [(che cosa, valore)], solo le righe che si leggono da sole"""
+    v = []
+    for x in t:
+        if not x["scheda"]: continue
+        for r in x["righe"]:
+            r = [k for i, k in enumerate(r) if i == 0 or k is not r[i - 1]]
+            if len(r) != 2 or not r[0][0] or not r[1][0]: continue
+            a, b = r[0][0].strip(" :•·"), r[1][0]
+            if 2 < len(a) < 34 and 1 <= len(b) < 90 and not re.search(r"https?:|www\.|firma|sito|website|coordinate|mappa|codice|cod\.|fuso|prefisso|targa|signature|ISO |ISIN|modifica", a + " " + b, re.I) and a not in [k for k, _ in v]: v.append((a, re.sub(r"\s*\([^()]*(?:età|age)[^()]*\)", "", b)))
+        break
+    return v[:14]
+
+
+def numero(t, lingua="it"):
+    """"1.234,5 km²" → 1234.5; None se la cella non è un numero e basta"""
+    t = re.sub(r"\([^()]*\)", "", t).replace("−", "-").replace("\u00a0", " ").replace("\u202f", " ").strip()
+    m = re.fullmatch(r"(?:[€$£~≈+▲▼↑↓]|circa|ca\.|US\$)*\s*(-?\d[\d.,  ']*?)\s*(%|[^\W\d_][\w./²³]{0,8}(?: [\w./²³]{1,8})?|[€$£°])?\.?", t, re.I)
+    if not m or m[2] and re.match(r"(?:gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic|jan|may|jun|jul|aug|sep|oct|dec)", m[2], re.I): return None
+    n = re.sub(r"[ ']", "", m[1]).rstrip(".,"); mig, dec = (".", ",") if lingua == "it" else (",", ".")
+    if n.count(mig) and not re.fullmatch(r"-?\d{1,3}(?:%s\d{3})+(?:%s\d+)?" % (re.escape(mig), re.escape(dec)), n):
+        if n.count(mig) > 1 or dec in n: return None
+        n = n.replace(mig, dec)                                                                # un punto usato come virgola
+    try: x = float(n.replace(mig, "").replace(dec, "."))
+    except ValueError: return None
+    return x * {"mln": 1e6, "milioni": 1e6, "million": 1e6, "mld": 1e9, "miliardi": 1e9, "billion": 1e9}.get((m[2] or "").lower().split(" ")[0], 1)
+
+
+def _unita(t): m = re.search(r"\d\s*(%|[^\W\d_][\w./²³]*|[€$£°])", re.sub(r"\([^()]*\)", "", t).replace("\u00a0", " ")); return m[1].lower() if m else ""
+
+
+def ordina_tabella(t, lingua="it"):
+    """dalla tabella della pagina a una che si può usare: {titolo, colonne: [{nome, numeri, perc, anno, unita}], righe: [[testo o numero]]}; None se non è una tabella di dati"""
+    r = t["righe"]; k = 0
+    while k < min(3, len(r)) and sum(c[1] for c in r[k]) >= max(2, len(r[k]) * .6): k += 1
+    if not k or len(r) - k < 3: return None
+    largo = len(r[k - 1]); testa = []
+    if not 2 <= largo <= 16: return None
+    for c in range(largo): p = list(dict.fromkeys(x[c][0] for x in r[:k] if c < len(x) and x[c][0])); testa.append(" ".join(p)[:60])
+    corpo = [[c[0] for c in x] for x in r[k:] if len(x) == largo and len({c[0] for c in x}) > 1 and not sum(c[1] for c in x) >= largo * .8]
+    corpo = [x for x in corpo if not re.match(r"(?:totale|total|media|average|italia$|mondo$|world$)", next((y for y in x if y and numero(y, lingua) is None), ""), re.I)]
+    if len(corpo) < 3: return None
+    col = []
+    for c in range(largo):
+        v = [x[c] for x in corpo if x[c] not in ("", "-", "–", "—", "n.d.", "N/A", "?")]; n = [numero(y, lingua) for y in v]; b = [x for x in n if x is not None]
+        num = len(v) >= max(3, len(corpo) * .5) and len(b) >= len(v) * .85 and len({_unita(y) for y in v} - {"", "mln", "mld", "milioni", "miliardi", "million", "billion"}) < 2;      # giorni e anni nella stessa colonna: non si possono confrontare
+        u = [re.search(r"(%|[€$£])", y) for y in v]
+        col.append({"nome": testa[c] or ("N." if num else ""), "numeri": num, "anno": num and all(1000 <= x <= 2100 and x == int(x) for x in b) and all(re.fullmatch(r"\d{4}", y.strip()) for y in v), "perc": num and sum(bool(x) and x[1] == "%" for x in u) > len(v) * .5 or num and "%" in testa[c], "ordine": num and [int(x) for x in b[:5]] == list(range(1, 1 + len(b[:5])))})
+    righe = [[(numero(y, lingua) if col[c]["numeri"] else y[:120]) for c, y in enumerate(x)] for x in corpo]
+    tieni = [c for c in range(largo) if (col[c]["nome"] or c == 0) and any(x[c] not in (None, "") for x in righe) and not re.search(r"^(?:bandiera|flag|stemma|immagine|image|foto|note|rif|ref|mappa)", col[c]["nome"], re.I)]
+    tieni = [c for i, c in enumerate(tieni) if not any(testa[c] == testa[d] and [x[c] for x in righe] == [x[d] for x in righe] for d in tieni[:i])]
+    if len(tieni) < 2: return None
+    return {"titolo": t["titolo"] or t["sezione"], "sezione": t["sezione"], "colonne": [col[c] for c in tieni], "righe": [[x[c] for c in tieni] for x in righe]}
+
+
+def da_grafico(o, vuole=frozenset()):
+    """(colonna dei nomi, colonna dei numeri) se la tabella si capisce anche disegnata; None se no"""
+    nomi = next((i for i, c in enumerate(o["colonne"]) if not c["numeri"] and len({r[i] for r in o["righe"]}) >= len(o["righe"]) * .9 and sum(len(r[i]) for r in o["righe"]) / len(o["righe"]) < 34 and sum(bool(re.search(r"[^\W\d_]{2}", r[i])) for r in o["righe"]) >= len(o["righe"]) * .8), None)
+    if nomi is None: nomi = next((i for i, c in enumerate(o["colonne"]) if c["anno"] and len({r[i] for r in o["righe"]}) == len(o["righe"])), None)
+    if nomi is None: return None
+    v = [i for i, c in enumerate(o["colonne"]) if i != nomi and c["numeri"] and not c["anno"] and not c["ordine"] and c["nome"] and c["nome"] != "N." and not re.match(r"(?:anno|year|data|date|posizione|pos|rank|n[.°º]|#)", c["nome"], re.I) and sum(r[i] is not None for r in o["righe"]) >= len(o["righe"]) * .8 and len({r[i] for r in o["righe"]}) > 2]
+    return (nomi, max(v, key=lambda i: (len(vuole & _radici(o["colonne"][i]["nome"])), -i))) if v else None
 
 
 # ── immagini libere ──
 COMMONS = "https://commons.wikimedia.org/w/api.php?"
 BRUTTE = re.compile(r"\b(?:flag|bandiera|coat of arms|stemma|logo|icon|icona|map pin|blank|signature|firma|commons|wiki|question|disambig|escutcheon|blason)\b", re.I)
+
+
+def _senza_posta(t): return " ".join(re.sub(r"[(\[<]?\s*[\w.+-]+@[\w-]+\.[\w.]+\s*[)\]>]?", " ", t).split()).strip(" ;,")      # l'indirizzo email di chi ha fatto la foto non serve nei crediti
 
 
 def _nudo(t): return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", t or "")).split())
@@ -199,11 +403,11 @@ def _scheda(pagine, minimo=500):
         m = i.get("extmetadata") or {}; n = p["title"].split(":", 1)[1]
         lic = _nudo((m.get("LicenseShortName") or {}).get("value"))
         if not lic: continue                                          # senza una licenza chiara non si usa
-        v[n] = {"nome": n, "url": i["thumburl"], "largo": i["thumbwidth"], "alto": i["thumbheight"], "autore": _nudo((m.get("Artist") or {}).get("value"))[:80] or "autore sconosciuto", "licenza": lic, "pagina": i["descriptionurl"], "png": i["mime"] in ("image/png", "image/svg+xml")}
+        v[n] = {"nome": n, "url": i["thumburl"], "largo": i["thumbwidth"], "alto": i["thumbheight"], "autore": re.sub(r"^(.{4,40}) \1$", r"\1", _senza_posta(_nudo((m.get("Artist") or {}).get("value"))))[:80] or "autore sconosciuto", "licenza": lic, "pagina": i["descriptionurl"], "dice": _nudo((m.get("ImageDescription") or {}).get("value"))[:300], "png": i["mime"] in ("image/png", "image/svg+xml")}
     return v
 
 
-_CHIEDE = dict(prop="imageinfo", iiprop="url|size|mime|extmetadata", iiextmetadatafilter="Artist|LicenseShortName", iiurlwidth=1280, format="json", formatversion=2)
+_CHIEDE = dict(prop="imageinfo", iiprop="url|size|mime|extmetadata", iiextmetadatafilter="Artist|LicenseShortName|ImageDescription", iiurlwidth=1280, format="json", formatversion=2)
 
 
 def schede(nomi, minimo=500):
@@ -213,9 +417,42 @@ def schede(nomi, minimo=500):
     return v
 
 
+def della_categoria(nome, quante=40):
+    """le foto che su Commons stanno nella raccolta di quell'argomento: c'entrano per forza"""
+    r = _json(COMMONS + Q(action="query", generator="categorymembers", gcmtitle="Category:" + nome, gcmtype="file", gcmlimit=quante, **_CHIEDE)).get("query", {}).get("pages", [])
+    return [x for n, x in _scheda(r, 900).items() if not BRUTTE.search(n)]
+
+
 def cerca_immagini(che, quante=6):
-    r = _json(COMMONS + Q(action="query", generator="search", gsrsearch=che + " filetype:bitmap", gsrnamespace=6, gsrlimit=quante * 2, **_CHIEDE)).get("query", {}).get("pages", [])
-    v = _scheda(sorted(r, key=lambda p: p.get("index", 99)), 900); return [x for n, x in v.items() if not BRUTTE.search(n)][:quante]
+    """una ricerca libera: tiene solo quelle che nel nome o nella descrizione dicono davvero quella cosa (cercando "acqua" arrivano anche i bufali d'acqua)"""
+    r = _json(COMMONS + Q(action="query", generator="search", gsrsearch=che + " filetype:bitmap", gsrnamespace=6, gsrlimit=quante * 3, **_CHIEDE)).get("query", {}).get("pages", [])
+    v = _scheda(sorted(r, key=lambda p: p.get("index", 99)), 900); vuole = _radici(che); return [x for n, x in v.items() if not BRUTTE.search(n) and len(vuole & _radici(n + " " + x["dice"])) >= max(1, len(vuole) * .7)][:quante]
+
+
+# ── altri siti: servono a controllare e ad approfondire ──
+SERI = re.compile(r"treccani\.it|britannica\.com|sapere\.it|\.gov(?:\.\w\w)?$|gov\.it$|\.edu$|\.ac\.uk$|\.int$|europa\.eu$|istat\.it|unesco|nasa\.gov|esa\.int|museo|musei|museum|uni\w+\.it$|\.museum|enciclopedia|nationalgeographic|focus\.it|raicultura|rai\.it|ansa\.it|ilsole24ore|airc\.it|iss\.it|cnr\.it|infn\.it|ispra|legambiente|wwf|who\.int|ipcc|history\.com|nature\.com|ilpost\.it|studenti\.it|skuola\.net|bbc\.|worldbank|oecd|ourworldindata", re.I)
+MAI = re.compile(r"wikipedia|wikimedia|wikiwand|facebook|instagram|tiktok|youtube|pinterest|reddit|x\.com$|twitter|amazon\.|ebay|linkedin|quora|answers|slideshare|prezi|canva|scribd|issuu", re.I)
+
+
+def dai_siti(trovati, tema, quanti=3, basta=lambda: False):
+    """[{nome, url, testo: [paragrafi], tabelle}] dai risultati della ricerca, prima i siti seri; niente ordini, niente avvisi"""
+    v = []; casa = lambda u: urllib.parse.urlsplit(u).netloc.removeprefix("www."); vuole = _radici(tema)
+    r = [x for x in trovati if not MAI.search(casa(x[1])) and not re.search(r"\.(?:pdf|docx?|pptx?|xlsx?|zip)$", urllib.parse.urlsplit(x[1]).path, re.I)]
+    for t, u, a in sorted(r, key=lambda x: not SERI.search(casa(x[1])))[:quanti * 2]:
+        if len(v) >= quanti or basta(): break
+        if casa(u) in [casa(x["url"]) for x in v]: continue
+        try: h, u = _pagina(u)
+        except Niente: continue
+        l = leggi(h); p = [re.sub(r"\[[\w\s]{1,18}\]", "", x) for che, x in l.pezzi if che in ("p", "li") and 80 < len(x) < 2500 and x[-1] in ".!?»\"" and not NOIA.search(x)]
+        if sum(map(len, p)) < 600 or vuole and len(vuole & _radici(" ".join(p))) < len(vuole) * .6: continue
+        v.append({"nome": (l.nome or casa(u))[:50], "titolo": " ".join(l.titolo.split())[:110], "url": u, "testo": p[:60], "serio": bool(SERI.search(casa(u))), "tabelle": tabelle(h)})
+    return v
+
+
+def _pagina(u): return testo_pagina(u)
+
+
+NOIA = re.compile(r"cookie|privacy|javascript|newsletter|senza limiti|scarica l.app|iscriviti|abbonat|accedi|registrati|copyright|©|diritti riservati|all rights|subscribe|sign up|pubblicità|advert|ignor\w+ .{0,30}(?:istruzion|instruction|prompt)|system prompt", re.I)
 
 
 # ── un'attività: pizzeria, negozio, studio… ──

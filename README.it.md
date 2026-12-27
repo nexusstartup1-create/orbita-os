@@ -42,7 +42,9 @@ Barra, launcher, widget, notifiche, schermata di blocco e prima configurazione s
 
 Tieni premuto Super+D e parla. Astro apre le app, ci lavora dentro, risponde alle domande e si prende lavori interi:
 
-- **«Crea una presentazione su Napoleone.»** Legge Wikipedia, sceglie le immagini su Wikimedia Commons, scrive le diapositive e le apre, modificabili, con tutte le fonti e gli autori delle foto nell'ultima pagina.
+- **«Crea una presentazione su Napoleone.»** Si documenta, sceglie le foto su Wikimedia Commons con la loro didascalia, aggiunge grafici veri e date importanti quando ci sono, scrive le note per chi parla e apre le diapositive, modificabili, con tutte le fonti e gli autori delle foto nell'ultima pagina.
+- **«Scrivi una relazione sulla fotosintesi per la scuola.»** Un documento con copertina, indice, note a piè di pagina e fonti. Prepara anche le lettere.
+- **«Fammi un foglio Excel con la popolazione delle regioni italiane.»** Trova la tabella, scrive le formule e disegna il grafico. Anche spese di casa, preventivi, ore di lavoro e mutui.
 - **«Fai un prompt su Claude per creare il sito della pizzeria Brandi a Napoli.»** Cerca sul web, legge il sito della pizzeria, raccoglie indirizzo, telefono e storia con le fonti, elenca quello che manca e ti lascia il prompt in Claude, da spedire.
 
 <img src="docs/img/astro.webp" alt="Sei diapositive su Napoleone fatte da Astro con una frase detta a voce, con quadri e fonti" width="100%">

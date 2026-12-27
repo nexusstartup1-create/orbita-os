@@ -42,12 +42,14 @@ The bar, the launcher, the widgets, the notifications, the lock screen and the f
 
 Hold Super+D and talk. Astro opens apps, works inside them, answers questions, and takes on whole jobs:
 
-- **"Create a presentation about Napoleon."** Astro reads Wikipedia, picks pictures from Wikimedia Commons, writes the slides and opens them, editable, with every source and photo credit on the last page.
+- **"Create a presentation about Napoleon."** Astro reads up on the topic, picks captioned pictures from Wikimedia Commons, adds real charts and key dates when there are some, writes speaker notes and opens the slides, editable, with every source and photo credit on the last page.
+- **"Write a report on photosynthesis for school."** A document with a cover, a table of contents, footnotes and sources. Letters too.
+- **"Make an Excel sheet with the population of the Italian regions."** It finds the table, writes the formulas and draws the chart. Household budgets, quotes, work hours and loans too.
 - **"Write a prompt for Claude to build a website for the restaurant Brandi in Naples."** Astro searches the web, reads the restaurant's own site, collects address, phone and history with their sources, lists what is missing, and leaves the prompt in Claude for you to send.
 
 <img src="docs/img/astro.webp" alt="Six slides about Napoleon made by Astro from one spoken sentence, with paintings and sources" width="100%">
 
-Those slides came from one sentence. The speech recognition and the language model run on your computer: no account, no subscription, no voice in the cloud. Only the words to search for go out. Every line on a slide is checked against the page it came from, and numbers or names that are not there are thrown away. It is a small model, so read things through before you present them.
+Those slides came from one sentence. The speech recognition and the language model run on your computer: no account, no subscription, no voice in the cloud. Only the words to search for go out. Every line is checked against the sentence it came from, and numbers or names that are not there are thrown away. It is a small model, so read things through before you present them.
 
 Astro looks like a drop of liquid glass: a small Hyprland plugin reads what is really behind it, windows included, and bends it like the edge of a thick lens.
 

@@ -1179,6 +1179,31 @@ Lavori interi
 Crea una presentazione su Napoleone
 Crea una presentazione di cinque diapositive sui vulcani per bambini
 Fai un prompt su Claude per creare il sito della pizzeria Brandi a Napoli
-Per presentazioni e prompt Astro cerca su internet: escono solo le parole da cercare. I testi vengono da Wikipedia e dai siti trovati, le foto da Wikimedia Commons.
+Per questi lavori Astro cerca su internet: escono solo le parole da cercare. I testi vengono da Wikipedia e dai siti trovati, le foto da Wikimedia Commons. Ogni riga viene confrontata con la sua fonte, ma rileggi sempre prima di consegnare.
 Testi e foto per le presentazioni
 Indirizzi e orari delle attività
+Documento: %1
+Foglio: %1
+Il documento è pronto
+Il foglio è pronto
+Scrivi una relazione sulla fotosintesi per la scuola
+Scrivi una lettera di disdetta per la palestra
+Fammi un foglio Excel con la popolazione delle regioni italiane
+Fammi un foglio per le spese di casa
+Calcola in Excel un mutuo di 150 mila euro al 3 per cento in 25 anni
+Apro Fogli
+Apro Scrivi
+Capisco che foglio serve
+Cerco i dati: %1
+Cerco le immagini giuste
+Confronto con altri siti
+Impagino il documento
+Leggo le voci collegate
+Metto in fila date e numeri
+Metto in ordine %1 righe
+Preparo le colonne
+Preparo le diapositive
+Scarico le foto
+Scrivo e controllo: %1
+Scrivo la lettera
+Non ho trovato dati su «%1»

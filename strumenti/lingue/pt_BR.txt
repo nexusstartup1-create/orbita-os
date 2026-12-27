@@ -1179,6 +1179,31 @@ Trabalhos inteiros
 Create a presentation about Napoleon
 Create a presentation of five slides about volcanoes for kids
 Write a prompt for Claude to build a website for the restaurant Brandi in Naples
-Para apresentações e prompts o Astro pesquisa na internet: só saem as palavras da busca. Os textos vêm da Wikipédia e dos sites encontrados, as fotos do Wikimedia Commons.
+Para estes trabalhos o Astro pesquisa na internet: só saem as palavras pesquisadas. Os textos vêm da Wikipédia e dos sites encontrados, as fotos do Wikimedia Commons. Cada linha é comparada com a fonte, mas releia sempre antes de entregar.
 Textos e fotos das apresentações
 Endereços e horários de estabelecimentos
+Documento: %1
+Planilha: %1
+O documento está pronto
+A planilha está pronta
+Write a report about photosynthesis for school
+Write a letter to cancel my gym membership
+Make an Excel sheet with the population of the Italian regions
+Make a spreadsheet for household expenses
+Calculate in Excel a mortgage of 150 thousand euros at 3 percent over 25 years
+Abrindo Fogli
+Abrindo Scrivi
+Vendo qual planilha é necessária
+Buscando os dados: %1
+Buscando as imagens certas
+Comparando com outros sites
+Diagramando o documento
+Lendo os artigos relacionados
+Organizando datas e números
+Organizando %1 linhas
+Preparando as colunas
+Preparando os slides
+Baixando as fotos
+Escrevendo e conferindo: %1
+Escrevendo a carta
+Não encontrei dados sobre “%1”

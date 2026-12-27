@@ -1,15 +1,15 @@
-"""I lavori lunghi di Astro: una presentazione con testi e foto presi da internet, un prompt per Claude con le informazioni vere di un'attività.
+"""I lavori lunghi di Astro: presentazioni, relazioni, lettere e fogli di calcolo (come si fanno sta in impiegato.py), e un prompt per Claude con le informazioni vere di un'attività.
   capisci("crea una presentazione su Napoleone", "it") → il passo da fare, oppure None
-  presentazione(passo, chiedi, di, via, cartella, lingua) → il file          chiedi(istruzioni, testo, quanto): l'intelligenza, o None se non c'è
+  presentazione | documento | foglio (passo, chiedi, di, via, cartella, lingua, cerca) → il file          chiedi(istruzioni, testo, quanto): l'intelligenza, o None se non c'è
   prompt(passo, cerca, chiedi, di, via, lingua) → (nome, testo)               di(testo, con, quanto): a che punto è;  via(): l'hanno fermato
 Tutto quello che finisce sullo schermo viene dalle pagine lette: un numero o un nome che lì non c'è si butta."""
-import importlib.util, os, re, tempfile, threading, urllib.parse
+import importlib.util, os, re, urllib.parse
 
 
 def _carica(n): s = importlib.util.spec_from_file_location("astro_" + n, os.path.join(os.path.dirname(os.path.abspath(__file__)), n + ".py")); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
-R, D = _carica("ricerca"), _carica("diapositive")
-class Fermo(Exception): """l'ha fermato chi usa il computer"""
-class Male(Exception): """(frase, con che cosa): non si può fare, e si sa perché"""
+R, D, I = _carica("ricerca"), _carica("diapositive"), _carica("impiegato"); I.R, I.D, I.X, I.W = R, D, _carica("foglio"), _carica("documento"); D.X = I.X
+Fermo, Male, vero, fedele, frasi, _corte, _nome_libero = I.Fermo, I.Male, I.vero, I.fedele, I.frasi, I._corte, I.nome_libero
+presentazione, documento, foglio = I.presentazione, I.documento, I.foglio
 
 
 # ── capire ──
@@ -28,172 +28,52 @@ _CHE = re.compile(rf"\b(?P<e>(?:{_TIPI})\b.*)$", re.I)
 _DOVE = re.compile(r"\s+(?:a|in|at)\s+((?:[A-ZÀ-Ý][\w'’]+)(?:\s+(?:di|del|della|sul|in|d')?\s*[A-ZÀ-Ý][\w'’]+){0,2})$")
 
 
+_SU = r"(?:su(?:l|llo|lla|i|gli|lle)?|sull['’]|che (?:parl[ai]|tratt[ai]|raccont[ai])(?: di| del(?:lo|la|l['’]|le)?| dei| degli)?|riguardo(?: a(?:l|lla|llo|i|gli|lle)?)?|riguardante|a proposito di|about|on)\s*"
+_ART = r"(?:una? |un['’]|uno |la |il |a |an |the )?(?:nuov[oa] |bell[ao] |bel |breve |buon[ao]? |lung[oa] |new |nice |short |good |long )?"
+_DOC = re.compile(rf"^{_PER}(?P<v>{_FA} |mi serve |ho bisogno di |i need )?{_ART}(?P<k>relazione|tesina|saggio breve|saggio|report|dossier|approfondimento|(?:documento|file|testo)(?: (?:di |in )?word)?|word|ricerca(?P<r> (?:scritta|scolastica|di scuola|di storia|di scienze|di geografia|in word|word))?|essay|paper|word document|document)(?: (?:in|con|su) (?:word|scrivi))?(?: (?:di|da|con|of|with) (?P<n1>\w+) (?:pagine|capitoli|pages|chapters))? {_SU}(?P<t>.+)$", re.I)
+_LET = re.compile(rf"^{_PER}(?:{_FA} |mi serve |ho bisogno di |i need )(?:una? |an? )?(?:\w+ )?(?:lettera|letter) (?P<t>(?:di|del|dell['’]|della|per|al|alla|ai|a|to|of|for|formale|formal) ?.+)$", re.I)
+_FOG = re.compile(rf"^{_PER}(?:{_FA} |mi serve |ho bisogno di |i need ){_ART}(?P<k>foglio(?: di calcolo| di excel| excel| elettronico)?|file (?:di )?excel|excel|tabella(?: (?:di |in |su )?excel)?|piano|elenco in excel|spreadsheet|excel (?:file|sheet)|sheet|table)(?: (?:in|con|su) (?:excel|fogli))? (?P<l>con|per|di|del|dello|della|dell['’]|dei|degli|delle|che|su|sul|sulla|sui|sugli|sulle|with|for|of|about|to) ?(?P<t>.+)$", re.I)
+_PIANI = re.compile(r"mutuo|prestito|ammortamento|rate|mortgage|loan", re.I)
+_MODI = re.compile(r",?\s*\b(?:in|con|su|with|using) (?:word|excel|power ?point|fogli|scrivi|presenta)$", re.I)
+
+
+def _tema(t):
+    """toglie quello che non è l'argomento → (argomento, quante, per chi)"""
+    n = chi = ""; x = _N2.search(t)
+    if x and (x[1].isdigit() or x[1].lower() in NUM): n = x[1]; t = t[:x.start()] + t[x.end():]
+    x = _CHI.search(t)
+    if x: chi = x["p"]; t = t[:x.start()]
+    t = _MODI.sub("", t.strip(" ,")); t = re.sub(r"^(?:(?:il|lo|la|i|gli|le|the)\s+|l['’]\s*)(?=\S)", "", re.sub(r"^(?:storia|vita) (?:di|del|dello|della|dell['’]) ?(?=[A-ZÀ-Ý])", "", t.strip(" ,")), flags=re.I) or t
+    return t, (int(n) if n.isdigit() else NUM.get(n.lower(), 0)), chi
+
+
+_INGLESE = re.compile(r"(?:(?:hey |ok )?astro,? )?(?:can you |could you |please )?(?:create|make|write|prepare|build|work out|calculate|do|give|draft|generate)\b", re.I)      # chi lo chiede in inglese lo vuole in inglese
+
+
 def capisci(testo, lingua="it"):
-    t = " ".join(testo.split()).strip(" .!?;"); t = _STORTO.sub("fai un prompt per claude ", t, count=1); m = _PRO.match(t)
+    t = " ".join(testo.split()).strip(" .!?;"); t = _STORTO.sub("fai un prompt per claude ", t, count=1); m = _PRO.match(t); fatto = lambda **k: {"fai": "lavoro", "n": None, "frase": t, "conferma": False, "libero": True, "lingua": "en" if _INGLESE.match(t) else lingua, **k}
     if m:
         a = (m["d0"] or m["d1"] or "").lower(); g = m["g"]
         x = re.search(rf"[ ,]+(?:e\s+(?:mettilo|scrivilo|incollalo)\s+)?(?:su|con|per|in|on|for) ({_CL})$", g, re.I)
         if x: a = a or x[1].lower(); g = g[:x.start()]
-        return {"fai": "lavoro", "che": "prompt", "con": g.strip(" ,"), "a": "chatgpt" if "gpt" in a else "gemini" if "gemini" in a else "claude", "n": None, "frase": t, "conferma": False, "libero": True}
+        return fatto(che="prompt", con=g.strip(" ,"), a="chatgpt" if "gpt" in a else "gemini" if "gemini" in a else "claude")
     m = _PRES.match(t)
-    if not m: return None
-    tema, n, chi = m["t"], m["n1"], ""
-    x = _N2.search(tema)
-    if x and (x[1].isdigit() or x[1].lower() in NUM): n = x[1]; tema = tema[:x.start()] + tema[x.end():]
-    x = _CHI.search(tema)
-    if x: chi = x["p"]; tema = tema[:x.start()]
-    tema = re.sub(r"^(?:(?:il|lo|la|i|gli|le|the)\s+|l['’]\s*)(?=\S)", "", re.sub(r"^(?:storia|vita) (?:di|del|dello|della|dell') ?(?=[A-ZÀ-Ý])", "", tema.strip(" ,")), flags=re.I) or tema
-    q = int(n) if n and n.isdigit() else NUM.get((n or "").lower(), 0)
-    return {"fai": "lavoro", "che": "presentazione", "con": tema, "quante": max(3, min(q, 15)) if q else 0, "chi": chi, "n": None, "frase": t, "conferma": False, "libero": True}
-
-
-# ── quello che si può dire davvero ──
-def _numeri(t): return set(re.findall(r"\d+|[⁰¹²³⁴-⁹]+", re.sub(r"(?<=\d)[.  ](?=\d{3}\b)", "", t.translate(str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")))))
-_ROM = re.compile(r"\b[IVXLC]{2,}\b")
-
-
-def vero(riga, fonte):
-    """i numeri e i nomi propri della riga ci sono tutti nella pagina letta?"""
-    f = fonte.lower()
-    if _numeri(riga) - _numeri(fonte) or set(_ROM.findall(riga)) - set(_ROM.findall(fonte)): return False
-    nomi = [w for i, w in enumerate(re.findall(r"[^\W\d_]+", riga)) if i and w[0].isupper() and len(w) > 3]
-    return all(w.lower()[:max(4, len(w) - 2)] in f for w in nomi)
-
-
-SEGNI = re.compile(r"\bISO[ _]?7010|\bicon|pictogram|\blogo\b|\bsign\b|\bflag|bandiera|coat[ _]of[ _]arms|stemma|symbol|question[ _]book|disambig|wiki", re.I)
-_FRASE = re.compile(r"(?<=[a-zà-ÿ0-9»\")][.!?])\s+(?=[A-ZÀ-Ý«\"])")
-
-
-def frasi(t): return [x.strip() for x in _FRASE.split(t) if x.strip()]
-
-
-_PIENE = lambda t: {w[:5] for w in re.findall(r"[^\W_]+", t.lower()) if len(w) > 3 or w.isdigit()}
-
-
-def fedele(riga, testi, tema=""):
-    """viene da una frase (o da due vicine) della pagina?  Se mescola pezzi lontani può dire una cosa falsa con parole vere"""
-    q = _PIENE(riga) - _PIENE(tema); f = [_PIENE(x) for p in testi for x in frasi(p)]
-    return not q or max((len(q & (a | b)) for a, b in zip(f, f[1:] + [set()])), default=0) / len(q) >= .74
-
-
-def _corte(testi, quante=3, massimo=190):
-    """senza intelligenza: le frasi della pagina così come sono, quelle che si leggono bene"""
-    v = []
-    for p in testi:
-        for x in frasi(p):
-            x = re.sub(r"\s*\([^()]{0,160}\)", "", x).strip()
-            if 45 <= len(x) <= massimo and x[-1] in ".!?" and x.count("«") == x.count("»") and x.count('"') % 2 == 0 and x not in v: v.append(x); break
-        if len(v) >= quante: break
-    if v or not testi: return v
-    t = testi[0][:massimo]; i = t.rfind(", "); return [t[:i] + "." if i > 60 else t.rsplit(" ", 1)[0] + "…"]
-
-
-DIA = {"it": "Scrivi una diapositiva in italiano usando SOLO il testo che ti do. Non aggiungere nulla che non ci sia. Prima riga: «TITOLO: » e un titolo di 2-6 parole. Poi da 3 a 4 righe che cominciano con «- »: i fatti più importanti, ognuno preso da UNA frase del testo e accorciato a 8-18 parole, senza unire frasi diverse. Frasi complete, con date, luoghi e nomi.",
-       "en": "Write one slide in English using ONLY the text I give you. Add nothing that is not there. First line: \"TITLE: \" and a title of 2-6 words. Then 3 or 4 lines starting with \"- \": the most important facts, each taken from ONE sentence of the text and shortened to 8-18 words, without joining different sentences. Complete sentences with dates, places and names."}
-
-
-def _dia(chiedi, tema, sez, chi, lingua, basta):
-    testo = "\n".join(sez["testo"]); corto = ""
-    for p in sez["testo"]:
-        if len(corto) + len(p) > 3200:
-            if not corto: corto = p[:3200].rsplit(".", 1)[0] + "."
-            break
-        corto += p + "\n"
-    nome = sez["titolo"] or tema; punti = []
-    if chiedi:
-        r = chiedi(DIA[lingua] + ((" Il pubblico: " if lingua == "it" else " The audience: ") + chi + "." if chi else ""), f"Argomento: {tema}. Capitolo: {nome}.\n\n{corto}", 230)
-        if basta(): raise Fermo
-        for l in r.splitlines():
-            l = l.strip(); m = re.match(r"(?:TITOLO|TITLE)\s*:\s*(.+)", l, re.I)
-            if m and vero("x " + m[1], testo + " " + tema + " " + nome) and 3 < len(m[1]) < 60: nome = m[1].strip(" .«»\"*")
-            else:
-                l = re.sub(r"^(?:[-•*]|\d[.)])\s*", "", l).replace("**", "").strip()
-                if 20 < len(l) < 230 and l[-1] in ".!?" and vero(l, testo + " " + tema) and fedele(l, sez["testo"], tema) and l not in punti: punti.append(l)
-    for x in _corte(sez["testo"], 6) if len(punti) < 3 else ():              # poche righe buone: si completa con frasi della pagina che dicono altro
-        if len(punti) < 3 and not any(len(_PIENE(x) & _PIENE(y)) >= .4 * min(len(_PIENE(x)), len(_PIENE(y)) or 1) for y in punti): punti.append(x)
-    punti = punti or _corte(sez["testo"])
-    return {"titolo": nome[:1].upper() + nome[1:], "punti": punti[:4]}
-
-
-def _scegli(chiedi, v, n, lingua):
-    """quali capitoli contano, nell'ordine della pagina"""
-    s = v["sezioni"]
-    if len(s) <= n: return s
-    presi = []
-    if chiedi:
-        r = chiedi(f"Scegli i {n} capitoli più importanti per una presentazione che racconti l'argomento dall'inizio alla fine. Rispondi SOLO con {n} numeri separati da virgole." if lingua == "it" else f"Pick the {n} most important chapters for a presentation that tells the whole topic from start to end. Answer ONLY with {n} numbers separated by commas.",
-                   v["titolo"] + "\n" + "\n".join(f"{i}. {x['titolo']}" for i, x in enumerate(s[:60], 1)), 60)
-        presi = [int(x) - 1 for x in re.findall(r"\d+", r) if 0 < int(x) <= len(s)]
-    presi = list(dict.fromkeys(presi))[:n]
-    for i in sorted(range(len(s)), key=lambda i: -min(6000, sum(map(len, s[i]["testo"]))) - 1500 * bool(s[i]["figure"])):
-        if len(presi) >= n: break
-        if i not in presi: presi.append(i)
-    return [s[i] for i in sorted(presi)]
-
-
-def _nome_libero(cartella, nome, est):
-    nome = re.sub(r'[\\/:*?"<>|\x00-\x1f]', " ", nome).strip(" .")[:80] or "Astro"; p = os.path.join(cartella, nome + est); i = 2
-    while os.path.exists(p): p = os.path.join(cartella, f"{nome} {i}{est}"); i += 1
-    return p
-
-
-def presentazione(c, chiedi, di, via, cartella, lingua="it"):
-    def passo(*a):
-        if via(): raise Fermo
-        di(*a)
-    tema = c["con"]; passo("Leggo di «%1»", tema, .04)
-    try:
-        v = R.wikipedia(tema, lingua)
-        if not v and lingua != "en" and chiedi: v = R.wikipedia(tema, "en")           # si legge in inglese, si scrive nella lingua di chi chiede
-    except R.Niente as x: raise Male("Internet non risponde: riprova fra poco.", "") from x
-    if not v: raise Male("Non ho trovato abbastanza su «%1»", tema)
-    n = (c.get("quante") or 7) - 1; intro = {**v["intro"], "titolo": "In breve" if lingua == "it" else "In short"}; passo("Scelgo cosa raccontare", "", .1)
-    sez = [intro] + _scegli(chiedi, v, n, lingua)
-    # una foto per diapositiva: prima quelle della pagina, in quel capitolo; se no una ricerca
-    passo("Cerco le immagini", "", .16); foto = {}; altre = []; stessa = lambda n: re.sub(r"[\W_]+", "", n.lower())[:24]      # la stessa opera caricata due volte
-    nomi = [f["file"] for s in sez for f in s["figure"][:5] if not SEGNI.search(f["file"])]
-    try: foto = R.schede([v["figura"]] + nomi)
-    except R.Niente: pass
-    copertina = foto.pop(v["figura"], None)
-    if copertina is None or sum(any(f["file"] in foto for f in s["figure"]) for s in sez) < len(sez):
-        try: altre = [x for x in R.cerca_immagini(v["inglese"] or v["titolo"], 10) if not x["png"] and not SEGNI.search(x["nome"]) and not re.search(r"diagram|scheme|schema|chart|graph\b| vs |infographic|\bmap\b", x["nome"], re.I)]
-        except R.Niente: pass
-    if copertina is None: copertina = next((x for x in altre + [foto[n] for n in nomi if n in foto] if not x["png"]), None)
-    usate = {stessa(copertina["nome"])} if copertina else set(); scelte = []
-
-    def prendi(v):
-        x = min((x for x in v if stessa(x["nome"]) not in usate), key=lambda x: x["png"], default=None)      # prima le fotografie, poi disegni e schemi
-        if x: usate.add(stessa(x["nome"]))
-        return x
-    for s in sez: scelte.append(prendi([foto[f["file"]] for f in s["figure"] if f["file"] in foto]))
-    resto = altre + [foto[n] for n in nomi if n in foto]
-    scelte = [x or prendi(resto) for x in scelte]
-    with tempfile.TemporaryDirectory(prefix="astro-") as tmp:
-        def scarica():
-            for i, x in enumerate([copertina] + scelte):
-                if not x or x.get("file") or via(): continue
-                p = os.path.join(tmp, str(i))
-                try:
-                    b = R.prendi(x["url"], 25, 12_000_000)[0]
-                    if not (b[:3] == b"\xff\xd8\xff" or b[:4] == b"\x89PNG"): continue
-                    open(p, "wb").write(b); x["png"] = b[:4] == b"\x89PNG"; x["file"] = p
-                except (R.Niente, OSError): pass
-        t = threading.Thread(target=scarica, daemon=True); t.start(); dia = []
-        for i, s in enumerate(sez):
-            passo("Scrivo la diapositiva %1", f"{i + 2} di {len(sez) + 1}" if lingua == "it" else f"{i + 2} of {len(sez) + 1}", .2 + .7 * i / len(sez))
-            dia.append({**_dia(chiedi, v["titolo"], s, c.get("chi", ""), lingua, via), "fonte": ("Wikipedia, " + v["titolo"] + (f" · {s['titolo']}" if i else ""), v["url"] + ("#" + urllib.parse.quote(s["titolo"].replace(" ", "_")) if i else ""))})
-        passo("Metto le foto al loro posto", "", .93)
-        while t.is_alive():
-            if via(): raise Fermo
-            t.join(.3)
-        for x, f in zip(dia, scelte): x["foto"] = f if f and f.get("file") else None
-        copertina = copertina if copertina and copertina.get("file") else None
-        it = lingua == "it"; crediti = [((f"Testi: Wikipedia, «{v['titolo']}» (CC BY-SA 4.0), riassunti da Astro: rileggili prima di presentare" if it else f"Text: Wikipedia, \"{v['titolo']}\" (CC BY-SA 4.0), summarised by Astro: read it through before presenting"), v["url"])]
-        for x in [copertina] + [d["foto"] for d in dia]:
-            if x: r = (f"Foto: {os.path.splitext(x['nome'])[0][:70]}, {x['autore']} ({x['licenza']}), Wikimedia Commons" if it else f"Photo: {os.path.splitext(x['nome'])[0][:70]}, {x['autore']} ({x['licenza']}), Wikimedia Commons", x["pagina"]); r in crediti or crediti.append(r)
-        sotto = _corte([re.sub(r"\s*\([^()]*\)", "", v["intro"]["testo"][0])], 1, 150)[0]
-        os.makedirs(cartella, exist_ok=True); passo("Apro Presenta", "", .97)
-        return D.scrivi(_nome_libero(cartella, v["titolo"], ".pptx"), v["titolo"], sotto, dia, crediti, lingua, copertina)
+    if m:
+        tema, q, chi = _tema(m["t"]); n = m["n1"] or ""; q = q or (int(n) if n.isdigit() else NUM.get(n.lower(), 0))
+        return fatto(che="presentazione", con=tema, quante=max(3, min(q, 15)) if q else 0, chi=chi)
+    m = _DOC.match(t)
+    # "fai una ricerca su X" vuol dire cercare; "scrivi una ricerca", "una ricerca per la scuola", "in Word" vuol dire scriverla
+    if m and (not m["k"].lower().startswith("ricerca") or m["r"] or re.match(r"scriv", (m["v"] or "").strip(), re.I) or _CHI.search(m["t"]) or _MODI.search(m["t"])) and (m["v"] or not re.match(r"documento|file|testo|word|document|ricerca", m["k"], re.I)):
+        tema, q, chi = _tema(m["t"]); n = m["n1"] or ""; q = q or (int(n) if n.isdigit() else NUM.get(n.lower(), 0)); return fatto(che="documento", con=tema, quante=max(2, min(q, 12)) if q else 0, chi=chi, nome=m["k"].lower().split(" ")[0], tipo="relazione")
+    m = _LET.match(t)
+    if m and len(m["t"].split()) > 1: return fatto(che="documento", con=_MODI.sub("", m["t"]).strip(" ,"), quante=0, chi="", nome="lettera", tipo="lettera")
+    m = re.match(rf"^{_PER}(?:calcola(?:mi|re)?|fa(?:mmi|i)|crea(?:mi)?|prepara(?:mi)?|work out|calculate|make)(?: (?:in|su|con|on|with) (?:excel|fogli|un foglio))? (?P<t>(?:il |la |un |una |le |a |the )?(?:piano (?:del|di) )?(?:mutuo|prestito|rat[ae]|mortgage|loan)\b.*)$", t, re.I)
+    if m: return fatto(che="foglio", con=_MODI.sub("", m["t"]).strip(" ,"), per=True)
+    m = _FOG.match(t)
+    if m and not re.match(r"(?:\d+|" + "|".join(NUM) + r")\b(?! (?:paesi|citt|regioni|countries|cities))", m["t"], re.I) and (m["k"].lower() != "piano" or _PIANI.search(m["t"])) and not re.match(r"(?:presenta|scrivi|fogli)$", m["t"], re.I):
+        g = _MODI.sub("", m["t"]).strip(" ,"); g = re.sub(r"^(?:i dati (?:su|di|del\w*|dei) ?(?:l['’])?|un elenco (?:di|dei|delle) |l['’]elenco (?:di|dei|delle) |data (?:on|about) |a list of )", "", g, flags=re.I); g = re.sub(r"^(?:il|lo|la|i|gli|le|the)\s+|^l['’]\s*", "", g, flags=re.I)
+        return fatto(che="foglio", con=g, per=m["l"].lower() in ("per", "for", "to", "che") and bool(re.match(r"\w+(?:are|ere|ire|a|e)\b", g)) or m["l"].lower() == "to")
+    return None
 
 
 # ── il prompt ──

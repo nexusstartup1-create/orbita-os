@@ -1,0 +1,4 @@
+Astro: the assistant has a name. You still call it with Super+D
+“Create a presentation about Napoleon”: Astro reads Wikipedia, picks the pictures, writes the slides and opens them in Presenta, with sources at the end
+“Write a prompt for Claude to build a website for the restaurant Brandi in Naples”: it looks up the real information, writes the prompt and leaves it ready in Claude
+While it works you can see how far along it is, and keep using the computer

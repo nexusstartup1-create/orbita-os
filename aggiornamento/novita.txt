@@ -1,3 +1,7 @@
+Astro lavora come in ufficio: presentazioni, documenti e fogli fatti con metodo, e riletti prima di aprirli
+Presentazioni nuove: più fonti, foto con la didascalia, date importanti, grafici veri e le note per chi parla. Ogni riga viene confrontata con la sua fonte
+«Scrivi una relazione sulla fotosintesi per la scuola»: un documento con copertina, indice, note a piè di pagina e fonti. Sa preparare anche le lettere
+«Fammi un foglio Excel con la popolazione delle regioni italiane»: cerca i dati, mette le formule e il grafico. Anche spese, preventivi, ore di lavoro e mutui
 Astro: tieni premuto Super+D e parla. Apre le app, ci lavora dentro, risponde alle domande e ora si prende lavori interi. Gira tutto sul tuo computer; escono solo le parole da cercare
 Presentazioni: di' «crea una presentazione su Napoleone». Astro legge Wikipedia, sceglie le immagini, scrive le diapositive e le apre, con tutte le fonti in fondo
 Prompt: di' «fai un prompt su Claude per creare il sito della pizzeria Brandi a Napoli». Cerca le informazioni vere e ti lascia il prompt pronto in Claude
