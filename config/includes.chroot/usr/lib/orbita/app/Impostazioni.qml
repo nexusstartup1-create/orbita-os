@@ -25,12 +25,13 @@ Window {
         { id: "aspetto", name: Ui.t("Aspetto"), og: "rullo", k: "tema scuro chiaro sfondo foto immagine colore accento widget suoni dock barra riapri app accensione sessione" },
         { id: "modi", name: Ui.t("Modalità"), og: "luna", k: "non disturbare silenzio lavoro riposo cinema gioco notte" },
         { id: "voce", name: "Astro", og: "microfono", k: "astro assistente voce presentazione prompt microfono comandi vocali dettatura parla detta" },
+        { id: "accesso", name: Ui.t("Accessibilità"), og: "persona", k: "accessibilità vista contrasto lente ingrandire zoom movimento animazioni lettore schermo voce orca ciechi ipovedenti puntatore grande" },
         { id: "tastiera", name: Ui.t("Tastiera e mouse"), og: "tastiera", k: "lingua layout italiana mac velocità scorrimento trackpad mancino" },
         null,
         { id: "lingua", name: Ui.t("Lingua"), og: "globo", k: "lingua language idioma langue sprache traduzione tastiera" },
-        { id: "utente", name: Ui.t("Utente"), og: "persona", k: "nome password account" },
+        { id: "utente", name: Ui.t("Utente"), og: "chiave", k: "nome password account" },
         { id: "ora", name: Ui.t("Data e ora"), og: "orologio", k: "fuso orario ora" },
-        { id: "computer", name: Ui.t("Questo computer"), og: "chip", k: "versione aggiornamenti backup memoria disco processore informazioni" },
+        { id: "computer", name: Ui.t("Questo computer"), og: "chip", k: "ripristino punti tornare indietro versione aggiornamenti backup memoria disco processore informazioni" },
         { id: "crediti", name: Ui.t("Crediti"), og: "bandiera", k: "crediti licenze open source software libero chi" }
     ]
     property string page: "rete"
@@ -111,7 +112,7 @@ Window {
                 color: Ui.alpha(win.noteBad ? Ui.danger : Ui.accent, 0.13)
                 T { id: nt; x: 16; y: 12; width: parent.width - 32; wrapMode: Text.Wrap; text: win.note; font.weight: Font.DemiBold; font.pixelSize: 13 }
             }
-            Loader { width: parent.width; active: win.d !== null; sourceComponent: ({ rete: rete, bluetooth: bluetooth, audio: audio, schermo: schermo, aspetto: aspetto, modi: modi, tastiera: tastiera, lingua: lingua, utente: utente, ora: ora, voce: voce, crediti: crediti, computer: computer })[win.page] }
+            Loader { width: parent.width; active: win.d !== null; sourceComponent: ({ rete: rete, bluetooth: bluetooth, audio: audio, schermo: schermo, aspetto: aspetto, accesso: accesso, modi: modi, tastiera: tastiera, lingua: lingua, utente: utente, ora: ora, voce: voce, crediti: crediti, computer: computer })[win.page] }
             T { visible: win.d === null; text: Ui.t("Un momento…"); color: Ui.muted }
         }
     }
@@ -420,6 +421,29 @@ Window {
         }
     }
 
+    // ── accessibilità ──
+    Component {
+        id: accesso
+        Column { spacing: 20
+            Group { title: Ui.t("Vista")
+                Line { first: true; title: Ui.t("Contrasto alto"); sub: Ui.t("Scritte più scure e bordi più netti"); Toggle { on: win.d.contrasto; onToggled: w => { win.patch({ contrasto: w }); win.act("contrasto", [w]); } } }
+                Line { title: Ui.t("Lente"); sub: Ui.t("Ingrandisce tutto e segue il puntatore: Super con + e −, Super 0 per tornare")
+                    IconBtn { icon: "minus"; tip: Ui.t("Rimpicciolisci"); enabled: win.d.lente > 1; onClicked: win.act("lente", ["meno"]) } IconBtn { icon: "plus"; tip: Ui.t("Ingrandisci"); onClicked: win.act("lente", ["piu"]) } }
+                Line { title: Ui.t("Grandezza del puntatore")
+                    Repeater { model: [["24", Ui.t("Normale")], ["32", Ui.t("Grande")], ["48", Ui.t("Enorme")]]
+                        Btn { required property var modelData; text: modelData[1]; main: win.d.misura === modelData[0]; onClicked: { win.patch({ misura: modelData[0] }); win.act("misura", [modelData[0]]); } } } }
+                Line { title: Ui.t("Grandezza di scritte e finestre"); Btn { text: Ui.t("Schermo"); onClicked: win.go("schermo") } }
+            }
+            Group { title: Ui.t("Movimento")
+                Line { first: true; title: Ui.t("Meno movimento"); sub: Ui.t("Le finestre compaiono subito, senza animazioni"); Toggle { on: win.d.fermo; onToggled: w => { win.patch({ fermo: w }); win.act("fermo", [w]); } } }
+            }
+            Group { title: Ui.t("Voce"); note: Ui.t("Nelle app di Orbita con Tab passi da un pulsante all'altro, con Spazio lo premi. Il lettore dice il nome di quello su cui sei.")
+                Line { first: true; title: Ui.t("Lettore di schermo"); sub: win.d.lettore_ci ? Ui.t("Legge ad alta voce dove sei: Super Alt S per accenderlo e spegnerlo") : Ui.t("Legge ad alta voce dove sei. Si scarica una volta, circa 30 MB")
+                    Toggle { on: win.d.lettore; onToggled: w => win.act("lettore", [w], w && !win.d.lettore_ci ? Ui.t("Installo il lettore di schermo…") : "") } }
+            }
+        }
+    }
+
     // ── modalità ──
     Component {
         id: modi
@@ -559,8 +583,10 @@ Window {
                 readonly property var altri: o.ci.filter(k => k === "claude" || k === "altro")
                 title: Ui.t("Cervello online")
                 note: Ui.t("Astro passa da un servizio all'altro quando uno finisce le richieste, e se manca internet usa il cervello di casa. Quando è acceso, domande, compiti, ricordi che c'entrano e contenuto della finestra in uso vanno al servizio che risponde, che può conservarli. I limiti li decidono loro e possono cambiare.")
-                Line { first: true; height: 62; title: Ui.t("Usa i cervelli online"); sub: go.o.acceso ? Ui.t("Collegati: %1").replace("%1", go.o.ci.length) : go.o.ci.length ? Ui.t("Spento") : Ui.t("Aggiungi almeno una chiave")
+                Line { first: true; height: 62; title: Ui.t("Usa i cervelli online"); sub: go.o.acceso ? Ui.t("Collegati: %1").replace("%1", go.o.ci.length) : go.o.ci.length ? Ui.t("Spento") : Ui.t("Aggiungi almeno una chiave, o accendi il cervello di Orbita")
                     Toggle { on: go.o.acceso; enabled: go.o.ci.length > 0; opacity: enabled ? 1 : 0.5; onToggled: v => win.act("online", [v]) } }
+                Line { readonly property bool ci: go.o.ci.includes("orbita"); height: 64; title: Ui.t("Cervello di Orbita"); sub: Ui.t("Senza chiave: fino a 25 richieste al giorno, divise fra tutti")
+                    Toggle { on: parent.parent.ci; onToggled: v => { if (!v) win.act("online-orbita", [false]); else ask.show(Ui.t("Usare il cervello di Orbita?"), Ui.t("Domande, compiti, ricordi che c'entrano e testo della finestra in uso passano dal servizio di chi fa Orbita, e da lì a Groq o OpenRouter. Il servizio di Orbita non li conserva, chi risponde può farlo. Non mandare cose private. Le richieste gratuite sono poche e possono finire."), Ui.t("Accendi"), null, () => win.act("online-orbita", [true], Ui.t("Controllo…"))); } } }
                 Repeater { model: 4
                     Line { id: sv; required property int index; readonly property var voce: go.servizi[index]; readonly property bool ci: go.o.ci.includes(voce[0]); height: 64; title: voce[1]; sub: voce[2]
                         function salva() { if (chi.text.trim() !== "") { win.act("online-chiave", [voce[0], chi.text], Ui.t("Provo la chiave…")); chi.text = ""; } }
@@ -578,6 +604,8 @@ Window {
                 title: Ui.t("Memoria")
                 note: Ui.t("I ricordi stanno in un file su questo computer. Password, codici e carte non ci entrano. Puoi anche dire «ricordati che…», «cosa sai di me?» o «dimentica…».")
                 Line { first: true; height: 62; title: Ui.t("Ricorda quello che ci diciamo e facciamo"); sub: gm.m.acceso ? Ui.t("Conversazioni e compiti ricordati: %1").replace("%1", gm.m.quante) : Ui.t("Spento"); Toggle { on: gm.m.acceso; onToggled: v => win.act("memoria", [v]) } }
+                Line { height: 62; title: Ui.t("Il tuo cervello"); sub: Ui.t("Ricordi e pagine di Mente come stelle collegate"); Btn { text: Ui.t("Vedi il cervello"); main: true; onClicked: win.act("cervello") } }
+                Line { height: 62; title: Ui.t("Astro può leggere le pagine di Mente"); sub: gm.m.pagine ? Ui.t("I pezzi che c'entrano vanno al cervello che risponde, anche online") : Ui.t("Spento"); Toggle { on: gm.m.pagine === true; onToggled: v => win.act("mente", [v]) } }
                 Line { height: 58; title: Ui.t("Aggiungi un ricordo"); Field { id: nr; width: 300; hint: Ui.t("Per esempio: sono vegetariano"); onAccepted: { if (text.trim() !== "") { win.act("ricorda", [text]); text = ""; } } } }
                 Repeater { model: gm.m.fatti.length
                     Line { id: fa; required property int index; readonly property var f: gm.m.fatti[index] || ({ id: 0, testo: "" }); height: 48; title: f.testo; IconBtn { icon: "trash"; tip: Ui.t("Dimentica"); onClicked: win.act("dimentica", [fa.f.id]) } } }
@@ -627,6 +655,16 @@ Window {
         Column {
             width: parent ? parent.width : 0; spacing: 20
             Row { spacing: 8; Btn { text: Ui.t("Cerca aggiornamenti"); main: true; icon: "down"; onClicked: win.act("aggiornamenti") } Btn { text: Ui.t("Backup"); icon: "disk"; onClicked: win.act("backup") } }
+            Group { title: Ui.t("Punti di ripristino"); note: Ui.t("Tutto il sistema com'era in quel momento: programmi, kernel e impostazioni di sistema. I tuoi documenti e le password non si toccano. Se Orbita non parte più, li trovi anche all'accensione premendo Esc.")
+                Repeater { model: win.d.punti.punti
+                    Line { id: pu; required property var modelData; required property int index
+                        readonly property string quando: new Date(modelData.quando * 1000).toLocaleString(Qt.locale(Sys.locale), "d MMMM, HH:mm")
+                        first: index === 0; icon: "undo"; title: quando; sub: modelData.motivo + (modelData.versione ? " · Orbita " + modelData.versione : "")
+                        Btn { text: Ui.t("Torna qui"); onClicked: ask.show(Ui.t("Tornare a com'era il %1?", pu.quando), Ui.t("Il computer si riavvia. I programmi installati dopo spariscono, i tuoi documenti restano. Puoi sempre cambiare idea: anche il sistema di adesso diventa un punto."), Ui.t("Riavvia e torna"), null, () => win.act("puntoTorna", [pu.modelData.id], Ui.t("Preparo il ritorno…"))) }
+                        IconBtn { icon: "trash"; tip: Ui.t("Togli questo punto"); onClicked: win.act("puntoTogli", [pu.modelData.id], Ui.t("Tolgo il punto…")) } } }
+                Line { first: win.d.punti.punti.length === 0; title: win.d.punti.punti.length === 0 ? Ui.t("Ancora nessun punto") : Ui.t("Metti da parte il sistema com'è adesso"); sub: win.d.punti.perche || Ui.t("Ne nasce uno da solo prima degli aggiornamenti. Si tengono gli ultimi tre")
+                    Btn { text: Ui.t("Crea un punto"); enabled: win.busy === ""; onClicked: win.act("puntoCrea", [], Ui.t("Creo il punto…")) } }
+            }
             Group { Repeater { model: win.d.rows; Line { id: rw; required property var modelData; required property int index; first: index === 0; height: 44; title: Ui.t(modelData[0]); T { text: rw.modelData[1]; color: Ui.muted; font.pixelSize: 13; width: Math.min(implicitWidth, 400); elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter } } } }
         }
     }

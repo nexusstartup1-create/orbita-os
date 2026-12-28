@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Mente
+Comment=Pagine collegate e il tuo cervello di stelle
+Exec=orbita-mente
+Icon=orbita-mente
+StartupWMClass=orbita-mente
+Categories=Office;Utility;
+Keywords=mente;cervello;pagine;appunti;idee;progetti;wiki;bacheca;kanban;brain;

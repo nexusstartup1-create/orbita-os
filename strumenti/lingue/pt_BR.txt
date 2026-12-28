@@ -1471,3 +1471,153 @@ Os pedidos grátis acabaram por enquanto
 O cérebro online não responde: tente de novo.
 Continuo com o cérebro local
 Avisos ativados
+Para que serve, em uma frase
+Acender as estrelas
+Adicione pelo menos uma chave ou ative o cérebro do Orbita
+Ainda não há estrelas: escreva a primeira página.
+Abra o Cérebro e veja as páginas virarem estrelas
+Abrir a página
+O Astro não lê mais as páginas
+O Astro agora pode ler as páginas
+O Astro pode ler as páginas
+O Astro pode ler as páginas do Mente
+O Astro pode ler as páginas?
+O Astro está escrevendo…
+Quadro
+Pesquisar nas páginas
+Cérebro
+Cérebro do Orbita
+Quem estava
+Perguntar ao Astro
+Nova coluna
+Como foi
+Comece aqui
+Continuar o texto
+Copiar link
+O que levar para um projeto novo:
+O que eu escrevo?
+Tarefas
+Sobre o que se falou
+Diário
+Legenda
+Perguntas, tarefas, lembranças relacionadas e o texto da janela em uso passam pelo serviço de quem faz o Orbita e dali vão para o Groq ou o OpenRouter. O serviço do Orbita não os guarda; quem responde pode guardar. Não envie coisas privadas. Os pedidos gratuitos são poucos e podem acabar.
+Amanhã
+Lista recolhível
+Você mudou de página: o texto do Astro não foi inserido.
+Os trechos relacionados vão para o cérebro que responde, mesmo online
+Ideias
+O cérebro do Orbita está desligado agora
+Seu cérebro
+Em andamento
+Em destaque
+A imagem não existe mais: escolha outra
+A página também tinha mudado fora daqui: a outra cópia está entre as versões anteriores.
+Lê esta página para responder. Pode errar: confira o que é importante.
+Linha
+Lista de compras
+Mente
+O Mente reúne o que você pensa: páginas, listas, tabelas e quadros, ligados entre si.
+Adicionar aos favoritos
+Nenhuma página com essas palavras
+Cada página é um arquivo de texto em Documentos/Mente: continua seu, mesmo sem este app.
+Ou comece por um modelo
+Página
+Nova página aqui dentro
+Páginas
+Páginas aqui dentro
+Páginas: %1
+Mover para fora, no topo
+Trazem para cá
+Favoritos
+Pegue um bloco pela alça à esquerda e mova-o
+Projeto
+Experimente agora
+Experimentar o Mente
+Quando você pergunta algo, ele também procura nas suas páginas. Com cérebros online, os trechos relacionados saem do computador.
+Você pode arrastar imagens para cá
+Resumir a página
+Extrair as tarefas
+Lembranças do Astro: %1
+Lembranças e páginas do Mente como estrelas ligadas
+Lembrança do Astro
+Reescrever com mais clareza
+Reunião
+Função
+Escolha uma imagem ou arraste-a para cá
+Escolher por onde começar
+Digite / em uma linha vazia para escolher um bloco
+Digite [[ para ligar outra página, como esta:
+Escreva a primeira página
+Escreva, ou pressione / para escolher um bloco
+Sem chave: até 25 pedidos por dia, divididos entre todos
+Mover para a direita
+Mover para a esquerda
+Mover para baixo
+Mover para cima
+Sim, pode lê-las
+Título grande
+Título médio
+Título pequeno
+Remover dos favoritos
+Voltar para
+Transformar em…
+Três coisas boas
+Uma viagem na primavera
+Uma linha por ideia. As boas viram páginas.
+Usar o cérebro do Orbita?
+Ver o cérebro
+nova
+“%1” está na lixeira
+O pedido é longo demais para o cérebro do Orbita
+Para escrever, o Astro precisa da inteligência: Ajustes → Astro.
+Acessibilidade
+Alto contraste
+Tamanho do ponteiro
+O leitor de tela não foi instalado: verifique a conexão e tente de novo.
+Amplia tudo e segue o ponteiro: Super com + e −, Super 0 para voltar
+Ampliar
+Instalando o leitor de tela…
+As janelas aparecem na hora, sem animações
+Lê em voz alta onde você está. Baixa uma vez, cerca de 30 MB
+Lê em voz alta onde você está: Super Alt S para ligar e desligar
+Lupa
+Leitor de tela
+Menos movimento
+Movimento
+Nos apps do Orbita, Tab passa de um botão a outro e Espaço o pressiona. O leitor diz o nome daquele em que você está.
+Reduzir
+Textos mais escuros e bordas mais nítidas
+Visão
+Nenhum ponto ainda
+Criar um ponto
+Criando o ponto…
+O computador reinicia. Os programas instalados depois somem, seus documentos ficam. Você sempre pode mudar de ideia: o sistema atual também vira um ponto.
+O primeiro ponto é criado sozinho no fim da próxima atualização.
+Guardar o sistema como está agora
+Um é criado sozinho antes das atualizações. Ficam os três últimos
+Não consegui.
+Preparando a volta…
+Pontos de restauração
+Reiniciar e voltar
+Remover este ponto
+Removendo o ponto…
+Voltar aqui
+Voltar a como estava em %1?
+Todo o sistema como estava naquele momento: programas, kernel e configurações do sistema. Seus documentos e senhas não são tocados. Se o Orbita não iniciar mais, você também os encontra ao ligar pressionando Esc.
+Feito por você
+Antes de instalar ou atualizar programas
+Como estava antes de voltar
+Antes da atualização do Orbita
+Orbita recém-atualizado
+O sistema voltou a como estava
+O sistema está dividido em vários discos: aqui não dá para criar pontos de restauração.
+Há pouco espaço no disco: são necessários pelo menos 3 GB livres.
+A inicialização ainda não está pronta para os pontos de restauração: reinicie após a atualização e tente de novo.
+Uma restauração ainda não terminou: reinicie.
+Este arquivo tem um SmartArt: ele aparece, mas ao salvar pode virar um desenho fixo. O original fica guardado à parte.
+Este arquivo tem segmentações do Excel: elas se perdem ao salvar, os dados ficam. O original fica guardado à parte.
+Este arquivo busca dados de fora: aqui você vê os últimos salvos, eles não se atualizam sozinhos.
+Este formulário tem menus suspensos: ao salvar eles podem ser simplificados. O original fica guardado à parte.
+Estou ouvindo
+Estou pensando
+Escrevo o que você diz

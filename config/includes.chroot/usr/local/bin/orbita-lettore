@@ -1,0 +1,19 @@
+#!/bin/sh
+# Il lettore di schermo (Orca): legge ad alta voce dove sei.  orbita-lettore acceso|spento|cambia|avvia|stato   (Super Alt S)
+F="${XDG_CONFIG_HOME:-$HOME/.config}/orbita/lettore"; S=org.gnome.desktop.a11y.applications
+acceso() { pgrep -u "$(id -u)" -f '/usr/bin/orca' >/dev/null; }
+accendi() {
+  command -v orca >/dev/null || pkexec /usr/local/sbin/orbita-lettore-root || return 1
+  mkdir -p "${F%/*}"; : > "$F"
+  gsettings set $S screen-reader-enabled true 2>/dev/null; gsettings set org.gnome.desktop.interface toolkit-accessibility true 2>/dev/null
+  acceso || { setsid orca --replace </dev/null >/dev/null 2>&1 & }
+}
+spegni() { rm -f "$F"; gsettings set $S screen-reader-enabled false 2>/dev/null; pkill -u "$(id -u)" -f '/usr/bin/orca'; return 0; }
+case "$1" in
+  acceso) accendi ;;
+  spento) spegni ;;
+  cambia) if [ -e "$F" ]; then spegni; else accendi; fi ;;
+  avvia) [ ! -e "$F" ] || ! command -v orca >/dev/null || accendi ;;
+  stato) [ -e "$F" ] && command -v orca >/dev/null ;;
+  *) echo "Uso: orbita-lettore acceso|spento|cambia" >&2; exit 2 ;;
+esac

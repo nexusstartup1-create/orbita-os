@@ -29,6 +29,9 @@ grep -E "^[0-9a-f]{64}  orbita-[a-z]+_[0-9.]+_($A|all)\.deb$" "$T/pacchetti.txt"
 while read -r _ f; do curl -fsSL "$SRV/$f" -o "$T/deb/$f"; done < "$T/miei"
 ( cd "$T/deb" && sha256sum -c --quiet ../miei ) || { echo "Pacchetto rovinato, riprova."; exit 1; }
 
+export ORBITA_PUNTO=no      # il punto lo si fa qui, una volta sola: apt non ne deve fare altri
+[ ! -x /usr/local/sbin/orbita-punto ] || SUDO_USER="$U" /usr/local/sbin/orbita-punto crea "Prima dell'aggiornamento di Orbita" || echo "(niente punto di ripristino: si va avanti lo stesso)"
+
 say "2/6 Installo i componenti che mancano"
 need=""
 for p in python3-pyside6.qtwebenginequick python3-pyside6.qtwebenginecore python3-pyside6.qtquick python3-pyside6.qtqml \
@@ -109,31 +112,41 @@ sh /usr/lib/cometa/setup-sistema.sh || echo "(lista dei tracker non aggiornata: 
 stamp=$(date +%Y%m%d-%H%M%S)
 QS='qs|quickshell'                           # dopo un crash Quickshell si rilancia col nome intero
 QS_ON=0; pgrep -u "$U" -x "$QS" >/dev/null 2>&1 && QS_ON=1
-mkdir -p "$cfg/quickshell" "$cfg/hypr" "$cfg/gtk-3.0" "$cfg/gtk-4.0" "$cfg/qt5ct" "$cfg/qt6ct" "$cfg/orbita"
+# Tutto quello che sta nella cartella dell'utente lo fa l'utente, non root: se lì dentro qualcuno ha messo un collegamento verso
+# un file di sistema, root lo seguirebbe e lo leggerebbe o lo riscriverebbe al posto suo.
+in_casa() {
+set -e
+cfg="$HOME/.config"; K=/etc/skel/.config; stamp=$1
+mkdir -p "$cfg/quickshell" "$cfg/hypr" "$cfg/gtk-3.0" "$cfg/gtk-4.0" "$cfg/qt5ct" "$cfg/qt6ct" "$cfg/orbita" "$cfg/kitty"
 rm -rf "$cfg/quickshell/orbita.nuova" "$cfg/quickshell/orbita.vecchia"
 cp -r "$K/quickshell/orbita" "$cfg/quickshell/orbita.nuova"
 for f in personale.conf impostazioni.conf; do [ -f "$cfg/hypr/$f" ] || cp "$K/hypr/$f" "$cfg/hypr/$f"; done
 for f in hypr/hyprland.conf hypr/hyprlock.conf gtk-3.0/settings.ini gtk-4.0/settings.ini gtk-3.0/gtk.css gtk-4.0/gtk.css qt5ct/qt5ct.conf qt6ct/qt6ct.conf; do
   if ! cmp -s "$K/$f" "$cfg/$f"; then
-    [ "$f" = hypr/hyprland.conf ] && [ -f "$cfg/$f" ] && cp -p "$cfg/$f" "$cfg/$f.prima-del-$stamp"
-    cp "$K/$f" "$cfg/$f.nuovo"; mv "$cfg/$f.nuovo" "$cfg/$f"
+    if [ "$f" = hypr/hyprland.conf ] && [ -f "$cfg/$f" ]; then cp -p "$cfg/$f" "$cfg/$f.prima-del-$stamp" || true; fi
+    rm -f "$cfg/$f.nuovo"; cp "$K/$f" "$cfg/$f.nuovo"; mv "$cfg/$f.nuovo" "$cfg/$f"
   fi
 done
 # le password con i colori di Orbita, solo a chi non le ha mai aperte
-[ -e "$cfg/keepassxc" ] || { cp -r "$K/keepassxc" "$cfg/keepassxc" && chown -R "$U": "$cfg/keepassxc"; } || true
-cp "$K/kitty/tab_bar.py" "$cfg/kitty/tab_bar.py" 2>/dev/null && chown "$U": "$cfg/kitty/tab_bar.py" || true
+[ -e "$cfg/keepassxc" ] || cp -r "$K/keepassxc" "$cfg/keepassxc" || true
+rm -f "$cfg/kitty/tab_bar.py"; cp "$K/kitty/tab_bar.py" "$cfg/kitty/tab_bar.py" 2>/dev/null || true
 # i colori nuovi del terminale, solo a chi non ha mai cambiato quei file
 for f in kitty/kitty.conf foot/foot.ini; do
-  case "$(sha256sum "$cfg/$f" 2>/dev/null | cut -c1-16)" in 9cb33e288800be87|b2a028689a459ec1|de4d4d490c11e8a8) cp -p "$cfg/$f" "$cfg/$f.prima-del-$stamp"; cp "$K/$f" "$cfg/$f"; chown "$U": "$cfg/$f" "$cfg/$f.prima-del-$stamp";; esac
+  case "$(sha256sum "$cfg/$f" 2>/dev/null | cut -c1-16)" in 9cb33e288800be87|b2a028689a459ec1|de4d4d490c11e8a8) cp -p "$cfg/$f" "$cfg/$f.prima-del-$stamp"; cp "$K/$f" "$cfg/$f";; esac
 done
 # all'accensione niente testo prima della schermata di blocco (si cambia solo la riga che avvia Hyprland)
 for f in .zprofile .bash_profile; do
-  [ -f "$H/$f" ] && sed -i -E 's|^( *exec (start-hyprland\|Hyprland))$|\1 >"$HOME/.cache/hyprland-avvio.log" 2>\&1|' "$H/$f"
+  if [ -f "$HOME/$f" ]; then sed -i -E 's|^( *exec (start-hyprland\|Hyprland))$|\1 >"$HOME/.cache/hyprland-avvio.log" 2>\&1|' "$HOME/$f"; fi
 done
-asu python3 -I /usr/lib/orbita/benvenuto.py "$H/.zshrc" /usr/lib/orbita/benvenuto.zsh || true
-asu sh -c 'mkdir -p "$HOME/.cache"; [ -e "$HOME/.hushlogin" ] || : > "$HOME/.hushlogin"'
+python3 -I /usr/lib/orbita/benvenuto.py "$HOME/.zshrc" /usr/lib/orbita/benvenuto.zsh || true
+mkdir -p "$HOME/.cache"; [ -e "$HOME/.hushlogin" ] || : > "$HOME/.hushlogin"
 rm -f "$cfg/orbita/tema-app"                 # così orbita-tema rimette chiaro/scuro e colore d'accento
-chown -R "$U": "$cfg/quickshell" "$cfg/hypr" "$cfg/gtk-3.0" "$cfg/gtk-4.0" "$cfg/qt5ct" "$cfg/qt6ct" "$cfg/orbita"
+}
+# resti di root lasciati da versioni vecchie: tornano dell'utente, senza seguire collegamenti
+if [ "$(stat -c %u "$(readlink -f "$cfg")" 2>/dev/null)" = "$UID_U" ]; then
+  for d in quickshell hypr gtk-3.0 gtk-4.0 qt5ct qt6ct orbita kitty; do [ -d "$cfg/$d" ] && [ ! -L "$cfg/$d" ] && chown -hR "$U": "$cfg/$d" || true; done
+fi
+asu bash -c "$(declare -f in_casa); in_casa \"\$1\"" casa "$stamp"
 for a in file immagini note programmi mac; do     # i tipi di file aperti dalle app di Orbita
   # shellcheck disable=SC2046
   asu xdg-mime default orbita-$a.desktop $(sed -n 's/^MimeType=//p' /usr/share/applications/orbita-$a.desktop | tr ';' ' ') 2>/dev/null || true
@@ -166,9 +179,8 @@ fi
 say "6/6 Riavvio la scrivania e controllo che parta"
 [ -z "$SIG" ] || asu env HYPRLAND_INSTANCE_SIGNATURE="$SIG" timeout 20 orbita-barre rinnova >/dev/null 2>&1 || true      # barre e vetro nuovi, a sessione aperta
 scambia() {
-  [ -d "$cfg/quickshell/orbita" ] && mv "$cfg/quickshell/orbita" "$cfg/quickshell/orbita.vecchia"
-  mv "$cfg/quickshell/orbita.nuova" "$cfg/quickshell/orbita"
-  rm -rf "$cfg/quickshell/orbita.vecchia"    # la copia è in /var/lib/orbita/precedente
+  # la copia è in /var/lib/orbita/precedente
+  asu sh -ec 'cd "$HOME/.config/quickshell"; [ ! -d orbita ] || mv orbita orbita.vecchia; mv orbita.nuova orbita; rm -rf orbita.vecchia'
 }
 if [ "$QS_ON" = 1 ]; then
   WD=$(basename "$(ls -t /run/user/$UID_U/wayland-? 2>/dev/null | head -1)")
@@ -193,6 +205,8 @@ if [ "$QS_ON" = 1 ]; then
   fi
   echo "La scrivania nuova è partita."
 else scambia; fi
+# il primo punto di ripristino, adesso che l'accensione sa rimetterlo e la scrivania è partita
+[ -s /var/lib/orbita/punti.json ] && grep -q '"id"' /var/lib/orbita/punti.json || SUDO_USER="$U" /usr/local/sbin/orbita-punto crea "Orbita appena aggiornato" || true
 sync
 echo "Fatto: Orbita $(cat /etc/orbita/versione). Riavvia quando vuoi per vedere il logo all'avvio e il cursore nuovo ovunque."
 [ -z "${AUDIO:-}" ] || echo "RIAVVIA per accendere il driver audio nuovo."

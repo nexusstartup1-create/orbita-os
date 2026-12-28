@@ -8,6 +8,7 @@ Rectangle {
     property bool danger: false
     property bool bianco: false              // sopra una testata colorata
     signal clicked()
+    property alias tasto: ta
     implicitWidth: row.implicitWidth + 30; implicitHeight: 36
     radius: height / 2
     opacity: enabled ? 1 : 0.45
@@ -21,5 +22,6 @@ Rectangle {
         Ic { visible: b.icon !== ""; name: b.icon; size: 16; color: label.color; anchors.verticalCenter: parent.verticalCenter }
         Text { id: label; text: b.text; color: b.bianco ? "#0F2A66" : b.main || b.danger ? "white" : Ui.ink; font.family: Ui.font; font.pixelSize: 13; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
     }
+    Tasto { id: ta; anchors.margins: -2; chiaro: b.bianco; nome: b.text; onPremuto: b.clicked() }
     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked() }
 }

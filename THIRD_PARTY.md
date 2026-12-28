@@ -10,6 +10,7 @@ Orbita's own code and artwork are under the [GPL-3.0](LICENSE). These parts keep
 | Roboto Mono, Google | same folder | Apache-2.0 |
 | Bebas Neue, Ryoichi Tsunekawa | same folder | SIL OFL 1.1 |
 | Manrope, Space Grotesk, Breip | `orbita-bundled/orbita/` | SIL OFL 1.1 |
+| [Orca](https://orca.gnome.org) screen reader, Speech Dispatcher and eSpeak NG | not included: installed from Debian the first time you turn the screen reader on | LGPL-2.1+, GPL-2.0+ and GPL-3.0+ |
 | Space photographs in Cometa | `usr/share/cometa/sfondi/` | NASA, ESA, CSA, STScI. Credits for each one in `crediti.json` |
 
 The package for M1 and M2 Macs also downloads the kernel and U-Boot from the [Debian Bananas team](https://wiki.debian.org/Teams/Bananas), and `installa-mac.sh` runs the [Asahi Linux installer](https://github.com/AsahiLinux/asahi-installer) (MIT) from its own site.
@@ -21,6 +22,8 @@ If you turn on voice control, Orbita downloads two things to your home folder an
 If you also turn on answers, it downloads and checks two more: [Qwen3.5](https://huggingface.co/Qwen) by Alibaba Cloud (Apache-2.0), in the compressed version by [Unsloth](https://huggingface.co/unsloth), and [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT), which runs it on this computer.
 
 Online brains are off until the user adds their own key. They are independent services, not part of Orbita and not affiliated with it: [Groq](https://groq.com), [SambaNova](https://sambanova.ai), [OpenRouter](https://openrouter.ai) and [Cerebras](https://www.cerebras.ai). When they are on, questions, tasks, relevant memories and the contents of the window in use are sent to the one that answers, under its own terms.
+
+“Orbita's brain” needs no key and is also off until the user turns it on. Requests go through a small relay run by the author of Orbita (`site/api/astro.mjs`), then to Groq or OpenRouter, free models only. The relay stores neither questions nor answers; to count requests it keeps a one-way fingerprint of the address, which changes every day.
 
 For presentations, documents and sheets Astro reads [Wikipedia](https://www.wikipedia.org) (CC BY-SA 4.0) and takes pictures from [Wikimedia Commons](https://commons.wikimedia.org), each with its own author and licence, written on the last slide or page. For prompts about a business it also asks [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). The paintings in `docs/img/astro.webp` are in the public domain.
 

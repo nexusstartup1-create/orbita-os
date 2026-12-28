@@ -1,0 +1,5 @@
+#!/bin/sh
+# Lo chiama orbita-getty al posto di login: spegne Ctrl+C e simili, così all'accensione non si può fermare la sessione
+# prima che arrivi la schermata di blocco e restare in un terminale già aperto. Hyprland legge la tastiera per conto suo.
+stty -isig 2>/dev/null
+exec /bin/login "$@"

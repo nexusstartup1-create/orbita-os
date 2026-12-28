@@ -1,0 +1,4 @@
+// Orbita OS: il motore di Cometa arriva dai backports di Debian, dove ci sono le correzioni di sicurezza recenti.
+// Gli aggiornamenti automatici di Debian guardano solo i depositi principali: così comprendono anche quello.
+// Dai backports si aggiorna soltanto quello che già ne arriva, non il resto del sistema.
+Unattended-Upgrade::Origins-Pattern { "origin=Debian Backports,codename=${distro_codename}-backports"; };

@@ -29,6 +29,17 @@ Singleton {
     property string tasto: "Win"
     Process { running: true; command: ["sh", "-c", "[ \"$(uname -m)\" = aarch64 ] || grep -qi apple /sys/class/dmi/id/sys_vendor"]; onExited: c => Theme.tasto = c === 0 ? "Cmd" : "Win" }
 
+    // Impostazioni → Accessibilità → Contrasto alto
+    property bool alto: false
+    FileView {
+        id: contrastoFile
+        path: Quickshell.env("HOME") + "/.config/orbita/contrasto"
+        printErrors: false; watchChanges: true
+        onFileChanged: reload()
+        onLoaded: Theme.alto = text().trim() === "si"
+        onLoadFailed: setText("no")          // deve esistere, altrimenti non ci si accorge quando cambia
+    }
+
     // ── Colori (sezione 2) ──
     property color space950: dark ? "#1E2634" : "#FFFFFF"
     Behavior on space950 { ColorAnimation { duration: 900 } }
@@ -38,13 +49,13 @@ Singleton {
     Behavior on surface800 { ColorAnimation { duration: 900 } }
     property color surface700: dark ? "#33405A" : "#D9E6F6"
     Behavior on surface700 { ColorAnimation { duration: 900 } }
-    property color line: dark ? "#364257" : "#DFE8F3"
+    property color line: alto ? (dark ? "#8C9AB0" : "#6B7789") : dark ? "#364257" : "#DFE8F3"
     Behavior on line { ColorAnimation { duration: 900 } }
     property color ink: dark ? "#EEF2F9" : "#131A26"
     Behavior on ink { ColorAnimation { duration: 900 } }
-    property color inkMuted: dark ? "#AEB9CB" : "#4B5668"
+    property color inkMuted: alto ? (dark ? "#DCE4F0" : "#2A3342") : dark ? "#AEB9CB" : "#4B5668"
     Behavior on inkMuted { ColorAnimation { duration: 900 } }
-    property color inkSubtle: dark ? "#8793A7" : "#7C8799"
+    property color inkSubtle: alto ? inkMuted : dark ? "#8F9BAF" : "#667286"
     Behavior on inkSubtle { ColorAnimation { duration: 900 } }
     // colore d'accento scelto dall'utente (configurazione iniziale): ~/.config/orbita/accento
     //   accento, accento chiaro, contenitore, testo sul contenitore

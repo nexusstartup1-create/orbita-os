@@ -1,0 +1,11 @@
+[Unit]
+Description=Orbita: la scrivania è partita, il menu di avvio resta nascosto
+ConditionPathExists=/var/lib/orbita/punti
+ConditionPathExists=/boot/grub/grubenv
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/orbita-punto riuscito
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Installa il lettore di schermo con la sua voce (lo chiama orbita-lettore con pkexec). Dai depositi firmati di Debian.
+set -e
+export DEBIAN_FRONTEND=noninteractive PATH=/usr/sbin:/usr/bin:/sbin:/bin
+apt-get update -q
+apt-get install -y -q --no-install-recommends orca speech-dispatcher speech-dispatcher-espeak-ng espeak-ng-data at-spi2-core

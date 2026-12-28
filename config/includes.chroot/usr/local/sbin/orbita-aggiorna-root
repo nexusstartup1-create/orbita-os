@@ -168,11 +168,9 @@ def snapshot(packages):
                 t.add("/" + n, n, recursive=False)
             else:
                 fresh.append(n)
-    with tarfile.open(f"{new}/utente.tar.gz", "w:gz", compresslevel=3) as t:
-        for d in HOME_DIRS:
-            if os.path.lexists(os.path.join(who.pw_dir, d)):
-                t.add(os.path.join(who.pw_dir, d), d)
-    os.chmod(f"{new}/utente.tar.gz", 0o600)
+    # le cartelle dell'utente le legge l'utente stesso: root seguirebbe anche un collegamento verso file che non sono suoi
+    with os.fdopen(os.open(f"{new}/utente.tar.gz", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as f:
+        subprocess.run(as_user(who, "raccogli"), stdin=subprocess.DEVNULL, stdout=f, check=True)
     for name, text in (("nuovi.txt", "\n".join(fresh)), ("versione", read(VER, "0.5.0")), ("utente", who.pw_name)):
         with open(f"{new}/{name}", "w", encoding="utf-8") as f:
             f.write(text + "\n")
@@ -180,6 +178,34 @@ def snapshot(packages):
         shutil.copytree(DEBS, f"{new}/pacchetti", copy_function=os.link)
     shutil.rmtree(OLD, ignore_errors=True)
     os.rename(new, OLD)
+
+
+def as_user(who, what):
+    # il programma si passa come testo: la copia nuova può stare in una cartella che l'utente non può leggere
+    with open(os.path.abspath(__file__), encoding="utf-8") as f:
+        return ["runuser", "-u", who.pw_name, "--", "env", f"HOME={who.pw_dir}", "python3", "-I", "-c", f.read(), what]
+
+
+def pack_home():
+    """(come utente) le sue cartelle in un archivio, su stdout; quello che non si può leggere si salta"""
+    home = os.environ["HOME"]
+    with tarfile.open(fileobj=sys.stdout.buffer, mode="w|gz", compresslevel=3) as t:
+        def add(n):
+            p = os.path.join(home, n)
+            try:
+                t.add(p, n, recursive=False)
+            except OSError:
+                return
+            if os.path.isdir(p) and not os.path.islink(p):
+                try:
+                    inside = sorted(os.listdir(p))
+                except OSError:
+                    inside = []
+                for x in inside:
+                    add(f"{n}/{x}")
+        for d in HOME_DIRS:
+            if os.path.lexists(os.path.join(home, d)):
+                add(d)
 
 
 def cached(d):
@@ -259,7 +285,7 @@ def back():
     swap_in(f"{OLD}/sistema.tar.gz", "/")
     # le cartelle dell'utente le tocca l'utente stesso, non root
     with open(f"{OLD}/utente.tar.gz", "rb") as f:
-        subprocess.run(["runuser", "-u", who.pw_name, "--", "env", f"HOME={who.pw_dir}", "python3", "-I", os.path.abspath(__file__), "utente"], stdin=f, check=True)
+        subprocess.run(as_user(who, "utente"), stdin=f, check=True)
     with open(VER, "w", encoding="utf-8") as f:
         f.write(v + "\n")
     step("installo", "Sistemo l'avvio", 5)
@@ -267,6 +293,8 @@ def back():
     for c in (["update-initramfs", "-u"], ["update-grub"]):
         if shutil.which(c[0]):
             subprocess.run(c, capture_output=True)
+    if not os.path.exists("/usr/local/sbin/orbita-punto"):      # la versione di prima non conosce i punti: occuperebbero posto per niente
+        shutil.rmtree("/var/lib/orbita/punti", ignore_errors=True)
     shutil.rmtree(OLD + ".usata", ignore_errors=True)
     os.rename(OLD, OLD + ".usata")
     subprocess.run(["pkill", "-u", who.pw_name, "-x", "qs|quickshell"])
@@ -282,6 +310,8 @@ def main():
         return check()
     if c == "utente":
         return back_home()
+    if c == "raccogli":
+        return pack_home()
     if os.geteuid() != 0:
         sys.exit("serve root")
     if c == "installa":

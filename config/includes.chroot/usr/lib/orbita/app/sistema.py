@@ -307,6 +307,7 @@ def hypr_text(st):
     out = ["# Lo scrive l'app Impostazioni: le modifiche a mano si perdono. Le tue vanno in personale.conf, che vale di più."]
     out += ["monitor = " + rule(i, m) for i, m in (st.get("schermi") or {}).items()]
     out += [f"input:{k} = {v}" for k, v in (st.get("input") or {}).items() if k in KEYS]
+    if os.path.exists(os.path.join(CONF, "meno-movimento")): out.append("animations:enabled = false")
     return "\n".join(out) + "\n"
 
 
@@ -372,6 +373,26 @@ def a_aspetto(what, *a):
         f = os.path.join(CONF, "non-riaprire")
         if a[0] is True: os.path.exists(f) and os.remove(f)
         else: open(f, "w").close()
+
+
+def segno(nome, si):
+    f = os.path.join(CONF, nome)
+    if si: os.makedirs(CONF, exist_ok=True); open(f, "w").close()
+    elif os.path.exists(f): os.remove(f)
+
+
+def p_accesso(*_):
+    z = js(sh("hyprctl", "-j", "getoption", "cursor:zoom_factor", t=4)[1], {}).get("float", 1)
+    return {"contrasto": read(os.path.join(CONF, "contrasto"), "").strip() == "si", "fermo": os.path.exists(os.path.join(CONF, "meno-movimento")), "lente": round(float(z or 1), 2),
+            "lettore": sh("orbita-lettore", "stato", t=4)[0] == 0, "lettore_ci": bool(shutil.which("orca")), "misura": (read(os.path.join(CONF, "cursore"), "").split() + ["", ""])[1] or "24"}
+
+
+def a_accesso(what, *a):
+    if what == "contrasto": write(os.path.join(CONF, "contrasto"), "si" if a[0] is True else "no")
+    elif what == "fermo": segno("meno-movimento", a[0] is True); save_store(store()); sh("hyprctl", "keyword", "animations:enabled", "false" if a[0] is True else "true")
+    elif what == "lente" and a[0] in ("piu", "meno", "via"): sh("orbita-lente", a[0], t=4)
+    elif what == "misura": return a_aspetto("misura", *a)
+    elif what == "lettore" and sh("orbita-lettore", "acceso" if a[0] is True else "spento", t=900)[0]: return T("Il lettore di schermo non si è installato: controlla la connessione e riprova.")
 
 
 def p_modi(*_):
@@ -442,11 +463,22 @@ def p_computer(*_):
     rows = [["Computer", model], ["Processore", re.sub(r"\((R|TM)\)| CPU|\s+@.*", "", cpu[1]) if cpu else ""], ["Memoria", f"{round(int(mem[1]) / 1048576)} GB" if mem else ""], ["Scheda grafica", gpu],
             ["Disco", T("%1 liberi su %2", gb(d.free), gb(d.total))], ["Nome in rete", os.uname().nodename], ["Basato su", os_.get("PRETTY_NAME", "").strip('"')], ["Kernel", os.uname().release],
             ["Acceso da", f"{int(up // 86400)} g {int(up % 86400 // 3600)} h" if up >= 86400 else f"{int(up // 3600)} h {int(up % 3600 // 60)} min"]]
-    return {"version": read("/etc/orbita/versione", "0.5"), "rows": [r for r in rows if r[1]], "disk": 1 - d.free / d.total}
+    return {"version": read("/etc/orbita/versione", "0.5"), "rows": [r for r in rows if r[1]], "disk": 1 - d.free / d.total, "punti": punti_ora()}
+
+
+def punti_ora():
+    """i punti di ripristino, come li racconta orbita-punto"""
+    p = js(read("/var/lib/orbita/punti.json"), None)
+    if not isinstance(p, dict): return {"perche": T("Il primo punto si crea da solo alla fine del prossimo aggiornamento."), "punti": []}
+    return {"perche": T(p.get("perche") or ""), "punti": [{"id": x["id"], "quando": x["quando"], "motivo": T(x["motivo"]), "versione": x["versione"]} for x in p.get("punti", [])]}
 
 
 def a_computer(what, *a):
     if what in ("aggiornamenti", "backup"): ipc(what)
+    if what in ("puntoCrea", "puntoTogli", "puntoTorna"):
+        c, _, e = sh("pkexec", "/usr/local/sbin/orbita-punto", what[5:].lower(), *map(str, a), t=900)
+        if c in (126, 127): return ""                    # password non data: non è un errore
+        return T(e.strip().splitlines()[-1]) if c and e.strip() else T("Non ci sono riuscito.") if c else ""
 
 
 # ── Astro ──
@@ -461,7 +493,7 @@ def p_voce(*_):
             "tasto": "Cmd" if mela else "Win", "pronta": pronta, "quanto": st["quanto"] if va and not pronta else -1, "errore": "" if pronta or va else T(st["errore"]) if st.get("errore") else ""}
 
 
-ONLINE = os.path.expanduser("~/.config/orbita/astro.json"); RICORDI = os.path.expanduser("~/.local/share/orbita/astro/memoria.db"); SENZA_RICORDI = os.path.expanduser("~/.config/orbita/astro-senza-memoria")
+ONLINE = os.path.expanduser("~/.config/orbita/astro.json"); RICORDI = os.path.expanduser("~/.local/share/orbita/astro/memoria.db"); SENZA_RICORDI = os.path.expanduser("~/.config/orbita/astro-senza-memoria"); LEGGE_MENTE = os.path.expanduser("~/.config/orbita/astro-legge-mente")
 
 
 def di_astro(nome):
@@ -496,7 +528,7 @@ def online_chiave(chi, chiave):
 
 def ricordi_ora():
     """legge soltanto: guardare le Impostazioni non deve creare niente"""
-    x = {"acceso": not os.path.exists(SENZA_RICORDI), "fatti": [], "quante": 0}
+    x = {"acceso": not os.path.exists(SENZA_RICORDI), "pagine": os.path.exists(LEGGE_MENTE), "fatti": [], "quante": 0}
     if os.path.exists(RICORDI):
         try: m = di_astro("ricordi").Memoria(RICORDI); x["fatti"] = m.fatti()[:60]; x["quante"] = m.quante(); m.d.close()
         except Exception as e: print("memoria:", repr(e), flush=True)      # noqa
@@ -510,6 +542,15 @@ def a_voce(what, *a):
     elif what == "togli-ai": sh("orbita-astro", "togli-ai")
     elif what == "online": c = di_astro("nuvola").leggi(ONLINE); c["acceso"] = bool(a[0]) and bool(c["servizi"]); online_scrivi(c)
     elif what == "online-chiave": return online_chiave(a[0], a[1])
+    elif what == "online-orbita":
+        n = di_astro("nuvola"); c = n.leggi(ONLINE)
+        if a[0]:
+            if not n.orbita_accesa(): return T("Il cervello di Orbita adesso è spento")
+            import secrets
+            c["servizi"]["orbita"] = {"chiave": secrets.token_hex(16)}; c["acceso"] = True      # un numero a caso: serve solo a contare le richieste
+        else: c["servizi"].pop("orbita", None); c["acceso"] = c["acceso"] and bool(c["servizi"])
+        if c["servizi"]: online_scrivi(c)
+        elif os.path.exists(ONLINE): os.unlink(ONLINE)
     elif what == "online-via":
         c = di_astro("nuvola").leggi(ONLINE); c["servizi"].pop(a[0], None); c["acceso"] = c["acceso"] and bool(c["servizi"])
         if c["servizi"]: online_scrivi(c)
@@ -521,6 +562,10 @@ def a_voce(what, *a):
         if a[0]:
             if os.path.exists(SENZA_RICORDI): os.unlink(SENZA_RICORDI)
         else: write(SENZA_RICORDI, "no")
+    elif what == "cervello": subprocess.Popen(["orbita-mente", "cervello"], start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    elif what == "mente":
+        if a[0]: write(LEGGE_MENTE, "")
+        elif os.path.exists(LEGGE_MENTE): os.unlink(LEGGE_MENTE)
     elif what in ("ricorda", "dimentica", "dimentica-tutto"):
         R = di_astro("ricordi"); m = R.Memoria(RICORDI)
         try:

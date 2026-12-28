@@ -1,0 +1,2 @@
+// Orbita OS: prima di toccare i programmi mette da parte il sistema com'è (al massimo un punto ogni tre giorni)
+DPkg::Pre-Invoke { "[ ! -x /usr/local/sbin/orbita-punto ] || /usr/local/sbin/orbita-punto auto || true"; };

@@ -51,7 +51,7 @@ Hold Super+D and talk. Astro opens apps, works inside them, answers questions, a
 
 One sentence is enough for a presentation like these. Say "in poster style" to choose the look yourself. The speech recognition and the language model run on your computer: no account, no subscription, no voice in the cloud. Only the words to search for go out. Every line is checked against the sentence it came from, and numbers or names that are not there are thrown away. It is a small model, so read things through before you present them.
 
-Astro looks like a drop of glass with a sunrise seen from space inside it. When you talk, an aurora rises from the planet with your voice. A small Hyprland plugin draws it, and its edge bends what is really behind, windows included.
+Astro is a notch: it peeks out from the top edge when you call it, opens while it listens and widens to answer. At the bottom, black melts into liquid glass that ripples with your voice. A small Hyprland plugin draws it, and the glass bends what is really behind, windows included.
 
 ## Updates take off
 
@@ -70,6 +70,9 @@ Each step of the installation is a stop on the route. Behind the rocket:
 | **Cometa** | A Chromium-based browser that opens each page as a card, blocks trackers and has a separate window over the Tor network |
 | **Astro** | Hold Super+D and say what to do, inside apps too and several things at once ("open Calculator and do two times three", "run a random command in the terminal", "search Cometa for quick recipes"), or Super+Shift+D to dictate into any app. English and Italian. Recognition runs on the computer and needs one 510 MB download |
 | **Office** | Write, Sheets and Present: documents, spreadsheets and slides with Orbita's own interface on the LibreOffice engine. Designed pages, four complete styles, animations, photos inside shapes, one-click dashboards. They open and save Word, Excel and PowerPoint files, and save by themselves |
+| **Mente** | Linked pages, lists, tables and boards, in readable `.md` files. And a brain to explore: every page is a star around a ring of light computed with real black-hole physics |
+| **Restore points** | The whole system as it was: programs, kernel and settings. Three seconds to make one, no doubled space, and you can go back even when the desktop no longer starts |
+| **Accessibility** | High contrast, magnifier, reduced motion, screen reader (Orca) and apps that work with the keyboard alone |
 | **Orbita apps** | Files, Notes, Images, Calculator, Settings, Projects, screenshots with annotations, clipboard history, backup |
 | **Apps for everyone** | Flathub in the dock, or `installa gimp` in the terminal. Windows programs open through Wine |
 | **For developers** | Docker that starts only when you use it, git, ripgrep, fzf, zoxide, lazygit, direnv. VS Code is one click away |

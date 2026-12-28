@@ -16,6 +16,7 @@ fi
 # Store: Flathub per l'utente se la build non ha potuto aggiungerlo
 (flatpak remotes 2>/dev/null | grep -q flathub || flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo) >/dev/null 2>&1 &
 mkdir -p "$HOME/.cache"
+orbita-lettore avvia      # il lettore di schermo, se è acceso in Accessibilità
 # riapre le app lasciate aperte e tiene il conto di quelle di adesso
 setsid orbita-sessione segui </dev/null >/dev/null 2>&1 &
 # la prima app di Orbita già pronta, a cose fatte: così si apre subito
@@ -24,6 +25,11 @@ setsid orbita-sessione segui </dev/null >/dev/null 2>&1 &
 [ -e "$HOME/.config/Code/User/settings.json" ] || { mkdir -p "$HOME/.config/Code/User" && printf '{\n    "files.autoSave": "afterDelay"\n}\n' > "$HOME/.config/Code/User/settings.json"; }
 # colore d'accento scelto nella configurazione iniziale anche sul bordo delle finestre
 [ -f "$HOME/.config/orbita/accento-gtk" ] && (sleep 2; hyprctl keyword general:col.active_border "rgb($(sed 's/#//' "$HOME/.config/orbita/accento-gtk"))") >/dev/null 2>&1 &
+
+# tornati a un punto di ripristino: lo si dice una volta
+if [ -r /run/orbita-tornato ]; then
+  (sleep 4 && notify-send -a "Orbita" "$(python3 -I -c 'import sys; sys.path.insert(0, "/usr/lib/orbita"); import lingua; print(lingua.T("Il sistema è tornato com'"'"'era"))')" "$(date -d "@$(cat /run/orbita-tornato)" '+%d/%m/%Y %H:%M')") &
+fi
 
 # Primo avvio: una notifica di benvenuto dalla "island"
 STAMP="$HOME/.config/orbita/welcomed"

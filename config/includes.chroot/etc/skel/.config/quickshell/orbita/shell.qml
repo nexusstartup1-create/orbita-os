@@ -44,6 +44,7 @@ ShellRoot {
         "orbita-calcolatrice": { label: Tr.t("Calcolatrice"), icon: "orbita-calcolatrice", keys: ["orbita-calcolatrice"], cmd: ["orbita-calcolatrice"] },
         "orbita-immagini": { label: Tr.t("Immagini"), icon: "orbita-immagini", keys: ["orbita-immagini"], cmd: ["orbita-immagini"] },
         "orbita-note": { label: Tr.t("Note"), icon: "orbita-note", keys: ["orbita-note"], cmd: ["orbita-note"] },
+        "orbita-mente": { label: Tr.t("Mente"), icon: "orbita-mente", keys: ["orbita-mente"], cmd: ["orbita-mente"] },
         "orbita-impostazioni": { label: Tr.t("Impostazioni"), icon: "orbita-impostazioni", keys: ["orbita-impostazioni"], cmd: ["orbita-impostazioni"] },
         "keepassxc": { label: Tr.t("Password"), icon: "orbita-password", keys: ["keepassxc"], cmd: ["keepassxc"] }
     })

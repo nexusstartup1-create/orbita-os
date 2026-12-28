@@ -9,4 +9,20 @@
     <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin</allow_active></defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/local/sbin/orbita-aggiorna-root</annotate>
   </action>
+  <action id="org.orbita.punto">
+    <description>Restore points</description>
+    <description xml:lang="it">Punti di ripristino</description>
+    <message>Authentication is required to manage restore points</message>
+    <message xml:lang="it">Serve la tua password per i punti di ripristino</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/sbin/orbita-punto</annotate>
+  </action>
+  <action id="org.orbita.lettore">
+    <description>Install the screen reader</description>
+    <description xml:lang="it">Installare il lettore di schermo</description>
+    <message>Authentication is required to install the screen reader</message>
+    <message xml:lang="it">Serve la tua password per installare il lettore di schermo</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/sbin/orbita-lettore-root</annotate>
+  </action>
 </policyconfig>

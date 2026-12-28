@@ -1,0 +1,11 @@
+Mente, the new app for thinking: linked pages, lists, tables and boards, saved as readable files in Documents
+Your brain: every page and every memory of Astro is a star around a ring of light. Tap one and follow the links
+Ask Astro to write, summarise or pull out the to-dos inside a page
+Orbita's brain: Astro can answer online even without a key of your own, a few requests a day. It stays off until you turn it on
+Settings, Astro, Memory: decide whether Astro may read your pages
+Bringing files from another computer: choose the folder they go in and what to leave out
+Restore points: the whole system goes back to how it was, even if Orbita no longer starts. Your documents are not touched
+Accessibility, in Settings: high contrast, magnifier, reduced motion and a screen reader
+Orbita's apps now work with the keyboard alone: Tab to move, Space to press
+Office files with SmartArt, slicers or forms: Orbita tells you what may change when saving
+More security: startup, updates and Cometa's engine checked and hardened

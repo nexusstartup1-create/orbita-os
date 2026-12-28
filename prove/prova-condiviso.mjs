@@ -1,0 +1,24 @@
+// Il cervello condiviso (site/api/astro.mjs) con fornitori finti.   node prove/prova-condiviso.mjs
+import { GET, POST } from "../site/api/astro.mjs";
+import { readFileSync } from "node:fs";
+let male = 0, viste = [], risponde = () => [200, { choices: [{ message: { content: "ciao" } }] }];
+const ok = (c, t) => { console.log((c ? "  ok  " : "MALE  ") + t); if (!c) male++; };
+globalThis.fetch = async (u, o) => { const [s, x, h] = risponde(u, JSON.parse(o.body)); viste.push([u, JSON.parse(o.body), o.headers]); return new Response(JSON.stringify(x), { status: s, headers: h || {} }); };
+let n = 0; const id = k => String(k).padStart(32, "0"), chiama = async (x, ip) => { const r = await POST(new Request("https://x/api/astro", { method: "POST", headers: { "x-vercel-forwarded-for": ip || "10.0.0." + ++n }, body: typeof x === "string" ? x : JSON.stringify(x) })); return [r.status, await r.json(), r.headers]; };
+ok((await GET().json()).acceso === false && (await chiama({ testo: "a", computer: id(1) }))[0] === 503, "senza chiavi è spento");
+process.env.GROQ_API_KEY = "finta-g"; process.env.OPENROUTER_API_KEY = "finta-o";
+ok((await GET().json()).acceso === true, "con una chiave è acceso");
+let r = await chiama({ sistema: "Rispondi in JSON.", testo: "ciao", computer: id(1), quanto: 99999, schema: { type: "object" } });
+ok(r[0] === 200 && r[1].testo === "ciao" && !JSON.stringify(r[1]).includes("finta"), "risponde, e la chiave non esce");
+ok(viste[0][1].max_completion_tokens === 2500 && viste[0][1].model === "openai/gpt-oss-120b" && viste[0][2].authorization === "Bearer finta-g", "tetto alla lunghezza");
+ok((await chiama({ testo: "a", computer: id(1), model: "caro", modello: "caro" }))[0] === 200 && viste.at(-1)[1].model === "openai/gpt-oss-120b", "nessuno sceglie un modello suo");
+for (const [x, s] of [["{", 400], ["null", 400], [{ testo: "a" }, 400], [{ testo: "", computer: id(1) }, 400], [{ testo: "a".repeat(24001), computer: id(1) }, 413], ["a".repeat(60001), 413], [{ testo: 5, computer: id(1) }, 400]]) ok((await chiama(x))[0] === s, "richiesta storta: " + s);
+r = []; for (let i = 0; i < 12; i++) r.push((await chiama({ testo: "a", computer: id(100 + i) }, "9.9.9.9"))[0]); ok(r.filter(x => x === 200).length === 10 && r[11] === 429, "dieci al minuto per casa");
+r = []; for (let i = 0; i < 27; i++) r.push(await chiama({ testo: "a", computer: id(7) })); ok(r.filter(x => x[0] === 200).length === 25 && Number(r[26][2].get("retry-after")) > 0 && /per day/.test(r[26][1].error.message), "venticinque al giorno per computer");
+viste = []; risponde = u => u.includes("groq") ? [429, { error: { message: "rate" } }, { "retry-after": "50" }] : [200, { choices: [{ message: { content: "<think>x</think>eccomi" } }] }];
+r = await chiama({ testo: "a", computer: id(8) }); ok(r[1].testo === "eccomi" && r[1].chi === "openrouter" && viste.length === 3, "finito Groq passa a OpenRouter"); viste = []; await chiama({ testo: "a", computer: id(8) }); ok(viste.length === 1, "chi ha finito non si disturba più");
+ok(viste.every(v => !v[0].includes("openrouter") || /:free$|\/free$/.test(v[1].model)), "di OpenRouter solo modelli gratuiti");
+risponde = () => [500, {}]; r = await chiama({ testo: "a", computer: id(9) }); ok(r[0] === 429, "tutti giù: lo dice");
+process.env.ORBITA_ASTRO = "spento"; ok((await chiama({ testo: "a", computer: id(9) }))[0] === 503, "si spegne con una variabile");
+ok(!/console\.|gsk_|sk-or/.test(readFileSync(new URL("../site/api/astro.mjs", import.meta.url), "utf8")), "niente registri e niente chiavi nel codice");
+process.exit(male ? 1 : 0);

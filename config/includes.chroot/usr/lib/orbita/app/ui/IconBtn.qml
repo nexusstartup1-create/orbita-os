@@ -20,5 +20,6 @@ Rectangle {
         Text { id: t; anchors.centerIn: parent; text: b.tip; color: "white"; font.family: Ui.font; font.pixelSize: 12 }
     }
     Timer { id: wait; property bool done: false; interval: 500; running: ma.containsMouse; onTriggered: done = true; onRunningChanged: if (!running && !ma.containsMouse) done = false }
+    Tasto { nome: b.tip; chiaro: b.ink.hslLightness > 0.9 && !Ui.dark; onPremuto: b.clicked() }
     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked(); onExited: wait.done = false }
 }

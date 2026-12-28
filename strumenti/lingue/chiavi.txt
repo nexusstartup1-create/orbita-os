@@ -1471,3 +1471,153 @@ Le richieste gratuite sono finite per ora
 Il cervello online non risponde: riprova.
 Continuo con il cervello di casa
 Avvisi attivi
+A cosa serve, in una frase
+Accendi le stelle
+Aggiungi almeno una chiave, o accendi il cervello di Orbita
+Ancora nessuna stella: scrivi la prima pagina.
+Apri il Cervello e guarda le pagine diventare stelle
+Apri la pagina
+Astro non legge più le pagine
+Astro ora può leggere le pagine
+Astro può leggere le pagine
+Astro può leggere le pagine di Mente
+Astro può leggere le pagine?
+Astro scrive…
+Bacheca
+Cerca nelle pagine
+Cervello
+Cervello di Orbita
+Chi c'era
+Chiedi ad Astro
+Colonna nuova
+Com'è andata
+Comincia da qui
+Continua il testo
+Copia il collegamento
+Cosa portare in un progetto nuovo:
+Cosa scrivo?
+Cose da fare
+Di cosa si è parlato
+Diario
+Didascalia
+Domande, compiti, ricordi che c'entrano e testo della finestra in uso passano dal servizio di chi fa Orbita, e da lì a Groq o OpenRouter. Il servizio di Orbita non li conserva, chi risponde può farlo. Non mandare cose private. Le richieste gratuite sono poche e possono finire.
+Domani
+Elenco a scomparsa
+Hai cambiato pagina: il testo di Astro non è stato messo.
+I pezzi che c'entrano vanno al cervello che risponde, anche online
+Idee
+Il cervello di Orbita adesso è spento
+Il tuo cervello
+In corso
+In evidenza
+L'immagine non c'è più: scegline un'altra
+La pagina era cambiata anche fuori da qui: l'altra copia è fra le versioni di prima.
+Legge questa pagina per rispondere. Può sbagliare: controlla le cose importanti.
+Linea
+Lista della spesa
+Mente
+Mente tiene insieme quello che pensi: pagine, liste, tabelle e bacheche, collegate fra loro.
+Metti nei preferiti
+Nessuna pagina con queste parole
+Ogni pagina è un file di testo in Documenti/Mente: resta tuo, anche senza quest'app.
+Oppure parti da un modello
+Pagina
+Pagina nuova qui dentro
+Pagine
+Pagine qui dentro
+Pagine: %1
+Porta fuori, in cima
+Portano qui
+Preferiti
+Prendi un blocco dalla maniglia a sinistra e spostalo
+Progetto
+Prova subito
+Provare Mente
+Quando gli chiedi qualcosa cerca anche fra le tue pagine. Se usi i cervelli online, i pezzi che c'entrano escono dal computer.
+Qui puoi trascinare immagini
+Riassumi la pagina
+Ricava le cose da fare
+Ricordi di Astro: %1
+Ricordi e pagine di Mente come stelle collegate
+Ricordo di Astro
+Riscrivi più chiaro
+Riunione
+Ruolo
+Scegli un'immagine, o trascinala qui
+Scegliere da dove partire
+Scrivi / in una riga vuota per scegliere un blocco
+Scrivi [[ per collegare un'altra pagina, come questa:
+Scrivi la prima pagina
+Scrivi, o premi / per scegliere un blocco
+Senza chiave: fino a 25 richieste al giorno, divise fra tutti
+Sposta a destra
+Sposta a sinistra
+Sposta giù
+Sposta su
+Sì, può leggerle
+Titolo grande
+Titolo medio
+Titolo piccolo
+Togli dai preferiti
+Torna a
+Trasforma in…
+Tre cose belle
+Un viaggio per la primavera
+Una riga per ogni idea. Quelle buone diventano pagine.
+Usare il cervello di Orbita?
+Vedi il cervello
+nuova
+«%1» è nel cestino
+La richiesta è troppo lunga per il cervello di Orbita
+Per scrivere Astro ha bisogno dell'intelligenza: Impostazioni → Astro.
+Accessibilità
+Contrasto alto
+Grandezza del puntatore
+Il lettore di schermo non si è installato: controlla la connessione e riprova.
+Ingrandisce tutto e segue il puntatore: Super con + e −, Super 0 per tornare
+Ingrandisci
+Installo il lettore di schermo…
+Le finestre compaiono subito, senza animazioni
+Legge ad alta voce dove sei. Si scarica una volta, circa 30 MB
+Legge ad alta voce dove sei: Super Alt S per accenderlo e spegnerlo
+Lente
+Lettore di schermo
+Meno movimento
+Movimento
+Nelle app di Orbita con Tab passi da un pulsante all'altro, con Spazio lo premi. Il lettore dice il nome di quello su cui sei.
+Rimpicciolisci
+Scritte più scure e bordi più netti
+Vista
+Ancora nessun punto
+Crea un punto
+Creo il punto…
+Il computer si riavvia. I programmi installati dopo spariscono, i tuoi documenti restano. Puoi sempre cambiare idea: anche il sistema di adesso diventa un punto.
+Il primo punto si crea da solo alla fine del prossimo aggiornamento.
+Metti da parte il sistema com'è adesso
+Ne nasce uno da solo prima degli aggiornamenti. Si tengono gli ultimi tre
+Non ci sono riuscito.
+Preparo il ritorno…
+Punti di ripristino
+Riavvia e torna
+Togli questo punto
+Tolgo il punto…
+Torna qui
+Tornare a com'era il %1?
+Tutto il sistema com'era in quel momento: programmi, kernel e impostazioni di sistema. I tuoi documenti e le password non si toccano. Se Orbita non parte più, li trovi anche all'accensione premendo Esc.
+Fatto da te
+Prima di installare o aggiornare programmi
+Com'era prima di tornare indietro
+Prima dell'aggiornamento di Orbita
+Orbita appena aggiornato
+Il sistema è tornato com'era
+Il sistema è diviso su più dischi: qui i punti di ripristino non si possono fare.
+C'è poco spazio sul disco: servono almeno 3 GB liberi.
+L'accensione non è ancora pronta per i punti di ripristino: riavvia dopo l'aggiornamento e riprova.
+Un ripristino non è ancora finito: riavvia.
+In questo file c'è uno SmartArt: si vede, ma salvando può diventare un disegno fisso. Com'era prima resta da parte.
+In questo file ci sono filtri a pulsante di Excel: salvando si perdono, i dati restano. Com'era prima resta da parte.
+Questo file prende dati da fuori: qui vedi gli ultimi salvati, non si aggiornano da soli.
+In questo modulo ci sono menu a tendina: salvando possono semplificarsi. Com'era prima resta da parte.
+Ti ascolto
+Ci penso
+Scrivo quello che dici

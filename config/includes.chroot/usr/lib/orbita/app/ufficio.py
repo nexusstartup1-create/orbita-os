@@ -153,10 +153,25 @@ class Ufficio(QObject):
             s.m.macro("Pulito"); info = s._leggi(); s._poi.emit(lambda: (setattr(s, "_stili", nomi), s._apri2(info, t)))
         s.m.fai(go)
 
+    @staticmethod
+    def delicato(p):
+        """cose che si vedono ma che solo Office sa modificare: → l'avviso da dare aprendo, "" se non ce ne sono"""
+        import zipfile
+        try:
+            with zipfile.ZipFile(p) as z:
+                n = z.namelist()
+                if any("/diagrams/data" in x for x in n): return "In questo file c'è uno SmartArt: si vede, ma salvando può diventare un disegno fisso. Com'era prima resta da parte."
+                if any(x.startswith(("xl/slicers/", "xl/timelines/")) for x in n): return "In questo file ci sono filtri a pulsante di Excel: salvando si perdono, i dati restano. Com'era prima resta da parte."
+                if any(x in n for x in ("xl/connections.xml", "xl/model/item.data")): return "Questo file prende dati da fuori: qui vedi gli ultimi salvati, non si aggiornano da soli."
+                if "word/document.xml" in n and z.getinfo("word/document.xml").file_size < 20_000_000 and re.search(rb"<w:sdtContent>\s*<w:p[ >]", (t := z.read("word/document.xml"))) and b"<w:dropDownList" in t: return "In questo modulo ci sono menu a tendina: salvando possono semplificarsi. Com'era prima resta da parte."
+        except (OSError, zipfile.BadZipFile, KeyError, RuntimeError): pass
+        return ""
+
     def _male(s, e): s._apre = False; s.cambiato.emit(); s.aperto.emit(e)
 
     def _apri2(s, info, t):
         s._nome = {0: "scrivi", 1: "fogli", 2: "presenta"}.get(t, s._nome); s._metti(info); s._apre, s._pronto = False, True; s._salv = "fatto" if s._perc else ""
+        if s._perc and (d := s.delicato(s._perc)): QTimer.singleShot(900, lambda: s.dici.emit(d))
         s._mt = os.path.getmtime(s._perc) if s._perc else 0
         if s._perc: s._ricorda(s._perc)
         s.cambiato.emit(); s.salvatoCambiato.emit(); s.aperto.emit(""); s._zoom()

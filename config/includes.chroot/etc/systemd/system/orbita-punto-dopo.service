@@ -1,0 +1,12 @@
+[Unit]
+Description=Orbita: finisce il ritorno a un punto di ripristino
+ConditionPathExists=/var/lib/orbita/punti/appena-fatto
+After=local-fs.target
+Before=getty@tty1.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/orbita-punto dopo
+
+[Install]
+WantedBy=multi-user.target

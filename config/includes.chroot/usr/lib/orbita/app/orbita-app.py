@@ -17,7 +17,7 @@ CONF = os.path.join(HOME, ".config", "orbita")
 STATE = os.path.join(HOME, ".local/state/orbita/app")          # quello che le app ricordano da sole
 VERS = os.path.join(HOME, ".local/share/orbita/versioni")       # com'erano i testi prima di ogni modifica
 HEREF = os.path.join(os.environ.get("XDG_RUNTIME_DIR", ""), "orbita-app", str(os.getpid()))
-APPS = {"calcolatrice": "Calcolatrice", "file": "File", "immagini": "Immagini", "note": "Note", "programmi": "Programmi", "impostazioni": "Impostazioni", "ritocca": "Ritocca", "progetti": "Progetti", "scrivi": "Ufficio", "fogli": "Ufficio", "presenta": "Ufficio", "negozio": "Negozio", "monitor": "Monitor", "giochi": "Giochi"}
+APPS = {"calcolatrice": "Calcolatrice", "file": "File", "immagini": "Immagini", "note": "Note", "programmi": "Programmi", "impostazioni": "Impostazioni", "ritocca": "Ritocca", "progetti": "Progetti", "scrivi": "Ufficio", "fogli": "Ufficio", "presenta": "Ufficio", "negozio": "Negozio", "monitor": "Monitor", "giochi": "Giochi", "mente": "Mente"}
 ACCENTS = {"blu": "#1F7CF0", "viola": "#7652F0", "verde": "#14995A", "arancio": "#EA6A0C", "rosa": "#DB3F78", "grafite": "#3B4658"}
 IMAGES = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".svg", ".tif", ".tiff", ".ico", ".avif", ".heic")
 MIME = QMimeDatabase()
@@ -151,6 +151,10 @@ class Sys(QObject):
             self._t = t
             QIcon.setThemeName("Papirus-Dark" if t[0] else "Papirus")
             self.themeChanged.emit()
+        k = read(os.path.join(CONF, "contrasto")).strip() == "si"
+        if k != getattr(self, "_k", None): self._k = k; self.contrastoChanged.emit()
+    contrastoChanged = Signal()
+    contrasto = Property(bool, lambda s: s._k, notify=contrastoChanged)
     dark = Property(bool, lambda s: s._t[0], notify=themeChanged)
     accent = Property(str, lambda s: s._t[1], notify=themeChanged)
     arg = Property(str, lambda s: s.args[0] if s.args else "", constant=True)
@@ -211,6 +215,11 @@ class Sys(QObject):
                 try: os.remove(os.path.join(d, str(n)))
                 except OSError: pass
         except (OSError, UnicodeDecodeError): pass
+
+    def versione_subito(self, p):
+        """mette da parte il file com'è, senza aspettare i dieci minuti"""
+        d = self._vdir(p); t = read(p); os.makedirs(VERS, mode=0o700, exist_ok=True)
+        if t.strip(): write(os.path.join(d, str(int(time.time()))), t)
 
     @Slot(str, result="QVariantList")
     def versions(self, p):
@@ -565,7 +574,7 @@ class Sys(QObject):
 PRONTA = os.path.join(os.environ.get("XDG_RUNTIME_DIR", ""), "orbita-app.pronta")
 def memoria():
     m = dict(re.findall(r"^(MemTotal|MemAvailable):\s+(\d+)", read("/proc/meminfo"), re.M)); return int(m.get("MemTotal", 0)) / 1e6, int(m.get("MemAvailable", 0)) / 1e6
-def firma(): return max((os.path.getmtime(os.path.join(d, f)) for d in (HERE, HERE + "/ui", HERE + "/ufficio") for f in os.listdir(d) if f.endswith((".py", ".qml"))), default=0)
+def firma(): return max((os.path.getmtime(os.path.join(d, f)) for d in (HERE, HERE + "/ui", HERE + "/ufficio", HERE + "/mente") for f in os.listdir(d) if f.endswith((".py", ".qml"))), default=0)
 def prepara_prossima():
     t, l = memoria()
     if os.environ.get("ORBITA_FOTO") or not os.environ.get("WAYLAND_DISPLAY") or t < 3.5 or l < 1 or os.path.exists(os.path.join(CONF, "senza-app-pronta")): return
@@ -672,13 +681,14 @@ def main():
     e.rootContext().setContextProperty("Sys", s)
     if pronta: argv = attendi(app, e)
     name = argv[0]
-    s.args = [os.path.abspath(local(a)) if name not in ("calcolatrice", "impostazioni", "progetti", "monitor", "negozio", "giochi") else a for a in argv[1:]]
+    s.args = [os.path.abspath(local(a)) if name not in ("calcolatrice", "impostazioni", "progetti", "monitor", "negozio", "giochi", "mente") else a for a in argv[1:]]
     app.setApplicationName(f"orbita-{name}"); app.setDesktopFileName(f"orbita-{name}")
     app.setWindowIcon(QIcon.fromTheme(f"orbita-{name}"))
-    extra = {"impostazioni": ("sistema", "Set", "Impostazioni"), "ritocca": ("foglio", "", ""), "progetti": ("officina", "Off", "Officina"), "scrivi": ("ufficio", "Uff", "Ufficio"), "fogli": ("ufficio", "Uff", "Ufficio"), "presenta": ("ufficio", "Uff", "Ufficio"), "negozio": ("negozio", "Neg", "Negozio"), "monitor": ("monitor", "Mon", "Monitor"), "giochi": ("giochi", "Gio", "Giochi")}.get(name)
+    extra = {"impostazioni": ("sistema", "Set", "Impostazioni"), "ritocca": ("foglio", "", ""), "progetti": ("officina", "Off", "Officina"), "scrivi": ("ufficio", "Uff", "Ufficio"), "fogli": ("ufficio", "Uff", "Ufficio"), "presenta": ("ufficio", "Uff", "Ufficio"), "negozio": ("negozio", "Neg", "Negozio"), "monitor": ("monitor", "Mon", "Monitor"), "giochi": ("giochi", "Gio", "Giochi"), "mente": ("mente", "Men", "Mente")}.get(name)
     if extra:                                # il pezzo di Python che serve solo a quest'app
         sp = importlib.util.spec_from_file_location(extra[0], os.path.join(HERE, extra[0] + ".py")); mod = importlib.util.module_from_spec(sp); sp.loader.exec_module(mod)
         if extra[1]: s.extra = getattr(mod, extra[2])(*([name] if extra[0] == "ufficio" else [])); e.rootContext().setContextProperty(extra[1], s.extra)
+        if name == "mente": s.extra.sys = s
         if extra[0] == "ufficio":
             os.environ["QSG_RENDER_LOOP"] = "basic"      # le pagine le disegna Python: con il disegno in un filo a parte i due possono aspettarsi a vicenda per sempre
             e.addImageProvider("ufficio", s.extra.strati)

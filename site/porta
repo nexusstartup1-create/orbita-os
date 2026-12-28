@@ -2,6 +2,8 @@
 """Riporta su Orbita i file di un altro computer o di un vecchio backup.
 Sul vecchio computer (Mac, Linux; basta Python 3):
   python3 orbita-porta offri [CARTELLA]        li offre alla rete di casa e mostra un codice (senza cartella: la propria)
+      --senza "NOME,NOME"                      lascia fuori file o cartelle con quel nome; vale anche * (per esempio "*.iso")
+      --in NOME                                mette le altre cartelle di casa tutte dentro NOME, invece che sparse
 Su Orbita:
   orbita-porta dischi                          copie trovate nei dischi collegati (JSON)
   orbita-porta guarda SORGENTE                 cosa c'è dentro (JSON). SORGENTE: una cartella, "rete" o "rete:INDIRIZZO"
@@ -9,7 +11,7 @@ Su Orbita:
   orbita-porta stato | ferma
 Per la rete il codice sta nella variabile ORBITA_CODICE. Non si sovrascrive mai niente. In rete tutto è cifrato (TLS), e i due
 computer si riconoscono a vicenda dal codice, che non viaggia mai."""
-import concurrent.futures, datetime, hashlib, hmac, http.client, http.server, json, os, re, secrets, shutil, signal, socket, sqlite3, ssl, struct, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
+import concurrent.futures, datetime, fnmatch, hashlib, hmac, http.client, http.server, json, os, re, secrets, shutil, signal, socket, sqlite3, ssl, struct, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
 
 PORTA = 47801
 CASA = os.path.expanduser("~")
@@ -20,10 +22,21 @@ CARTELLE = {"Desktop": "DESKTOP", "Scrivania": "DESKTOP", "Documents": "DOCUMENT
             "Music": "MUSIC", "Musica": "MUSIC", "Movies": "VIDEOS", "Videos": "VIDEOS", "Video": "VIDEOS"}
 SALTA_CASA = {"Library", "Applications", "Applicazioni", "Public", "Pubblici", "AppData", "snap", "Modelli", "Templates"}
 SPAZZATURA = {".DS_Store", ".localized", "Icon\r", "Thumbs.db", "desktop.ini", ".Trash", ".Trashes", ".Spotlight-V100", ".fseventsd", ".TemporaryItems"}
+# si rifanno da soli (npm install, pip install…): portarli è solo peso, e quelli del Mac su Linux non funzionano. Contano solo accanto al file che li descrive
+RIFATTI = {"node_modules": ("package.json", "package-lock.json"), "__pycache__": (), ".venv": (), "venv": (), ".next": ("package.json",), "Pods": ("Podfile",), "DerivedData": (), "ModuleCache.noindex": (),
+           ".build": ("Package.swift",), "build": ("pubspec.yaml", ".xcodeproj"), "target": ("Cargo.toml",), "mod": ()}
+SENZA, DENTRO = [], [""]
 ORDINE = ["DESKTOP", "DOCUMENTS", "DOWNLOAD", "PICTURES", "foto", "anteprime", "MUSIC", "VIDEOS", "altro", "programmi"]
 
 
 # ── leggere una casa ──
+def fuori(n): return any(fnmatch.fnmatchcase(unicodedata.normalize("NFC", n).lower(), x) for x in SENZA)
+def rifatto(d, n, fs):
+    if n in ("venv", ".venv"): return os.path.isfile(os.path.join(d, n, "pyvenv.cfg"))
+    if n == "mod": return d.endswith("go/pkg")
+    return n in RIFATTI and (not RIFATTI[n] or any(f.endswith(x) for x in RIFATTI[n] for f in fs))
+
+
 def casa(p):
     """è una cartella personale? almeno due delle cartelle solite"""
     try: return len({CARTELLE[n] for n in os.listdir(p) if n in CARTELLE and os.path.isdir(os.path.join(p, n))}) >= 2
@@ -70,7 +83,16 @@ def foto(lib, voce):
     return perse
 
 
+def niente_nube():
+    """sul Mac i file rimasti in iCloud si scaricherebbero uno per uno appena toccati, e si resterebbe fermi: così invece si vedono e basta"""
+    if sys.platform == "darwin":
+        try: import ctypes; ctypes.CDLL(None).setiopolicy_np(3, 0, 1)          # IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, tutto il processo, no
+        except (OSError, AttributeError): pass
+def in_nube(s): return bool(getattr(s, "st_flags", 0) & 0x40000000)          # SF_DATALESS
+
+
 def leggi_casa(radice):
+    niente_nube()
     """→ gruppi {nome: [(sorgente, destinazione, byte, data, link)]}, note {…}"""
     g = {k: [] for k in ORDINE}; note = {"icloud": [], "link": 0, "perse": 0, "illeggibili": 0}
     def voce(gruppo, src, dst, quando=None):
@@ -81,27 +103,34 @@ def leggi_casa(radice):
             link = os.readlink(src); arrivo = os.path.normpath(os.path.join(os.path.dirname(dst), link))
             if os.path.isabs(link) or arrivo.startswith("..") or arrivo.split("/")[0] != dst.split("/")[0]: note["link"] += 1; return
         elif not os.path.isfile(src): return
+        elif in_nube(s): note["icloud"].append(dst); return
         g[gruppo].append((src, unicodedata.normalize("NFC", dst), 0 if link else s.st_size, int(quando if quando is not None else s.st_mtime), link))
     def giro(cima, gruppo, dst):
         for d, ds, fs in os.walk(cima, onerror=lambda e: note.__setitem__("illeggibili", note["illeggibili"] + 1)):
             rel = os.path.relpath(d, cima); giu = dst if rel == "." else dst + "/" + rel.replace(os.sep, "/")
+            tutti = ds + fs
             for n in list(ds):
                 p = os.path.join(d, n)
-                if n in SPAZZATURA: ds.remove(n)
+                if n in SPAZZATURA or fuori(n): ds.remove(n)
+                elif DENTRO[0] and rifatto(d, n, tutti): ds.remove(n)
+                elif in_nube(os.lstat(p)): ds.remove(n); note["icloud"].append(f"{giu}/{n}/")
                 elif n.endswith(".photoslibrary"): ds.remove(n); note["perse"] += foto(p, voce)
                 elif os.path.isfile(os.path.join(p, "Recents.plist")) and os.path.isdir(os.path.join(p, "Pictures")): ds.remove(n); giro(os.path.join(p, "Pictures"), gruppo, "PICTURES/Photo Booth")
                 elif os.path.islink(p): ds.remove(n); voce(gruppo, p, f"{giu}/{n}")
             prog = gruppo if not re.search(r"\.app(/|$)", giu, re.I) else "programmi"
             for n in fs:
-                if n in SPAZZATURA or n.startswith("._"): continue
+                if n in SPAZZATURA or n.startswith("._") or fuori(n): continue
                 if n.startswith(".") and n.endswith(".icloud"): note["icloud"].append(f"{giu}/{n[1:-7]}"); continue
                 voce(prog, os.path.join(d, n), f"{giu}/{n}")
     for n in sorted(os.listdir(radice)):
         p = os.path.join(radice, n)
-        if n in SPAZZATURA or n in SALTA_CASA or n.startswith((".", "NTUSER", "ntuser")) or os.path.islink(p): continue
+        if n in SPAZZATURA or n in SALTA_CASA or n.startswith((".", "NTUSER", "ntuser")) or os.path.islink(p) or fuori(n): continue
+        if DENTRO[0] and rifatto(radice, n, os.listdir(radice)): continue
         if n in CARTELLE and os.path.isdir(p): giro(p, CARTELLE[n], CARTELLE[n])
-        elif os.path.isdir(p): giro(p, "altro", "HOME/" + n)
-        else: voce("altro", p, "HOME/" + n)
+        elif os.path.isdir(p): giro(p, "altro", "HOME/" + DENTRO[0] + n)
+        else: voce("altro", p, "HOME/" + DENTRO[0] + n)
+    nube = os.path.join(radice, "Library/Mobile Documents/com~apple~CloudDocs")          # iCloud Drive del Mac
+    if DENTRO[0] and os.path.isdir(nube): giro(nube, "DOCUMENTS", "DOCUMENTS/iCloud Drive")
     return g, note
 
 
@@ -170,6 +199,7 @@ def offri(p):
     if sys.platform == "darwin": subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())])
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     print(f"\n  Da portare: {sum(len(g) for g in gruppi.values())} file, {tot / 1e9:.1f} GB\n\n  Su Orbita apri Backup → Riporta i miei file → Da un altro computer\n  e scrivi questo codice:\n\n        {codice[:4]} {codice[4:]}\n\n  Indirizzo, se non lo trova da solo: {indirizzo()}\n  Lascia aperta questa finestra. Per smettere: Ctrl+C.\n", flush=True)
+    if note["icloud"]: print(f"  Attenzione: {len(note['icloud'])} file sono solo in iCloud e non partono. Per portarli: nel Finder seleziona\n  Scrivania, Documenti e iCloud Drive, tasto destro, Scarica adesso; quando ha finito rilancia questo comando.\n", flush=True)
     try:
         while True:
             time.sleep(2)
@@ -366,7 +396,16 @@ def dischi():
 
 
 def main(a):
-    if a[:1] == ["offri"]: offri(a[1] if len(a) > 1 else ""); return
+    if a[:1] == ["offri"]: 
+        a = a[1:]
+        for o in ("--senza", "--in"):
+            if o in a:
+                i = a.index(o)
+                if i + 1 >= len(a): sys.exit(f"Dopo {o} manca il nome.")
+                if o == "--in": DENTRO[0] = a[i + 1].strip("/. ").replace("/", "-") + "/"
+                else: SENZA.extend(unicodedata.normalize("NFC", x.strip()).lower() for x in a[i + 1].split(",") if x.strip())
+                del a[i:i + 2]
+        offri(a[0] if a else ""); return
     if a == ["dischi"]: r = dischi()
     elif a[:1] == ["guarda"] and len(a) == 2: r = guarda(a[1])
     elif a[:1] == ["copia"] and len(a) == 3:

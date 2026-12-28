@@ -1471,3 +1471,153 @@ Les requêtes gratuites sont épuisées pour l'instant
 Le cerveau en ligne ne répond pas : réessayez.
 Je continue avec le cerveau local
 Alertes activées
+À quoi ça sert, en une phrase
+Allumer les étoiles
+Ajoutez au moins une clé, ou activez le cerveau d'Orbita
+Pas encore d'étoile : écrivez la première page.
+Ouvrez le Cerveau et regardez les pages devenir des étoiles
+Ouvrir la page
+Astro ne lit plus les pages
+Astro peut maintenant lire les pages
+Astro peut lire les pages
+Astro peut lire les pages de Mente
+Astro peut-il lire les pages ?
+Astro écrit…
+Tableau de cartes
+Rechercher dans les pages
+Cerveau
+Cerveau d'Orbita
+Qui était là
+Demander à Astro
+Nouvelle colonne
+Comment ça s'est passé
+Commencez ici
+Continuer le texte
+Copier le lien
+Ce qu'il faut pour un nouveau projet :
+Que dois-je écrire ?
+Choses à faire
+De quoi on a parlé
+Journal
+Légende
+Les questions, tâches, souvenirs liés et le texte de la fenêtre en cours passent par le service de l'auteur d'Orbita, puis par Groq ou OpenRouter. Le service d'Orbita ne les conserve pas ; celui qui répond peut le faire. N'envoyez rien de privé. Les requêtes gratuites sont peu nombreuses et peuvent s'épuiser.
+Demain
+Liste dépliante
+Vous avez changé de page : le texte d'Astro n'a pas été ajouté.
+Les passages utiles vont au cerveau qui répond, même en ligne
+Idées
+Le cerveau d'Orbita est éteint pour le moment
+Votre cerveau
+En cours
+En évidence
+L'image n'est plus là : choisissez-en une autre
+La page avait aussi changé ailleurs : l'autre copie est dans les versions précédentes.
+Il lit cette page pour répondre. Il peut se tromper : vérifiez l'essentiel.
+Ligne
+Liste de courses
+Mente
+Mente rassemble vos pensées : pages, listes, tables et tableaux de cartes, reliés entre eux.
+Ajouter aux favoris
+Aucune page avec ces mots
+Chaque page est un fichier texte dans Documents/Mente : il reste à vous, même sans cette app.
+Ou partez d'un modèle
+Page
+Nouvelle page à l'intérieur
+Pages
+Pages à l'intérieur
+Pages : %1
+Sortir, tout en haut
+Mènent ici
+Favoris
+Prenez un bloc par la poignée à gauche et déplacez-le
+Projet
+Essayez tout de suite
+Essayer Mente
+Quand vous lui demandez quelque chose, il cherche aussi dans vos pages. Avec les cerveaux en ligne, les passages utiles quittent l'ordinateur.
+Vous pouvez glisser des images ici
+Résumer la page
+Extraire les choses à faire
+Souvenirs d'Astro : %1
+Souvenirs et pages de Mente en étoiles reliées
+Souvenir d'Astro
+Réécrire plus clairement
+Réunion
+Rôle
+Choisissez une image, ou glissez-la ici
+Choisir par où commencer
+Tapez / sur une ligne vide pour choisir un bloc
+Tapez [[ pour lier une autre page, comme celle-ci :
+Écrivez la première page
+Écrivez, ou tapez / pour choisir un bloc
+Sans clé : jusqu'à 25 requêtes par jour, partagées entre tous
+Déplacer à droite
+Déplacer à gauche
+Descendre
+Monter
+Oui, il peut les lire
+Grand titre
+Titre moyen
+Petit titre
+Retirer des favoris
+Retour à
+Transformer en…
+Trois belles choses
+Un voyage au printemps
+Une ligne par idée. Les bonnes deviennent des pages.
+Utiliser le cerveau d'Orbita ?
+Voir le cerveau
+nouvelle
+« %1 » est dans la corbeille
+La demande est trop longue pour le cerveau d'Orbita
+Pour écrire, Astro a besoin de l'intelligence : Réglages → Astro.
+Accessibilité
+Contraste élevé
+Taille du pointeur
+Le lecteur d'écran n'a pas été installé : vérifiez la connexion et réessayez.
+Agrandit tout et suit le pointeur : Super avec + et −, Super 0 pour revenir
+Agrandir
+Installation du lecteur d'écran…
+Les fenêtres apparaissent aussitôt, sans animations
+Lit à voix haute où vous êtes. Se télécharge une fois, environ 30 Mo
+Lit à voix haute où vous êtes : Super Alt S pour l'activer ou l'arrêter
+Loupe
+Lecteur d'écran
+Moins de mouvement
+Mouvement
+Dans les apps d'Orbita, Tab passe d'un bouton à l'autre et Espace appuie. Le lecteur dit le nom de celui où vous êtes.
+Réduire
+Textes plus foncés et bords plus nets
+Vue
+Aucun point pour l'instant
+Créer un point
+Création du point…
+L'ordinateur redémarre. Les programmes installés depuis disparaissent, vos documents restent. Vous pouvez toujours changer d'avis : le système actuel devient aussi un point.
+Le premier point se crée tout seul à la fin de la prochaine mise à jour.
+Mettre de côté le système tel qu'il est
+Il s'en crée un avant les mises à jour. Les trois derniers sont gardés
+Je n'ai pas réussi.
+Préparation du retour…
+Points de restauration
+Redémarrer et revenir
+Supprimer ce point
+Suppression du point…
+Revenir ici
+Revenir à l'état du %1 ?
+Tout le système tel qu'il était à ce moment : programmes, noyau et réglages système. Vos documents et mots de passe ne sont pas touchés. Si Orbita ne démarre plus, vous les trouvez aussi à l'allumage en appuyant sur Échap.
+Créé par vous
+Avant d'installer ou de mettre à jour des programmes
+Comme avant le retour en arrière
+Avant la mise à jour d'Orbita
+Orbita tout juste mis à jour
+Le système est revenu comme avant
+Le système est réparti sur plusieurs disques : les points de restauration sont impossibles ici.
+Il reste peu d'espace sur le disque : il faut au moins 3 Go libres.
+Le démarrage n'est pas encore prêt pour les points de restauration : redémarrez après la mise à jour et réessayez.
+Une restauration n'est pas encore terminée : redémarrez.
+Ce fichier contient un SmartArt : il s'affiche, mais l'enregistrement peut le figer en dessin. L'original est conservé à part.
+Ce fichier contient des segments Excel : ils sont perdus à l'enregistrement, les données restent. L'original est conservé à part.
+Ce fichier récupère des données externes : vous voyez les dernières enregistrées, elles ne s'actualisent pas seules.
+Ce formulaire contient des listes déroulantes : l'enregistrement peut les simplifier. L'original est conservé à part.
+Je t'écoute
+Je réfléchis
+J'écris ce que tu dis

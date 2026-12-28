@@ -14,6 +14,7 @@ Item {
     width: parent ? parent.width : 0; height: sub !== "" ? 62 : 52
     Rectangle { visible: !l.first; x: l.icon !== "" ? 58 : 18; width: parent.width - x; height: 1; color: Ui.line }
     Rectangle { visible: ma.containsMouse; anchors.fill: parent; anchors.margins: 4; radius: 14; color: Ui.hover; opacity: 0.7 }
+    Tasto { visible: l.press; anchors.margins: 4; nome: l.title; spiega: l.sub; onPremuto: l.clicked() }
     MouseArea { id: ma; anchors.fill: parent; enabled: l.press; hoverEnabled: l.press; cursorShape: l.press ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: l.clicked() }
     Rectangle { visible: l.icon !== ""; x: 12; width: 34; height: 34; radius: 11; anchors.verticalCenter: parent.verticalCenter; color: l.strong ? Ui.accent : Ui.alpha(Ui.accent, 0.12); Behavior on color { ColorAnimation { duration: 160 } } Ic { anchors.centerIn: parent; name: l.icon; size: 19; color: l.strong ? "white" : Ui.accent } }
     Column {

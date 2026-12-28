@@ -1471,3 +1471,153 @@ Die kostenlosen Anfragen sind vorerst aufgebraucht
 Das Online-Gehirn antwortet nicht: Versuch es noch einmal.
 Ich mache mit dem lokalen Gehirn weiter
 Hinweise aktiv
+Wozu es dient, in einem Satz
+Sterne anzünden
+Füge mindestens einen Schlüssel hinzu oder schalte Orbitas Gehirn ein
+Noch keine Sterne: Schreib die erste Seite.
+Öffne das Gehirn und sieh, wie Seiten zu Sternen werden
+Seite öffnen
+Astro liest die Seiten nicht mehr
+Astro kann die Seiten jetzt lesen
+Astro darf die Seiten lesen
+Astro darf die Seiten von Mente lesen
+Darf Astro die Seiten lesen?
+Astro schreibt…
+Pinnwand
+Seiten durchsuchen
+Gehirn
+Orbitas Gehirn
+Wer dabei war
+Astro fragen
+Neue Spalte
+Wie es gelaufen ist
+Hier anfangen
+Text fortsetzen
+Link kopieren
+Was in ein neues Projekt gehört:
+Was soll ich schreiben?
+Aufgaben
+Worüber gesprochen wurde
+Tagebuch
+Bildunterschrift
+Fragen, Aufgaben, passende Erinnerungen und der Text des aktiven Fensters laufen über den Dienst der Person hinter Orbita und von dort zu Groq oder OpenRouter. Orbitas Dienst speichert sie nicht; wer antwortet, darf es. Schick nichts Privates. Es gibt nur wenige kostenlose Anfragen, sie können aufgebraucht sein.
+Morgen
+Aufklappliste
+Du hast die Seite gewechselt: Astros Text wurde nicht eingefügt.
+Passende Stellen gehen an das Gehirn, das antwortet, auch online
+Ideen
+Orbitas Gehirn ist gerade aus
+Dein Gehirn
+In Arbeit
+Hervorgehoben
+Das Bild ist nicht mehr da: Wähle ein anderes
+Die Seite wurde auch anderswo geändert: Die andere Kopie liegt bei den früheren Versionen.
+Liest diese Seite, um zu antworten. Fehler sind möglich: Prüfe Wichtiges.
+Linie
+Einkaufsliste
+Mente
+Mente hält deine Gedanken zusammen: Seiten, Listen, Tabellen und Pinnwände, miteinander verknüpft.
+Zu Favoriten hinzufügen
+Keine Seite mit diesen Wörtern
+Jede Seite ist eine Textdatei in Dokumente/Mente: Sie bleibt deine, auch ohne diese App.
+Oder mit einer Vorlage beginnen
+Seite
+Neue Seite hier drin
+Seiten
+Seiten hier drin
+Seiten: %1
+Herausholen, nach ganz oben
+Führen hierher
+Favoriten
+Fass einen Block links am Griff und verschiebe ihn
+Projekt
+Gleich ausprobieren
+Mente ausprobieren
+Wenn du etwas fragst, sucht Astro auch in deinen Seiten. Mit Online-Gehirnen verlassen passende Stellen den Computer.
+Hierher kannst du Bilder ziehen
+Seite zusammenfassen
+Aufgaben herausziehen
+Astros Erinnerungen: %1
+Erinnerungen und Mente-Seiten als verbundene Sterne
+Astros Erinnerung
+Klarer umschreiben
+Besprechung
+Rolle
+Wähle ein Bild oder zieh es hierher
+Entscheiden, wo es losgeht
+Tippe / in eine leere Zeile, um einen Block zu wählen
+Tippe [[, um eine andere Seite zu verlinken, wie diese:
+Schreib die erste Seite
+Schreib los, oder drück / für einen Block
+Ohne Schlüssel: bis zu 25 Anfragen am Tag, unter allen geteilt
+Nach rechts
+Nach links
+Nach unten
+Nach oben
+Ja, darf sie lesen
+Große Überschrift
+Mittlere Überschrift
+Kleine Überschrift
+Aus Favoriten entfernen
+Zurück zu
+Umwandeln in…
+Drei schöne Dinge
+Eine Reise im Frühling
+Eine Zeile pro Idee. Die guten werden zu Seiten.
+Orbitas Gehirn verwenden?
+Gehirn ansehen
+neu
+„%1“ liegt im Papierkorb
+Die Anfrage ist zu lang für Orbitas Gehirn
+Zum Schreiben braucht Astro die Intelligenz: Einstellungen → Astro.
+Bedienungshilfen
+Hoher Kontrast
+Zeigergröße
+Der Bildschirmleser wurde nicht installiert: Prüfe die Verbindung und versuche es erneut.
+Vergrößert alles und folgt dem Zeiger: Super mit + und −, Super 0 für normal
+Vergrößern
+Bildschirmleser wird installiert…
+Fenster erscheinen sofort, ohne Animationen
+Liest vor, wo du bist. Einmaliger Download, etwa 30 MB
+Liest vor, wo du bist: Super Alt S schaltet ein und aus
+Lupe
+Bildschirmleser
+Weniger Bewegung
+Bewegung
+In den Apps von Orbita springt Tab von Knopf zu Knopf, die Leertaste drückt ihn. Der Leser nennt den Namen des aktuellen.
+Verkleinern
+Dunklere Schrift und klarere Ränder
+Sehen
+Noch keine Punkte
+Punkt erstellen
+Punkt wird erstellt…
+Der Computer startet neu. Später installierte Programme verschwinden, deine Dokumente bleiben. Du kannst es dir jederzeit anders überlegen: Auch das jetzige System wird ein Punkt.
+Der erste Punkt entsteht von selbst am Ende des nächsten Updates.
+Das System im jetzigen Zustand sichern
+Vor Updates entsteht einer von selbst. Die letzten drei bleiben
+Das hat nicht geklappt.
+Rückkehr wird vorbereitet…
+Wiederherstellungspunkte
+Neu starten und zurück
+Diesen Punkt entfernen
+Punkt wird entfernt…
+Hierher zurück
+Zum Stand vom %1 zurückkehren?
+Das ganze System wie in diesem Moment: Programme, Kernel und Systemeinstellungen. Deine Dokumente und Passwörter bleiben unberührt. Wenn Orbita nicht mehr startet, findest du sie auch beim Einschalten mit Esc.
+Von dir erstellt
+Vor dem Installieren oder Aktualisieren von Programmen
+Stand vor der Rückkehr
+Vor dem Orbita-Update
+Orbita frisch aktualisiert
+Das System ist wieder wie vorher
+Das System ist auf mehrere Laufwerke verteilt: Hier sind keine Wiederherstellungspunkte möglich.
+Wenig Platz auf dem Laufwerk: Mindestens 3 GB müssen frei sein.
+Der Start ist noch nicht für Wiederherstellungspunkte bereit: Starte nach dem Update neu und versuche es erneut.
+Eine Wiederherstellung ist noch nicht fertig: Starte neu.
+Diese Datei enthält ein SmartArt: Es wird angezeigt, kann beim Speichern aber zur festen Zeichnung werden. Das Original bleibt aufbewahrt.
+Diese Datei hat Excel-Datenschnitte: Sie gehen beim Speichern verloren, die Daten bleiben. Das Original bleibt aufbewahrt.
+Diese Datei bezieht Daten von außen: Du siehst die zuletzt gespeicherten, sie aktualisieren sich nicht von selbst.
+Dieses Formular hat Dropdown-Menüs: Beim Speichern können sie vereinfacht werden. Das Original bleibt aufbewahrt.
+Ich höre zu
+Ich denke nach
+Ich schreibe mit

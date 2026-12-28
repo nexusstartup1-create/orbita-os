@@ -1471,3 +1471,153 @@ Free requests are used up for now
 The online brain isn't answering: try again.
 Continuing with the home brain
 Alerts on
+What it's for, in one sentence
+Light up the stars
+Add at least one key, or turn on Orbita's brain
+No stars yet: write the first page.
+Open the Brain and watch your pages turn into stars
+Open the page
+Astro no longer reads your pages
+Astro can now read your pages
+Astro can read your pages
+Astro can read your Mente pages
+Let Astro read your pages?
+Astro is writing…
+Board
+Search pages
+Brain
+Orbita's brain
+Who was there
+Ask Astro
+New column
+How it went
+Start here
+Continue the text
+Copy link
+What to bring to a new project:
+What should I write?
+To-dos
+What was discussed
+Journal
+Caption
+Questions, tasks, relevant memories and the text of the window in use go through a service run by the author of Orbita, and from there to Groq or OpenRouter. Orbita's service does not keep them; whoever answers may. Don't send private things. Free requests are few and can run out.
+Tomorrow
+Toggle list
+You changed page: Astro's text was not added.
+The relevant parts go to the brain that answers, even online
+Ideas
+Orbita's brain is off right now
+Your brain
+In progress
+Callout
+The picture is gone: choose another
+The page had also changed elsewhere: the other copy is among the earlier versions.
+It reads this page to answer. It can be wrong: check what matters.
+Divider
+Shopping list
+Mente
+Mente keeps your thinking together: pages, lists, tables and boards, linked to each other.
+Add to favourites
+No page with these words
+Every page is a text file in Documents/Mente: it stays yours, even without this app.
+Or start from a template
+Page
+New page inside
+Pages
+Pages inside
+Pages: %1
+Move out, to the top
+Linked from
+Favourites
+Grab a block by the handle on the left and move it
+Project
+Try it now
+Try Mente
+When you ask something, it also searches your pages. If you use online brains, the relevant parts leave the computer.
+You can drag pictures here
+Summarise the page
+Pull out the to-dos
+Astro's memories: %1
+Memories and Mente pages as linked stars
+Astro's memory
+Rewrite more clearly
+Meeting
+Role
+Choose a picture, or drag it here
+Choose where to start
+Type / on an empty line to choose a block
+Type [[ to link another page, like this one:
+Write the first page
+Write, or press / to choose a block
+No key: up to 25 requests a day, shared among everyone
+Move right
+Move left
+Move down
+Move up
+Yes, it can read them
+Large heading
+Medium heading
+Small heading
+Remove from favourites
+Back to
+Turn into…
+Three good things
+A trip for spring
+One line per idea. The good ones become pages.
+Use Orbita's brain?
+See the brain
+new
+“%1” is in the trash
+The request is too long for Orbita's brain
+To write, Astro needs its intelligence: Settings → Astro.
+Accessibility
+High contrast
+Pointer size
+The screen reader could not be installed: check your connection and try again.
+Magnifies everything and follows the pointer: Super with + and −, Super 0 to go back
+Magnify
+Installing the screen reader…
+Windows appear at once, without animations
+Reads aloud where you are. Downloads once, about 30 MB
+Reads aloud where you are: Super Alt S turns it on and off
+Magnifier
+Screen reader
+Reduce motion
+Motion
+In Orbita's apps, Tab moves between buttons and Space presses them. The reader says the name of the one you are on.
+Reduce
+Darker text and crisper borders
+Vision
+No points yet
+Create a point
+Creating the point…
+The computer restarts. Programs installed since then go away, your documents stay. You can always change your mind: the current system becomes a point too.
+The first point is created by itself at the end of the next update.
+Set aside the system as it is now
+One is made by itself before updates. The last three are kept
+It didn't work.
+Getting ready to go back…
+Restore points
+Restart and go back
+Remove this point
+Removing the point…
+Go back here
+Go back to how it was on %1?
+The whole system as it was at that moment: programs, kernel and system settings. Your documents and passwords are not touched. If Orbita no longer starts, you also find them at power-on by pressing Esc.
+Made by you
+Before installing or updating programs
+As it was before going back
+Before the Orbita update
+Orbita just updated
+The system is back to how it was
+The system is split over several disks: restore points can't be made here.
+The disk is nearly full: at least 3 GB free are needed.
+Startup is not ready for restore points yet: restart after the update and try again.
+A restore is not finished yet: restart.
+This file contains a SmartArt: you can see it, but saving may turn it into a plain drawing. The original is kept aside.
+This file has Excel slicers: they are lost when saving, the data stays. The original is kept aside.
+This file pulls data from outside: here you see the last saved data, it does not refresh by itself.
+This form has drop-down menus: saving may simplify them. The original is kept aside.
+I'm listening
+Thinking
+Typing what you say

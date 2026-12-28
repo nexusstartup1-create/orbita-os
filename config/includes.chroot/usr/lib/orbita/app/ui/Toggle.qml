@@ -5,6 +5,9 @@ Rectangle {
     id: t
     property bool on: false
     signal toggled(bool want)
+    property string nome: riga("title")          // dentro una riga di impostazioni si chiama come la riga
+    function riga(k) { for (let o = parent; o; o = o.parent) if (o[k] !== undefined) return String(o[k]); return ""; }
+    Tasto { anchors.margins: -3; ruolo: Accessible.CheckBox; nome: t.nome; spiega: t.riga("sub"); acceso: t.on; onPremuto: t.toggled(!t.on) }
     implicitWidth: 46; implicitHeight: 28; radius: 14
     opacity: enabled ? 1 : 0.45
     color: on ? Ui.accent : Ui.dark ? "#3A465B" : "#C6D0DD"

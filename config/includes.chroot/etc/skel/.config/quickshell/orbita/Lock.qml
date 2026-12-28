@@ -166,6 +166,7 @@ Scope {
                             anchors.verticalCenter: parent.verticalCenter
                             echoMode: TextInput.Password
                             placeholderText: Tr.t("Password")
+                            Accessible.role: Accessible.EditableText; Accessible.name: Tr.t("Password"); Accessible.passwordEdit: true
                             placeholderTextColor: root.lMuted
                             color: root.lInk
                             font.family: Theme.fontUi
@@ -197,7 +198,7 @@ Scope {
                     color: "#FFB0A8"
                     font.family: Theme.fontUi; font.pixelSize: 14; font.weight: Font.DemiBold
                 }
-                Item { id: err; visible: false; width: 1; height: 1 }
+                Item { id: err; visible: false; width: 1; height: 1; onVisibleChanged: if (visible) pw.Accessible.announce(Tr.t("Password errata, riprova"), Accessible.Assertive) }
             }
 
             // ── in basso, sul pianeta: stato, musica, alimentazione ──

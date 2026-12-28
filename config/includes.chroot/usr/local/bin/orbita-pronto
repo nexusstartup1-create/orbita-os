@@ -1,0 +1,9 @@
+#!/bin/sh
+# Lancia un programma dalla tastiera, ma non prima che la schermata di blocco dell'accensione sia al suo posto:
+# si entra da soli (orbita-getty), e nel secondo prima della password una scorciatoia aprirebbe un terminale a chiunque.
+r="${XDG_RUNTIME_DIR:-/nessuna}"
+[ -e "$r/orbita-avviato" ] || [ -d /run/live/medium ] || {
+  i=0; until [ -e "$r/orbita-avviato" ] || [ -e "$r/orbita-sbloccato-riserva" ]; do i=$((i + 1)); [ "$i" -lt 80 ] || exit 1; sleep 0.25; done
+  sleep 1
+}
+exec "$@"

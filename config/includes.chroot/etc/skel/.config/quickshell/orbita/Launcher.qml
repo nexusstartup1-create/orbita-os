@@ -246,7 +246,12 @@ PanelWindow {
                 font.pixelSize: 19
                 font.weight: Font.Medium
                 background: null
-                onTextChanged: grid.currentIndex = 0
+                Accessible.role: Accessible.EditableText; Accessible.name: placeholderText
+                onTextChanged: { grid.currentIndex = 0; dillo.restart(); }
+                // al lettore di schermo si dice cosa partirebbe con Invio
+                readonly property string scelto: win.rowSel >= 0 ? String((win.hints[win.rowSel] || {}).text || "") : grid.currentIndex >= 0 && win.apps[grid.currentIndex] ? win.title(win.apps[grid.currentIndex]) : ""
+                onSceltoChanged: dillo.restart()
+                Timer { id: dillo; interval: 350; onTriggered: if (win.visible && search.scelto !== "") search.Accessible.announce(search.scelto) }
                 Keys.onEscapePressed: win.close()
                 Keys.onReturnPressed: win.accept()
                 Keys.onEnterPressed: win.accept()

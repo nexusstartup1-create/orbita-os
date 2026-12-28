@@ -1,0 +1,35 @@
+#!/bin/sh
+# Orbita: "Torna a com'era prima" nel menu di avvio. Dopo due accensioni non riuscite il menu si mostra da solo.
+set -e
+. /usr/share/grub/grub-mkconfig_lib
+B=/var/lib/orbita/punti
+N=$(ls "$B" 2>/dev/null | grep -xE '[0-9]+' | sort -nr) || true
+[ -n "$N" ] || exit 0
+if [ -n "${GRUB_DEVICE_UUID:-}" ] && [ -e "/dev/disk/by-uuid/$GRUB_DEVICE_UUID" ]; then R=UUID=$GRUB_DEVICE_UUID; else R=$GRUB_DEVICE; fi
+if [ -z "$(grub-probe --target=abstraction /boot/grub 2>/dev/null)" ]; then cat <<'G'
+if [ "${orbita_avvii}" = "2" ]; then
+  set timeout_style=menu
+  set timeout=20
+elif [ "${orbita_avvii}" = "1" ]; then
+  set orbita_avvii=2
+  save_env orbita_avvii
+else
+  set orbita_avvii=1
+  save_env orbita_avvii
+fi
+G
+fi
+echo "submenu 'Torna a com era prima / Go back in time' --id orbita-punti {"
+prepare_grub_to_access_device "$GRUB_DEVICE" | sed 's/^/  /'
+for n in $N; do
+  [ -f "$B/$n/pronto" ] && [ -f "$B/$n/avvio/vmlinuz" ] && [ -f "$B/$n/avvio/initrd" ] || continue
+  q=$(date -d "@$(sed -n 's/^quando=//p' "$B/$n/info")" '+%Y-%m-%d %H:%M'); v=$(sed -n 's/^versione=//p' "$B/$n/info" | tr -cd '0-9.')
+  p=$(make_system_path_relative_to_its_root "$B/$n/avvio")
+  cat <<G
+  menuentry '$q   Orbita $v' --class orbita --id 'orbita-punto-$n' {
+    linux $p/vmlinuz root=$R ro $GRUB_CMDLINE_LINUX $GRUB_CMDLINE_LINUX_DEFAULT orbita.punto=$n
+    initrd $p/initrd
+  }
+G
+done
+echo "}"

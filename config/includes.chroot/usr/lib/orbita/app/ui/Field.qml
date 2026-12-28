@@ -17,6 +17,7 @@ Rectangle {
         verticalAlignment: TextInput.AlignVCenter; clip: true; selectByMouse: true
         color: Ui.ink; selectionColor: Ui.accent; selectedTextColor: "white"
         font.family: Ui.font; font.pixelSize: 14
+        activeFocusOnTab: true; Accessible.role: Accessible.EditableText; Accessible.name: f.hint; Accessible.passwordEdit: echoMode !== TextInput.Normal
         onAccepted: f.accepted()
         Keys.onEscapePressed: f.escaped()
         Destro { campo: input }

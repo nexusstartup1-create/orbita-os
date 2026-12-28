@@ -1,0 +1,10 @@
+#!/bin/sh
+# La lente: ingrandisce tutto lo schermo seguendo il puntatore.  orbita-lente piu|meno|via   (Super +, Super −, Super 0)
+z=$(hyprctl getoption cursor:zoom_factor 2>/dev/null | sed -n 's/^float: //p'); [ -n "$z" ] || z=1
+case "$1" in
+  piu) z=$(LC_ALL=C awk "BEGIN{z=$z*1.25; print z>8?8:z}") ;;
+  meno) z=$(LC_ALL=C awk "BEGIN{z=$z/1.25; print z<1.05?1:z}") ;;
+  via) z=1 ;;
+  *) echo "Uso: orbita-lente piu|meno|via" >&2; exit 2 ;;
+esac
+exec hyprctl keyword cursor:zoom_factor "$z" >/dev/null

@@ -1,0 +1,44 @@
+#!/bin/sh
+# Orbita: rimette il sistema com'era in un punto di ripristino, prima che parta (vedi /usr/local/sbin/orbita-punto).
+# Solo spostamenti di cartelle nello stesso disco: è immediato, e se manca la corrente a metà la prossima accensione finisce il lavoro.
+[ "$1" = prereqs ] && { echo; exit 0; }
+[ -n "$rootmnt" ] || exit 0
+B=$rootmnt/var/lib/orbita/punti; N=; F=1
+for x in $(cat /proc/cmdline); do case $x in orbita.punto=*) N=${x#*=};; esac; done
+[ -f "$B/in-corso" ] && read -r N F < "$B/in-corso"
+case "$N" in ''|*[!0-9]*) exit 0;; esac
+P=$B/$N; A=$P/albero
+[ -f "$P/pronto" ] || exit 0
+mount -o remount,rw "$rootmnt" || exit 0
+passo() { echo "$N $1" > "$B/in-corso.nuovo"; sync; mv "$B/in-corso.nuovo" "$B/in-corso"; sync; }
+nuclei() { for f in "$1"/vmlinuz-* "$1"/initrd.img-* "$1"/config-* "$1"/System.map-*; do [ -f "$f" ] && echo "$f"; done; }
+if [ ! -f "$B/in-corso" ]; then
+  # quello che è tuo e non del sistema resta quello di adesso: password, reti Wi-Fi, stampanti, dischi
+  for f in passwd passwd- shadow shadow- group group- gshadow gshadow- subuid subgid hostname hosts fstab crypttab machine-id adjtime localtime timezone cups/printers.conf; do
+    if [ -e "$rootmnt/etc/$f" ] || [ -L "$rootmnt/etc/$f" ]; then rm -f "${A:?}/etc/$f"; cp -a "$rootmnt/etc/$f" "$A/etc/$f"; fi
+  done
+  for d in NetworkManager/system-connections cups/ppd; do
+    if [ -d "$rootmnt/etc/$d" ]; then mkdir -p "$A/etc/${d%/*}"; rm -rf "${A:?}/etc/${d:?}"; cp -a "$rootmnt/etc/$d" "$A/etc/$d"; fi
+  done
+  passo 1; F=1
+fi
+if [ "$F" = 1 ]; then
+  while read -r d; do
+    if [ -e "$A/$d" ]; then
+      if [ -e "$rootmnt/$d" ] && [ ! -e "$A/$d.via" ]; then mv "$rootmnt/$d" "$A/$d.via"; fi
+      if [ ! -e "$rootmnt/$d" ]; then mv "$A/$d" "$rootmnt/$d"; fi
+    fi
+  done < "$P/cartelle"
+  if [ ! -d "$P/boot.via" ]; then
+    mkdir -p "$P/boot.tmp"; for f in $(nuclei "$rootmnt/boot"); do ln -f "$f" "$P/boot.tmp/"; done; mv "$P/boot.tmp" "$P/boot.via"
+  fi
+  for f in $(nuclei "$P/boot"); do ln -f "$f" "$rootmnt/boot/"; done
+  for f in $(nuclei "$rootmnt/boot"); do [ -e "$P/boot/${f##*/}" ] || rm -f "${f:?}"; done
+  passo 2
+fi
+# il sistema di adesso prende il posto del punto: così si può anche cambiare idea
+while read -r d; do [ -e "$A/$d.via" ] && [ ! -e "$A/$d" ] && mv "$A/$d.via" "$A/$d"; done < "$P/cartelle"
+if [ -d "$P/boot.via" ]; then rm -rf "${P:?}/boot"; mv "$P/boot.via" "$P/boot"; fi
+echo "$N" > "$B/appena-fatto"; sync; rm -f "${B:?}/in-corso"; sync
+mount -o remount,ro "$rootmnt"
+exit 0

@@ -1,0 +1,6 @@
+Copia e incolla con ⌘C e ⌘V, come sul Mac: nelle app, nella ricerca e nel terminale. Vanno anche ⌘X, ⌘A e ⌘Z
+Nei campi di testo delle app di Orbita c'è il tasto destro: Taglia, Copia, Incolla, Seleziona tutto
+Impostazioni, Astro: un pulsante Incolla accanto a ogni chiave
+Quando esce una versione nuova arriva un avviso sul computer: premilo e si aprono gli Aggiornamenti
+L'avviso arriva anche sul telefono collegato: apri Telefono, inquadra il codice e tocca Attiva gli avvisi
+La cronologia degli appunti ora è ⌘ Maiusc V, l'editor è ⌘ Maiusc E

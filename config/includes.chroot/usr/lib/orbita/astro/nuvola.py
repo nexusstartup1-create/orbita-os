@@ -13,6 +13,8 @@ SERVIZI = {
     "cerebras": ("Cerebras", "https://api.cerebras.ai/v1", "https://cloud.cerebras.ai", ["gpt-oss-120b", "qwen-3.8-27b", "inkling-2-small"]),      # non è gratis: 5 $ di prova, poi si paga. Per ultimo
 }
 VEDONO = {"nvidia/nemotron-3.5-super-vl:free"}
+# il servizio di chi fa Orbita (site/api/astro.mjs): senza chiave, poche richieste al giorno divise fra tutti. Si usa solo se la persona l'ha acceso, e dopo le chiavi sue
+ORBITA = "https://orbita-os-lac.vercel.app/api/astro"
 CLAUDE = ("https://api.anthropic.com/v1/messages", "claude-sonnet-5-6")
 
 
@@ -32,7 +34,7 @@ def leggi(f):
     if not isinstance(x, dict): x = {}
     if not isinstance(x.get("servizi"), dict):
         k = {a: x[a] for a in ("chiave", "indirizzo", "modello") if x.get(a)}; x = {"acceso": bool(x.get("acceso")), "servizi": {x.get("tipo") or "claude": k} if k else {}}
-    return {"acceso": bool(x.get("acceso")), "servizi": {k: v for k, v in x["servizi"].items() if isinstance(v, dict) and (v.get("chiave") or k == "altro" and v.get("indirizzo")) and k in (*SERVIZI, "claude", "altro")}}
+    return {"acceso": bool(x.get("acceso")), "servizi": {k: v for k, v in x["servizi"].items() if isinstance(v, dict) and (v.get("chiave") or k == "altro" and v.get("indirizzo")) and k in (*SERVIZI, "orbita", "claude", "altro")}}
 
 
 def di_casa(h):
@@ -72,6 +74,7 @@ class Squadra:
         if "altro" in c:
             b = c["altro"].get("indirizzo", "").rstrip("/"); s.posti.append(("altro", c["altro"].get("modello", ""), b if b.endswith("/chat/completions") else b + ("/chat/completions" if b.endswith("/v1") else "/v1/chat/completions"), c["altro"].get("chiave", "")))
         if "claude" in c: s.posti.append(("claude", c["claude"].get("modello") or CLAUDE[1], CLAUDE[0], c["claude"]["chiave"]))      # si paga: per ultimo
+        if "orbita" in c: s.posti.append(("orbita", "condiviso", ORBITA, c["orbita"]["chiave"]))      # la "chiave" è un numero a caso, serve solo a contare le richieste di questo computer
 
     def liberi(s, foto=False):
         t = time.monotonic(); return [p for p in s.posti if s.fermi.get(p[:2], 0) <= t and s.fermi.get(p[0], 0) <= t and (not foto or p[1] in VEDONO or p[0] in ("altro", "claude"))]
@@ -82,6 +85,7 @@ class Squadra:
 
     def _corpo(s, p, sistema, testo, schema, foto, quanto):
         chi, modello, _, chiave = p
+        if chi == "orbita": return {}, {"sistema": sistema, "testo": testo, "schema": schema, "quanto": quanto, "computer": chiave}
         if chi == "claude":
             pezzi = ([{"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": foto}}] if foto else []) + [{"type": "text", "text": testo}]
             return {"x-api-key": chiave, "anthropic-version": "2026-10-21"}, {"model": modello, "max_tokens": 6000, "system": sistema, "messages": [{"role": "user", "content": pezzi}], **({"output_config": {"format": {"type": "json_schema", "schema": schema}}} if schema else {})}
@@ -106,19 +110,22 @@ class Squadra:
                 except OSError: rete += 1; s._riposa(p[0], 20); male = male or Male("Il cervello online non risponde: controlla internet", ""); break
                 try: x = json.loads(b)
                 except ValueError: x = {}
+                if p[0] == "orbita" and st == 200 and isinstance(x, dict) and x.get("testo"): x = {"choices": [{"message": {"content": str(x["testo"])}}]}
                 if st == 200 and isinstance(x, dict) and not x.get("error"):
                     try:
                         if p[0] == "claude": t = "".join(y.get("text", "") for y in x["content"] if y.get("type") == "text")
                         else: t = x["choices"][0]["message"].get("content") or ""
                     except (KeyError, IndexError, TypeError, AttributeError): t = ""
                     t = re.sub(r"<think>.*?</think>", "", t, flags=re.S).strip()
-                    if t: s.ultimo = SERVIZI[p[0]][0] if p[0] in SERVIZI else "Claude" if p[0] == "claude" else p[1]; return t
+                    if t: s.ultimo = s._nome(p); return t
                     s._riposa(p[:2], 60); male = male or Male("Il cervello online ha risposto: %1", "?"); break
                 e = x.get("error") if isinstance(x, dict) else ""; m = str(e.get("message") or "") if isinstance(e, dict) else str(e or "")
                 if st == 200: st = int(e["code"]) if isinstance(e, dict) and str(e.get("code", "")).isdigit() else 502      # OpenRouter mette l'errore del modello dentro una risposta buona
                 if st == 400 and giro < 2 and p[0] != "claude":      # non tutti conoscono gli schemi, o lo sforzo di ragionamento
                     no = s.senza.setdefault(p[:2], set()); manca = "pensa" if "reasoning_effort" in corpo and ("reason" in m.lower() or "schema" in no) else "schema" if "response_format" in corpo else ""
                     if manca: no.add(manca); continue
+                if p[0] == "orbita" and st == 413: male = male or Male("La richiesta è troppo lunga per il cervello di Orbita", ""); break
+                if p[0] == "orbita" and st in (404, 503): s._riposa(p[0], 1800); male = male or Male("Il cervello di Orbita adesso è spento", ""); break
                 if st in (401, 403): s._riposa(p[0], 3600); male = Male("La chiave di %1 non è valida", s._nome(p)); break
                 if st == 402: s._riposa(p[0], 3600); male = male or Male("%1 ha finito il credito gratuito", s._nome(p)); break
                 if st == 429:
@@ -129,8 +136,16 @@ class Squadra:
                 male = male or (Male("Il cervello online non conosce il modello «%1»", p[1]) if st == 404 else Male("Il cervello online ha risposto: %1", (m or str(st))[:140])); break
         f = Finiti(*(male.args if male else ("Le richieste gratuite sono finite per ora", ""))); f.rete = bool(provati) and rete == provati; raise f
 
-    def _nome(s, p): return SERVIZI[p[0]][0] if p[0] in SERVIZI else "Claude" if p[0] == "claude" else p[1]
+    def _nome(s, p): return SERVIZI[p[0]][0] if p[0] in SERVIZI else {"claude": "Claude", "orbita": "Orbita"}.get(p[0], p[1])
 
     def prossimo(s):
         """fra quanti secondi si libera qualcuno"""
         t = time.monotonic(); return min((max(0, s.fermi.get(p[:2], 0) - t, s.fermi.get(p[0], 0) - t) for p in s.posti), default=1e9)
+
+
+def orbita_accesa():
+    """il servizio condiviso c'è e risponde? (non manda niente di niente)"""
+    u = urlsplit(ORBITA); c = http.client.HTTPSConnection(u.hostname, u.port, timeout=8, context=ssl.create_default_context()) if u.scheme == "https" else http.client.HTTPConnection(u.hostname, u.port, timeout=8)
+    try: c.request("GET", u.path, headers={"User-Agent": "Astro/1.0"}); r = c.getresponse(); return r.status == 200 and json.loads(r.read(2000)).get("acceso") is True
+    except (OSError, ValueError, AttributeError, http.client.HTTPException): return False
+    finally: c.close()

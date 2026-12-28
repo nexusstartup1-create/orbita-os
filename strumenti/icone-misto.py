@@ -152,7 +152,17 @@ def password():
     i.add(dot(512, 626, 92), SOLE, dir=(430, 540, 600, 720))
     return i.add(soft("M512 690L540 810H484Z", 26), SOLE, shadow=.2, dir=(470, 700, 560, 830))
 
-ALL = dict(giochi=giochi, monitor=monitor, password=password, file=file, impostazioni=impostazioni, negozio=negozio, immagini=immagini, note=note, 
+def mente():         # l'anello di luce del cervello, due orbite e le sue stelle
+    i = Icon()
+    i.add(dot(512, 512, 446), ["#33479C", "#131C52", "#070B26"], glow=[(300, 210, 420, "#5B7DFF"), (820, 860, 400, "#0A0F33")])
+    i.add('<g fill="none" stroke="#fff" stroke-width="13"><ellipse cx="512" cy="512" rx="404" ry="150" transform="rotate(-16 512 512)"/><ellipse cx="512" cy="512" rx="330" ry="104" transform="rotate(-16 512 512)"/></g>', "#9FB6FF", .5, shadow=0, rim=0)
+    i.add('<path fill-rule="evenodd" d="M512 306A206 206 0 1 1 511 306ZM512 388A124 124 0 1 0 513 388Z"/>', ["#FFFFFF", "#FFF1DA", "#FFC987"], shadow=.5, dir=(380, 300, 650, 730))
+    i.add('<path d="M196 604C330 556 420 548 512 530C604 512 700 478 828 420C716 520 610 560 512 574C410 588 310 606 196 604Z"/>', ["#FFFFFF", "#FFF4E2"], shadow=.3, rim=.3)
+    i.add(dot(236, 372, 46), ACQUA, shadow=.3, dir=(190, 330, 280, 420))
+    i.add(dot(770, 690, 60), SOLE, shadow=.3, dir=(710, 630, 830, 750))
+    return i.add(dot(690, 232, 30), BIANCO, shadow=.3)
+
+ALL = dict(mente=mente, giochi=giochi, monitor=monitor, password=password, file=file, impostazioni=impostazioni, negozio=negozio, immagini=immagini, note=note, 
            aggiornamenti=aggiornamenti, appunti=appunti, backup=backup, telefono=telefono, programmi=programmi, mac=mac, ritocca=ritocca, scrivi=scrivi, fogli=fogli, presenta=presenta)
 def render(n, out):
     with tempfile.TemporaryDirectory() as t:

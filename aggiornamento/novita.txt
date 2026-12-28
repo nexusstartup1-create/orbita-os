@@ -1,3 +1,18 @@
+Astro ora è un notch: spunta dal bordo in alto, si apre quando lo chiami e si allarga quando risponde
+In fondo al notch il nero si scioglie in vetro liquido: piega davvero quello che c'è dietro e ondeggia con la tua voce
+Mentre ascolta e mentre pensa te lo dice con due parole
+Sui MacBook parte dal notch vero e ci ritorna
+Mente, l'app nuova per pensare: pagine, liste, tabelle e bacheche collegate fra loro, salvate come file leggibili in Documenti
+Il tuo cervello: ogni pagina e ogni ricordo di Astro è una stella attorno a un anello di luce. Toccala e segui i collegamenti
+Chiedi ad Astro di scrivere, riassumere o ricavare le cose da fare dentro una pagina
+Cervello di Orbita: Astro può rispondere online anche senza una chiave tua, con poche richieste al giorno. È spento finché non lo accendi tu
+Impostazioni, Astro, Memoria: decidi se Astro può leggere le tue pagine
+Portare i file da un altro computer: scegli la cartella dove metterli e cosa lasciare fuori
+Punti di ripristino: tutto il sistema torna com'era, anche se Orbita non parte più. I tuoi documenti non si toccano
+Accessibilità, in Impostazioni: contrasto alto, lente, meno movimento e lettore di schermo
+Le app di Orbita si usano anche solo con la tastiera: Tab per spostarsi, Spazio per premere
+File di Office con SmartArt, filtri a pulsante o moduli: Orbita ti avvisa di cosa può cambiare salvando
+Più sicurezza: accensione, aggiornamenti e motore di Cometa controllati e rinforzati
 Copia e incolla con ⌘C e ⌘V, come sul Mac: nelle app, nella ricerca e nel terminale. Vanno anche ⌘X, ⌘A e ⌘Z
 Nei campi di testo delle app di Orbita c'è il tasto destro: Taglia, Copia, Incolla, Seleziona tutto
 Impostazioni, Astro: un pulsante Incolla accanto a ogni chiave

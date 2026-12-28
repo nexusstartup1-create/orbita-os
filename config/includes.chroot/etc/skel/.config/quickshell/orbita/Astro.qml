@@ -7,8 +7,8 @@ import QtQuick.Shapes
 
 // La voce (Super+D per i comandi, Super+Maiusc+D per dettare): si tiene premuto e si parla; con un tocco solo finisce da sola quando si tace.
 // Il lavoro lo fa orbita-astro, che parte alla prima volta e se ne va dopo cinque minuti; qui c'è solo quello che si vede:
-// una goccia di vetro che scende dall'alto. La disegna il compositore (strumenti/barre/vetro.cpp, "orbita:goccia"), così piega davvero il
-// desktop che ha dietro; dentro c'è l'orizzonte di Orbita, che ondeggia con la voce. Per la risposta si allarga e diventa una pillola.
+// un notch che spunta dal bordo e si apre: sopra è nero, in fondo si scioglie in vetro liquido che ondeggia con la voce, la tua e la sua.
+// Lo disegna il compositore (strumenti/barre/vetro.cpp, "orbita:goccia"), così il vetro piega davvero il desktop che ha dietro.
 PanelWindow {
     id: win
     required property var shell
@@ -27,15 +27,15 @@ PanelWindow {
     property bool comando: false                    // la domanda è su un comando del terminale
     property real livello: 0
     property real quando: 0
-    property real picco: 0                          // il microfono parla cinquanta volte al secondo, alla goccia ne bastano venticinque: in mezzo ci pensano le sue molle
-    Timer { id: passo; interval: 40; onTriggered: { if (win.liquida && win.stato === "ascolta") Hyprland.dispatch("orbita:goccia voce " + win.picco.toFixed(2)); win.picco = 0; } }
-    property bool agente: false                     // sta usando il computer da solo: la goccia lascia il posto al suo cursore
+    property real picco: 0                          // il microfono parla cinquanta volte al secondo, al vetro ne bastano venticinque: in mezzo ci pensano le sue molle
+    Timer { id: passo; interval: 40; onTriggered: { if (win.liquida && (win.stato === "ascolta" || win.parla)) Hyprland.dispatch("orbita:goccia voce " + win.picco.toFixed(2)); win.picco = 0; } }
+    property bool agente: false                     // sta usando il computer da solo: il notch lascia il posto al suo cursore
     property string perche: ""                      // che cosa chiede: paga | manda | cancella | amministra | comando | password
     onAgenteChanged: Quickshell.execDetached(["hyprctl", "keyword"].concat(agente ? ["bindn", ", escape, global, orbita:ferma"] : ["unbind", ", escape"]))
     Cursore { id: cursore; screen: win.screen; attivo: win.agente && win.stato !== "conferma" }
     function ferma() { if (agente) motore.write("smetti\n"); }
     function chiedi(t) { via.stop(); if (!motore.running) motore.running = true; motore.write("compito " + t.replace(/[\n\r]+/g, " ") + "\n"); }
-    readonly property bool tacca: Tacca.su(win.screen)      // sui MacBook la goccia è il notch, che si allarga
+    readonly property bool tacca: Tacca.su(win.screen)      // sui MacBook il notch c'è già: si parte da lui e ci si torna
     readonly property real nh: Tacca.alta(win.screen)       // quanto è alto il notch dentro lo schermo (0: lo schermo comincia sotto)
     readonly property bool su: stato !== ""
     readonly property bool bene: stato === "pronto" || stato === "fatto" || stato === "scritto" || stato === "copiato"
@@ -43,7 +43,7 @@ PanelWindow {
     visible: su || coda.running
     anchors.top: true
     exclusionMode: ExclusionMode.Ignore
-    implicitWidth: 680; implicitHeight: 380 + nh
+    implicitWidth: 700; implicitHeight: 470 + nh
     color: "transparent"
     WlrLayershell.namespace: "orbita-voce"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -67,7 +67,7 @@ PanelWindow {
              : o.perche === "password" ? Tr.t("Scrivi tu la password, poi premi Sì") : o.perche === "amministra" ? Tr.t("Posso cambiare il sistema?") : Tr.t("Posso lanciare questo comando?");
     }
     function arriva(o) {
-        if (o.livello !== undefined) { livello = o.livello; picco = Math.max(picco, livello); if (stato === "ascolta" && !passo.running) passo.start(); return; }
+        if (o.livello !== undefined) { livello = o.livello; picco = Math.max(picco, livello); if ((stato === "ascolta" || parla) && !passo.running) passo.start(); return; }
         if (o.stato === "via") return;
         const occupata = stato !== "" && stato !== "lavora";
         if (o.stato === "lavora") {
@@ -89,7 +89,7 @@ PanelWindow {
             const p = o.passi || [o], d = p.filter(x => x.dice); titolo = d.length ? nome(d[d.length - 1]) : p.map(nome).join(", ");       // un risultato conta più dei passi per arrivarci
             sotto = tra;
         }
-        else if (o.stato === "dice") { risposta = o.dice; finita = o.finito === true; if (finita) scorre.contentY = 0; titolo = ""; sotto = tra; }
+        else if (o.stato === "dice") { if (o.finito !== true && risposta !== o.dice) { livello = 0.3 + Math.random() * 0.4; picco = livello; if (!passo.running) passo.start(); quieto.restart(); } risposta = o.dice; finita = o.finito === true; if (finita) scorre.contentY = 0; titolo = ""; sotto = tra; }
         else if (o.stato === "scritto") { titolo = t; sotto = ""; }
         else if (o.stato === "copiato") { titolo = t; sotto = Tr.t("L'ho messo negli appunti"); }
         else if (o.stato === "conferma") { perche = o.perche || ""; titolo = o.fai === "agente" ? domanda(o) : o.fai === "comando" ? Tr.t("Lancio «%1»?", o.cosa) : o.cosa === "svuota" ? Tr.t("Svuoto il cestino?") : o.cosa === "riavvia" ? Tr.t("Riavvio il computer?") : Tr.t("Spengo il computer?"); sotto = o.fai === "agente" ? (perche === "comando" || perche === "amministra" || perche === "manda" ? String(o.cosa) : tra) : tra; }
@@ -107,6 +107,7 @@ PanelWindow {
         if (stato === "fatto" && o.fai === "foto") { stato = ""; }
     }
     Timer { id: via; onTriggered: win.chiudi() }
+    Timer { id: quieto; interval: 260; onTriggered: { win.livello = 0; win.picco = 0; if (win.liquida && win.parla) Hyprland.dispatch("orbita:goccia voce 0"); } }
     Timer { interval: 15000; running: true; onTriggered: if (!motore.running) { motore.running = true; motore.write("sveglia\n"); } }
     Process {
         id: motore
@@ -116,13 +117,16 @@ PanelWindow {
         onExited: if (win.agente) { win.agente = false; win.stato = ""; } else if (win.stato === "lavora") { win.stato = ""; win.nascosto = false; } else if (win.stato === "ascolta" || win.stato === "penso") win.arriva({ stato: "errore", testo: "Il riconoscimento non parte: riprova a scaricarlo." })
     }
 
-    // ── la goccia ──
-    readonly property real larga: piccola || !su ? 236 : parla ? 600 : stato === "lavora" ? 580 : Math.min(620, Math.max(250, 76 + Math.max(tt.implicitWidth, st.implicitWidth) + (azioni.visible ? azioni.width + 18 : 0) + 34))
-    readonly property real alta: piccola || !su ? 164 : parla ? Math.min(348, Math.max(96, rt.height + 82)) : 78
-    readonly property string ordine: su && !tacca ? "su " + Math.round(larga) + " " + alta + " " + (piccola ? 0 : 1) + " " + (stato === "penso" ? 1 : 0) + " " + String(Theme.accent).slice(-6) : "giu"
+    // ── il notch ──
+    readonly property real riposo: tacca ? Tacca.larga(win.screen) : 190
+    readonly property real fascia: piccola || !su ? 48 : parla ? 58 : 42           // quanto è alto il vetro in fondo
+    readonly property real larga: Math.max(tacca ? riposo + 60 : 0, piccola || !su ? 320 : parla ? 600 : stato === "lavora" ? 580 : Math.min(620, Math.max(320, 76 + Math.max(tt.implicitWidth, st.implicitWidth) + (azioni.visible ? azioni.width + 18 : 0) + 34)))
+    readonly property real alta: piccola || !su ? 102 : parla ? Math.min(400, Math.max(142, rt.height + 106)) : 108
+    readonly property string ordine: su ? "su " + Math.round(larga) + " " + Math.round(alta + nh) + " " + fascia + " " + (stato === "penso" ? 1 : 0) + " " + String(Theme.accent).slice(-6) + " " + riposo + " " + nh : "giu"
     property bool liquida: false                    // il compositore sa disegnarla? altrimenti la disegna la shell, più semplice
     property int prove: 0
-    onOrdineChanged: Qt.callLater(manda)
+    onOrdineChanged: if (su) { rientra.stop(); Qt.callLater(manda); } else rientra.restart()
+    Timer { id: rientra; interval: 80; onTriggered: win.manda() }          // prima svaniscono le scritte, poi il notch rientra
     property string mandato: "giu"
     function manda() { if (!liquida || mandato === ordine) return; mandato = ordine; Hyprland.dispatch("orbita:goccia " + ordine); }
     onSuChanged: { if (!su) coda.restart(); else if (!liquida) chiede.running = true; }
@@ -130,41 +134,42 @@ PanelWindow {
     Timer { interval: 1500; repeat: true; triggeredOnStart: true; running: !win.liquida && win.prove < 20; onTriggered: { win.prove++; chiede.running = true; } }
     Process {
         id: chiede
-        command: ["hyprctl", "dispatch", "orbita:goccia", "c'è"]
+        command: ["hyprctl", "dispatch", "orbita:goccia", "notch"]
         stdout: StdioCollector { onStreamFinished: if (text.trim() === "ok") { win.liquida = true; win.manda(); } }
     }
 
     Item {
         id: goccia
         anchors.horizontalCenter: parent.horizontalCenter
-        // il notch non scende e non sale: si apre da dov'è e torna della sua misura
-        y: win.tacca ? 0 : win.su ? 8 : -height - 12
-        width: !win.tacca ? win.larga : win.su ? Math.max(win.larga, Tacca.larga(win.screen) + 60) : Tacca.larga(win.screen)
-        height: !win.tacca ? win.alta : win.su ? win.alta + win.nh : win.nh
-        opacity: win.su || win.tacca && coda.running ? 1 : 0
-        Behavior on y { NumberAnimation { duration: win.su ? 460 : 320; easing.type: win.su ? Easing.OutBack : Easing.InCubic; easing.overshoot: 0.8 } }
-        Behavior on opacity { NumberAnimation { duration: win.su ? 120 : 260 } }
-        Behavior on width { SpringAnimation { spring: 3.4; damping: 0.5; epsilon: 0.3 } }
-        Behavior on height { SpringAnimation { spring: 3.4; damping: 0.5; epsilon: 0.3 } }
+        // la parte in alto c'è sempre: è il bordo dello schermo che si apre
+        readonly property bool nato: win.su && spunta.passata
+        Timer { id: spunta; property bool passata: false; interval: 150; onTriggered: passata = true }
+        Connections { target: win; function onSuChanged() { spunta.stop(); spunta.passata = false; if (win.su) spunta.start(); } }
+        y: 0
+        width: nato || win.liquida ? win.larga : win.riposo
+        height: (nato || win.liquida ? win.alta : win.su && !win.tacca ? 34 : 0) + win.nh
+        opacity: win.su || coda.running && !win.liquida ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: win.su ? 100 : win.liquida ? 50 : 160 } }
+        Behavior on width { enabled: !win.liquida; SpringAnimation { spring: 3.4; damping: 0.5; epsilon: 0.3 } }
+        Behavior on height { enabled: !win.liquida; SpringAnimation { spring: 3.4; damping: 0.5; epsilon: 0.3 } }
 
-        // senza il vetro del compositore: stessa notte e stesso orizzonte, sopra la sfocatura di sempre
-        Rectangle {
-            visible: !win.liquida && !win.tacca; anchors.fill: parent; radius: Math.min(height * 0.5, win.piccola ? 76 : 39)
-            border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.22)
-            gradient: Gradient {
-                GradientStop { position: 0; color: "#05070D" }
-                GradientStop { position: win.piccola ? 0.52 : 0.9; color: "#070B14" }
-                GradientStop { position: win.piccola ? 0.6 : 0.97; color: win.piccola ? Theme.alpha(Qt.darker(Theme.accent, 1.8), 0.72) : "#0A1222" }
-                GradientStop { position: 1; color: Theme.alpha(Qt.darker(Theme.accent, 1.2), win.piccola ? 0.42 : 0.9) }
-            }
-        }
-        // il notch: nero come lui, con le spalle che si raccordano al bordo dello schermo
+        // senza il vetro del compositore: la stessa forma, con una sfumatura al suo posto
         Shape {
-            id: forma; visible: win.tacca; anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
-            readonly property real r: Math.min(height / 2, win.piccola ? 40 : 34)
-            readonly property real g: Math.min(12, height / 2)            // le spalle
+            id: forma; visible: !win.liquida; anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
+            readonly property real r: Math.min(height / 2, 38)
+            readonly property real g: Math.min(11, height * 0.4)            // le spalle
+            property real vivo: Math.min(1, win.livello)
+            Behavior on vivo { NumberAnimation { duration: 120 } }
+            readonly property real v: Math.min(0.8, win.fascia / Math.max(1, height) * (1 + 0.35 * vivo))
             ShapePath {
-                fillColor: "#000000"; strokeWidth: -1
+                strokeWidth: -1
+                fillGradient: LinearGradient {
+                    y1: 0; y2: forma.height
+                    GradientStop { position: 0; color: "#000000" }
+                    GradientStop { position: Math.max(0.01, 1 - forma.v); color: "#000000" }
+                    GradientStop { position: 1 - forma.v * 0.5; color: Theme.alpha(Qt.darker(Theme.accent, 1.5), 0.94) }
+                    GradientStop { position: 1; color: Theme.alpha(Qt.lighter(Theme.accent, 1.45), 0.72) }
+                }
                 startX: -forma.g; startY: 0
                 PathQuad { x: 0; y: forma.g; controlX: 0; controlY: 0 }
                 PathLine { x: 0; y: forma.height - forma.r }
@@ -176,27 +181,18 @@ PanelWindow {
                 PathLine { x: -forma.g; y: 0 }
             }
         }
-            Canvas {
-                id: linea; visible: (win.tacca || !win.liquida) && win.su; property real v: win.stato === "ascolta" ? Math.min(1, win.livello) : 0
-                property real t: 0
-                Behavior on v { NumberAnimation { duration: 110 } }
-                anchors.horizontalCenter: parent.horizontalCenter; y: parent.height * (win.piccola ? 0.55 : 0.93) - height / 2; width: parent.width * 0.9; height: 70
-                NumberAnimation on t { from: 0; to: Math.PI * 20; duration: 24000; loops: Animation.Infinite; running: win.piccola && (win.tacca || !win.liquida) }
-                onTChanged: requestPaint(); onWidthChanged: requestPaint(); onVisibleChanged: requestPaint()
-                onPaint: {
-                    const c = getContext("2d"), w = width, h = height / 2; c.reset(); c.beginPath();
-                    for (let i = 0; i <= 60; i++) { const x = i / 30 - 1, y = h + (win.piccola ? 9 * x * x - 4 : 0) + v * 17 * Math.exp(-x * x * 3.2) * (Math.sin(x * 6.2 - t * 6) * 0.62 + Math.sin(x * 3.1 + t * 4) * 0.45); if (i) c.lineTo(i / 60 * w, y); else c.moveTo(0, y); }
-                    const pens = win.stato === "penso" ? 0.5 + 0.35 * Math.sin(t * 3) : 0.5, a = Qt.lighter(Theme.accent, 1.5), g = c.createLinearGradient(0, 0, w, 0);
-                    g.addColorStop(0, "transparent"); g.addColorStop(pens - 0.13, a); g.addColorStop(pens, "#FFF3E6"); g.addColorStop(pens + 0.13, a); g.addColorStop(1, "transparent");
-                    c.strokeStyle = g; c.lineCap = "round"; for (const [l, o] of [[11, 0.10], [6, 0.18], [2, 1]]) { c.lineWidth = l; c.globalAlpha = o; c.stroke(); }
-                }
-            }
+        // mentre ascolta e pensa: due parole, il resto lo dice il vetro
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter; y: win.nh + 19; opacity: win.piccola && goccia.nato ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 160 } }
+            text: win.stato === "penso" ? Tr.t("Ci penso") : win.modo === "detta" ? Tr.t("Scrivo quello che dici") : Tr.t("Ti ascolto"); color: "#F4F7FC"; font.family: Theme.fontUi; font.pixelSize: 16; font.weight: Font.DemiBold
+        }
         // mentre ascolta un clic annulla
         MouseArea { anchors.fill: parent; enabled: win.piccola; cursorShape: Qt.PointingHandCursor; onClicked: win.chiudi() }
 
-        // com'è andata: arriva quando la goccia si è già allargata
+        // com'è andata: arriva quando il notch si è già aperto
         Item {
-            anchors.fill: parent; anchors.topMargin: win.nh; clip: true
+            anchors.fill: parent; anchors.topMargin: win.nh; anchors.bottomMargin: 34; clip: true
             opacity: win.su && !win.piccola && !win.parla ? 1 : 0; enabled: opacity > 0.5
             Behavior on opacity { SequentialAnimation { PauseAnimation { duration: win.piccola || !win.su ? 0 : 130 } NumberAnimation { duration: win.piccola || !win.su ? 60 : 200 } } }
             Rectangle {
@@ -232,7 +228,7 @@ PanelWindow {
             HoverHandler { id: sopra; onHoveredChanged: if (win.parla && win.finita) { if (hovered) via.stop(); else via.restart(); } }
             Text { x: 28; y: 20; width: parent.width - 220; elide: Text.ElideRight; textFormat: Text.PlainText; text: win.sotto; color: "#AEBBD0"; font.family: Theme.fontUi; font.pixelSize: 13 }
             Flickable {
-                id: scorre; x: 28; y: 54; width: parent.width - 56; height: parent.height - y - 24; contentHeight: rt.height; clip: true; boundsBehavior: Flickable.StopAtBounds
+                id: scorre; x: 28; y: 54; width: parent.width - 56; height: parent.height - y - 48; contentHeight: rt.height; clip: true; boundsBehavior: Flickable.StopAtBounds
                 onContentHeightChanged: if (contentHeight > height && !win.finita) contentY = contentHeight - height
                 Text { id: rt; width: 544; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: win.risposta; color: "#F4F7FC"; font.family: Theme.fontUi; font.pixelSize: 16; font.weight: Font.DemiBold; lineHeight: 1.18 }
             }

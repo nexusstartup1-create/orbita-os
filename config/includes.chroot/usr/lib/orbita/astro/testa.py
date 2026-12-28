@@ -169,11 +169,12 @@ class Testa:
         s.quando = time.monotonic(); s.detto = (s.detto + [("user", frase), ("assistant", t)])[-6:] if t else s.detto
         return "dice", t
 
-    def scrivi(s, sistema, testo, quanto, basta=None):
+    def scrivi(s, sistema, testo, quanto, basta=None, grezzo=False):
         """per i lavori lunghi: una consegna e un testo da cui partire, senza ricordarsi del discorso"""
         s.sveglia(); s.pronta.wait(300)
         if s.male: raise OSError(s.male)
-        return liscio(s._manda(turno("system", sistema) + "<|im_start|>user\n" + testo.replace("<|", "< |") + RISPOSTA, quanto, 1, None, basta, .2))
+        r = s._manda(turno("system", sistema) + "<|im_start|>user\n" + testo.replace("<|", "< |") + RISPOSTA, quanto, 1, None, basta, .2)
+        return re.sub(r"<think>.*?(</think>|$)", "", r, flags=re.S).strip() if grezzo else liscio(r)
 
     def decidi(s, sistema, testo, schema, basta=None):
         """il prossimo passo dell'agente, in JSON: lo schema impedisce al modello di scrivere altro"""

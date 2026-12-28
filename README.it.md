@@ -51,7 +51,7 @@ Tieni premuto Super+D e parla. Astro apre le app, ci lavora dentro, risponde all
 
 Per una presentazione così basta una frase. Se vuoi scegliere tu lo stile, aggiungi «in stile manifesto». Il riconoscimento della voce e l'intelligenza girano sul tuo computer: niente account, niente abbonamento, niente voce nel cloud. Escono solo le parole da cercare. Ogni riga viene confrontata con la pagina da cui arriva, e i numeri o i nomi che lì non ci sono si buttano. È un modello piccolo: rileggi prima di presentare.
 
-Astro ha l'aspetto di una goccia di vetro con dentro l'alba vista dallo spazio. Quando parli, dal pianeta sale un'aurora che segue la tua voce. La disegna un piccolo plugin di Hyprland, e il suo bordo piega quello che c'è davvero dietro, finestre comprese.
+Astro è un notch: spunta dal bordo in alto quando lo chiami, si apre mentre ti ascolta e si allarga per rispondere. In fondo il nero si scioglie in vetro liquido, che ondeggia con la tua voce. Lo disegna un piccolo plugin di Hyprland, e il vetro piega quello che c'è davvero dietro, finestre comprese.
 
 ## Gli aggiornamenti decollano
 
@@ -70,6 +70,9 @@ Ogni passo dell'installazione è una tappa della rotta. Dietro al razzo:
 | **Cometa** | Un browser basato su Chromium che apre ogni pagina come una carta, blocca i tracker e ha una finestra a parte sulla rete Tor |
 | **Astro** | Tieni premuto Super+D e di' cosa fare, anche dentro le app e più cose insieme («apri la calcolatrice e fammi due per tre», «lancia un comando a caso sul terminale», «cerca su Cometa ricette veloci»), o Super+Maiusc+D per dettare in qualsiasi app. In italiano e in inglese. Il riconoscimento gira sul computer e si scarica una volta sola, 510 MB |
 | **Ufficio** | Scrivi, Fogli e Presenta: documenti, conti e presentazioni con l'interfaccia di Orbita e il motore di LibreOffice. Pagine già composte, quattro stili completi, animazioni, foto dentro le forme, quadri d'insieme in un clic. Aprono e salvano file di Word, Excel e PowerPoint, e si salvano da soli |
+| **Mente** | Pagine, liste, tabelle e bacheche collegate fra loro, in file `.md` leggibili. E un cervello da esplorare: ogni pagina è una stella attorno a un anello di luce calcolato con la fisica vera dei buchi neri |
+| **Punti di ripristino** | Tutto il sistema com'era: programmi, kernel e impostazioni. Tre secondi per crearne uno, nessuno spazio raddoppiato, e si torna indietro anche se la scrivania non parte più |
+| **Accessibilità** | Contrasto alto, lente, meno movimento, lettore di schermo (Orca) e app che si usano solo con la tastiera |
 | **App di Orbita** | File, Note, Immagini, Calcolatrice, Impostazioni, Progetti, schermate da ritoccare, cronologia degli appunti, backup |
 | **App per tutti** | Flathub nella barra, oppure `installa gimp` nel terminale. I programmi Windows si aprono con Wine |
 | **Per chi programma** | Docker che parte solo quando serve, git, ripgrep, fzf, zoxide, lazygit, direnv. VS Code è a un clic |

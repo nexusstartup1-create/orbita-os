@@ -42,6 +42,7 @@ for i in $(seq 60); do stato | grep -q launcher && break; sleep 0.5; done; stato
 vuoto() { clic 900 500 0.6; }
 [ "${SOLO:-widget}" = widget ] && . /prove/casi-widget.sh
 [ "${SOLO:-}" = meteo ] && . /prove/casi-meteo.sh
+[ "${SOLO:-}" = astro ] && . /prove/casi-astro.sh
 [ "${SOLO:-}" = telefono ] && . /prove/casi-telefono.sh
 [ "${SOLO:-nuovi}" = nuovi ] && . /prove/casi-nuovi.sh
 [ "${SOLO:-dischi}" = dischi ] && . /prove/casi-dischi.sh

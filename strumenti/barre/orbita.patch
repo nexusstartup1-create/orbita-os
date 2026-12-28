@@ -468,133 +468,6 @@ index 9a44e9f..3020952 100644
  };
  
  class CHyprBar;
-diff --git a/hyprbars/goccia.frag.inc b/hyprbars/goccia.frag.inc
-new file mode 100644
-index 0000000..256e46c
---- /dev/null
-+++ b/hyprbars/goccia.frag.inc
-@@ -0,0 +1,121 @@
-+R"#(#version 300 es
-+precision highp float;
-+in vec2 v_texcoord;
-+out vec4 colore;
-+uniform sampler2D dietro;
-+uniform vec2 quadro, origine, misura, copiaDa, copiaMis;
-+uniform float scala, pieno, voce, penso, tempo, forza, lento, onda;
-+uniform float cima, collo;                   // dov'è il bordo dello schermo, e quanto la goccia ci è ancora attaccata
-+uniform vec3 tinta;                          // il colore d'accento di chi usa il computer
-+
-+vec2 R; float N;                             // raggi degli angoli e quanto sono morbidi
-+float forma(vec2 p) {                        // 0 al centro, 1 sul bordo, oltre 1 fuori
-+    vec2 q = max((abs(p - misura * .5) - (misura * .5 - R)) / R, 0.);
-+    return pow(pow(q.x, N) + pow(q.y, N) + 1e-6, 1. / N);
-+}
-+vec2 pende(vec2 p) { vec2 e = vec2(.7, 0.); return vec2(forma(p + e.xy) - forma(p - e.xy), forma(p + e.yx) - forma(p - e.yx)) / 1.4; }
-+float bordo(vec2 p) { vec2 g = pende(p); return (forma(p) - 1.) / max(length(g), 1.2 / max(R.x, R.y)); }      // circa in punti, negativo dentro
-+
-+// la goccia e il bordo dello schermo che si gonfia: vicini si fondono e fanno il collo, poi si staccano
-+float fusa(vec2 p) {
-+    float d = bordo(p); if (collo < .01) return d;
-+    vec2 r = vec2(misura.x * .26 * collo + 12., 13. * collo + .5), q = p - vec2(misura.x * .5, cima);
-+    float a = length(q / r), e = a * (a - 1.) / max(length(q / (r * r)), 1e-4), k = 30. * collo + .5, h;
-+    e = max(e, length(max(abs(q) - r, 0.))); h = max(k - abs(d - e), 0.) / k;   // schiacciata com'è, da lontano la formula la crede più vicina: l'ombra si allungherebbe
-+    return min(d, e) - h * h * k * .25;
-+}
-+
-+mat2 giro;
-+vec3 preso(vec2 d, float l) { return textureLod(dietro, (gl_FragCoord.xy - copiaDa + giro * d) / copiaMis, l).rgb; }
-+vec3 satinato(vec2 d, float r, float sp) {
-+    vec3 c = vec3(0.); float l = log2(max(r * scala * .5, 1.));
-+    for (int i = 0; i < 8; i++) { float f = float(i) + .5, a = f * 2.39996 + sp; c += preso(d + vec2(cos(a), sin(a)) * r * sqrt(f / 8.), l); }
-+    return c / 8.;
-+}
-+
-+void main() {
-+    vec2 p = v_texcoord * quadro + origine;
-+    mat2 j = mat2(dFdx(p), dFdy(p)); giro = transpose(j) / max(dot(j[0], j[0]), 1e-6);
-+    R = mix(vec2(misura.x * .5, misura.y * .5), vec2(min(misura.y * .5, 40.)), pieno); N = mix(2.5, 2.3, pieno);
-+    float d = fusa(p), dentro = clamp(.5 - d * scala, 0., 1.);
-+    float o = fusa(p - vec2(0., 7.)), ombra = .30 * exp(-max(o, 0.) / 11.) * (1. - smoothstep(18., 34., o));
-+    if (dentro <= 0.) { colore = vec4(0., 0., 0., ombra * forza); return; }
-+
-+    vec2 c = (p - misura * .5) / (misura * .5);                      // -1 … 1
-+    float f = clamp(forma(p), 0., 1.), alto = clamp(p.y / misura.y, 0., 1.);
-+    vec2 n = pende(p);
-+    if (collo >= .01) {
-+        float unita = smoothstep(0., 5., bordo(p) - d); vec2 e = vec2(1., 0.);          // nel collo contano la forma e la pendenza della fusione
-+        f = mix(f, clamp(1. + d / 15., 0., 1.), unita);
-+        n = mix(n * misura.y * .5, vec2(fusa(p + e.xy) - fusa(p - e.xy), fusa(p + e.yx) - fusa(p - e.yx)) * .5, unita);
-+    }
-+    n /= max(length(n), 1e-4);
-+
-+    // una goccia è una lente: al centro ingrandisce, verso il bordo stringe tutto e lo capovolge
-+    float k = pow(f, 3.2), mezzo = min(misura.x, misura.y) * .5;
-+    vec2 spinta = -(p - misura * .5) * .20 * (1. - k) - n * mezzo * 1.25 * pow(f, 5.);
-+    float sp = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) * .9, iride = .10 * k;
-+    vec3 col;
-+    if (lento > .5) col = preso(spinta, 1.4);                         // senza scheda grafica una presa sola, da un'immagine più piccola
-+    else {
-+        col = vec3(preso(spinta * (1. - iride), 0.).r, preso(spinta, 0.).g, preso(spinta * (1. + iride), 0.).b);
-+        col = mix(col, satinato(spinta, 3.5, sp), .35 + .4 * k);
-+    }
-+
-+    // dentro la goccia c'è l'alba vista dallo spazio: la notte con le stelle, il bordo del pianeta che si accende, la terra che scende verso il fondo
-+    float t = tempo, x = c.x, calma = 1. - pieno;
-+    float curva = mix(.60, .90, pieno) + mix(.17, .05, pieno) * x * x;
-+    float mossa = voce * exp(-x * x * 3.2) * (sin(x * 5.6 - onda) * .62 + sin(x * 8.8 - onda * 1.37 + 1.) * .24 + sin(x * 3.1 - onda * .61 + 2.) * .45) * .055 * calma;
-+    float y = alto - curva + mossa, px = y * misura.y;               // distanza dal bordo del pianeta, in punti: sopra negativa
-+    float ampio = exp(-pow(abs(x) / mix(.80, .8, pieno), 2.8));
-+    float sole = mix(0., .60 * sin(t * 2.6), penso), vicino = exp(-pow((x - sole) / mix(.34, .24, penso), 2.));
-+    vec3 cielo = mix(tinta, vec3(.42, .78, 1.), .5), caldo = vec3(1., .55, .27);
-+
-+    float corpo = mix(mix(.80, .97, smoothstep(.0, .5, alto)), .955, pieno);           // in alto resta vetro, dove c'è il pianeta è pieno
-+    vec3 notte = mix(vec3(.010, .018, .046), tinta * .16 + vec3(.004, .010, .03), smoothstep(.1, .9, alto) * calma);
-+    float stelle = 0.;
-+    if (lento < .5) { vec2 g = p / 9., q = floor(g); float h = fract(sin(dot(q, vec2(41.3, 289.1))) * 43758.5); vec2 s = fract(g) - .5 - .3 * vec2(cos(h * 40.), sin(h * 71.));
-+        stelle = step(.80, h) * exp(-dot(s, s) * 150.) * (.55 + .45 * sin(t * (1. + 2. * h) + h * 60.)) * smoothstep(6., 26., -px) * calma; }
-+    vec3 dentroCol = notte + vec3(.80, .90, 1.) * stelle * .8;
-+
-+    // l'aurora: tre veli di luce che salgono dal pianeta quando si parla
-+    float forte = clamp(voce * 1.15, 0., 1.) * calma + penso * .22 * calma;
-+    if (forte > .01 && px < 6.) {
-+        for (int k = 0; k < 3; k++) {
-+            float q = float(k), base = (10. + 12. * q) * forte * (.62 + .38 * sin(x * (3.1 + q * 1.3) - onda * (.62 + .21 * q) + q * 2.1));
-+            float su = -px - base * .55, lungo = 10. + 34. * forte * (.55 + .45 * sin(x * (4.6 - q) + onda * .47 + q * 4.));
-+            float raggi = .72 + .28 * sin(x * (21. + 9. * q) + onda * (.9 - .5 * q) + 3. * sin(x * 5. + q));
-+            float velo = (su > 0. ? exp(-su / lungo) : exp(su / 3.2)) * raggi * exp(-x * x * (1.7 + .5 * q));
-+            vec3 tono = q < .5 ? cielo : q < 1.5 ? tinta * 1.15 : mix(vec3(.55, .92, 1.), vec3(1.), .2);
-+            dentroCol += tono * velo * forte * (.50 - .08 * q);
-+        }
-+    }
-+
-+    // la terra: opaca, liscia, più chiara sotto il sole
-+    float terra = smoothstep(-.6, .8, px), giuP = clamp(px / (misura.y * .40), 0., 1.);
-+    vec3 suolo = mix(tinta * .62 + vec3(.02, .06, .10), vec3(.010, .035, .12), pow(giuP, .55));
-+    suolo += (tinta * .30 + caldo * .16) * vicino * exp(-max(px, 0.) / 15.);
-+    suolo += tinta * .10 * smoothstep(.2, 1., sin(x * 7. + giuP * 5. + sin(x * 3. + t * .12) * 2. + t * .15) * .5 + .5) * (1. - giuP) * calma;      // correnti appena accennate
-+    dentroCol = mix(dentroCol, mix(suolo, vec3(.012, .022, .05), pieno), terra);
-+    float respiro = 1. + .06 * sin(t * 1.7) + .5 * voce;
-+    float filo = exp(-pow(px / mix(1.25, 1.1, pieno), 2.)), su = max(-px, 0.);
-+    dentroCol += (mix(cielo, vec3(1.), .45) * filo * 1.05 + cielo * exp(-su / 4.5) * step(px, 0.) * .55 + tinta * exp(-su / 17.) * step(px, 0.) * .50) * ampio * respiro * (1. - .55 * vicino * calma) * mix(1., .55, pieno);
-+    dentroCol += (vec3(1., .86, .68) * filo * .9 + caldo * exp(-abs(px) / 8.) * .80) * vicino * ampio * mix(1., .55, pieno);
-+    vec2 vs = vec2((x - sole) * misura.x * .5, px); dentroCol += (vec3(1., .93, .80) * exp(-dot(vs, vs) / 24.) + vec3(1., .50, .20) * exp(-length(vs) / 17.) * .62) * mix(1., .0, pieno);       // il sole che spunta
-+
-+    // il corpo della goccia: verso il bordo il vetro torna trasparente e fa vedere piegato quello che ha dietro
-+    float vetro = smoothstep(.80, 1., f) * mix(.62, .30, pieno);
-+    col = mix(col, dentroCol, corpo * (1. - vetro));
-+
-+    // volume: ombra dentro il bordo, luce raccolta sul fondo come in una goccia vera, riflesso in alto a sinistra
-+    vec2 l1 = normalize(vec2(-.55, -.84)); float versoLuce = max(dot(n, l1), 0.), versoFondo = max(dot(n, -l1), 0.), dd = -d;
-+    col *= 1. - .34 * exp(-pow((dd - 9.) / 7., 2.)) * (1. - .55 * versoFondo) * mix(1., .4, pieno);
-+    float sottile = exp(-pow((dd - .9) / .95, 2.));
-+    col += vec3(.93, .97, 1.) * sottile * (.16 + .80 * pow(versoLuce, 2.2) + .62 * pow(versoFondo, 2.6)) * mix(1., .55, pieno);
-+    col += mix(cielo, vec3(1.), .30) * exp(-pow((dd - 6.5) / 4.2, 2.)) * pow(versoFondo, 3.) * .55 * calma;
-+    float falce = exp(-pow((dd - 12.) / 3.6, 2.)) * smoothstep(.80, .97, versoLuce);                   // la finestra riflessa: una falce che segue la curva
-+    col += vec3(.90, .96, 1.) * falce * .34 * calma;
-+
-+    colore = vec4(clamp(col, 0., 1.) * dentro, dentro + ombra * (1. - dentro)) * forza;
-+}
-+)#"
 diff --git a/hyprbars/main.cpp b/hyprbars/main.cpp
 index 8465874..9ae63d7 100644
 --- a/hyprbars/main.cpp
@@ -704,14 +577,107 @@ index 8465874..9ae63d7 100644
  
      Desktop::Rule::windowEffects()->unregisterEffect(g_pGlobalState->barColorRuleIdx);
      Desktop::Rule::windowEffects()->unregisterEffect(g_pGlobalState->titleColorRuleIdx);
+diff --git a/hyprbars/notch.frag.inc b/hyprbars/notch.frag.inc
+new file mode 100644
+index 0000000..835ff91
+--- /dev/null
++++ b/hyprbars/notch.frag.inc
+@@ -0,0 +1,87 @@
++R"#(#version 300 es
++precision highp float;
++in vec2 v_texcoord;
++out vec4 colore;
++uniform sampler2D dietro;
++uniform vec2 quadro, origine, misura, copiaDa, copiaMis;
++uniform float scala, voce, penso, tempo, forza, lento, onda;
++uniform float fascia;                        // quanto è alto il vetro in fondo, in punti: sopra è nero come il bordo dello schermo
++uniform vec3 tinta;                          // il colore d'accento di chi usa il computer
++
++const float N = 2.5;                         // angoli morbidi, non archi di cerchio
++float R, SP;
++// il notch: dritto in alto con le spalle che si raccordano al bordo, tondo in basso. In punti, negativo dentro
++float notch(vec2 p) {
++    float m = misura.x * .5, x = abs(p.x - m);
++    vec2 q = max((vec2(x, p.y) - vec2(m - R, misura.y - R)) / R, 0.);
++    float d = (pow(pow(q.x, N) + pow(q.y, N) + 1e-6, 1. / N) - 1.) * R;
++    if (x > m - 1. && p.y < SP) d = min(d, x < m + SP ? SP - length(vec2(x - m - SP, p.y - SP)) : length(vec2(x - m - SP, p.y)));
++    return d;
++}
++
++mat2 giro;
++vec3 preso(vec2 d, float l) { return textureLod(dietro, (gl_FragCoord.xy - copiaDa + giro * d) / copiaMis, l).rgb; }
++vec3 satinato(vec2 d, float r, float sp) {
++    vec3 c = vec3(0.); float l = log2(max(r * scala * .5, 1.));
++    for (int i = 0; i < 10; i++) { float f = float(i) + .5, a = f * 2.39996 + sp; c += preso(d + vec2(cos(a), sin(a)) * r * sqrt(f / 10.), l); }
++    return c / 10.;
++}
++
++void main() {
++    vec2 p = v_texcoord * quadro + origine;
++    mat2 j = mat2(dFdx(p), dFdy(p)); giro = transpose(j) / max(dot(j[0], j[0]), 1e-6);
++    R = min(misura.y * .5, 38.); SP = min(11., misura.y * .4);
++    float d = notch(p), dentro = clamp(.5 - d * scala, 0., 1.);
++    float o = notch(p - vec2(0., 6.)), ombra = .30 * exp(-max(o, 0.) / 12.) * (1. - smoothstep(20., 36., o)) * smoothstep(8., 40., p.y);
++    if (dentro <= 0.) { colore = vec4(0., 0., 0., ombra * forza); return; }
++
++    vec2 e = vec2(.8, 0.), n = vec2(notch(p + e.xy) - notch(p - e.xy), notch(p + e.yx) - notch(p - e.yx)); n /= max(length(n), 1e-4);
++    float dd = -d, x = (p.x - misura.x * .5) / (misura.x * .5);
++    // quanto manca al fondo; ai lati il liquido si arrampica un poco, come in un bicchiere
++    float lato = clamp((abs(p.x - misura.x * .5) - misura.x * .5 + R * 1.7) / (R * 1.7), 0., 1.), giu = misura.y - p.y, fondo = giu - min(R, fascia) * .62 * lato * lato * lato;
++
++    // la superficie del liquido: la voce la fa ondeggiare, il pensiero la fa scorrere
++    float ampio = exp(-x * x * 2.2), forte = clamp(voce, 0., 1.2);
++    float mossa = forte * ampio * fascia * .46 * (sin(x * 5.2 - onda) * .60 + sin(x * 9.1 - onda * 1.43 + 1.) * .28 + sin(x * 2.7 + onda * .58 + 2.) * .46);
++    mossa += fascia * .045 * sin(x * 4. - tempo * 1.1);
++    float livello = fascia * (1. + .10 * forte * ampio) + mossa, v = clamp(1. - fondo / max(livello, 1.), 0., 1.);        // 0 dove comincia il vetro, 1 sul bordo
++    float vetro = smoothstep(0., .82, v);
++
++    // la lente: sfocata dove il vetro nasce, nitida e rovesciata verso il bordo; i colori si separano appena
++    float k = pow(clamp(1. - dd / max(fascia * .50, 6.), 0., 1.), 2.2);
++    vec2 spinta = -n * (fascia * 1.05 * k) + vec2(-x * 10. * v, -8. * mossa / max(fascia, 1.));
++    vec3 col;
++    if (lento > .5) col = preso(spinta, 3.4);
++    else {
++        float iride = .16 * k;
++        vec3 nitido = vec3(preso(spinta * (1. - iride), .6).r, preso(spinta, .6).g, preso(spinta * (1. + iride), .6).b);
++        col = mix(satinato(spinta, mix(11., 3., v), fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) * .9), nitido, .40 * k);
++    }
++
++    // il gradiente: dalla notte al colore di Orbita, al celeste; un poco di alba che si sposta quando pensa o parla
++    vec3 cielo = mix(tinta, vec3(.50, .84, 1.), .62), caldo = vec3(1., .62, .34);
++    float sole = mix(.34 * sin(tempo * .35), .66 * sin(tempo * 2.4), penso), vicino = exp(-pow((x - sole) / .30, 2.));
++    float luce = .82 + .18 * sin(x * 3.1 + tempo * .5) + .30 * forte * ampio;
++    vec3 velo = mix(mix(tinta * .50, tinta * 1.12, smoothstep(.10, .55, v)), mix(cielo, vec3(1.), .18), smoothstep(.50, 1., v)) * luce;
++    velo = mix(velo, caldo, vicino * smoothstep(.35, 1., v) * (.42 + .34 * penso));
++    float grigio = dot(col, vec3(.299, .587, .114));
++    col = mix(vec3(grigio), col, 1.35);                                                      // il vetro ravviva quello che ha dietro
++    col = mix(col, velo, mix(.82, .46, smoothstep(.35, 1., v)));
++
++    // il pelo del liquido: due riflessi sottili che seguono l'onda
++    float s1 = fondo - livello * .60, s2 = fondo - livello * .36 + mossa * .5;
++    float vivo = .10 + .75 * forte + .30 * penso;
++    col = mix(col, vec3(.86, .94, 1.), min((exp(-pow(s1 / 1.5, 2.)) * .60 + exp(-abs(s1) / 7.) * .16) * ampio * vivo, .85));
++    col = mix(col, vec3(1.), min(exp(-pow(s2 / 1.1, 2.)) * .32 * ampio * vivo, .6));
++
++    // lo spessore: filo di luce sul bordo, ombra appena dentro, luce raccolta sul fondo
++    float versoGiu = max(n.y, 0.), filo = exp(-pow((dd - .9) / .9, 2.));
++    col *= 1. - .26 * exp(-pow((dd - 6.) / 4., 2.)) * versoGiu;
++    col += vec3(.94, .98, 1.) * filo * (.10 + .55 * pow(versoGiu, 3.) * (.55 + .45 * ampio + .4 * vicino));
++    col += mix(cielo, vec3(1.), .4) * exp(-pow((dd - 3.6) / 2.4, 2.)) * pow(versoGiu, 2.) * .22;
++
++    col = mix(vec3(0.), clamp(col, 0., 1.), vetro);
++    col += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255. * step(.001, vetro);     // niente gradini nella sfumatura
++    colore = vec4(clamp(col, 0., 1.) * dentro, dentro + ombra * (1. - dentro)) * forza;
++}
++)#"
 diff --git a/hyprbars/vetro.cpp b/hyprbars/vetro.cpp
 new file mode 100644
-index 0000000..808fedc
+index 0000000..8672181
 --- /dev/null
 +++ b/hyprbars/vetro.cpp
-@@ -0,0 +1,383 @@
-+// Orbita: la goccia della voce, in alto (namespace orbita-voce). È vetro vero: prende quello che c'è dietro (sfondo, widget, finestre)
-+// e lo piega come una lente; dentro c'è l'orizzonte di Orbita. Nasce attaccata al bordo dello schermo, si allunga, fa il collo e si stacca.
+@@ -0,0 +1,379 @@
++// Orbita: il notch di Astro, in alto (namespace orbita-voce). Sopra è nero come il bordo dello schermo, in fondo diventa vetro liquido:
++// vetro vero, prende quello che c'è dietro (sfondo, widget, finestre) e lo piega come una lente. Spunta piccolo e poi si apre.
 +#include <hyprland/src/Compositor.hpp>
 +#include <hyprland/src/desktop/view/LayerSurface.hpp>
 +#include <hyprland/src/event/EventBus.hpp>
@@ -742,7 +708,7 @@ index 0000000..808fedc
 +)#";
 +
 +static const std::string FRAG_GOCCIA =
-+#include "goccia.frag.inc"
++#include "notch.frag.inc"
 +    ;
 +
 +static double adesso() {
@@ -756,7 +722,7 @@ index 0000000..808fedc
 +    glUniform2f(glGetUniformLocation(p, n), a, b);
 +}
 +
-+// il vetro si prepara al primo fotogramma, non quando la goccia sta già scendendo
++// il vetro si prepara al primo fotogramma, non quando il notch si sta già aprendo
 +//
 +// copia quello che c'è dietro (il riquadro PRESA) e ci disegna sopra una lastra: "valori" riempie quello che è solo suo
 +static bool prepara(const std::string& frag, SP<CShader>& ombra, bool& rotto) {
@@ -831,10 +797,11 @@ index 0000000..808fedc
 +    TEX->unbind();
 +}
 +
-+// ── la goccia della voce ──
-+//  orbita:goccia "su LARGA ALTA PIENO(0|1) PENSO(0|1) RRGGBB"  |  "voce 0-1"  |  "giu"  |  "c'è"  |  "mani"
++// ── il notch di Astro ──
++//  orbita:goccia "su LARGA ALTA FASCIA PENSO(0|1) RRGGBB [RIPOSO_L RIPOSO_A]"  |  "voce 0-1"  |  "giu"  |  "notch"  |  "mani"
++//  FASCIA è l'altezza del vetro; RIPOSO è il notch di fabbrica dei MacBook: lì si parte da lui e ci si torna, altrove si spunta dal bordo.
 +// Forma, salita e onda si muovono qui, un passo per fotogramma: la shell dice solo dove devono arrivare.
-+static constexpr double G_FUORI = 40, G_PRESA = 48, G_ALTO = 8;
++static constexpr double G_FUORI = 40, G_PRESA = 72;
 +
 +struct SMolla {
 +    double x = 0, v = 0, a = 0; // dov'è, quanto corre, dove va
@@ -850,7 +817,8 @@ index 0000000..808fedc
 +
 +static struct {
 +    bool        su = false, viva = false;
-+    SMolla      larga, alta, y, pieno, voce, penso, collo; // collo = quanto è ancora attaccata al bordo dello schermo
++    SMolla      larga, alta, fascia, voce, penso;
++    double      rl = 190, ra = 0; // com'è a riposo
 +    double      forza = 0, tempo = 0, ultimo = 0, passo = .016, livello = 0, sente = 0, onda = 0, eta = 0;
 +    float       tinta[3] = {.12f, .48f, .96f};
 +    CBox        ultima; // dov'era all'ultimo fotogramma
@@ -885,14 +853,14 @@ index 0000000..808fedc
 +}
 +
 +static CBox gocciaAdesso(const CBox& C) {
-+    // mentre corre si allunga e si assottiglia, quando frena si schiaccia; ferma, respira
-+    const double S = std::clamp(G.y.v / 1500., -.12, .16) * (1 - std::clamp(G.pieno.x, 0., 1.)), VIVA = 1 - std::clamp(G.pieno.x, 0., 1.);
-+    const double L = G.larga.x * (1 - S * .65) + 1.6 * std::sin(G.tempo * 2.1) * VIVA, A = G.alta.x * (1 + S) + (1.6 * std::sin(G.tempo * 2.1 + 1.3) + 5 * G.voce.x) * VIVA;
-+    return {C.x + (C.w - L) / 2, C.y + G.y.x, std::max(40., L), std::max(24., A)};
++    // ascoltando respira appena, con la voce si gonfia verso il basso
++    const double VIVA = G.su ? std::clamp(G.alta.x / 80., 0., 1.) : 0;
++    const double L = G.larga.x + 1.2 * std::sin(G.tempo * 2.1) * VIVA, A = G.alta.x + (.8 * std::sin(G.tempo * 2.1 + 1.3) + 5 * G.voce.x) * VIVA;
++    return {C.x + (C.w - L) / 2, C.y, std::max(40., L), std::max(2., A)};
 +}
 +
 +static bool ferma() {
-+    for (const auto* m : {&G.larga, &G.alta, &G.y, &G.pieno, &G.collo})
++    for (const auto* m : {&G.larga, &G.alta, &G.fascia})
 +        if (std::abs(m->x - m->a) > .4 || std::abs(m->v) > 4)
 +            return false;
 +    return G.forza >= 1;
@@ -900,18 +868,16 @@ index 0000000..808fedc
 +
 +class CGocciaPassElement : public IPassElement {
 +  public:
-+    CGocciaPassElement(CBox b, CBox preso, double cima) : m_b(b), m_preso(preso), m_cima(cima) {}
++    CGocciaPassElement(CBox b, CBox preso) : m_b(b), m_preso(preso) {}
 +    virtual ~CGocciaPassElement() = default;
 +    std::vector<UP<IPassElement>> draw() override {
 +        lastra(m_b, G_FUORI, m_preso, FRAG_GOCCIA, G.ombra, G.rotto, G.copie, [this](GLuint P, PHLMONITOR) {
 +            u2(P, "misura", m_b.w, m_b.h);
-+            u1(P, "pieno", std::clamp(G.pieno.x, 0., 1.));
++            u1(P, "fascia", std::clamp(G.fascia.x, 1., std::max(1., m_b.h * .8)));
 +            u1(P, "voce", std::clamp(G.voce.x, 0., 1.2));
 +            u1(P, "penso", std::clamp(G.penso.x, 0., 1.));
 +            u1(P, "tempo", G.tempo);
 +            u1(P, "onda", G.onda);
-+            u1(P, "cima", m_cima);
-+            u1(P, "collo", std::clamp(G.collo.x, 0., 1.1));
 +            u1(P, "lento", G.lento ? 1 : 0);
 +            u1(P, "forza", G.forza);
 +            glUniform3f(glGetUniformLocation(P, "tinta"), G.tinta[0], G.tinta[1], G.tinta[2]);
@@ -926,8 +892,7 @@ index 0000000..808fedc
 +    ePassElementType    type() override { return EK_CUSTOM; }
 +
 +  private:
-+    CBox   m_b, m_preso;
-+    double m_cima;
++    CBox m_b, m_preso;
 +};
 +
 +static SDispatchResult comandoGoccia(std::string s) {
@@ -943,30 +908,31 @@ index 0000000..808fedc
 +        double      l, a, p, q;
 +        std::string t;
 +        if (!(i >> l >> a >> p >> q >> t) || t.size() != 6 || t.find_first_not_of("0123456789abcdefABCDEF") != std::string::npos)
-+            return {.success = false, .error = "su LARGA ALTA PIENO PENSO RRGGBB"};
++            return {.success = false, .error = "su LARGA ALTA FASCIA PENSO RRGGBB [RIPOSO_L RIPOSO_A]"};
++        double rl = 190, ra = 0;
++        if (!(i >> rl >> ra))
++            rl = 190, ra = 0;
 +        const long T = std::stol(t, nullptr, 16);
 +        for (int k = 0; k < 3; k++)
 +            G.tinta[k] = ((T >> (16 - 8 * k)) & 255) / 255.f;
-+        if (!G.viva || (!G.su && adesso() - G.ultimo > .5)) { // nasce piccola, gonfiando il bordo dello schermo
-+            G.larga.qui(104);
-+            G.alta.qui(34);
-+            G.y.qui(-38);
-+            G.collo.qui(1);
++        G.rl = std::clamp(rl, 60., 600.);
++        G.ra = std::clamp(ra, 0., 80.);
++        if (!G.viva || (!G.su && adesso() - G.ultimo > .5)) { // spunta dal bordo; sui MacBook il notch c'è già
++            G.larga.qui(G.rl);
++            G.alta.qui(G.ra);
++            G.fascia.qui(4);
 +            G.livello = G.sente = G.onda = G.eta = 0;
-+            G.pieno.qui(std::clamp(p, 0., 1.));
 +            G.voce.qui(0);
 +            G.penso.qui(0);
 +            G.forza  = 0;
 +            G.ultimo = 0;
 +            G.ultima = {};
 +        }
-+        G.larga.a = std::clamp(l, 60., 900.);
-+        G.alta.a  = std::clamp(a, 30., 400.);
-+        G.y.a     = G_ALTO;
-+        G.collo.a = 0;
-+        G.pieno.a = std::clamp(p, 0., 1.);
-+        G.penso.a = std::clamp(q, 0., 1.);
-+        if (p > .5 || q > .5)
++        G.larga.a  = std::clamp(l, 60., 900.);
++        G.alta.a   = std::clamp(a, 30., 460.);
++        G.fascia.a = std::clamp(p, 4., 120.);
++        G.penso.a  = std::clamp(q, 0., 1.);
++        if (q > .5)
 +            G.livello = 0;
 +        G.su = G.viva = true;
 +    } else if (c == "voce") {
@@ -974,14 +940,13 @@ index 0000000..808fedc
 +        if (i >> v)
 +            G.livello = std::clamp(v, 0., 1.);
 +    } else if (c == "giu") {
-+        G.su      = false;
-+        G.larga.a = 104;
-+        G.alta.a  = 34;
-+        G.y.a     = -46;
-+        G.collo.a = 1;
-+        G.livello = 0;
-+    } else if (c != "c'è")
-+        return {.success = false, .error = "su | voce | giu | c'è"};
++        G.su       = false;
++        G.larga.a  = G.rl;
++        G.alta.a   = G.ra > 0 ? G.ra : -8;
++        G.fascia.a = 4;
++        G.livello  = 0;
++    } else if (c != "notch")
++        return {.success = false, .error = "su | voce | giu | notch"};
 +    if (c == "su" || c == "giu")
 +        for (auto& m : g_pCompositor->m_monitors)
 +            sporcaGoccia(m);
@@ -1019,29 +984,26 @@ index 0000000..808fedc
 +        G.passo += (std::clamp(VERO, .002, .034) - G.passo) * .3;
 +    const double DT = G.passo;
 +    G.tempo = std::fmod(G.tempo + DT, 3600.);
-+    // prima cade piccola e tonda, appesa al suo collo; poi si stacca, risale un poco e si apre
++    // prima spunta: un notch piccolo e nero; un attimo dopo si apre, e il vetro si scioglie in fondo
 +    G.eta += DT;
-+    const bool CADE = G.su && G.eta < .20;
++    const bool SPUNTA = G.su && G.eta < .15;
 +    const auto VERSO = [&](SMolla& m, double a, double k, double c) {
 +        const double ERA = m.a;
 +        m.a = a;
 +        m.passo(DT, k, c);
 +        m.a = ERA;
 +    };
-+    VERSO(G.larga, CADE ? std::min(G.larga.a, 104.) : G.larga.a, 170, 21);
-+    VERSO(G.alta, CADE ? std::min(G.alta.a, 84.) : G.alta.a, 165, 19.5);
-+    VERSO(G.y, CADE ? 52 : G.y.a, G.su ? 150 : 210, G.su ? 19 : 29);
-+    G.pieno.passo(DT, 130, 23);
-+    G.collo.passo(DT, G.su ? 60 : 200, G.su ? 15 : 28);
++    VERSO(G.larga, SPUNTA ? G.rl : G.larga.a, G.su ? 175 : 230, G.su ? 20.5 : 28);
++    VERSO(G.alta, SPUNTA ? std::max(G.ra, 34.) : G.alta.a, SPUNTA ? 420 : G.su ? 165 : 230, SPUNTA ? 34 : G.su ? 19 : 28);
++    VERSO(G.fascia, SPUNTA ? 6 : G.fascia.a, 120, 21);
 +    G.penso.passo(DT, 70, 17);
 +    // la voce sale svelta e scende con calma; l'onda corre sempre nello stesso verso, più in fretta quando si parla
 +    G.sente += (G.livello - G.sente) * (1 - std::exp(-DT * (G.livello > G.sente ? 20 : 6)));
-+    G.voce.a = G.sente + (G.su ? .05 * (1 - std::clamp(G.pieno.x + G.penso.x, 0., 1.)) : 0);
++    G.voce.a = G.sente + (G.su ? .05 : 0);
 +    G.voce.passo(DT, 200, 26);
 +    G.onda += DT * (3.6 + 4.2 * std::clamp(G.voce.x, 0., 1.));
-+    if (!G.su && G.y.x < -G.alta.x * .75)
-+        G.collo.a = 0; // rientrata: il bordo si richiude
-+    G.forza = std::clamp(G.forza + (G.su ? 14 : G.y.x < -G.alta.x * .75 ? -7 : 0) * DT, 0., 1.);
++    const bool RIENTRATO = !G.su && G.alta.x < G.ra + 2 && G.larga.x < G.rl + 6;
++    G.forza = std::clamp(G.forza + (G.su ? 30 : RIENTRATO ? -9 : 0) * DT, 0., 1.);
 +    if (!G.su && G.forza <= 0) {
 +        sporcaGoccia(M);
 +        G.viva   = false;
@@ -1055,10 +1017,10 @@ index 0000000..808fedc
 +    const double X1 = std::min(B.x, ERA.x), Y1 = std::min(B.y, ERA.y), X2 = std::max(B.x + B.w, ERA.x + ERA.w), Y2 = std::max(B.y + B.h, ERA.y + ERA.h);
 +    const CBox   Z  = CBox{X1, Y1, X2 - X1, Y2 - Y1}.translate(M->m_position).expand(G_FUORI);
 +    if (G.lento && ferma() && G.sveglia) // si ridisegna fra un attimo, non subito
-+        G.sveglia->updateTimeout(std::chrono::milliseconds(G.pieno.a > .5 ? 250 : 55));
++        G.sveglia->updateTimeout(std::chrono::milliseconds(55));
 +    else
 +        g_pHyprRenderer->damageBox(Z);
-+    g_pHyprRenderer->m_renderPass.add(makeUnique<CGocciaPassElement>(B, G.lento ? B.copy().expand(G_PRESA) : C.copy().expand(G_PRESA), C.y - B.y));
++    g_pHyprRenderer->m_renderPass.add(makeUnique<CGocciaPassElement>(B, G.lento ? B.copy().expand(G_PRESA) : C.copy().expand(G_PRESA)));
 +}
 +
 +void vetroInit() {

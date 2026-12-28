@@ -1,0 +1,102 @@
+#!/bin/bash
+# Punti di ripristino: tutto il sistema (programmi, kernel, impostazioni di sistema) com'era in un certo momento.
+# I documenti non si toccano. Lo scambio lo fa l'accensione (initramfs, local-bottom/orbita-punto): va anche se Orbita non parte.
+#   crea MOTIVO · auto (lo chiama apt: al massimo uno ogni tre giorni) · togli N · torna N (riavvia) · dopo · riuscito
+# Un punto è una cartella in /var/lib/orbita/punti: /usr e /opt sono collegamenti agli stessi file, quindi non raddoppiano;
+# dpkg cambia i file scambiandoli, mai scrivendoci sopra, e quelli del punto restano com'erano.
+set -u
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C.UTF-8
+B=/var/lib/orbita/punti; LISTA=/var/lib/orbita/punti.json; TIENI=3
+PEZZI="usr opt etc var/lib/dpkg var/lib/dkms var/lib/pam var/lib/ucf var/lib/apt/extended_states var/lib/orbita/pacchetti"
+no() { echo "$*" >&2; exit 1; }
+[ "$(id -u)" = 0 ] || no "serve root"
+punti() { ls "$B" 2>/dev/null | grep -xE '[0-9]+' | sort -n; }
+
+possibile() {   # → il motivo per cui qui non si può, oppure niente
+  [ -d /run/live ] && { echo "Orbita sta andando dalla chiavetta: i punti si fanno dopo averlo installato."; return; }
+  [ -L /bin ] || { echo "Questo sistema ha una disposizione dei file che non conosco."; return; }
+  local d r; r=$(stat -c %d /)
+  for d in /usr /opt /etc /boot /var/lib /var/lib/dpkg; do [ ! -e $d ] || [ "$(stat -c %d $d)" = "$r" ] || { echo "Il sistema è diviso su più dischi: qui i punti di ripristino non si possono fare."; return; }; done
+}
+
+avvio() {   # avvio CARTELLA: sceglie il kernel con cui si accende per fare lo scambio (deve saperlo fare, e avere i suoi moduli)
+  local p=$1 v mod=$1/albero/usr/lib/modules
+  for v in $(uname -r) $(ls "$p/boot" | sed -n 's/^vmlinuz-//p' | sort -Vr); do
+    [ -f "$p/boot/vmlinuz-$v" ] && [ -f "$p/boot/initrd.img-$v" ] && [ -d "$mod/$v" ] || continue
+    lsinitramfs "$p/boot/initrd.img-$v" 2>/dev/null | grep -q local-bottom/orbita-punto || continue
+    mkdir -p "$p/avvio"; ln -f "$p/boot/vmlinuz-$v" "$p/avvio/vmlinuz"; ln -f "$p/boot/initrd.img-$v" "$p/avvio/initrd"; return 0
+  done
+  return 1
+}
+
+elenco() {   # quello che si vede in Impostazioni
+  python3 -I - "$B" "$LISTA" "$(possibile)" <<'P'
+import json, os, sys
+b, lista, perche = sys.argv[1:]; out = []
+for n in sorted((x for x in (os.listdir(b) if os.path.isdir(b) else []) if x.isdigit()), key=int, reverse=True):
+    try: d = dict(l.split("=", 1) for l in open(f"{b}/{n}/info", encoding="utf-8").read().splitlines() if "=" in l)
+    except OSError: continue
+    out.append({"id": n, "quando": int(d.get("quando", n)), "motivo": d.get("motivo", ""), "versione": d.get("versione", "")})
+with open(lista + ".nuovo", "w", encoding="utf-8") as f: json.dump({"perche": perche, "punti": out}, f, ensure_ascii=False)
+os.chmod(lista + ".nuovo", 0o644); os.replace(lista + ".nuovo", lista)
+P
+}
+
+utente() { local u; u=${SUDO_USER:-$(id -nu "${PKEXEC_UID:-0}")}; [ -n "$u" ] && [ "$u" != root ] || u=$(getent passwd | awk -F: '$3 >= 1000 && $3 < 60000 { print $1; exit }'); echo "$u"; }
+casa() { local h; h=$(getent passwd "$1" | cut -d: -f6); runuser -u "$1" -- env HOME="$h" python3 -I /usr/local/sbin/orbita-aggiorna-root "$2"; }   # raccogli | utente
+
+butta() {   # butta NOME: solo una cartella di punti, mai altro
+  case "${1:?}" in .nuovo) ;; *[!0-9]*) return 1;; esac
+  rm -rf --one-file-system "/var/lib/orbita/punti/${1:?}"
+}
+
+crea() {
+  local m p=$B/.nuovo n d f u; m=$(possibile); [ -z "$m" ] || no "$m"
+  mkdir -p $B; chmod 700 $B
+  [ ! -e $B/in-corso ] && [ ! -e $B/appena-fatto ] || no "Un ripristino non è ancora finito: riavvia."
+  # spazio: sotto i 3 GB liberi si toglie il più vecchio, e se non basta si rinuncia
+  while [ "$(df --output=avail -k / | tail -1)" -lt 3000000 ]; do d=$(punti | head -1); [ -n "$d" ] || no "C'è poco spazio sul disco: servono almeno 3 GB liberi."; butta "$d"; done
+  butta .nuovo; mkdir -p $p/albero $p/boot; : > $p/cartelle
+  for f in /boot/vmlinuz-* /boot/initrd.img-* /boot/config-* /boot/System.map-*; do [ ! -f "$f" ] || ln "$f" $p/boot/ || no "Non riesco a mettere da parte il kernel."; done
+  for d in $PEZZI; do
+    [ -e "/$d" ] || continue; mkdir -p "$p/albero/$(dirname $d)"
+    case $d in usr|opt) cp -al "/$d" "$p/albero/$d";; *) cp -a "/$d" "$p/albero/$d";; esac || { butta .nuovo; no "Non riesco a copiare /$d."; }
+    echo "$d" >> $p/cartelle
+  done
+  avvio $p || { butta .nuovo; no "L'accensione non è ancora pronta per i punti di ripristino: riavvia dopo l'aggiornamento e riprova."; }
+  u=$(utente); [ -z "$u" ] || { echo "$u" > $p/utente; casa "$u" raccogli > $p/utente.tar.gz || : > $p/utente.tar.gz; }
+  n=$(date +%s); printf 'quando=%s\nmotivo=%s\nversione=%s\n' "$n" "$(printf %s "$1" | tr -d '\n' | cut -c1-120)" "$(cat /etc/orbita/versione 2>/dev/null)" > $p/info
+  : > $p/pronto; sync -f $B; mv $p "$B/$n"
+  for d in $(punti | head -n -$TIENI); do butta "$d"; done
+  elenco; update-grub >/dev/null 2>&1 || true
+}
+
+case "${1:-}" in
+  crea) exec 9> /run/orbita-punto.lock; flock -w 300 9 || exit 1; crea "${2:-Fatto da te}" ;;
+  auto)
+    [ "${ORBITA_PUNTO:-}" != no ] && [ -z "$(possibile)" ] && [ -d /run/systemd/system ] || exit 0
+    exec 9> /run/orbita-punto.lock; flock -n 9 || exit 0
+    u=$(punti | tail -1); [ -z "$u" ] || [ $(($(date +%s) - u)) -gt 259200 ] || exit 0
+    (crea "Prima di installare o aggiornare programmi") >/dev/null 2>&1; exit 0 ;;
+  togli) case "${2:-}" in ''|*[!0-9]*) exit 2;; esac; butta "$2"; elenco; update-grub >/dev/null 2>&1 ;;
+  torna)
+    case "${2:-}" in ''|*[!0-9]*) exit 2;; esac; [ -f "$B/$2/pronto" ] || no "Questo punto non c'è più."
+    update-grub >/dev/null 2>&1; grep -q "orbita-punto-$2'" /boot/grub/grub.cfg || no "Il menu di avvio non conosce questo punto."
+    grub-reboot "orbita-punti>orbita-punto-$2" || no "Non riesco a preparare il riavvio."
+    sync; [ "${3:-}" = aspetta ] || systemctl reboot ;;
+  dopo)   # al primo avvio dopo lo scambio, prima della scrivania
+    n=$(cat $B/appena-fatto 2>/dev/null); p=$B/$n; [ -n "$n" ] && [ -d "$p" ] || { rm -f /var/lib/orbita/punti/appena-fatto; exit 0; }
+    era=$(sed -n 's/^quando=//p' $p/info)
+    u=$(cat $p/utente 2>/dev/null)
+    if [ -s $p/utente.tar.gz ] && id "$u" >/dev/null 2>&1; then
+      casa "$u" raccogli > $p/utente.nuovo && casa "$u" utente < $p/utente.tar.gz; mv $p/utente.nuovo $p/utente.tar.gz
+    fi
+    printf 'quando=%s\nmotivo=%s\nversione=%s\n' "$(date +%s)" "Com'era prima di tornare indietro" "$(cat $p/albero/etc/orbita/versione 2>/dev/null)" > $p/info
+    avvio $p || butta "$n"
+    systemctl daemon-reload; elenco; update-grub >/dev/null 2>&1
+    echo "$era" > /run/orbita-tornato; chmod 644 /run/orbita-tornato; rm -f /var/lib/orbita/punti/appena-fatto; sync ;;
+  riuscito)   # la scrivania è arrivata: il menu di avvio può restare nascosto
+    for _ in $(seq 60); do ls /run/user/*/orbita-avviato >/dev/null 2>&1 && exec grub-editenv - unset orbita_avvii; sleep 2; done ;;
+  elenco) elenco ;;
+  *) sed -n '2,5s/^# *//p' "$0"; exit 2 ;;
+esac
