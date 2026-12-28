@@ -1396,3 +1396,77 @@ unos %1 minutos
 unas %1 horas
 menos de dos minutos
 Ha llegado un archivo del teléfono
+Astro puede usar las apps por su cuenta: pídeselo en voz alta con Super+D o escríbelo en el campo Buscar. Pide un sí antes de pagar, enviar o publicar, borrar para siempre y cambiar el sistema. Las contraseñas las escribes siempre tú. Esc lo detiene.
+Cerebro en línea
+Clave
+Pídele a Astro: %1
+Compatible con OpenAI, por ejemplo Ollama
+Por su cuenta, en las apps
+Ya guardada
+Mientras trabaja por su cuenta, salen del ordenador la tarea y lo que hay en la ventana de delante, a veces como imagen. Las preguntas normales se quedan aquí.
+Me he detenido
+Modelo
+Para tareas largas, con muchos pasos. Hace falta una clave tuya y se paga por uso a quien lo ofrece. Apagado, Astro usa solo este ordenador.
+¿Puedo cambiar el sistema?
+¿Puedo ejecutar este comando?
+¿Puedo enviarlo?
+¿Puedo pulsar «%1»? No se puede deshacer
+¿Puedo pulsar «%1»? Es un pago
+Pulsa Esc para detenerme
+Guardar y probar
+Escribe tú la contraseña y luego pulsa Sí
+Si hace falta
+Servicio
+Mueve las fotos de Descargas a una carpeta nueva
+Encuentra la factura y ábrela
+Otro, o un ordenador de casa
+Usar un cerebro en línea
+Ve a la web de la pizzería y dime cuánto cuesta la margarita
+Pensando
+La dirección debe empezar por https
+La clave del cerebro en línea no es válida
+El cerebro en línea se quedó sin crédito o tiene demasiadas peticiones
+El cerebro en línea no conoce el modelo «%1»
+El cerebro en línea respondió: %1
+El cerebro en línea no quiere hacer esta tarea
+El cerebro en línea no responde: revisa internet
+La dirección del cerebro en línea no es correcta
+Voy a %1
+Pulso «%1»
+Abro «%1»
+Escribo «%1»
+Hago «%1»
+Paso a «%1»
+Espero a que cargue
+Pulso %1
+Desplazo la página
+De pago: Astro lo usa el último
+Añade al menos una clave
+Añadir un recuerdo
+Añadido antes
+Astro pasa de un servicio a otro cuando uno agota las peticiones, y sin internet usa el cerebro de casa. Cuando está encendido, las preguntas, las tareas, los recuerdos relacionados y el contenido de la ventana en uso van al servicio que responde, que puede conservarlos. Los límites los deciden ellos y pueden cambiar.
+Conectados: %1
+Con los cerebros en línea encendidos, es la reserva cuando falta internet.
+Conversaciones y tareas recordadas: %1
+Olvidar todo
+¿Olvidar todo?
+Gratis: 100 peticiones al día por modelo
+Gratis: 20 peticiones al día por modelo
+Gratis: 50 peticiones al día
+Los recuerdos están en un archivo de este ordenador. Contraseñas, códigos y tarjetas no entran. En italiano o inglés también puedes decir «remember that…», «what do you know about me?» o «forget…».
+Tu servicio
+Pega la clave
+La clave de %1 no es válida
+No es gratis: 5 $ de prueba durante 30 días, con tarjeta
+Astro no guarda contraseñas, códigos ni tarjetas
+Por ejemplo: soy vegetariano
+Obtener la clave
+Probando la clave…
+Recordar lo que decimos y hacemos
+Desaparecen los recuerdos y todas las conversaciones. No se puede deshacer.
+Usar los cerebros en línea
+%1 ha agotado las peticiones gratuitas por ahora
+%1 ha agotado el crédito gratuito
+Las peticiones gratuitas se han agotado por ahora
+El cerebro en línea no responde: inténtalo de nuevo.
+Sigo con el cerebro de casa

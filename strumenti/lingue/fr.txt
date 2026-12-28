@@ -1396,3 +1396,77 @@ environ %1 minutes
 environ %1 heures
 moins de deux minutes
 Un fichier est arrivé du téléphone
+Astro peut utiliser les apps tout seul : demandez-le à voix haute avec Super+D, ou écrivez-le dans le champ Rechercher. Il demande un oui avant de payer, d'envoyer ou de publier, de supprimer définitivement et de modifier le système. Les mots de passe, c'est toujours vous qui les tapez. Échap l'arrête.
+Cerveau en ligne
+Clé
+Demander à Astro : %1
+Compatible OpenAI, par exemple Ollama
+Tout seul, dans les apps
+Déjà enregistrée
+Quand il travaille tout seul, la tâche et le contenu de la fenêtre au premier plan quittent l'ordinateur, parfois sous forme d'image. Les questions ordinaires restent ici.
+Je me suis arrêté
+Modèle
+Pour les longues tâches en plusieurs étapes. Il faut votre propre clé et vous payez le fournisseur à l'usage. Désactivé, Astro n'utilise que cet ordinateur.
+Puis-je modifier le système ?
+Puis-je lancer cette commande ?
+Puis-je l'envoyer ?
+Puis-je appuyer sur « %1 » ? C'est irréversible
+Puis-je appuyer sur « %1 » ? C'est un paiement
+Appuyez sur Échap pour m'arrêter
+Enregistrer et tester
+Tapez vous-même le mot de passe, puis appuyez sur Oui
+Si nécessaire
+Service
+Déplace les photos de Téléchargements dans un nouveau dossier
+Trouve la facture et ouvre-la
+Un autre, ou un ordinateur à la maison
+Utiliser un cerveau en ligne
+Va sur le site de la pizzeria et dis-moi combien coûte la margherita
+Je réfléchis
+L'adresse doit commencer par https
+La clé du cerveau en ligne n'est pas valide
+Le cerveau en ligne n'a plus de crédit ou reçoit trop de demandes
+Le cerveau en ligne ne connaît pas le modèle « %1 »
+Le cerveau en ligne a répondu : %1
+Le cerveau en ligne refuse cette tâche
+Le cerveau en ligne ne répond pas : vérifiez internet
+L'adresse du cerveau en ligne n'est pas correcte
+Je vais sur %1
+Je clique sur « %1 »
+J'ouvre « %1 »
+J'écris « %1 »
+Je fais « %1 »
+Je passe à « %1 »
+J'attends le chargement
+J'appuie sur %1
+Je fais défiler la page
+Payant : Astro l'utilise en dernier
+Ajoutez au moins une clé
+Ajouter un souvenir
+Ajouté auparavant
+Astro passe d'un service à l'autre quand l'un n'a plus de requêtes, et utilise le cerveau local sans internet. Une fois activé, les questions, les tâches, les souvenirs liés et le contenu de la fenêtre utilisée vont au service qui répond, qui peut les conserver. Les limites sont fixées par les services et peuvent changer.
+Connectés : %1
+Avec les cerveaux en ligne activés, il prend le relais sans internet.
+Conversations et tâches mémorisées : %1
+Tout oublier
+Tout oublier ?
+Gratuit : 100 requêtes par jour et par modèle
+Gratuit : 20 requêtes par jour et par modèle
+Gratuit : 50 requêtes par jour
+Les souvenirs sont dans un fichier sur cet ordinateur. Mots de passe, codes et cartes n'y entrent pas. En italien ou en anglais, vous pouvez aussi dire « remember that… », « what do you know about me? » ou « forget… ».
+Votre service
+Collez la clé
+La clé %1 n'est pas valide
+Pas gratuit : 5 $ d'essai pendant 30 jours, carte requise
+Astro ne retient pas les mots de passe, codes et cartes
+Par exemple : je suis végétarien
+Obtenir la clé
+Je teste la clé…
+Se souvenir de ce que nous disons et faisons
+Les souvenirs et toutes les conversations disparaissent. C'est irréversible.
+Utiliser les cerveaux en ligne
+%1 n'a plus de requêtes gratuites pour l'instant
+%1 n'a plus de crédit gratuit
+Les requêtes gratuites sont épuisées pour l'instant
+Le cerveau en ligne ne répond pas : réessayez.
+Je continue avec le cerveau local

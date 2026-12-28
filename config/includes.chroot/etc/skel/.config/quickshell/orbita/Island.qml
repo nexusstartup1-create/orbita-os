@@ -13,7 +13,9 @@ PanelWindow {
     // l'isola compare solo per notifiche e musica: non toglie spazio alle finestre, ci passa sopra
     exclusionMode: ExclusionMode.Ignore
     implicitWidth: 560
-    implicitHeight: 220
+    readonly property bool tacca: Tacca.su(win.screen)          // sui MacBook l'isola esce dal notch
+    readonly property real nh: Tacca.alta(win.screen)
+    implicitHeight: 220 + nh
     color: "transparent"
     WlrLayershell.namespace: "orbita-island"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -62,13 +64,16 @@ PanelWindow {
         shadowScale: 1.0
     }
 
+    // la parte accanto al notch, se lo schermo arriva fin lassù
+    Rectangle { visible: win.nh > 0; x: pill.x; y: 0; width: pill.width; height: win.nh; color: "#000000"; opacity: pill.opacity }
     Rectangle {
         id: pill
         anchors.horizontalCenter: parent.horizontalCenter
         // sbuca dall'alto con un rimbalzo, risale e sparisce quando non serve più
-        y: win.shown ? 8 : -height - 20
+        y: win.tacca ? (win.shown ? win.nh : win.nh - height - 2) : win.shown ? 8 : -height - 20
+        topLeftRadius: win.tacca ? 0 : radius; topRightRadius: topLeftRadius
         opacity: win.shown ? 1 : 0
-        Behavior on y { SpringAnimation { spring: 3.4; damping: 0.3; epsilon: 0.3 } }
+        Behavior on y { SpringAnimation { spring: 3.4; damping: win.tacca ? 0.6 : 0.3; epsilon: 0.3 } }
         Behavior on opacity { NumberAnimation { duration: win.shown ? 160 : 320; easing.type: Easing.OutCubic } }
         // larghezza: parte da una goccia piccola e si apre poco dopo essere scesa
         property bool open: false
@@ -83,7 +88,7 @@ PanelWindow {
         radius: pill.open ? win.sizes[win.mode][2] : 17
         // pillola nera, come la Dynamic Island: niente effetti, solo un filo di bordo
         color: "#000000"
-        border.width: 1
+        border.width: win.tacca ? 0 : 1
         border.color: Qt.rgba(1, 1, 1, 0.08)
         clip: true
         Behavior on width { SpringAnimation { spring: 4; damping: 0.3; epsilon: 0.3 } }

@@ -1,0 +1,4 @@
+Riporta i tuoi file: da un disco o dal vecchio computer, ogni cosa torna nella sua cartella e niente viene sovrascritto
+Le foto del Mac tornano con il loro nome, divise per anno
+Collega il telefono inquadrando un codice: foto, file e testi passano nei due sensi, senza cavo e senza account
+In File, tasto destro: Manda al telefono

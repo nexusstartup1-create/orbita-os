@@ -1396,3 +1396,77 @@ about %1 minutes
 about %1 hours
 less than two minutes
 A file arrived from your phone
+Astro can use apps on its own: ask out loud with Super+D, or type it in the Search field. It asks for a yes before paying, sending or publishing, deleting for good and changing the system. You always type passwords yourself. Esc stops it.
+Online brain
+Key
+Ask Astro: %1
+OpenAI-compatible, for example Ollama
+On its own, in apps
+Already saved
+While it works on its own, the task and what is in the front window leave this computer, sometimes as a picture. Ordinary questions stay here.
+I stopped
+Model
+For long tasks with many steps. It needs your own key, and you pay the provider for what you use. When off, Astro uses only this computer.
+May I change the system?
+May I run this command?
+May I send it?
+May I press “%1”? It can't be undone
+May I press “%1”? It's a payment
+Press Esc to stop me
+Save and test
+Type the password yourself, then press Yes
+If needed
+Service
+Move the photos in Downloads to a new folder
+Find the bill and open it
+Another one, or a computer at home
+Use an online brain
+Go to the pizzeria's website and tell me how much the margherita is
+Thinking
+The address must start with https
+The online brain's key is not valid
+The online brain is out of credit or has too many requests
+The online brain doesn't know the model “%1”
+The online brain replied: %1
+The online brain won't do this task
+The online brain isn't answering: check your internet
+The online brain's address is not right
+Going to %1
+Clicking “%1”
+Opening “%1”
+Typing “%1”
+Doing “%1”
+Switching to “%1”
+Waiting for it to load
+Pressing %1
+Scrolling the page
+Paid: Astro uses it last
+Add at least one key
+Add a memory
+Added earlier
+Astro moves to another service when one runs out of requests, and uses the home brain when there is no internet. When on, questions, tasks, relevant memories and the contents of the window in use go to the service that answers, which may keep them. The limits are set by the services and can change.
+Connected: %1
+With online brains on, it is the backup when there is no internet.
+Conversations and tasks remembered: %1
+Forget everything
+Forget everything?
+Free: 100 requests a day per model
+Free: 20 requests a day per model
+Free: 50 requests a day
+Memories live in a file on this computer. Passwords, codes and cards never go in. You can also say “remember that…”, “what do you know about me?” or “forget…”.
+Your own service
+Paste the key
+The %1 key is not valid
+Not free: $5 trial for 30 days, card required
+Astro doesn't keep passwords, codes or cards
+For example: I'm vegetarian
+Get the key
+Testing the key…
+Remember what we say and do
+Memories and all conversations will be gone. This can't be undone.
+Use online brains
+%1 is out of free requests for now
+%1 is out of free credit
+Free requests are used up for now
+The online brain isn't answering: try again.
+Continuing with the home brain

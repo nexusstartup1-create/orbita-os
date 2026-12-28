@@ -226,6 +226,11 @@ Window {
         const f = (wide ? spots.concat(extra) : spots).find(r => x >= r.x - 1 && x < r.x + r.w + 1 && y >= r.y - 1 && y < r.y + r.h + 1);
         return f ? f.k : "";
     }
+    // ad Astro: quello che c'è sullo schermo e dove stanno i tasti
+    function astro() {
+        return [{ t: "testo", n: "Sullo schermo: " + (expr || "0") + (line ? " (" + line + ")" : ""), x: ox + 70 * px, y: oy + 85 * px }]
+            .concat((wide ? spots.concat(extra) : spots).map(r => ({ t: "pulsante", n: r.k, x: ox + (r.x + r.w / 2) * px, y: oy + (r.y + r.h / 2) * px })));
+    }
     // conto dello scontrino sotto il mouse
     function onTape(mx, my) {
         const x = (mx - ox) / px, y = (my - oy) / px;

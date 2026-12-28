@@ -179,6 +179,8 @@ PanelWindow {
         const room = maxRows - out.length - (n !== null ? 1 : 2);
         for (const f of files.slice(0, Math.max(1, room)))
             out.push({ glyph: f.dir ? Icons.folder : Icons.doc, text: f.nome, hint: f.dove, go: () => Quickshell.execDetached(f.dir ? ["orbita-file", f.percorso] : ["xdg-open", f.percorso]) });
+        const astro = { glyph: Icons.sparkle, text: Tr.t("Chiedi ad Astro: %1", r), hint: "Astro", go: () => shell.chiediAstro(r) };
+        if (r.split(/\s+/).length >= 3) out.splice(Math.min(out.length, n !== null ? 1 : 0), 0, astro);         // una frase intera: di solito è per lui
         out.push(web);
         if (n === null) out.push(store);
         return out.slice(0, maxRows);

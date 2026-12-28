@@ -7,6 +7,7 @@ cp -r /skel/.config/quickshell/orbita ~/.config/quickshell/; cp -n /skel/.config
 [ "${PRIMO:-0}" = 1 ] || [ "${SOLO:-}" = primo ] || [ "${SOLO:-}" = password ] || touch ~/.config/orbita/configurato
 printf '%s' "${TEMA:-chiaro}" > ~/.config/orbita/tema
 printf 1 > $XDG_RUNTIME_DIR/orbita-avviato
+[ "${SOLO:-}" = notch ] && echo si > ~/.config/orbita/notch
 [ -n "${LINGUA:-}" ] && echo "$LINGUA" > ~/.config/orbita/lingua
 echo "output HEADLESS-1 resolution ${RIS:-1440x900}" > ~/.config/sway/config
 # programmi veri dove serve, finti (che si annotano la chiamata) per le app
@@ -53,6 +54,8 @@ vuoto() { clic 900 500 0.6; }
 [ "${SOLO:-}" = voce ] && . /prove/casi-voce.sh
 [ "${SOLO:-}" = ai ] && . /prove/casi-ai.sh
 [ "${SOLO:-}" = lavori ] && . /prove/casi-lavori.sh
+[ "${SOLO:-}" = agente ] && . /prove/casi-agente.sh
+[ "${SOLO:-}" = notch ] && . /prove/casi-notch.sh
 [ "${SOLO:-}" = incolla ] && . /prove/casi-incolla.sh
 [ -n "${LINGUA:-}" ] && . /prove/casi-lingua.sh
 [ "${SOLO:-}" = crash ] && . /prove/casi-crash.sh

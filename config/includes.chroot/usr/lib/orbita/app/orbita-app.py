@@ -650,7 +650,13 @@ def ascolta_ordini(app, w, nome):
             try:
                 c.settimeout(.5); b = b""
                 while not b.endswith(b"\n") and len(b) < 200000 and (k := c.recv(65536)): b += k
-                cosa, dati = json.loads(b); r = w.voce(str(cosa), str(dati)); r = r.toVariant() if hasattr(r, "toVariant") else r
+                cosa, dati = json.loads(b)
+                if cosa in ("vedi", "premi", "doppio", "riempi", "scorri"):        # Astro guarda la finestra e ci lavora
+                    sp = sys.modules.get("occhi")
+                    if not sp: x = importlib.util.spec_from_file_location("occhi", os.path.join(HERE, "occhi.py")); sp = importlib.util.module_from_spec(x); x.loader.exec_module(sp); sys.modules["occhi"] = sp
+                    r = sp.occhi(w, cosa, str(dati))
+                else: r = w.voce(str(cosa), str(dati)) if hasattr(w, "voce") else None
+                r = r.toVariant() if hasattr(r, "toVariant") else r
                 c.sendall(json.dumps(r if isinstance(r, str) else None).encode() + b"\n")
             except (OSError, ValueError): pass
     q = QSocketNotifier(s.fileno(), QSocketNotifier.Type.Read, app); q.activated.connect(arriva); app._ordini = (s, q)
@@ -678,7 +684,7 @@ def main():
             e.addImageProvider("ufficio", s.extra.strati)
     e.load(QUrl.fromLocalFile(os.path.join(HERE, APPS[name] + ".qml")))
     if not e.rootObjects(): sys.exit(1)
-    if name in ("calcolatrice", "note", "file", "immagini", "scrivi", "fogli", "presenta"): ascolta_ordini(app, e.rootObjects()[0], name)
+    ascolta_ordini(app, e.rootObjects()[0], name)
     if os.environ.get("ORBITA_FOTO"):        # prove: fotografa la finestra ed esci
         w = e.rootObjects()[0]
         QTimer.singleShot(int(os.environ.get("ORBITA_ATTESA", "1200")), lambda: (w.grabWindow().save(os.environ["ORBITA_FOTO"]), app.quit()))

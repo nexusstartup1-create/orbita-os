@@ -1,3 +1,16 @@
+Astro ha una squadra di cervelli online: Groq, SambaNova, OpenRouter e Cerebras. Quando uno finisce le richieste passa al prossimo da solo
+Usa solo modelli gratuiti, tranne Cerebras che dà un credito di prova. Le chiavi le metti tu in Impostazioni, Astro
+Se manca internet, anche a metà di un compito, continua il cervello che sta sul computer
+Astro si ricorda di te: quello che gli dici, le conversazioni e i compiti fatti. Prova «ricordati che…» e «cosa sai di me?»
+I ricordi restano in un file sul computer: li vedi, li togli uno per uno o li cancelli tutti. Password e carte non ci entrano
+Quando i cervelli online sono accesi, domande e ricordi che c'entrano vanno al servizio che risponde
+Astro lavora da solo nelle app: glielo chiedi e ci pensa lui, con un cursore blu tutto suo che ti fa vedere ogni passo
+Legge le finestre e le pagine web, clicca, scrive, sposta file e lancia comandi.
+Chiede un sì prima di pagare, mandare o pubblicare, cancellare per sempre e cambiare il sistema. Le password le scrivi tu. Esc lo ferma
+Puoi chiederglielo anche scrivendo nel campo Cerca
+Nelle Impostazioni puoi dargli un cervello online, con una chiave tua, per i compiti lunghi. Spento, resta tutto sul computer
+Sui MacBook con il notch la goccia e le notifiche escono dal notch
+Sistemati i menu a scelta delle Impostazioni, che non si aprivano: risoluzione, rotazione, lingua dei tasti
 Riporta i tuoi file: da un disco o dal vecchio computer, ogni cosa torna nella sua cartella e niente viene sovrascritto
 Le foto del Mac tornano con il loro nome, divise per anno
 Collega il telefono inquadrando un codice: foto, file e testi passano nei due sensi, senza cavo e senza account

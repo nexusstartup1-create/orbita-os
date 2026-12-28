@@ -1,3 +1,16 @@
+Astro has a team of online brains: Groq, SambaNova, OpenRouter and Cerebras. When one runs out of requests it moves to the next by itself
+It uses only free models, except Cerebras, which gives trial credit. You add the keys in Settings, Astro
+If the internet drops, even halfway through a task, the brain on your computer carries on
+Astro remembers you: what you tell it, your conversations and the tasks it did. Try “remember that…” and “what do you know about me?”
+Memories stay in a file on your computer: see them, remove them one by one or erase them all. Passwords and cards never go in
+When online brains are on, questions and relevant memories go to the service that answers
+Astro works on its own in your apps: ask and it gets on with it, with its own blue cursor showing you every step
+It reads windows and web pages, clicks, types, moves files and runs commands.
+It asks for a yes before paying, sending or publishing, deleting for good and changing the system. You type the passwords. Esc stops it
+You can also ask by typing in the Search field
+In Settings you can give it an online brain, with your own key, for long tasks. When off, everything stays on the computer
+On MacBooks with a notch, the drop and notifications come out of the notch
+Fixed the choice menus in Settings, which did not open: resolution, rotation, keyboard language
 Bring your files back: from a drive or your old computer, everything returns to its folder and nothing is overwritten
 Mac photos come back with their own names, sorted by year
 Connect your phone by scanning a code: photos, files and text go both ways, no cable and no account

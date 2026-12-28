@@ -20,6 +20,8 @@ If you turn on voice control, Orbita downloads two things to your home folder an
 
 If you also turn on answers, it downloads and checks two more: [Qwen3.5](https://huggingface.co/Qwen) by Alibaba Cloud (Apache-2.0), in the compressed version by [Unsloth](https://huggingface.co/unsloth), and [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT), which runs it on this computer.
 
+Online brains are off until the user adds their own key. They are independent services, not part of Orbita and not affiliated with it: [Groq](https://groq.com), [SambaNova](https://sambanova.ai), [OpenRouter](https://openrouter.ai) and [Cerebras](https://www.cerebras.ai). When they are on, questions, tasks, relevant memories and the contents of the window in use are sent to the one that answers, under its own terms.
+
 For presentations, documents and sheets Astro reads [Wikipedia](https://www.wikipedia.org) (CC BY-SA 4.0) and takes pictures from [Wikimedia Commons](https://commons.wikimedia.org), each with its own author and licence, written on the last slide or page. For prompts about a business it also asks [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). The paintings in `docs/img/astro.webp` are in the public domain.
 
 The weather in the dock comes from [Open-Meteo](https://open-meteo.com) (CC BY 4.0), whose place names are from [GeoNames](https://www.geonames.org) (CC BY 4.0). Nothing is asked until you choose a city, and only the rounded coordinates of that city are sent.

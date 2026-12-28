@@ -1,0 +1,7 @@
+Astro works on its own in your apps: ask and it gets on with it, with its own blue cursor showing you every step
+It reads windows and web pages, clicks, types, moves files and runs commands.
+It asks for a yes before paying, sending or publishing, deleting for good and changing the system. You type the passwords. Esc stops it
+You can also ask by typing in the Search field
+In Settings you can give it an online brain, with your own key, for long tasks. When off, everything stays on the computer
+On MacBooks with a notch, the drop and notifications come out of the notch
+Fixed the choice menus in Settings, which did not open: resolution, rotation, keyboard language

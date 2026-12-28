@@ -1396,3 +1396,77 @@ circa %1 minuti
 circa %1 ore
 meno di due minuti
 È arrivato un file dal telefono
+Astro può usare le app da solo: chiediglielo a voce con Super+D, o scrivilo nel campo Cerca. Chiede un sì prima di pagare, mandare o pubblicare, cancellare per sempre e cambiare il sistema. Le password le scrivi sempre tu. Esc lo ferma.
+Cervello online
+Chiave
+Chiedi ad Astro: %1
+Compatibile con OpenAI, per esempio Ollama
+Da solo, nelle app
+Già salvata
+Mentre lavora da solo, escono dal computer il compito e quello che c'è nella finestra davanti, a volte la sua fotografia. Le domande normali restano qui.
+Mi sono fermato
+Modello
+Per i compiti lunghi, con tanti passaggi. Serve una chiave tua e si paga a consumo a chi lo offre. Spento, Astro usa solo questo computer.
+Posso cambiare il sistema?
+Posso lanciare questo comando?
+Posso mandarlo?
+Posso premere «%1»? Non si torna indietro
+Posso premere «%1»? È un pagamento
+Premi Esc per fermarmi
+Salva e prova
+Scrivi tu la password, poi premi Sì
+Se serve
+Servizio
+Sposta le foto di Scaricati in una cartella nuova
+Trova la bolletta e aprila
+Un altro, o un computer di casa
+Usa un cervello online
+Vai sul sito della pizzeria e dimmi quanto costa la margherita
+Penso
+Serve un indirizzo che comincia con https
+La chiave del cervello online non è valida
+Il cervello online ha finito il credito o ha troppe richieste
+Il cervello online non conosce il modello «%1»
+Il cervello online ha risposto: %1
+Il cervello online non vuole fare questo compito
+Il cervello online non risponde: controlla internet
+L'indirizzo del cervello online non è giusto
+Vado su %1
+Clicco «%1»
+Apro «%1»
+Scrivo «%1»
+Faccio «%1»
+Passo a «%1»
+Aspetto che carichi
+Premo %1
+Scorro la pagina
+A pagamento: Astro lo usa per ultimo
+Aggiungi almeno una chiave
+Aggiungi un ricordo
+Aggiunto prima
+Astro passa da un servizio all'altro quando uno finisce le richieste, e se manca internet usa il cervello di casa. Quando è acceso, domande, compiti, ricordi che c'entrano e contenuto della finestra in uso vanno al servizio che risponde, che può conservarli. I limiti li decidono loro e possono cambiare.
+Collegati: %1
+Con i cervelli online accesi fa da riserva quando manca internet.
+Conversazioni e compiti ricordati: %1
+Dimentica tutto
+Dimenticare tutto?
+Gratis: 100 richieste al giorno per modello
+Gratis: 20 richieste al giorno per modello
+Gratis: 50 richieste al giorno
+I ricordi stanno in un file su questo computer. Password, codici e carte non ci entrano. Puoi anche dire «ricordati che…», «cosa sai di me?» o «dimentica…».
+Il tuo servizio
+Incolla la chiave
+La chiave di %1 non è valida
+Non è gratis: 5 $ di prova per 30 giorni, con una carta
+Password, codici e carte Astro non li tiene a mente
+Per esempio: sono vegetariano
+Prendi la chiave
+Provo la chiave…
+Ricorda quello che ci diciamo e facciamo
+Spariscono i ricordi e tutte le conversazioni. Non si torna indietro.
+Usa i cervelli online
+%1 ha finito le richieste gratuite per ora
+%1 ha finito il credito gratuito
+Le richieste gratuite sono finite per ora
+Il cervello online non risponde: riprova.
+Continuo con il cervello di casa

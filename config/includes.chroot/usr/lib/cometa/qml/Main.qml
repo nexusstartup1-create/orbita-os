@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import QtWebEngine
 import QtQuick.Shapes
 import QtQuick.Effects
+import "Occhi.js" as Occhi
 
 // Cometa, il browser di Orbita
 ApplicationWindow {
@@ -139,6 +140,15 @@ ApplicationWindow {
     function voce(cosa, d, n) {
         const p = cur;
         if (cosa === "trova") { if (!p || p.home) { orecchio.rispondi(n, "", false); return; } finding = true; findField.text = d; orecchio.rispondi(n, "", true); return; }
+        if (Occhi.AZIONI[cosa]) {                        // Astro guarda la pagina e ci lavora
+            if (!p || p.home) { orecchio.rispondi(n, cosa === "vedi" ? JSON.stringify({ pagina: 1, titolo: "Cometa", indirizzo: "", testo: "", cose: [] }) : "", cosa === "vedi"); return; }
+            const senza = cosa === "vedi" || cosa === "fuoco";
+            p.view.runJavaScript(senza ? Occhi.AZIONI[cosa] : Occhi.AZIONI[cosa] + "(" + JSON.stringify(d) + ")", WebEngineScript.ApplicationWorld, r => {
+                if (cosa === "vedi" && r) { const o = JSON.parse(r), z = p.view.zoomFactor, q = p.view.mapToItem(null, 0, 0); for (const c of o.cose) { c.x = Math.round(q.x + c.x * z); c.y = Math.round(q.y + c.y * z); } o.carica = p.view.loading; r = JSON.stringify(o); }
+                orecchio.rispondi(n, r === "ok" ? "" : String(r || ""), !!r);
+            });
+            return;
+        }
         if (!giochi[cosa] || !p) { orecchio.rispondi(n, "", false); return; }
         const arg = cosa === "risultato" ? String(parseInt(d)) : JSON.stringify(d), t0 = Date.now();
         const prova = () => {

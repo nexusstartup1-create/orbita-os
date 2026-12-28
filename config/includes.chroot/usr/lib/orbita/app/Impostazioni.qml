@@ -37,6 +37,7 @@ Window {
     property var data_: ({})                       // quello che si sa di ogni pagina
     readonly property var d: data_[page] || null
     property string busy: ""                       // cosa si sta facendo adesso
+    property alias menu_: menu                     // le pagine sono componenti: lì dentro "menu" sarebbe la proprietà di Pick, non questo
     property string target: ""                     // su quale riga
     property string note: ""
     property bool noteBad: false
@@ -304,7 +305,7 @@ Window {
             Group {
                 visible: (win.d.schede || []).length > 0; title: Ui.t("Come lavora l'audio"); note: Ui.t("Se da un'uscita non si sente niente, prova un altro modo.")
                 Repeater { model: win.d.schede || []
-                    Line { id: sk; required property var modelData; required property int index; first: index === 0; title: modelData.name; Pick { menu: menu; value: sk.modelData.ora; options: sk.modelData.modi; onPicked: v => { if (v !== value) win.act("modo", [sk.modelData.id, v]); } } } }
+                    Line { id: sk; required property var modelData; required property int index; first: index === 0; title: modelData.name; Pick { menu: win.menu_; value: sk.modelData.ora; options: sk.modelData.modi; onPicked: v => { if (v !== value) win.act("modo", [sk.modelData.id, v]); } } } }
             }
             Btn { text: Ui.t("Prova il suono"); icon: "play"; onClicked: Sys.openWith("orbita-suono", "notifica") }
         }
@@ -327,11 +328,11 @@ Window {
                     function near(l, v) { return l.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a, l[0]); }
                     title: modelData.name
                     note: Ui.t("Lo spazio di lavoro è di %1 punti.", Math.round(modelData.w / modelData.scale) + " × " + Math.round(modelData.h / modelData.scale))
-                    Line { first: true; title: Ui.t("Risoluzione"); Pick { menu: menu; blank: sc.modelData.w + " × " + sc.modelData.h; value: sc.modelData.w + "x" + sc.modelData.h; options: sc.modelData.modes.map((m, i) => [m.w + "x" + m.h, m.w + " × " + m.h + (i === 0 ? " " + Ui.t("(migliore)") : "")])
+                    Line { first: true; title: Ui.t("Risoluzione"); Pick { menu: win.menu_; blank: sc.modelData.w + " × " + sc.modelData.h; value: sc.modelData.w + "x" + sc.modelData.h; options: sc.modelData.modes.map((m, i) => [m.w + "x" + m.h, m.w + " × " + m.h + (i === 0 ? " " + Ui.t("(migliore)") : "")])
                         onPicked: v => { const m = sc.modelData.modes.find(x => x.w + "x" + x.h === v); if (m && v !== value) sc.set({ w: m.w, h: m.h, hz: m.hz[0], scale: sc.near(m.scales, sc.modelData.scale) }); } } }
-                    Line { title: Ui.t("Grandezza di scritte e finestre"); Pick { menu: menu; value: sc.near(sc.mode.scales, sc.modelData.scale); options: sc.mode.scales.map(s => [s, Math.round(s * 100) + "%"]); onPicked: v => { if (v !== value) sc.set({ scale: v }); } } }
-                    Line { visible: sc.mode.hz.length > 1; height: visible ? 52 : 0; title: Ui.t("Frequenza"); Pick { menu: menu; value: sc.near(sc.mode.hz, sc.modelData.hz); options: sc.mode.hz.map(z => [z, Math.round(z) + " Hz"]); onPicked: v => { if (v !== value) sc.set({ hz: v }); } } }
-                    Line { title: Ui.t("Rotazione"); Pick { menu: menu; value: sc.modelData.turn; options: [[0, Ui.t("Normale")], [1, Ui.t("90 gradi")], [2, Ui.t("Capovolto")], [3, Ui.t("270 gradi")]]; onPicked: v => { if (v !== value) sc.set({ turn: v }); } } }
+                    Line { title: Ui.t("Grandezza di scritte e finestre"); Pick { menu: win.menu_; value: sc.near(sc.mode.scales, sc.modelData.scale); options: sc.mode.scales.map(s => [s, Math.round(s * 100) + "%"]); onPicked: v => { if (v !== value) sc.set({ scale: v }); } } }
+                    Line { visible: sc.mode.hz.length > 1; height: visible ? 52 : 0; title: Ui.t("Frequenza"); Pick { menu: win.menu_; value: sc.near(sc.mode.hz, sc.modelData.hz); options: sc.mode.hz.map(z => [z, Math.round(z) + " Hz"]); onPicked: v => { if (v !== value) sc.set({ hz: v }); } } }
+                    Line { title: Ui.t("Rotazione"); Pick { menu: win.menu_; value: sc.modelData.turn; options: [[0, Ui.t("Normale")], [1, Ui.t("90 gradi")], [2, Ui.t("Capovolto")], [3, Ui.t("270 gradi")]]; onPicked: v => { if (v !== value) sc.set({ turn: v }); } } }
                 }
             }
         }
@@ -447,9 +448,9 @@ Window {
             function set(k, v) { win.patch({ [k]: v }); win.act(k, [v]); }
             width: parent ? parent.width : 0; spacing: 20
             Group { title: Ui.t("Tastiera")
-                Line { first: true; icon: "keys"; title: Ui.t("Lingua dei tasti"); Pick { menu: menu; value: win.d.kb_layout + "," + win.d.kb_variant; options: tc.langs; onPicked: v => { const p = v.split(","); win.patch({ kb_layout: p[0], kb_variant: p[1] }); win.act("layout", p); } } }
+                Line { first: true; icon: "keys"; title: Ui.t("Lingua dei tasti"); Pick { menu: win.menu_; value: win.d.kb_layout + "," + win.d.kb_variant; options: tc.langs; onPicked: v => { const p = v.split(","); win.patch({ kb_layout: p[0], kb_variant: p[1] }); win.act("layout", p); } } }
                 Line { title: Ui.t("Prova qui"); Field { width: 260; hint: Ui.t("Scrivi è à ò @ €") } }
-                Line { title: Ui.t("Ripetizione dei tasti"); Pick { menu: menu; value: win.d.repeat_rate <= 18 ? 15 : win.d.repeat_rate >= 35 ? 40 : 25; options: [[15, Ui.t("Lenta")], [25, Ui.t("Normale")], [40, Ui.t("Veloce")]]; onPicked: v => tc.set("repeat_rate", v) } } }
+                Line { title: Ui.t("Ripetizione dei tasti"); Pick { menu: win.menu_; value: win.d.repeat_rate <= 18 ? 15 : win.d.repeat_rate >= 35 ? 40 : 25; options: [[15, Ui.t("Lenta")], [25, Ui.t("Normale")], [40, Ui.t("Veloce")]]; onPicked: v => tc.set("repeat_rate", v) } } }
             Group { title: Ui.t("Mouse")
                 Line { first: true; icon: "mouse"; title: Ui.t("Velocità del puntatore")
                     T { text: Ui.t("Lento"); color: Ui.subtle; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
@@ -541,7 +542,7 @@ Window {
             Group {
                 id: ga; readonly property var a: win.d.ai || ({ pronta: false, quanto: -1, errore: "" })
                 visible: win.d.pronta === true
-                note: ga.a.pronta ? Ui.t("Quando la richiesta non è un comando, risponde l'intelligenza. Può sbagliare: controlla le cose importanti.") : Ui.t("È gratis e lavora su questo computer: le domande non vanno in internet. Serve almeno 8 GB di memoria.")
+                note: ga.a.pronta ? Ui.t("Quando la richiesta non è un comando, risponde l'intelligenza. Può sbagliare: controlla le cose importanti.") : Ui.t("È gratis e lavora su questo computer: le domande non vanno in internet. Serve almeno 8 GB di memoria.") + (ga.a.pronta || !go.o.acceso ? "" : " " + Ui.t("Con i cervelli online accesi fa da riserva quando manca internet."))
                 Item { visible: !ga.a.pronta; width: parent.width; height: 118
                     Column { x: 20; width: parent.width - 40 - ab.width; anchors.verticalCenter: parent.verticalCenter; spacing: 4
                         T { width: parent.width; wrapMode: Text.Wrap; text: ga.a.quanto >= 0.97 ? Ui.t("La preparo…") : ga.a.quanto >= 0 ? Ui.t("La scarico…") + " " + Math.round(ga.a.quanto * 100) + "%" : Ui.t("Fai domande ad Astro"); font.pixelSize: 17; font.weight: Font.Bold }
@@ -552,8 +553,39 @@ Window {
                         Btn { id: abt; visible: ga.a.quanto < 0; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: ga.a.errore ? Ui.t("Riprova") : Ui.t("Scarica"); main: true; icon: "down"; onClicked: win.act("installa-ai") } } }
                 Line { visible: ga.a.pronta; first: true; height: 62; title: Ui.t("Fai domande ad Astro"); sub: Ui.t("«Perché il cielo è blu?», «Scrivi al capo che domani arrivo tardi»"); Btn { text: Ui.t("Togli"); onClicked: win.act("togli-ai") } }
             }
+            Group {
+                id: go; readonly property var o: win.d.online || ({ acceso: false, ci: [] })
+                readonly property var servizi: [["groq", "Groq", Ui.t("Gratis: 100 richieste al giorno per modello")], ["sambanova", "SambaNova", Ui.t("Gratis: 20 richieste al giorno per modello")], ["openrouter", "OpenRouter", Ui.t("Gratis: 50 richieste al giorno")], ["cerebras", "Cerebras", Ui.t("Non è gratis: 5 $ di prova per 30 giorni, con una carta")]]
+                readonly property var altri: o.ci.filter(k => k === "claude" || k === "altro")
+                title: Ui.t("Cervello online")
+                note: Ui.t("Astro passa da un servizio all'altro quando uno finisce le richieste, e se manca internet usa il cervello di casa. Quando è acceso, domande, compiti, ricordi che c'entrano e contenuto della finestra in uso vanno al servizio che risponde, che può conservarli. I limiti li decidono loro e possono cambiare.")
+                Line { first: true; height: 62; title: Ui.t("Usa i cervelli online"); sub: go.o.acceso ? Ui.t("Collegati: %1").replace("%1", go.o.ci.length) : go.o.ci.length ? Ui.t("Spento") : Ui.t("Aggiungi almeno una chiave")
+                    Toggle { on: go.o.acceso; enabled: go.o.ci.length > 0; opacity: enabled ? 1 : 0.5; onToggled: v => win.act("online", [v]) } }
+                Repeater { model: 4
+                    Line { id: sv; required property int index; readonly property var voce: go.servizi[index]; readonly property bool ci: go.o.ci.includes(voce[0]); height: 64; title: voce[1]; sub: voce[2]
+                        function salva() { if (chi.text.trim() !== "") { win.act("online-chiave", [voce[0], chi.text], Ui.t("Provo la chiave…")); chi.text = ""; } }
+                        Ic { visible: sv.ci; anchors.verticalCenter: parent.verticalCenter; name: "check"; size: 18; color: Ui.accent }
+                        Btn { visible: sv.ci; text: Ui.t("Togli"); onClicked: win.act("online-via", [sv.voce[0]]) }
+                        Btn { visible: !sv.ci && chi.text === ""; text: Ui.t("Prendi la chiave"); onClicked: win.act("online-sito", [sv.voce[0]]) }
+                        Field { id: chi; visible: !sv.ci; width: 170; input.echoMode: TextInput.Password; hint: Ui.t("Incolla la chiave"); onAccepted: sv.salva() }
+                        Btn { visible: !sv.ci && chi.text !== ""; main: true; text: Ui.t("Salva"); onClicked: sv.salva() } } }
+                Repeater { model: go.altri.length
+                    Line { id: al; required property int index; height: 62; title: go.altri[index] === "claude" ? "Claude" : Ui.t("Il tuo servizio"); sub: go.altri[index] === "claude" ? Ui.t("A pagamento: Astro lo usa per ultimo") : Ui.t("Aggiunto prima"); Btn { text: Ui.t("Togli"); onClicked: win.act("online-via", [go.altri[al.index]]) } } }
+            }
+            Group {
+                id: gm; readonly property var m: win.d.memoria || ({ acceso: true, fatti: [], quante: 0 })
+                title: Ui.t("Memoria")
+                note: Ui.t("I ricordi stanno in un file su questo computer. Password, codici e carte non ci entrano. Puoi anche dire «ricordati che…», «cosa sai di me?» o «dimentica…».")
+                Line { first: true; height: 62; title: Ui.t("Ricorda quello che ci diciamo e facciamo"); sub: gm.m.acceso ? Ui.t("Conversazioni e compiti ricordati: %1").replace("%1", gm.m.quante) : Ui.t("Spento"); Toggle { on: gm.m.acceso; onToggled: v => win.act("memoria", [v]) } }
+                Line { height: 58; title: Ui.t("Aggiungi un ricordo"); Field { id: nr; width: 300; hint: Ui.t("Per esempio: sono vegetariano"); onAccepted: { if (text.trim() !== "") { win.act("ricorda", [text]); text = ""; } } } }
+                Repeater { model: gm.m.fatti.length
+                    Line { id: fa; required property int index; readonly property var f: gm.m.fatti[index] || ({ id: 0, testo: "" }); height: 48; title: f.testo; IconBtn { icon: "trash"; tip: Ui.t("Dimentica"); onClicked: win.act("dimentica", [fa.f.id]) } } }
+                Line { visible: gm.m.fatti.length > 0 || gm.m.quante > 0; height: visible ? 58 : 0; title: ""; Btn { text: Ui.t("Dimentica tutto"); onClicked: ask.show(Ui.t("Dimenticare tutto?"), Ui.t("Spariscono i ricordi e tutte le conversazioni. Non si torna indietro."), Ui.t("Dimentica tutto"), null, () => win.act("dimentica-tutto"), true) } }
+            }
+            T { x: 4; width: parent.width - 8; wrapMode: Text.Wrap; color: Ui.muted; font.pixelSize: 13; text: Ui.t("Astro può usare le app da solo: chiediglielo a voce con Super+D, o scrivilo nel campo Cerca. Chiede un sì prima di pagare, mandare o pubblicare, cancellare per sempre e cambiare il sistema. Le password le scrivi sempre tu. Esc lo ferma.") }
             Repeater {
-                model: [[Ui.t("Lavori interi"), [Ui.t("Crea una presentazione su Napoleone"), Ui.t("Crea una presentazione di cinque diapositive sui vulcani per bambini"), Ui.t("Scrivi una relazione sulla fotosintesi per la scuola"), Ui.t("Scrivi una lettera di disdetta per la palestra"), Ui.t("Fammi un foglio Excel con la popolazione delle regioni italiane"), Ui.t("Fammi un foglio per le spese di casa"), Ui.t("Calcola in Excel un mutuo di 150 mila euro al 3 per cento in 25 anni"), Ui.t("Fai un prompt su Claude per creare il sito della pizzeria Brandi a Napoli")]],
+                model: [[Ui.t("Da solo, nelle app"), [Ui.t("Sposta le foto di Scaricati in una cartella nuova"), Ui.t("Trova la bolletta e aprila"), Ui.t("Vai sul sito della pizzeria e dimmi quanto costa la margherita")]],
+                        [Ui.t("Lavori interi"), [Ui.t("Crea una presentazione su Napoleone"), Ui.t("Crea una presentazione di cinque diapositive sui vulcani per bambini"), Ui.t("Scrivi una relazione sulla fotosintesi per la scuola"), Ui.t("Scrivi una lettera di disdetta per la palestra"), Ui.t("Fammi un foglio Excel con la popolazione delle regioni italiane"), Ui.t("Fammi un foglio per le spese di casa"), Ui.t("Calcola in Excel un mutuo di 150 mila euro al 3 per cento in 25 anni"), Ui.t("Fai un prompt su Claude per creare il sito della pizzeria Brandi a Napoli")]],
                         [Ui.t("App e file"), [Ui.t("Apri Scrivi"), Ui.t("Apri la cartella documenti"), Ui.t("Cerca la fattura di novembre"), Ui.t("Cerca su internet ristoranti a Milano")]],
                         [Ui.t("Dentro le app"), [Ui.t("Apri la calcolatrice e fammi due per tre"), Ui.t("Apri Note e scrivi comprare il latte"), Ui.t("Crea una cartella vacanze"), Ui.t("Lancia un comando a caso sul terminale"), Ui.t("Fai una ricerca su Cometa di ricette veloci"), Ui.t("Apri il primo risultato"), Ui.t("Apri Cometa e vai su YouTube"), Ui.t("Metti in grassetto"), Ui.t("Tabella tre per quattro"), Ui.t("Scrivi 25 nella cella B3"), Ui.t("Nuova diapositiva"), Ui.t("Copia"), Ui.t("Salva")]],
                         [Ui.t("Finestre"), [Ui.t("Chiudi la finestra"), Ui.t("Finestra a sinistra"), Ui.t("Schermo intero"), Ui.t("Vai alla scrivania due")]],

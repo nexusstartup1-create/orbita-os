@@ -457,8 +457,50 @@ def p_voce(*_):
     try: mela = os.uname().machine == "aarch64" or "apple" in read("/sys/class/dmi/id/sys_vendor").lower()
     except OSError: mela = False
     ai = js(read(os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "orbita-astro-ai.json")), {}); ai_pronta = os.path.exists(os.path.expanduser("~/.local/share/orbita/astro/ai/pronta")); ai_va = "quanto" in ai and os.path.exists(f"/proc/{ai.get('pid', 0)}")
-    return {"ai": {"pronta": ai_pronta, "quanto": ai["quanto"] if ai_va and not ai_pronta else -1, "errore": "" if ai_pronta or ai_va else T(ai["errore"]) if ai.get("errore") else ""},
+    return {"online": online_ora(), "memoria": ricordi_ora(), "ai": {"pronta": ai_pronta, "quanto": ai["quanto"] if ai_va and not ai_pronta else -1, "errore": "" if ai_pronta or ai_va else T(ai["errore"]) if ai.get("errore") else ""},
             "tasto": "Cmd" if mela else "Win", "pronta": pronta, "quanto": st["quanto"] if va and not pronta else -1, "errore": "" if pronta or va else T(st["errore"]) if st.get("errore") else ""}
+
+
+ONLINE = os.path.expanduser("~/.config/orbita/astro.json"); RICORDI = os.path.expanduser("~/.local/share/orbita/astro/memoria.db"); SENZA_RICORDI = os.path.expanduser("~/.config/orbita/astro-senza-memoria")
+
+
+def di_astro(nome):
+    import importlib.util
+    s = importlib.util.spec_from_file_location(nome, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "astro", nome + ".py")); n = importlib.util.module_from_spec(s); s.loader.exec_module(n); return n
+
+
+def online_ora():
+    """quello che si può far vedere: le chiavi no, solo quali ci sono"""
+    x = di_astro("nuvola").leggi(ONLINE); return {"acceso": x["acceso"], "ci": list(x["servizi"])}
+
+
+def online_scrivi(x):
+    os.makedirs(os.path.dirname(ONLINE), exist_ok=True); t = f"{ONLINE}.{os.getpid()}"; d = os.open(t, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(d, "w") as f: json.dump(x, f)
+    os.replace(t, ONLINE)
+
+
+def online_chiave(chi, chiave):
+    """prova la chiave con una domanda da niente: si salva solo se il servizio la riconosce"""
+    n = di_astro("nuvola"); k = chiave.strip()
+    if chi not in n.SERVIZI or not k: return T("La chiave di %1 non è valida", chi)
+    if not re.fullmatch(r"[\x21-\x7e]{8,400}", k): return T("La chiave di %1 non è valida", n.SERVIZI[chi][0])
+    q = n.Squadra({"acceso": True, "servizi": {chi: {"chiave": k}}})
+    try: q.chiedi("Rispondi in JSON.", "Scrivi ok.", {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"], "additionalProperties": False}, None, lambda: False, 300)
+    except n.Male as x:
+        if getattr(x, "rete", False) or x.args[0].startswith("La chiave"): return T(*x.args) if x.args[1] else T(x.args[0])
+        nota = T(*x.args) if x.args[1] else T(x.args[0])      # la chiave è buona ma adesso non risponde: si tiene, e lo si dice
+    else: nota = ""
+    c = n.leggi(ONLINE); c["servizi"][chi] = {"chiave": k}; c["acceso"] = True; online_scrivi(c); return "ok:" + (nota or T("%1 è collegato", n.SERVIZI[chi][0]))
+
+
+def ricordi_ora():
+    """legge soltanto: guardare le Impostazioni non deve creare niente"""
+    x = {"acceso": not os.path.exists(SENZA_RICORDI), "fatti": [], "quante": 0}
+    if os.path.exists(RICORDI):
+        try: m = di_astro("ricordi").Memoria(RICORDI); x["fatti"] = m.fatti()[:60]; x["quante"] = m.quante(); m.d.close()
+        except Exception as e: print("memoria:", repr(e), flush=True)      # noqa
+    return x
 
 
 def a_voce(what, *a):
@@ -466,6 +508,26 @@ def a_voce(what, *a):
     elif what == "togli": sh("orbita-astro", "togli")
     elif what == "installa-ai": subprocess.Popen(["orbita-astro", "scarica-ai"], start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL); time.sleep(.8)
     elif what == "togli-ai": sh("orbita-astro", "togli-ai")
+    elif what == "online": c = di_astro("nuvola").leggi(ONLINE); c["acceso"] = bool(a[0]) and bool(c["servizi"]); online_scrivi(c)
+    elif what == "online-chiave": return online_chiave(a[0], a[1])
+    elif what == "online-via":
+        c = di_astro("nuvola").leggi(ONLINE); c["servizi"].pop(a[0], None); c["acceso"] = c["acceso"] and bool(c["servizi"])
+        if c["servizi"]: online_scrivi(c)
+        elif os.path.exists(ONLINE): os.unlink(ONLINE)
+    elif what == "online-sito":
+        u = di_astro("nuvola").SERVIZI.get(a[0])
+        if u: subprocess.Popen(["cometa", u[2]], start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    elif what == "memoria":
+        if a[0]:
+            if os.path.exists(SENZA_RICORDI): os.unlink(SENZA_RICORDI)
+        else: write(SENZA_RICORDI, "no")
+    elif what in ("ricorda", "dimentica", "dimentica-tutto"):
+        R = di_astro("ricordi"); m = R.Memoria(RICORDI)
+        try:
+            if what == "dimentica": m.togli(a[0])
+            elif what == "dimentica-tutto": m.svuota()
+            elif not m.fatto(a[0]): return T("Password, codici e carte Astro non li tiene a mente")
+        finally: m.d.close()
     elif what == "prova": sh("qs", "-c", "orbita", "ipc", "call", "orbita", "voce", a[0]); time.sleep(.1); sh("qs", "-c", "orbita", "ipc", "call", "orbita", "voce", "lascia")
 
 

@@ -141,6 +141,36 @@ def misura_ai(scheda):
     except (OSError, ValueError, KeyError, IndexError, subprocess.TimeoutExpired): return 0
 
 
+CASA_ONLINE = HOME + "/.config/orbita/astro.json"
+
+
+CASA_RICORDI = os.path.join(HOME, ".local/share/orbita/astro/memoria.db"); SENZA_RICORDI = HOME + "/.config/orbita/astro-senza-memoria"
+_squadra = [None, None]; _memoria = [None]
+
+
+def online():
+    """la squadra dei cervelli online, se la persona ha messo almeno una chiave e adesso qualcuno può rispondere; se no None e si usa quello di casa"""
+    try: m = os.stat(CASA_ONLINE).st_mtime_ns
+    except OSError: _squadra[:] = [None, None]; return None
+    if _squadra[0] != m: N = carica("nuvola"); _squadra[:] = [m, N.Squadra(N.leggi(CASA_ONLINE))]
+    q = _squadra[1]
+    if not q.posti or not q.liberi(): return None
+    if all(p[0] != "altro" for p in q.posti):
+        try:
+            if not any(x.split()[1:2] == ["00000000"] for x in open("/proc/net/route")) and not any(x.startswith("0" * 32 + " 00 ") and not x.rstrip().endswith("lo") for x in open("/proc/net/ipv6_route")): return None      # niente wifi né cavo: inutile provare
+        except OSError: pass
+    return q
+
+
+def memoria():
+    """i ricordi, se la persona non li ha spenti"""
+    if os.path.exists(SENZA_RICORDI): return None
+    if not _memoria[0] or not os.path.exists(CASA_RICORDI):
+        try: _memoria[0] = carica("ricordi").Memoria(CASA_RICORDI)
+        except Exception as x: print("memoria:", repr(x), file=sys.stderr); return None      # noqa: senza ricordi si lavora lo stesso
+    return _memoria[0]
+
+
 def testa(): return carica("testa").Testa(CASA_AI, RUN, lingua(), sorted({x[0] for x in programmi()}, key=str.lower)[:40])
 
 
@@ -424,7 +454,39 @@ class Voce:
     def __init__(s):
         s.l = threading.RLock(); s.o = None; s.mic = Microfono(s.livello); s.modo = ""; s.libero = False; s.attesa = None; s.giro = 0; s.ultimo = time.monotonic(); s.testa = None; s.lavoro = None
 
-    def di(s, **o): print(json.dumps(o, ensure_ascii=False), flush=True)
+    def di(s, **o):
+        print(json.dumps(o, ensure_ascii=False), flush=True); st = o.get("stato")
+        if st == "dice" and o.get("finito") and not o.get("memoria"): s.ricorda("compito" if o.get("agente") else "domanda", o.get("testo"), o.get("dice"))
+        elif st == "fatto": s.ricorda("ordine", o.get("testo"), o.get("dice"))
+        elif st == "pronto": s.ricorda("lavoro", f"{o.get('che')}: {o.get('tema')}", o.get("file"))
+
+    def ricorda(s, che, domanda, risposta):
+        m = memoria()
+        if not m or not domanda: return
+        try: m.annota(che, domanda, "" if str(risposta or "").startswith("@") else str(risposta or ""))
+        except Exception as x: print("memoria:", repr(x), file=sys.stderr)      # noqa
+
+    def contesto(s, frase, spazio):
+        m = memoria()
+        try: return m.contesto(frase, lingua(), spazio) if m else ""
+        except Exception as x: print("memoria:", repr(x), file=sys.stderr); return ""      # noqa
+
+    def sulla_memoria(s, testo):
+        """«ricordati che…», «cosa sai di me?», «dimentica…» → la risposta, None se la frase parla d'altro"""
+        m = memoria(); R = carica("ricordi"); it = lingua() == "it"; tt = lambda a, b: a if it else b
+        if not m: return None
+        x = R.RICORDA.match(testo.strip())
+        if x:
+            if R.SEGRETO.search(x["x"]): return tt("Password, codici e carte non li tengo a mente: è più sicuro così.", "I don't keep passwords, codes or cards: it's safer that way.")
+            return tt("Va bene, me lo ricordo.", "Okay, I'll remember that.") if m.fatto(x["x"]) else None
+        if R.COSA_SAI.match(testo):
+            f = [y["testo"] for y in m.fatti()]
+            return (tt("Di te so questo: ", "Here's what I know about you: ") + "; ".join(f[:12]) + "." if f else tt("Ancora niente. Dimmi «ricordati che…» e lo tengo a mente.", "Nothing yet. Say “remember that…” and I will."))
+        x = R.DIMENTICA.match(testo.strip())
+        if x:
+            if R.TUTTO.match(x["x"]): return tt("Per cancellare tutti i ricordi vai in Impostazioni, Astro, Memoria.", "To erase every memory, go to Settings, Astro, Memory.")
+            return tt("Fatto, l'ho dimenticato.", "Done, I've forgotten it.") if m.dimentica(x["x"]) else tt("Non trovo niente del genere fra i miei ricordi.", "I can't find anything like that in my memory.")
+        m.impara(testo); return None
 
     def inizia(s, modo):
         with s.l:
@@ -435,7 +497,7 @@ class Voce:
             except OSError: s.modo = ""; s.di(stato="errore", testo="Il microfono non risponde."); return
             s.di(stato="ascolta", modo=modo)
             if s.o is None: s.o = Orecchio()
-            if modo == "comandi" and pronta_ai(): threading.Thread(target=s.sveglia_ai, daemon=True).start()
+            if modo == "comandi" and pronta_ai() and not online(): threading.Thread(target=s.sveglia_ai, daemon=True).start()
 
     def sveglia_ai(s):
         try:
@@ -449,10 +511,34 @@ class Voce:
 
     def domanda(s, testo, g):
         """nessun ordine conosciuto: ci pensa l'intelligenza. Può rispondere, o scegliere un ordine della voce; mai qualcosa di suo"""
-        via = lambda: s.giro != g
+        via = lambda: s.giro != g; q = online(); T = carica("testa"); li = lingua(); ricordi = s.contesto(testo, 1600 if q else 600)
+        if q:
+            try:
+                x = json.loads(re.search(r"\{.*\}", q.chiedi(T.sistema_online(li, sorted({y[0] for y in s.app.values()}, key=str.lower)[:40], ricordi), testo, T.SCHEMA_ONLINE, None, via, 1500) or "{}", re.S)[0])
+                if via(): return
+                o = str(x.get("ordine") or "").strip(" .«»\""); d = T.liscio(str(x.get("risposta") or "")); f = str(x.get("ricorda") or "").strip(); m = memoria(); R = carica("ricordi")
+                if f and m and len(set(R.parole(f)) & set(R.parole(testo))) >= 1 and "?" not in testo: m.fatto(f)      # solo cose dette dalla persona, non inventate
+                p = s.passo_ai(o) if o else None
+                if p or d:
+                    with s.l:
+                        s.ultimo = time.monotonic()
+                        if via(): return
+                        if p: s.aperta = None; s.fatti = []; s.esegui([p], testo)
+                        else: s.di(stato="dice", testo=testo, dice=d, finito=True, cervello=q.ultimo)
+                    return
+            except (ValueError, TypeError, AttributeError) as e: print("online:", repr(e), file=sys.stderr)      # risposta storta: ci pensa quello di casa
+            except Exception as e:                                    # noqa
+                if not hasattr(e, "rete"): raise
+                print("online:", e.args, file=sys.stderr)
+                if not pronta_ai():
+                    if not via(): s.di(stato="errore", testo=e.args[0], con=e.args[1])
+                    return
+        if not pronta_ai():
+            if not via(): s.di(stato="errore", testo="Il cervello online non risponde: riprova.")
+            return
         try:
             if not s.testa: s.sveglia_ai()
-            che, x = s.testa.chiedi(testo, lambda o: s.passo_ai(o) is not None, lambda t: via() or s.di(stato="dice", testo=testo, dice=t), via)
+            che, x = s.testa.chiedi(testo, lambda o: s.passo_ai(o) is not None, lambda t: via() or s.di(stato="dice", testo=testo, dice=t), via, ricordi)
         except (OSError, ValueError, AttributeError) as e:
             print("ai:", e, file=sys.stderr)
             if not via(): s.di(stato="errore", testo="L'intelligenza non risponde: riprova.")
@@ -491,11 +577,24 @@ class Voce:
             if modo == "detta":
                 time.sleep(max(0, .4 - (time.monotonic() - t)))        # il tempo di lasciare i tasti
                 s.di(stato="scritto" if scrivi(testo + " ") else "copiato", testo=testo); return
+            time.sleep(max(0, .3 - (time.monotonic() - t))); s.capito(testo, g)
+
+    def capito(s, testo, g):
+        """una frase, detta o scritta: un lavoro lungo, un ordine, un compito da agente o una domanda"""
+        with s.l:
+            if s.giro != g: return
+            t = time.monotonic() - 1
+            try: x = s.sulla_memoria(testo)
+            except Exception as e: print("memoria:", repr(e), file=sys.stderr); x = None      # noqa
+            if x: s.di(stato="dice", testo=testo, dice=x, finito=True, memoria=True); return
             c = carica("lavori").capisci(testo, lingua())
             if c: s.comincia(c); return
             app = programmi(); s.app = {os.path.basename(x[-2])[:-8]: x for x in app}; s.qui = davanti()[0]
             p = carica("ordini").piano(testo, [x[:-1] for x in app], lingua(), "cometa" if "cometa" in s.qui.lower() else s.qui)
-            if not p and pronta_ai(): threading.Thread(target=s.domanda, args=(testo, g), daemon=True).start(); return
+            if p and carica("compiti").altro(testo, p) and (pronta_ai() or online()): s.agisci(testo); return
+            if not p and (pronta_ai() or online()):
+                if carica("compiti").compito(testo): s.agisci(testo); return
+                threading.Thread(target=s.domanda, args=(testo, g), daemon=True).start(); return
             if not p: s.di(stato="nonso", testo=testo); return
             time.sleep(max(0, .3 - (time.monotonic() - t)))           # il tempo di lasciare i tasti
             s.aperta = None; s.fatti = []
@@ -527,14 +626,21 @@ class Voce:
 
         def chiedi(sistema, testo, quanto):
             if time.monotonic() > basta: return ""                    # su un computer lento il resto si fa con le frasi della pagina
+            q = online()
+            if q:
+                try: return carica("testa").liscio(q.chiedi(sistema, testo, None, None, stop.is_set, max(800, quanto * 3)))
+                except Exception as x:                                # noqa
+                    if not hasattr(x, "rete"): raise
+                    print("online:", x.args, file=sys.stderr)
+            if not in_casa: return ""
             try:
                 if not s.testa: s.testa = testa()
                 return s.testa.scrivi(sistema, testo, quanto, stop.is_set)
             except (OSError, ValueError) as x: print("ai:", x, file=sys.stderr); return ""         # senza, si usano le frasi della pagina così come sono
         try: svelta = json.load(open(CASA_AI + "/scelta")); svelta = max(svelta.get("video") or 0, svelta.get("processore") or 0) >= 4
         except (OSError, ValueError, AttributeError): svelta = True
-        ai = chiedi if pronta_ai() and svelta else None; basta = time.monotonic() + 600
-        if ai: threading.Thread(target=s.sveglia_ai, daemon=True).start()
+        in_casa = pronta_ai() and svelta; ai = chiedi if in_casa or online() else None; basta = time.monotonic() + 600
+        if in_casa and not online(): threading.Thread(target=s.sveglia_ai, daemon=True).start()
         try:
             if c["che"] in UFFICIO:
                 f = getattr(L, c["che"])(c, ai, di, stop.is_set, doc, li, s.cerca_web); lancia(UFFICIO[c["che"]], f); s.di(stato="pronto", che=c["che"], tema=os.path.splitext(os.path.basename(f))[0], file=f)
@@ -547,6 +653,78 @@ class Voce:
         except L.Male as x: s.di(stato="errore", testo=x.args[0], con=x.args[1], lavoro=True)
         except Exception as x: print("lavoro:", repr(x), file=sys.stderr); s.di(stato="errore", testo="Qualcosa non ha funzionato.", lavoro=True)      # noqa
         finally: s.lavoro = None; s.ultimo = time.monotonic()
+
+    # ── l'agente: usa le app come farebbe una persona, un passo per volta ──
+    def agisci(s, compito):
+        if s.lavoro: s.di(stato="errore", testo="Sto ancora lavorando: aspetta che finisca"); return
+        s.lavoro = threading.Event(); s.risposta_si = None; threading.Thread(target=s.agente, args=(compito, s.lavoro), daemon=True).start()
+
+    def agente(s, compito, stop):
+        A, M = carica("agente"), carica("mani"); li = lingua(); mio = threading.Event()
+
+        def conferma(perche, cosa):
+            s.pronto_si = threading.Event(); s.risposta_si = False; s.di(stato="conferma", fai="agente", perche=perche, cosa=" ".join(cosa.split())[:200], testo=compito); f = time.monotonic() + 120
+            while not s.pronto_si.wait(.2):
+                if stop.is_set() or time.monotonic() > f: break
+            s.pronto_si = None; return bool(s.risposta_si) and not stop.is_set()
+
+        def di(**o): s.ultimo = time.monotonic(); s.di(**o)
+
+        def ordine(t):
+            app = programmi(); s.app = {os.path.basename(x[-2])[:-8]: x for x in app}; s.qui = davanti()[0]
+            p = carica("ordini").piano(t, [x[:-1] for x in app], li, "cometa" if "cometa" in s.qui.lower() else s.qui)
+            if not p or any(c["fai"] in ("scrivi", "tasti", "blocca") for c in p): return None
+            perche = next((A.comando_delicato(c["con"]) or ("comando" if c["con"].startswith("@") else "") for c in p if c["fai"] == "comando"), "") or ("amministra" if any(c["conferma"] or c["fai"] == "spegni" for c in p) else "")
+            def fa():
+                s.aperta = None; s.fatti = []; r = ""
+                for c in p:
+                    try: r = s.passo(c)
+                    except Male as x: return x.args[0].replace("%1", x.args[1])
+                    if r is None: return "non riuscito"
+                    s.fatti.append({"fai": c["fai"], "con": c["con"], "n": c.get("n"), "frase": c["frase"], "dice": r})
+                return time.strftime("%A %d %B %Y") if r == "@giorno" else r
+            return perche, fa
+
+        def apri(t):
+            app = programmi(); s.app = {os.path.basename(x[-2])[:-8]: x for x in app}; t = t.lower().strip()
+            k = next((k for k, x in s.app.items() if any(t == n.lower() for n in x[:-2])), None) or next((k for k, x in s.app.items() if len(t) > 2 and any(t in n.lower() or n.lower() in t.split() for n in x[:-2])), None)
+            return bool(k and s.apri(k) and (pronta_davanti(s.aperta, 6) or True))
+
+        def vai(t):
+            sito = re.fullmatch(r"(?i)(?:https?://)?[\w-]+(?:\.[\w-]+)+(?:[/?#:]\S*)?", t.strip()); s.passo({"fai": "sito" if sito else "web", "con": t.strip()}); pronta_davanti(["cometa"], 8)
+
+        def scrive(t):
+            a = davanti()[0]
+            if a in SCRIVONO and ordina(a, "scrivi", t, 1) is not None: return True
+            return scrivi(t)
+        try:
+            stava = [None]
+
+            def pensa(sistema, q, schema, foto):
+                """online finché qualcuno risponde; se cade la rete o finiscono le richieste, continua quello di casa da dove si era"""
+                c = online() if a.largo else None
+                if c:
+                    try: return c.chiedi(sistema, q, schema, foto, stop.is_set)
+                    except Exception as x:                            # noqa
+                        if not hasattr(x, "rete"): raise
+                        print("online:", x.args, file=sys.stderr); stava[0] = x
+                        if foto and c.liberi(): a.foto = False; raise A.Ripensa from None
+                elif not a.largo:
+                    if not s.testa: s.sveglia_ai()
+                    return s.testa.decidi(sistema, q, schema, stop.is_set)
+                if not pronta_ai(): raise stava[0] or OSError("nessun cervello")
+                a.largo = a.foto = False; a.ricordi = s.contesto(compito, 400); di(stato="agisce", fa="pensa", testo="Continuo con il cervello di casa", con="", x=None, y=None); raise A.Ripensa
+
+            c = online(); di(stato="agisce", fa="pensa", testo="Penso", con="", inizio=True, compito=compito, online=bool(c))
+            a = A.Agente(M.Mani(), pensa, di, conferma, stop.is_set, apri, vai, ordine, scrive, tasti, M.finestre, M.davanti, li, foto=bool(c and c.vede()), largo=bool(c), ricordi=s.contesto(compito, 1500 if c else 400))
+            bene, x = a.corri(compito); s.di(stato="dice", testo=compito, dice=x, finito=True, agente=True, bene=bene)
+        except A.Fermo: s.di(stato="fermato")
+        except Exception as x:             # noqa
+            if stop.is_set(): s.di(stato="fermato")
+            else: print("agente:", repr(x), file=sys.stderr); n = hasattr(x, "rete"); s.di(stato="errore", testo=x.args[0] if n else "Qualcosa non ha funzionato.", con=x.args[1] if n else "", lavoro=True)
+        finally: s.lavoro = None; s.ultimo = time.monotonic()
+
+    pronto_si = None; risposta_si = None
 
     def esegui(s, p, testo, sicuro=False):
         """un passo dopo l'altro; si ferma al primo che non riesce, e prima di quelli che non tornano indietro chiede"""
@@ -631,9 +809,14 @@ class Voce:
         if r in ("comandi", "detta"): s.inizia(r)
         elif r == "libero": s.libero = True
         elif r == "sveglia":                                          # appena acceso il computer, con calma: così la prima domanda non aspetta
-            if pronta_ai() and pronta() and libera() > 8e9 and resta() > 300: s.o = s.o or Orecchio(); threading.Thread(target=s.sveglia_ai, daemon=True).start()
+            if pronta_ai() and not online() and pronta() and libera() > 8e9 and resta() > 300: s.o = s.o or Orecchio(); threading.Thread(target=s.sveglia_ai, daemon=True).start()
             else: os._exit(0)
         elif r == "fine": threading.Thread(target=s.fine, daemon=True).start()
+        elif r.startswith("compito "):                                 # scritto nel launcher, non detto
+            with s.l: s.giro += 1; g = s.giro; s.attesa = None
+            s.ultimo = time.monotonic(); s.di(stato="penso"); threading.Thread(target=s.capito, args=(r[8:].strip()[:2000], g), daemon=True).start()
+        elif r == "annulla" and s.pronto_si: s.risposta_si = False; s.lavoro and s.lavoro.set(); s.pronto_si.set()
+        elif r == "si" and s.pronto_si: s.risposta_si = True; s.pronto_si.set()
         elif r == "annulla":
             with s.l: s.giro += 1; s.modo = ""; s.mic.chiudi(); s.attesa = None
             s.di(stato="via")

@@ -1396,3 +1396,77 @@ etwa %1 Minuten
 etwa %1 Stunden
 weniger als zwei Minuten
 Eine Datei vom Telefon ist angekommen
+Astro kann Apps selbst bedienen: Frag mit Super+D laut danach oder schreib es ins Suchfeld. Vor dem Bezahlen, Senden oder Veröffentlichen, endgültigen Löschen und Ändern des Systems fragt Astro nach einem Ja. Passwörter tippst immer du. Esc hält Astro an.
+Online-Gehirn
+Schlüssel
+Astro fragen: %1
+OpenAI-kompatibel, zum Beispiel Ollama
+Selbstständig, in Apps
+Bereits gespeichert
+Während Astro selbstständig arbeitet, verlassen die Aufgabe und der Inhalt des vorderen Fensters den Computer, manchmal als Bild. Normale Fragen bleiben hier.
+Ich habe angehalten
+Modell
+Für lange Aufgaben mit vielen Schritten. Du brauchst einen eigenen Schlüssel und bezahlst den Anbieter nach Verbrauch. Ausgeschaltet nutzt Astro nur diesen Computer.
+Darf ich das System ändern?
+Darf ich diesen Befehl ausführen?
+Darf ich es senden?
+Darf ich „%1“ drücken? Das lässt sich nicht rückgängig machen
+Darf ich „%1“ drücken? Das ist eine Zahlung
+Esc drücken, um mich anzuhalten
+Sichern und testen
+Gib das Passwort selbst ein und drück dann Ja
+Falls nötig
+Dienst
+Verschieb die Fotos aus Downloads in einen neuen Ordner
+Finde die Rechnung und öffne sie
+Ein anderer oder ein Computer zu Hause
+Online-Gehirn verwenden
+Geh auf die Website der Pizzeria und sag mir, was die Margherita kostet
+Ich denke nach
+Die Adresse muss mit https beginnen
+Der Schlüssel des Online-Gehirns ist ungültig
+Das Online-Gehirn hat kein Guthaben mehr oder zu viele Anfragen
+Das Online-Gehirn kennt das Modell „%1“ nicht
+Das Online-Gehirn hat geantwortet: %1
+Das Online-Gehirn lehnt diese Aufgabe ab
+Das Online-Gehirn antwortet nicht: Prüfe das Internet
+Die Adresse des Online-Gehirns stimmt nicht
+Gehe zu %1
+Klicke „%1“
+Öffne „%1“
+Schreibe „%1“
+Mache „%1“
+Wechsle zu „%1“
+Warte aufs Laden
+Drücke %1
+Scrolle die Seite
+Kostenpflichtig: Astro nutzt es zuletzt
+Füge mindestens einen Schlüssel hinzu
+Erinnerung hinzufügen
+Früher hinzugefügt
+Astro wechselt den Dienst, wenn einem die Anfragen ausgehen, und nutzt ohne Internet das lokale Gehirn. Wenn eingeschaltet, gehen Fragen, Aufgaben, passende Erinnerungen und der Inhalt des benutzten Fensters an den antwortenden Dienst, der sie speichern kann. Die Grenzen legen die Dienste fest und können sich ändern.
+Verbunden: %1
+Bei eingeschalteten Online-Gehirnen springt es ein, wenn das Internet fehlt.
+Gemerkte Gespräche und Aufgaben: %1
+Alles vergessen
+Alles vergessen?
+Kostenlos: 100 Anfragen pro Tag und Modell
+Kostenlos: 20 Anfragen pro Tag und Modell
+Kostenlos: 50 Anfragen pro Tag
+Erinnerungen liegen in einer Datei auf diesem Computer. Passwörter, Codes und Karten kommen nicht hinein. Auf Italienisch oder Englisch geht auch „remember that…“, „what do you know about me?“ oder „forget…“.
+Dein eigener Dienst
+Schlüssel einfügen
+Der Schlüssel von %1 ist ungültig
+Nicht kostenlos: 5 $ Testguthaben für 30 Tage, Karte nötig
+Astro merkt sich keine Passwörter, Codes oder Karten
+Zum Beispiel: Ich esse vegetarisch
+Schlüssel holen
+Schlüssel wird getestet…
+Merken, was wir sagen und tun
+Erinnerungen und alle Gespräche verschwinden. Das lässt sich nicht rückgängig machen.
+Online-Gehirne verwenden
+%1 hat vorerst keine kostenlosen Anfragen mehr
+%1 hat kein kostenloses Guthaben mehr
+Die kostenlosen Anfragen sind vorerst aufgebraucht
+Das Online-Gehirn antwortet nicht: Versuch es noch einmal.
+Ich mache mit dem lokalen Gehirn weiter

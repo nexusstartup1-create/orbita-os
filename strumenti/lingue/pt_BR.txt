@@ -1396,3 +1396,77 @@ cerca de %1 minutos
 cerca de %1 horas
 menos de dois minutos
 Chegou um arquivo do telefone
+O Astro pode usar os apps sozinho: peça em voz alta com Super+D ou escreva no campo Buscar. Ele pede um sim antes de pagar, enviar ou publicar, apagar para sempre e mudar o sistema. As senhas é sempre você que digita. Esc o interrompe.
+Cérebro online
+Chave
+Pedir ao Astro: %1
+Compatível com OpenAI, por exemplo Ollama
+Sozinho, nos apps
+Já salva
+Enquanto trabalha sozinho, saem do computador a tarefa e o que está na janela da frente, às vezes como imagem. As perguntas normais ficam aqui.
+Eu parei
+Modelo
+Para tarefas longas, com muitos passos. Precisa de uma chave sua e você paga o provedor pelo uso. Desligado, o Astro usa só este computador.
+Posso mudar o sistema?
+Posso executar este comando?
+Posso enviar?
+Posso clicar em “%1”? Não dá para desfazer
+Posso clicar em “%1”? É um pagamento
+Pressione Esc para me parar
+Salvar e testar
+Digite você a senha, depois clique em Sim
+Se precisar
+Serviço
+Mova as fotos de Downloads para uma pasta nova
+Encontre a conta e abra
+Outro, ou um computador de casa
+Usar um cérebro online
+Vá ao site da pizzaria e diga quanto custa a margherita
+Pensando
+O endereço precisa começar com https
+A chave do cérebro online não é válida
+O cérebro online está sem crédito ou com pedidos demais
+O cérebro online não conhece o modelo “%1”
+O cérebro online respondeu: %1
+O cérebro online não quer fazer esta tarefa
+O cérebro online não responde: verifique a internet
+O endereço do cérebro online não está certo
+Indo para %1
+Clicando em “%1”
+Abrindo “%1”
+Escrevendo “%1”
+Fazendo “%1”
+Mudando para “%1”
+Esperando carregar
+Pressionando %1
+Rolando a página
+Pago: o Astro usa por último
+Adicione pelo menos uma chave
+Adicionar uma lembrança
+Adicionado antes
+O Astro troca de serviço quando um esgota os pedidos e, sem internet, usa o cérebro local. Quando ligado, perguntas, tarefas, lembranças relacionadas e o conteúdo da janela em uso vão para o serviço que responde, que pode guardá-los. Os limites são definidos por eles e podem mudar.
+Conectados: %1
+Com os cérebros online ligados, é a reserva quando falta internet.
+Conversas e tarefas lembradas: %1
+Esquecer tudo
+Esquecer tudo?
+Grátis: 100 pedidos por dia por modelo
+Grátis: 20 pedidos por dia por modelo
+Grátis: 50 pedidos por dia
+As lembranças ficam em um arquivo neste computador. Senhas, códigos e cartões não entram. Em italiano ou inglês você também pode dizer “remember that…”, “what do you know about me?” ou “forget…”.
+Seu serviço
+Cole a chave
+A chave do %1 não é válida
+Não é grátis: US$ 5 de teste por 30 dias, com cartão
+O Astro não guarda senhas, códigos nem cartões
+Por exemplo: sou vegetariano
+Obter a chave
+Testando a chave…
+Lembrar o que dizemos e fazemos
+As lembranças e todas as conversas desaparecem. Não dá para desfazer.
+Usar os cérebros online
+%1 está sem pedidos grátis por enquanto
+%1 está sem crédito grátis
+Os pedidos grátis acabaram por enquanto
+O cérebro online não responde: tente de novo.
+Continuo com o cérebro local

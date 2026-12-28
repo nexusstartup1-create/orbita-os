@@ -6,6 +6,7 @@ import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import Quickshell.Wayland
 import Quickshell.Services.Notifications
 
 ShellRoot {
@@ -81,6 +82,7 @@ ShellRoot {
     function closeAll() { launcherOpen = false; quickOpen = false; overviewOpen = false; trashOpen = false; modesOpen = false; clipOpen = false; captureOpen = false; driveOpen = false; dockEdit = false; dockMenu = null; sheet = ""; }
     readonly property bool parlando: voce.visible   // la goccia della voce sta al posto dell'isola
     property string daCercare: ""                  // quello che il launcher trova già scritto (dalla voce)
+    function chiediAstro(t) { closeAll(); voce.chiedi(t); }
     function parla() { closeAll(); voce.premi("comandi"); voce.lascia(); }
     readonly property var meteoOra: meteo          // il meteo, per il dock
     function openSheet(w) { closeAll(); sheet = w; }
@@ -420,6 +422,7 @@ ShellRoot {
     GlobalShortcut { appid: "orbita"; name: "launcher"; description: "Apri il launcher"; onPressed: orbita.toggle("launcher") }
     GlobalShortcut { appid: "orbita"; name: "overview"; description: "Apri la panoramica"; onPressed: orbita.toggle("overview") }
     GlobalShortcut { appid: "orbita"; name: "voce"; description: "Parla ad Astro"; onPressed: voce.premi("comandi"); onReleased: voce.lascia() }
+    GlobalShortcut { appid: "orbita"; name: "ferma"; description: "Ferma Astro"; onPressed: voce.ferma() }
     GlobalShortcut { appid: "orbita"; name: "detta"; description: "Detta un testo"; onPressed: voce.premi("detta"); onReleased: voce.lascia() }
     GlobalShortcut { appid: "orbita"; name: "quick"; description: "Impostazioni rapide"; onPressed: orbita.toggle("quick") }
 
@@ -460,6 +463,7 @@ ShellRoot {
         function dischi(): void { if (orbita.drives.length) orbita.showDrive(orbita.driveSel); }
         function dockScegli(): void { orbita.closeAll(); orbita.dockEdit = true; }
         function dockApp(id: string, si: bool): void { if (!si || orbita.dockEntry(orbita.dockKey(id))) orbita.pinApp(id, si); }
+        function astro(testo: string): void { if (testo === "ferma") voce.ferma(); else orbita.chiediAstro(testo); }
         function voce(modo: string): void { if (modo === "lascia") voce.lascia(); else if (modo === "chiudi") voce.chiudi(); else voce.premi(modo); }
         function cerca(t: string): void { orbita.closeAll(); orbita.daCercare = t; orbita.launcherOpen = true; }
         function cattura(): void { orbita.toggle("capture"); }
@@ -468,7 +472,7 @@ ShellRoot {
         // stato in JSON, per le prove automatiche (prove/)
         function stato(): string {
             return JSON.stringify({ primo: orbita.onboardingOpen ? orbita.setupMap : null, lingua: Tr.codice, tasti: Tr.tasti, launcher: orbita.launcherOpen, fissate: orbita.dockApps.map(a => a.label), dockScegli: orbita.dockEdit, menu: orbita.dockMenu === null ? null : dockMenuPanel.spots, dischi: orbita.drives.map(d => [d.nome, d.tipo, d.stato]), disco: [drivesPanel.open, drivesPanel.state_, drivesPanel.cur ? drivesPanel.cur.nome : "", drivesPanel.said[drivesPanel.curId] || ""], appunti: orbita.clipOpen, copiati: orbita.clipCount, cattura: orbita.captureOpen, foto: shot.file, registra: orbita.recording, accento: Theme.accentName, sfondo: Theme.wall, nome: orbita.displayName, quick: orbita.quickOpen, overview: orbita.overviewOpen, trash: orbita.trashOpen, sheet: orbita.sheet,
-                voce: [voce.stato, voce.titolo, voce.sotto, voce.risposta, voce.finita], cestino: orbita.trashCount, camion: orbita.truckRunning, scuro: Theme.dark, tema: Theme.themeMode, suoni: orbita.soundsOn, dnd: orbita.dnd, modo: orbita.mode, modi: orbita.modesOpen, modoFx: orbita.modeFx, pausa: orbita.pauseLeft > 0, modoFino: orbita.modeUntil, notteDa: orbita.nightFrom, notteOn: orbita.nightOn, modiDove: orbita.modesOpen && orbita.modesMap ? orbita.modesMap() : null, notte: orbita.nightNow,
+                voce: [voce.stato, voce.titolo, voce.sotto, voce.risposta, voce.finita], agente: [voce.agente, voce.perche], cestino: orbita.trashCount, camion: orbita.truckRunning, scuro: Theme.dark, tema: Theme.themeMode, suoni: orbita.soundsOn, dnd: orbita.dnd, modo: orbita.mode, modi: orbita.modesOpen, modoFx: orbita.modeFx, pausa: orbita.pauseLeft > 0, modoFino: orbita.modeUntil, notteDa: orbita.nightFrom, notteOn: orbita.nightOn, modiDove: orbita.modesOpen && orbita.modesMap ? orbita.modesMap() : null, notte: orbita.nightNow,
                 notifiche: orbita.notifLog.length, isola: orbita.lastNotif !== null, modifica: orbita.widgetEdit, blocco: lockScreen.locked, dock: orbita.dockMap,
                 cestinoRect: [orbita.trashRect.x, orbita.trashRect.y, orbita.trashRect.width, orbita.trashRect.height] });
         }
@@ -492,6 +496,8 @@ ShellRoot {
             Widgets { screen: perScreen.modelData; shell: orbita }
             Shelf { screen: perScreen.modelData; shell: orbita }
             Island { screen: perScreen.modelData; shell: orbita }
+            // le finestre cominciano sotto il notch, quando lo schermo arriva fin lassù
+            PanelWindow { screen: perScreen.modelData; visible: Tacca.alta(screen) > 0; anchors { top: true; left: true; right: true } implicitHeight: Tacca.alta(screen); color: "black"; WlrLayershell.namespace: "orbita-tacca"; WlrLayershell.layer: WlrLayer.Bottom; mask: Region {} }
         }
     }
 
