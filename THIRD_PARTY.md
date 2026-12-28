@@ -24,6 +24,8 @@ Online brains are off until the user adds their own key. They are independent se
 
 For presentations, documents and sheets Astro reads [Wikipedia](https://www.wikipedia.org) (CC BY-SA 4.0) and takes pictures from [Wikimedia Commons](https://commons.wikimedia.org), each with its own author and licence, written on the last slide or page. For prompts about a business it also asks [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). The paintings in `docs/img/astro.webp` are in the public domain.
 
+Phone alerts are off until you turn them on from your phone. Your computer sends them, encrypted, straight to the phone's own push service (Apple, Google, Mozilla or Microsoft), which delivers them and cannot read them.
+
 The weather in the dock comes from [Open-Meteo](https://open-meteo.com) (CC BY 4.0), whose place names are from [GeoNames](https://www.geonames.org) (CC BY 4.0). Nothing is asked until you choose a city, and only the rounded coordinates of that city are sent.
 
 Downloaded while building the image, not stored here: Debian packages, some of them from *non-free* and *non-free-firmware* (graphics, Wi-Fi and processor firmware), and Peter Lowe's list of trackers (pgl.yoyo.org).

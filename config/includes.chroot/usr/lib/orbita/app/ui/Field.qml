@@ -19,6 +19,7 @@ Rectangle {
         font.family: Ui.font; font.pixelSize: 14
         onAccepted: f.accepted()
         Keys.onEscapePressed: f.escaped()
+        Destro { campo: input }
         Text { visible: input.text === ""; anchors.verticalCenter: parent.verticalCenter; text: f.hint; color: Ui.subtle; font: input.font }
     }
 }

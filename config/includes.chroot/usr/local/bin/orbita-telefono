@@ -2,10 +2,12 @@
 """Il telefono collegato a Orbita: si inquadra un codice e foto, file e testi passano nei due sensi, senza app né account.
   orbita-telefono FILE…        li manda al telefono
   orbita-telefono servi        lo tiene acceso la scrivania (Telefono.qml): comandi JSON da stdin, stato JSON su stdout, una riga per volta
+  orbita-telefono avvisa VERSIONE TITOLO TESTO   notifica ai telefoni che l'hanno chiesta, una volta per versione
 Comandi: {"manda":[percorsi]} {"testo":"…"} {"togli":id} {"dimentica":id} {"nuovo":1}
 Risponde solo alla rete di casa e solo ai telefoni che hanno inquadrato il codice; ogni codice vale una volta. Sulla rete i dati non sono
 cifrati oltre al Wi-Fi: il browser del telefono non accetterebbe un certificato fatto in casa."""
 import fcntl, hashlib, hmac, http.server, ipaddress, json, mimetypes, os, re, secrets, shutil, socket, struct, subprocess, sys, threading, time, urllib.parse
+sys.path.insert(0, "/usr/lib/orbita/telefono"); import avvisi
 PORTA = int(os.environ.get("ORBITA_PORTA_TEL", 47800)); CASA = os.path.expanduser("~"); CONF = os.path.join(CASA, ".config", "orbita", "telefoni.json")
 PAGINA = "/usr/lib/orbita/telefono/pagina.html"; ICONA = "/usr/lib/orbita/telefono/icona.png"
 lucchetto = threading.RLock(); cose, visti, codice, sbagli = [], {}, [secrets.token_urlsafe(9)], [0]
@@ -98,8 +100,8 @@ def di(**k):
 
 def stato():
     with lucchetto:
-        ip = indirizzo(); u = f"http://{ip}:{PORTA}/c/{codice[0]}" if ip else ""; ora = time.time()
-        di(ev="stato", indirizzo=ip, qr=qr(u) if u else [], telefoni=[{"id": t["id"], "nome": t["nome"], "vicino": ora - visti.get(t["id"], 0) < 15} for t in telefoni()], cose=[{k: c.get(k, "") for k in ("id", "nome", "testo", "peso", "preso")} for c in cose])
+        ip = indirizzo(); u = f"http://{ip}:{PORTA}/c/{codice[0]}" if ip else ""; ora = time.time(); A = avvisi.attivi()
+        di(ev="stato", indirizzo=ip, qr=qr(u) if u else [], telefoni=[{"id": t["id"], "nome": t["nome"], "vicino": ora - visti.get(t["id"], 0) < 15, "avvisi": t["id"] in A} for t in telefoni()], cose=[{k: c.get(k, "") for k in ("id", "nome", "testo", "peso", "preso")} for c in cose])
 
 
 class H(http.server.BaseHTTPRequestHandler):
@@ -136,9 +138,16 @@ class H(http.server.BaseHTTPRequestHandler):
                 while n in nomi: n = f"{nome} {i}"; i += 1
                 t = {"id": secrets.token_hex(4), "nome": n, "chiave": hashlib.sha256(g.encode()).hexdigest()}; salva(T + [t]); visti[t["id"]] = time.time()
             s.dai(st=303, Location="/", Set_Cookie=f"orbita={g}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Strict"); di(ev="collegato", nome=n); stato(); return
-        if p == "/": s.chi(False); return s.dai(open(PAGINA, "rb").read(), "text/html; charset=utf-8")
+        if p in ("/", "/avvisi"): s.chi(False); return s.dai(open(PAGINA, "rb").read(), "text/html; charset=utf-8")
         if p == "/icona.png": return s.dai(open(ICONA, "rb").read(), "image/png")
-        if p == "/lista": return s.dai(json.dumps({"nome": socket.gethostname().split(".")[0], "cose": [{k: c[k] for k in ("id", "nome", "testo", "peso") if k in c} for c in reversed(cose)]}).encode()) if s.chi() else s.vietato()
+        if p == "/avvisi-via":
+            t = s.chi()
+            if not t: return s.vietato()
+            g, k = avvisi.gettone(t["id"]); return s.dai(json.dumps({"via": f"{avvisi.SITO}#k={k}&g={g}&c={s.connection.getsockname()[0]}:{PORTA}"}).encode())
+        if p == "/lista":
+            t = s.chi()
+            if not t: return s.vietato()
+            return s.dai(json.dumps({"nome": socket.gethostname().split(".")[0], "avvisi": t["id"] in avvisi.attivi(), "cose": [{k: c[k] for k in ("id", "nome", "testo", "peso") if k in c} for c in reversed(cose)]}).encode())
         if p.startswith("/giu/"):
             if not s.chi(False): return s.vietato()
             c = next((c for c in cose if c["id"] == p[5:] and "file" in c), None)
@@ -158,11 +167,26 @@ class H(http.server.BaseHTTPRequestHandler):
             if z == n - 1: c["preso"] = True; stato()
             return
         s.dai(st=404)
+    def avvisa(s, tel, sub):
+        """accende gli avvisi e ne manda subito uno di prova: se arriva, funziona davvero"""
+        try: sub = json.loads(sub) if isinstance(sub, str) else sub
+        except ValueError: sub = None
+        if not isinstance(sub, dict) or not avvisi.accendi(tel, sub): return s.dai(b"{}", st=400)
+        e = avvisi.uno(tel, *frasi("prova")); stato(); s.dai(json.dumps({"esito": e}).encode())
     def do_POST(s):
-        if s.path != "/testo" or not s.chi(): return s.vietato()
-        n = int(s.headers.get("Content-Length") or 0)
+        if s.path == "/avvisi":          # si arriva dal sito degli avvisi: vale il gettone, perché l'app nella schermata Home non ha il cookie del browser
+            n = int(s.headers.get("Content-Length") or 0)
+            if not s.casa() or s.headers.get("X-Orbita") != "1" or not 0 < n < 5000: return s.vietato()
+            try: c = json.loads(s.rfile.read(n)); g, sub = c["g"], c["s"]
+            except (ValueError, KeyError, TypeError): return s.dai(b"{}", st=400)
+            tel = avvisi.di_chi(g); return s.avvisa(tel, sub) if any(t["id"] == tel for t in telefoni()) else s.vietato()
+        t = s.chi() if s.path == "/testo" else None
+        if not t: return s.vietato()
+        io = t; n = int(s.headers.get("Content-Length") or 0)
         if not 0 < n <= 200_000: return s.dai(st=413)
-        t = s.rfile.read(n).decode("utf-8", "replace").replace("\0", ""); s.dai(b"{}"); di(ev="testo", testo=t)
+        t = s.rfile.read(n).decode("utf-8", "replace").replace("\0", "")
+        if t.startswith("orbita-avvisi:"): return s.avvisa(io["id"], t[14:].strip())
+        s.dai(b"{}"); di(ev="testo", testo=t)
     def do_PUT(s):
         u = urllib.parse.urlparse(s.path); q = urllib.parse.parse_qs(u.query)
         if u.path != "/su" or not s.chi(): return s.vietato()
@@ -187,6 +211,13 @@ class H(http.server.BaseHTTPRequestHandler):
             if os.path.exists(tmp): os.unlink(tmp)
             s.close_connection = True; return s.dai(st=500)
         s.dai(b"{}"); di(ev="arrivato", nome=os.path.basename(p), cartella=d)
+
+
+def frasi(quale):
+    """nella lingua del computer"""
+    l = (os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or "en")[:2]
+    F = {"prova": {"it": ("Gli avvisi funzionano", "Ti scrivo qui quando c'è una versione nuova di Orbita."), "en": ("Alerts are working", "I'll write here when there is a new version of Orbita."), "es": ("Los avisos funcionan", "Te escribiré aquí cuando haya una versión nueva de Orbita."), "fr": ("Les alertes fonctionnent", "Je vous écrirai ici quand il y aura une nouvelle version d’Orbita."), "de": ("Die Hinweise funktionieren", "Ich melde mich hier, wenn es eine neue Version von Orbita gibt."), "pt": ("Os avisos funcionam", "Escrevo aqui quando houver uma versão nova do Orbita.")}}
+    return F[quale].get(l, F[quale]["en"])
 
 
 class S(http.server.ThreadingHTTPServer):
@@ -215,12 +246,13 @@ def servi():
                 if os.path.isfile(p) and not any(x.get("file") == p for x in cose): cose.append({"id": secrets.token_hex(6), "nome": os.path.basename(p), "file": p, "peso": os.path.getsize(p)})
             if c.get("testo", "").strip(): cose.append({"id": secrets.token_hex(6), "testo": c["testo"][:200_000]})
             if "togli" in c: cose[:] = [x for x in cose if x["id"] != c["togli"]]
-            if "dimentica" in c: salva([t for t in telefoni() if t["id"] != c["dimentica"]])
+            if "dimentica" in c: salva([t for t in telefoni() if t["id"] != c["dimentica"]]); avvisi.togli(c["dimentica"])
             if "nuovo" in c: codice[0] = secrets.token_urlsafe(9); sbagli[0] = 0
         stato()
 
 
 if sys.argv[1:] == ["servi"]: servi()
+elif sys.argv[1:2] == ["avvisa"] and len(sys.argv) == 5: avvisi.novita(*sys.argv[2:])
 elif sys.argv[1:2] == ["qr"] and len(sys.argv) == 3: print("\n".join(qr(sys.argv[2])))
 elif sys.argv[1:] and all(os.path.isfile(p) for p in sys.argv[1:]):
     for p in sys.argv[1:]: subprocess.run(["qs", "-c", "orbita", "ipc", "call", "orbita", "telefonoManda", os.path.realpath(p)])

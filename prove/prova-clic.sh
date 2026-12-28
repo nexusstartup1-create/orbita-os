@@ -51,6 +51,7 @@ vuoto() { clic 900 500 0.6; }
 [ "${SOLO:-}" = password ] && . /prove/casi-password.sh
 [ "${SOLO:-}" = blocco ] && . /prove/casi-blocco.sh
 [ "${SOLO:-}" = agg ] && . /prove/casi-agg.sh
+[ "${SOLO:-}" = avviso ] && . /prove/casi-avviso.sh
 [ "${SOLO:-}" = voce ] && . /prove/casi-voce.sh
 [ "${SOLO:-}" = ai ] && . /prove/casi-ai.sh
 [ "${SOLO:-}" = lavori ] && . /prove/casi-lavori.sh

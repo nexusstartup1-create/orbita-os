@@ -122,7 +122,7 @@ Sheet {
                 Column {
                     x: 58; width: parent.width - 180; anchors.verticalCenter: parent.verticalCenter
                     Text { width: parent.width; elide: Text.ElideRight; text: uno.modelData.nome; color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: 14; font.weight: Font.DemiBold }
-                    Text { text: uno.modelData.vicino ? Tr.t("Collegato") : Tr.t("Pagina chiusa"); color: uno.modelData.vicino ? Theme.success : Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 12 }
+                    Text { text: (uno.modelData.vicino ? Tr.t("Collegato") : Tr.t("Pagina chiusa")) + (uno.modelData.avvisi ? " · " + Tr.t("Avvisi attivi") : ""); color: uno.modelData.vicino ? Theme.success : Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 12 }
                 }
                 Btn { anchors.right: parent.right; anchors.rightMargin: 11; anchors.verticalCenter: parent.verticalCenter; text: Tr.t("Dimentica"); onClicked: tel.di({ dimentica: uno.modelData.id }) }
             }

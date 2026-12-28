@@ -110,7 +110,8 @@ You need a 64-bit PC or an Intel Mac, 4 GB of memory and a graphics card with Op
 | `Super` `Tab` | All the workspaces |
 | `Super` `N` | Quick settings |
 | `Super` `←` `→` | Snap a window to a side |
-| `Super` `V` | Clipboard history |
+| `Super` `C` / `Super` `V` | Copy and paste, in the terminal too |
+| `Super` `Shift` `V` | Clipboard history |
 | `Super` `L` | Lock |
 
 ## Build it yourself

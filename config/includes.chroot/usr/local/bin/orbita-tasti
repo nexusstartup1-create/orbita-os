@@ -1,0 +1,12 @@
+#!/bin/sh
+# ⌘ (Super) + C V X A Z come sul Mac: li passa alla finestra davanti nel modo che capisce lei. Nei terminali copia e incolla sono Ctrl+Maiusc+C e V.
+#   orbita-tasti C|V|X|A|Z|ZZ     (ZZ: ripristina)
+k=$1; m=CTRL; [ "$k" = ZZ ] && { k=Z; m="CTRL SHIFT"; }
+case "$k" in C|V|X|A|Z) ;; *) sed -n '2,3s/^# *//p' "$0"; exit 1 ;; esac
+# con un pannello di Orbita aperto (ricerca, telefono, password…) si scrive lì e non nella finestra dietro
+dove=activewindow
+if hyprctl layers | grep -qE 'namespace: orbita-(launcher|quick|appunti|password|onboarding|overview|modi)(,|$)'; then dove=
+else case "$(hyprctl activewindow | sed -n 's/^[[:space:]]*class: //p' | tr A-Z a-z)" in
+  kitty|foot|alacritty|org.wezfurlong.wezterm|gnome-terminal-server|org.gnome.terminal) case "$k" in C|V) m="CTRL SHIFT" ;; *) exit 0 ;; esac ;;       # Ctrl+Z lì sospenderebbe il programma
+esac; fi
+exec hyprctl -q dispatch sendshortcut "$m, $k, $dove"

@@ -1,0 +1,15 @@
+{
+ "name": "Orbita",
+ "short_name": "Orbita",
+ "display": "standalone",
+ "scope": "/avvisi/",
+ "background_color": "#F1F5FC",
+ "theme_color": "#2468EE",
+ "icons": [
+  {
+   "src": "/avvisi/icona.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  }
+ ]
+}

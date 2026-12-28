@@ -125,6 +125,7 @@ Window {
                     if (m[2].trim() === "") remove(i, p); else insert(p, "\n" + m[1]);
                 }
                 background: null
+                Destro { campo: ed }
                 // la prima riga di una nota è il suo titolo (grande): lo fa Sys, il file resta testo semplice
                 Component.onCompleted: if (!win.single) Sys.titolo(ed.textDocument)
                 Text { visible: !win.single && win.nota !== null; x: ed.leftPadding; y: 42; text: win.nota ? Ui.data(new Date(win.nota.time * 1000), "d MMMM") + ", " + Qt.formatTime(new Date(win.nota.time * 1000), "HH:mm") : ""; color: Ui.subtle; font.family: Ui.font; font.pixelSize: 13; font.weight: Font.DemiBold }

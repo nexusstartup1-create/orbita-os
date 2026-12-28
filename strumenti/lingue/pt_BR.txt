@@ -1470,3 +1470,4 @@ Usar os cérebros online
 Os pedidos grátis acabaram por enquanto
 O cérebro online não responde: tente de novo.
 Continuo com o cérebro local
+Avisos ativados

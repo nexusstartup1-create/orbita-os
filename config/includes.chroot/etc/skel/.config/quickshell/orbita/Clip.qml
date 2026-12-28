@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
-// Appunti (Super+V): le ultime cose copiate. Frecce e Invio per incollare, si scrive per cercare, la puntina le tiene anche dopo lo spegnimento.
+// Appunti (Super+Maiusc+V): le ultime cose copiate. Frecce e Invio per incollare, si scrive per cercare, la puntina le tiene anche dopo lo spegnimento.
 // I dati li tiene orbita-appunti; qui si guardano e si scelgono.
 PanelWindow {
     id: win

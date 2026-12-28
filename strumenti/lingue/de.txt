@@ -1470,3 +1470,4 @@ Online-Gehirne verwenden
 Die kostenlosen Anfragen sind vorerst aufgebraucht
 Das Online-Gehirn antwortet nicht: Versuch es noch einmal.
 Ich mache mit dem lokalen Gehirn weiter
+Hinweise aktiv

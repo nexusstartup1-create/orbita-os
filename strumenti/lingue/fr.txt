@@ -1470,3 +1470,4 @@ Utiliser les cerveaux en ligne
 Les requêtes gratuites sont épuisées pour l'instant
 Le cerveau en ligne ne répond pas : réessayez.
 Je continue avec le cerveau local
+Alertes activées

@@ -567,7 +567,8 @@ Window {
                         Ic { visible: sv.ci; anchors.verticalCenter: parent.verticalCenter; name: "check"; size: 18; color: Ui.accent }
                         Btn { visible: sv.ci; text: Ui.t("Togli"); onClicked: win.act("online-via", [sv.voce[0]]) }
                         Btn { visible: !sv.ci && chi.text === ""; text: Ui.t("Prendi la chiave"); onClicked: win.act("online-sito", [sv.voce[0]]) }
-                        Field { id: chi; visible: !sv.ci; width: 170; input.echoMode: TextInput.Password; hint: Ui.t("Incolla la chiave"); onAccepted: sv.salva() }
+                        Btn { visible: !sv.ci && chi.text === ""; text: Ui.t("Incolla"); onClicked: { chi.input.forceActiveFocus(); chi.input.paste(); } }
+                        Field { id: chi; visible: !sv.ci; width: 130; input.echoMode: TextInput.Password; hint: Ui.t("Chiave"); onAccepted: sv.salva() }
                         Btn { visible: !sv.ci && chi.text !== ""; main: true; text: Ui.t("Salva"); onClicked: sv.salva() } } }
                 Repeater { model: go.altri.length
                     Line { id: al; required property int index; height: 62; title: go.altri[index] === "claude" ? "Claude" : Ui.t("Il tuo servizio"); sub: go.altri[index] === "claude" ? Ui.t("A pagamento: Astro lo usa per ultimo") : Ui.t("Aggiunto prima"); Btn { text: Ui.t("Togli"); onClicked: win.act("online-via", [go.altri[al.index]]) } } }

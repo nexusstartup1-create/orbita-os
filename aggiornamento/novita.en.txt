@@ -1,3 +1,9 @@
+Copy and paste with ⌘C and ⌘V, like on a Mac: in apps, in search and in the terminal. ⌘X, ⌘A and ⌘Z work too
+Text fields in Orbita's apps now have a right-click menu: Cut, Copy, Paste, Select all
+Settings, Astro: a Paste button next to each key
+When a new version is out you get an alert on the computer: click it to open Updates
+The alert also reaches your connected phone: open Phone, scan the code and tap Turn on alerts
+Clipboard history is now ⌘ Shift V, the editor is ⌘ Shift E
 Astro has a team of online brains: Groq, SambaNova, OpenRouter and Cerebras. When one runs out of requests it moves to the next by itself
 It uses only free models, except Cerebras, which gives trial credit. You add the keys in Settings, Astro
 If the internet drops, even halfway through a task, the brain on your computer carries on

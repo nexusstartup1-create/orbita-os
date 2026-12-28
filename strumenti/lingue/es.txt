@@ -1470,3 +1470,4 @@ Usar los cerebros en línea
 Las peticiones gratuitas se han agotado por ahora
 El cerebro en línea no responde: inténtalo de nuevo.
 Sigo con el cerebro de casa
+Avisos activados

@@ -14,7 +14,7 @@ def q(cmd, **a):
 q("qmp_capabilities")
 def key(names, t=60): q("send-key", keys=[{"type": "qcode", "data": k} for k in names], **{"hold-time": t}); time.sleep(t / 1000 + .03)
 def move(x, y): q("input-send-event", events=[{"type": "abs", "data": {"axis": a, "value": int(v * 32767)}} for a, v in (("x", x), ("y", y))]); time.sleep(.03)
-def btn(d): q("input-send-event", events=[{"type": "btn", "data": {"down": d, "button": "left"}}]); time.sleep(.06)
+def btn(d, b="left"): q("input-send-event", events=[{"type": "btn", "data": {"down": d, "button": b}}]); time.sleep(.06)
 # tastiera italiana (il sistema usa kb_layout = it)
 IT = {" ": "spc", "\n": "ret", ".": "dot", ",": "comma", "-": "slash", "'": "minus", "+": "bracket_right", "<": "less", "è": "bracket_left", "ù": "backslash", "\\": "grave_accent"}
 SH = {":": "dot", ";": "comma", "_": "slash", "?": "minus", "*": "bracket_right", ">": "less", "!": "1", '"': "2", "$": "4", "%": "5", "&": "6", "/": "7", "(": "8", ")": "9", "=": "0", "|": "grave_accent"}
@@ -47,6 +47,7 @@ while a:
             for d in (True, False): q("input-send-event", events=[{"type": "btn", "data": {"button": "wheel-down" if n > 0 else "wheel-up", "down": d}}])
             time.sleep(.03)
     elif c == "clic": x, y = float(a.pop(0)), float(a.pop(0)); move(x - .002, y); move(x, y); time.sleep(.1); btn(True); btn(False)
+    elif c == "destro": x, y = float(a.pop(0)), float(a.pop(0)); move(x - .002, y); move(x, y); time.sleep(.1); btn(True, "right"); btn(False, "right")
     elif c == "trascina":
         x, y, X, Y = (float(a.pop(0)) for _ in range(4)); move(x, y); time.sleep(.1); btn(True)
         time.sleep(.12)

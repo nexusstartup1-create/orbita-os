@@ -230,7 +230,7 @@ PanelWindow {
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter; topPadding: 18; spacing: 12
                     Repeater {
-                        model: [["Super", Tr.t("App e ricerca")], ["Super + N", Tr.t("Impostazioni rapide")], ["Super + V", Tr.t("Cose copiate")]]
+                        model: [["Super", Tr.t("App e ricerca")], ["Super + N", Tr.t("Impostazioni rapide")], ["Super + Shift + V", Tr.t("Cose copiate")]]
                         Rectangle {
                             id: gesto
                             required property var modelData

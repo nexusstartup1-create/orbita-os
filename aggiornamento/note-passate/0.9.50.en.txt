@@ -1,0 +1,6 @@
+Astro has a team of online brains: Groq, SambaNova, OpenRouter and Cerebras. When one runs out of requests it moves to the next by itself
+It uses only free models, except Cerebras, which gives trial credit. You add the keys in Settings, Astro
+If the internet drops, even halfway through a task, the brain on your computer carries on
+Astro remembers you: what you tell it, your conversations and the tasks it did. Try “remember that…” and “what do you know about me?”
+Memories stay in a file on your computer: see them, remove them one by one or erase them all. Passwords and cards never go in
+When online brains are on, questions and relevant memories go to the service that answers

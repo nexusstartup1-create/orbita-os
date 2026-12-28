@@ -108,7 +108,8 @@ Servono un PC a 64 bit o un Mac Intel, 4 GB di memoria e una scheda grafica con 
 | `Super` `Tab` | Tutti gli spazi di lavoro |
 | `Super` `N` | Impostazioni rapide |
 | `Super` `←` `→` | Finestra su un lato |
-| `Super` `V` | Cronologia degli appunti |
+| `Super` `C` / `Super` `V` | Copia e incolla, anche nel terminale |
+| `Super` `Maiusc` `V` | Cronologia degli appunti |
 | `Super` `L` | Blocca |
 
 ## Costruiscilo da te

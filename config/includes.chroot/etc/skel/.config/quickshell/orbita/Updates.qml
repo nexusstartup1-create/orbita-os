@@ -26,7 +26,7 @@ PanelWindow {
     property bool asked: false                         // premuto il pulsante, in attesa della password o del primo stato
     readonly property bool working: asked || ((job.fase === "scarico" || job.fase === "installo") && Date.now() / 1000 - job.ora < 1800)
     onAvailableChanged: shell.updateReady = available
-    function check() { if (!checker.running && !working) { checking = true; checker.running = true; } }
+    function check() { if (!checker.running && !working) { ultimo = Date.now(); checking = true; checker.running = true; } }
     property real askedAt: 0
     function go(what) {
         askedAt = Date.now() / 1000; job = {}; asked = true;
@@ -60,13 +60,16 @@ PanelWindow {
         stdout: StdioCollector { onStreamFinished: { try { up.info = JSON.parse(this.text); } catch (e) { up.info = { stato: "irraggiungibile" }; } } }
         onExited: up.checking = false
     }
-    // controllo da solo: poco dopo l'accensione e poi ogni 6 ore; avvisa una volta per versione
-    Timer { interval: 90000; running: true; onTriggered: up.check() }
-    Timer { interval: 6 * 3600000; running: true; repeat: true; onTriggered: up.check() }
-    property string told: ""
-    onInfoChanged: if (available && !visible && told !== info.versione) {
-        told = info.versione;
-        Quickshell.execDetached(["notify-send", "-a", "Aggiornamenti", "-i", "orbita-aggiornamenti", Tr.t("È pronto Orbita %1", info.versione), Tr.t("Aprilo da Impostazioni rapide → Aggiornamenti.")]);
+    // controlla da solo ogni mezz'ora, e ogni 3 minuti finché non trova la rete. Conta l'orologio vero: dopo una sospensione controlla subito
+    property real ultimo: Date.now() + 30000
+    Timer { interval: 30000; running: true; repeat: true; onTriggered: if (Date.now() - up.ultimo > (up.info.stato === "irraggiungibile" ? 170000 : 1790000) || (!up.info.stato && Date.now() > up.ultimo)) up.check() }
+    // una volta per versione, anche se la scrivania riparte; premendo l'avviso si apre il pannello. Il telefono riprova finché non lo riceve
+    onInfoChanged: {
+        if (info.stato !== "nuovo") return;
+        const t = Tr.t("È pronto Orbita %1", info.versione), n = (Tr.codice === "it" ? info.novita : info.novita_en) || [], b = n[0] || Tr.t("Aprilo da Impostazioni rapide → Aggiornamenti.");
+        Quickshell.execDetached(["orbita-telefono", "avvisa", info.versione, t, b]);
+        Quickshell.execDetached(["sh", "-c", 'f="$HOME/.config/orbita/aggiornamento-detto"; [ "$(cat "$f" 2>/dev/null)" = "$1" ] && exit; mkdir -p "${f%/*}"; echo "$1" > "$f"; [ "$2" = 1 ] && exit; [ "$(notify-send -a Aggiornamenti -i orbita-aggiornamenti -A apri="$3" -- "$4" "$5")" = apri ] && exec qs -c orbita ipc call orbita aggiornamenti', "sh",
+            info.versione, visible ? "1" : "0", Tr.t("Apri"), t, b]);
     }
     FileView {
         id: stato
