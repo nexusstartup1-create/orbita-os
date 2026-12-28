@@ -1,0 +1,92 @@
+#!/usr/bin/python3 -I
+"""Il meteo del dock (dati Open-Meteo, CC BY 4.0: niente account né chiavi).
+  orbita-meteo                              previsioni della città scelta, in JSON
+  orbita-meteo nuovo                        uguale, ma senza usare la copia in memoria
+  orbita-meteo cerca NOME [lingua]          le città con quel nome
+  orbita-meteo citta NOME LAT LON [DOVE]    sceglie la città
+Finché non si sceglie una città non si contatta nessuno. Al servizio arriva solo il punto arrotondato a circa un chilometro.
+La città è la stessa di Cometa: ~/.config/orbita/citta (prima riga il nome, seconda le coordinate)."""
+import json, os, sys, time, urllib.parse, urllib.request
+CITTA = os.path.expanduser("~/.config/orbita/citta")
+COPIA = os.path.expanduser("~/.cache/orbita/meteo.json")
+FRESCO = 20 * 60
+
+
+def leggi(p):
+    try:
+        with open(p, encoding="utf-8") as f: return f.read()
+    except OSError: return ""
+
+
+def scrivi(p, t):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p + ".nuovo", "w", encoding="utf-8") as f: f.write(t)
+    os.replace(p + ".nuovo", p)
+
+
+def chiedi(host, via, **q):
+    r = urllib.request.Request(f"https://{host}.open-meteo.com/v1/{via}?" + urllib.parse.urlencode(q, safe=","), headers={"User-Agent": "Meteo/1.0"})
+    with urllib.request.urlopen(r, timeout=8) as f: return json.loads(f.read(2_000_000))
+
+
+def cerca(nome, lingua="it"):
+    r = chiedi("geocoding-api", "search", name=nome[:80], count=5, language=lingua[:2]).get("results") or []
+    return [{"nome": x["name"], "dove": ", ".join(dict.fromkeys(y for y in (x.get("admin2") or x.get("admin1"), x.get("country")) if y)), "lat": x["latitude"], "lon": x["longitude"]} for x in r]
+
+
+def scelta():
+    """nome, latitudine, longitudine; None se non c'è una città"""
+    r = leggi(CITTA).splitlines()
+    if not r or not r[0].strip(): return None
+    nome = r[0].strip()
+    try:
+        la, lo = (float(v) for v in r[1].split()[:2])
+        if abs(la) <= 90 and abs(lo) <= 180: return nome, la, lo
+    except (IndexError, ValueError): pass
+    c = cerca(nome)          # scelta da Cometa: c'è solo il nome
+    if not c: return None
+    scrivi(CITTA, f"{nome}\n{c[0]['lat']} {c[0]['lon']}\n")
+    return nome, c[0]["lat"], c[0]["lon"]
+
+
+def previsioni(nome, la, lo):
+    d = chiedi("api", "forecast", latitude=round(la, 2), longitude=round(lo, 2), timezone="auto", forecast_days=6, forecast_hours=13, past_hours=1,
+               current="temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day",
+               hourly="temperature_2m,weather_code,is_day,precipitation_probability,precipitation", daily="weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max")
+    c, h, g = d["current"], d["hourly"], d["daily"]
+    dopo = [i for i, t in enumerate(h["time"]) if t[:13] >= c["time"][:13]][:1] or [0]; k = dopo[0]          # da qui comincia adesso; prima c'è l'ora appena passata
+    appena = max([p or 0 for p in h["precipitation"][:k + 1]], default=0)
+    h = {n: v[k:] for n, v in h.items()}
+    return {"stato": "ok", "appena": appena, "citta": nome, "preso": int(time.time()), "gradi": c["temperature_2m"], "percepiti": c["apparent_temperature"], "umido": c["relative_humidity_2m"], "vento": c["wind_speed_10m"],
+            "codice": c["weather_code"], "giorno": bool(c["is_day"]),
+            "ore": [{"ora": t[11:13], "gradi": a, "codice": b, "giorno": bool(s), "pioggia": p or 0} for t, a, b, s, p in zip(h["time"], h["temperature_2m"], h["weather_code"], h["is_day"], h["precipitation_probability"])],
+            "giorni": [{"data": t, "codice": b, "max": a, "min": i, "pioggia": p or 0} for t, b, a, i, p in zip(g["time"], g["weather_code"], g["temperature_2m_max"], g["temperature_2m_min"], g["precipitation_probability_max"])]}
+
+
+def meteo(nuovo=False):
+    r = leggi(CITTA).splitlines()
+    if not r or not r[0].strip(): return {"stato": "senza"}
+    try: v = json.loads(leggi(COPIA))
+    except ValueError: v = {}
+    if not isinstance(v, dict) or v.get("citta") != r[0].strip(): v = {}
+    if v and not nuovo and 0 <= time.time() - v.get("preso", 0) < FRESCO: return v
+    try:
+        s = scelta()
+        if s is None: return {"stato": "sconosciuta", "citta": r[0].strip()}
+        n = previsioni(*s); scrivi(COPIA, json.dumps(n)); return n
+    except (OSError, ValueError, KeyError, TypeError):          # senza rete valgono le ultime, per qualche ora
+        return dict(v, vecchio=True) if v and time.time() - v.get("preso", 0) < 6 * 3600 else {"stato": "rete", "citta": r[0].strip()}
+
+
+def main(a):
+    if a[:1] == ["cerca"] and len(a) > 1:
+        try: r = {"stato": "ok", "citta": cerca(a[1], *a[2:3])}
+        except (OSError, ValueError, KeyError): r = {"stato": "rete", "citta": []}
+    elif a[:1] == ["citta"] and len(a) > 3:
+        nome = " ".join(a[1].split())[:80]; scrivi(CITTA, f"{nome}\n{float(a[2])} {float(a[3])}\n"); r = meteo(True)
+    elif a in ([], ["nuovo"]): r = meteo(bool(a))
+    else: print(__doc__); return 2
+    print(json.dumps(r, ensure_ascii=False)); return 0
+
+
+if __name__ == "__main__": sys.exit(main(sys.argv[1:]))

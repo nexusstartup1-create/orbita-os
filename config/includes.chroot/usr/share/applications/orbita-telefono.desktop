@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Telefono
+Comment=Foto, file e testi fra il telefono e il computer
+Exec=qs -c orbita ipc call orbita telefono
+Icon=orbita-telefono
+Keywords=telefono;iphone;android;foto;manda;

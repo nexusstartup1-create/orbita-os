@@ -1,0 +1,3 @@
+Il meteo a sinistra nel dock, con icone nuove che si muovono: il sole gira, la pioggia cade, il fulmine lampeggia
+Un clic apre le prossime ore e i prossimi giorni. La città la scegli tu: Orbita non cerca la tua posizione da sola
+La ricerca si stringe per restare al centro del dock, finché c’è posto

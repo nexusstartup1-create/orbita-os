@@ -37,6 +37,8 @@ xdg-desktop-portal-gtk
 xdg-user-dirs
 qt6-wayland
 qt6-gtk-platformtheme
+# foto dell'iPhone (.heic)
+kimageformat6-plugins
 qtwayland5
 
 # Orbita: logo all'avvio, tema delle app Qt, backup, aggiornamenti

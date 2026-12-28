@@ -1,3 +1,15 @@
+Riporta i tuoi file: da un disco o dal vecchio computer, ogni cosa torna nella sua cartella e niente viene sovrascritto
+Le foto del Mac tornano con il loro nome, divise per anno
+Collega il telefono inquadrando un codice: foto, file e testi passano nei due sensi, senza cavo e senza account
+In File, tasto destro: Manda al telefono
+Icone del meteo tutte nuove, in 3D: sole, luna, pioggia, neve, temporale e anche vento, rovesci e arcobaleno
+Il pannello del meteo ha il colore del cielo: azzurro di giorno, blu di notte, grigio quando piove
+Il meteo a sinistra nel dock, con icone nuove che si muovono: il sole gira, la pioggia cade, il fulmine lampeggia
+Un clic apre le prossime ore e i prossimi giorni. La città la scegli tu: Orbita non cerca la tua posizione da sola
+La ricerca si stringe per restare al centro del dock, finché c’è posto
+La ricerca ora sta al centro del dock, al posto del logo a sinistra: un clic e trovi app, file e impostazioni. Con tante app si stringe per lasciare posto
+I widget si ridimensionano: passa sopra con il mouse e trascina la maniglia nell'angolo, dal 75% al 200%. Tirando verso il quadrato, orologio, calendario, nota e cose da fare cambiano forma
+Scrivania più ordinata: orologio, calendario, nota e cose da fare. Luna, timer, computer e disco si rimettono da "Aggiungi widget"
 Presenta e Scrivi diventano strumenti di grafica: una scheda nuova con pagine già composte, quattro stili completi e blocchi da rivista. Un clic e tutto il documento cambia vestito
 Animazioni e passaggi tra le diapositive, foto dentro le forme, sfumature, ombre, trasparenze, inclinazione
 Fogli più chiaro: quadro d'insieme con numeri chiave e grafico in un clic, stili di cella, barrette e colori che fanno parlare i numeri, riga dei totali

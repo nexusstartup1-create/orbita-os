@@ -6,11 +6,12 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 
 // Widget della scrivania: oggetti in 3D (img/oggetti, disegnati da strumenti/oggetti3d.py) su una griglia di caselle.
-// Ogni widget occupa 1×1, 2×1 o 2×2 caselle; la griglia si compone da sola, in ordine di lettura,
-// riempiendo i buchi (come le schermate di iPhone). 4 colonne, 2 sugli schermi piccoli.
+// Ogni widget ha una o più forme (1×1, 2×1, 2×2 caselle) e una grandezza dal 75% al 200%, a quarti di casella;
+// la griglia si compone da sola, in ordine di lettura, riempiendo i buchi. 4 colonne, 2 sugli schermi piccoli.
+// Ridimensionare: la maniglia nell'angolo, al passaggio del mouse. Tirando verso il quadrato cambia anche forma.
 //
 // Personalizzare: tieni premuto su un widget (o tasto destro sulla scrivania → "Modifica widget").
-// I widget tremano: trascinali per cambiare ordine, "−" li toglie, la targhetta 2×1 cambia misura;
+// I widget tremano: trascinali per cambiare ordine, "−" li toglie;
 // sotto compaiono "Aggiungi widget", il lato (sinistra/destra), chiaro/scuro e Tr.t("Fine").
 // Tutto si salva in ~/.config/orbita/widget.json.
 PanelWindow {
@@ -23,8 +24,11 @@ PanelWindow {
     margins.left: 40 - pad
     margins.right: 40 - pad
     exclusionMode: ExclusionMode.Ignore
-    implicitWidth: (editing ? Math.max(gridW, 470) : gridW) + pad * 2
-    implicitHeight: gridH + pad * 2 + (editing ? 14 + bar.height + (galleryOpen ? 12 + gallery.height : 0) : 0)
+    implicitWidth: (editing ? Math.max(gridW, 470) : gridW) + pad * 2 + agio
+    implicitHeight: gridH + pad * 2 + (editing ? 14 + bar.height + (galleryOpen ? 12 + gallery.height : 0) : 0) + (ridim ? 440 : 0)
+    // spazio per ridimensionare: a sinistra solo mentre si tira; a destra sempre, perché allargarsi lì sposterebbe tutto sotto il mouse
+    property bool ridim: false
+    readonly property int agio: ridim || side === "destra" ? 300 : 0
     color: "transparent"
     WlrLayershell.namespace: "orbita-widgets"
     WlrLayershell.layer: WlrLayer.Bottom
@@ -45,6 +49,7 @@ PanelWindow {
         id: everything
         anchors.fill: parent
         anchors.margins: win.editing ? 0 : win.pad - 8
+        anchors.leftMargin: (win.editing ? 0 : win.pad - 8) + (win.side === "destra" && !win.ridim ? win.agio : 0)
     }
 
     // ── misure della griglia ──
@@ -52,12 +57,12 @@ PanelWindow {
     readonly property int cell: 132
     readonly property int gap: 12
     readonly property int cols: (screen && screen.width < 1280) ? 2 : 4
-    readonly property int rows: Math.max(1, placed.rows)
+    readonly property int quarto: (cell + gap) / 4      // la griglia vera è a quarti di casella
+    function lungo(q) { return q * quarto - gap; }
     readonly property int gridW: cols * cell + (cols - 1) * gap
-    readonly property int gridH: rows * cell + (rows - 1) * gap
+    readonly property int gridH: lungo(Math.max(4, placed.rows))
     readonly property real gridX: side === "destra" ? width - pad - gridW : pad
     readonly property real gridY: pad
-    readonly property int step: cell + gap
     readonly property int tileRadius: 32              // angoli delle caselle, belli tondi come le icone dell'iPhone
 
     // la scrivania lascia libere le caselle sotto la griglia
@@ -106,11 +111,20 @@ PanelWindow {
         sicurezza:  { nome: Tr.t("Sicurezza"),  o: "lucchetto",  sizes: [[1, 1]] },
         rete:       { nome: Tr.t("Rete"),       o: "router",     sizes: [[1, 1]] }
     })
-    readonly property var defaultList: ["ora", "luna", "focus", "nota", "calendario", "dafare", "computer", "disco"]
+    readonly property var defaultList: ["ora", "calendario", "nota", "dafare"]
+    readonly property var tolti: ["luna", "focus", "computer", "disco"]      // non più sulla scrivania di partenza: restano in "Aggiungi widget"
     // widget salvati prima della 0.8 (caselle di vetro): chi non li aveva toccati ha la scrivania nuova,
     // gli altri tengono il loro ordine e le loro misure
     function converti(o) {
-        if (!o || o.v === 3 || !Array.isArray(o.widget)) return o;
+        if (!o || o.v === 4 || !Array.isArray(o.widget)) return o;
+        const n = vecchie(o);      // fino alla 0.9.43 c'erano anche luna, timer, computer e disco: via una volta sola, chi li riaggiunge li tiene
+        if (!n.widget) return n;
+        const L = n.widget.filter(w => w && tolti.indexOf(w.k) < 0);
+        if (L.map(w => w.k).join(",") === "ora,nota,calendario,dafare" && L.every(w => !w.t)) return { lato: n.lato, scuro: n.scuro, minuti: n.minuti };
+        return { lato: n.lato, scuro: n.scuro, minuti: n.minuti, widget: L };
+    }
+    function vecchie(o) {
+        if (o.v === 3 || !Array.isArray(o.widget)) return o;
         if (o.v === 2) {      // prima del calendario a strappo: la scrivania mai cambiata prende quella nuova
             if (o.widget.map(w => w && w.k).join(",") === "musica,ora,calendario,focus,nota,computer,disco" && o.widget.every(w => !w.t)) return { lato: o.lato, scuro: o.scuro };
             return { lato: o.lato, scuro: o.scuro, widget: o.widget.filter(w => w).map(w => ({ k: w.k, t: w.k === "calendario" && w.t ? 2 : w.t })) };
@@ -127,16 +141,16 @@ PanelWindow {
 
     // posiziona i widget: il primo posto libero in ordine di lettura dove la casella ci sta
     readonly property var placed: {
-        rev; cols;
-        const occ = {}, out = [];
+        rev;
+        const C = cols * 4, occ = {}, out = [];
         let maxR = 0;
         for (let i = 0; i < tiles.count; i++) {
             const it = tiles.get(i), d = defs[it.k];
             const sz = d.sizes[Math.min(it.t, d.sizes.length - 1)];
-            const w = Math.min(sz[0], cols), h = sz[1];
+            const g = Math.min(it.s, Math.floor(C / sz[0])), w = sz[0] * g, h = sz[1] * g;
             let done = false;
-            for (let r = 0; !done && r < 60; r++)
-                for (let c = 0; c <= cols - w && !done; c++) {
+            for (let r = 0; !done && r < 240; r++)
+                for (let c = 0; c <= C - w && !done; c++) {
                     let free = true;
                     for (let dy = 0; dy < h && free; dy++)
                         for (let dx = 0; dx < w && free; dx++)
@@ -169,20 +183,20 @@ PanelWindow {
         tiles.clear();
         const list = (o && Array.isArray(o.widget)) ? o.widget : defaultList.map(k => ({ k: k, t: 0 }));
         const seen = {};
-        for (const w of list) if (w && defs[w.k] && !seen[w.k]) { seen[w.k] = true; tiles.append({ k: w.k, t: Math.max(0, Number(w.t) || 0) }); }
+        for (const w of list) if (w && defs[w.k] && !seen[w.k]) { seen[w.k] = true; tiles.append({ k: w.k, t: Math.max(0, Number(w.t) || 0), s: Math.max(3, Math.min(8, Math.round(Number(w.s)) || 4)) }); }
         rev++;
     }
     function save() {
         const list = [];
-        for (let i = 0; i < tiles.count; i++) list.push({ k: tiles.get(i).k, t: tiles.get(i).t });
-        store.setText(JSON.stringify({ v: 3, lato: side, scuro: darkPick, minuti: shell ? Math.round(shell.focusTotal / 60) : 25, widget: list }, null, 1));
+        for (let i = 0; i < tiles.count; i++) list.push({ k: tiles.get(i).k, t: tiles.get(i).t, s: tiles.get(i).s });
+        store.setText(JSON.stringify({ v: 4, lato: side, scuro: darkPick, minuti: shell ? Math.round(shell.focusTotal / 60) : 25, widget: list }, null, 1));
     }
     function changed() { rev++; save(); }
     function has(k) { rev; for (let i = 0; i < tiles.count; i++) if (tiles.get(i).k === k) return true; return false; }
 
     // rilascio dopo un trascinamento: il widget prende il posto di quello sotto il suo centro
     function drop(i, cx, cy) {
-        const tc = Math.floor((cx - gridX) / step), tr = Math.floor((cy - gridY) / step);
+        const tc = Math.floor((cx - gridX) / quarto), tr = Math.floor((cy - gridY) / quarto);
         const T = placed.tiles.slice().sort((a, b) => a.r - b.r || a.c - b.c);
         let j = -1;
         for (const q of T) if (q.i !== i && tc >= q.c && tc < q.c + q.w && tr >= q.r && tr < q.r + q.h) { j = q.i; break; }
@@ -191,6 +205,24 @@ PanelWindow {
             for (const q of T) if (q.i !== i && (q.r > tr || (q.r === tr && q.c > tc))) { j = q.i > i ? q.i - 1 : q.i; break; }
         }
         if (j !== i && j >= 0) { tiles.move(i, j, 1); changed(); }
+    }
+
+    // la forma e la grandezza più vicine a un riquadro di w×h punti; t: la forma di adesso, che a parità resta
+    function vicina(k, t, w, h) {
+        let m = null;
+        defs[k].sizes.forEach((sz, i) => {
+            const bw = lungo(sz[0] * 4), bh = lungo(sz[1] * 4), max = Math.min(8, Math.floor(cols * 4 / sz[0])) / 4;
+            const g = Math.max(0.75, Math.min(max, (w * bw + h * bh) / (bw * bw + bh * bh)));
+            const d = Math.hypot(w - bw * g, h - bh * g) - (i === t ? 14 : 0);
+            if (!m || d < m.d) m = { d: d, t: i, g: g, s: Math.round(g * 4), w: bw * g, h: bh * g };
+        });
+        return m;
+    }
+    function misura(i, t, s) {
+        const prima = Math.min(s, tiles.get(i).s);
+        tiles.setProperty(i, "t", t); tiles.setProperty(i, "s", s); rev++;
+        while (screen && gridH > screen.height - 160 && tiles.get(i).s > prima) { tiles.setProperty(i, "s", tiles.get(i).s - 1); rev++; }      // non oltre il dock
+        changed();
     }
 
     function apri(...c) { Quickshell.execDetached(c); }
@@ -232,7 +264,7 @@ PanelWindow {
         }
     }
     readonly property bool live: shown && !(shell !== null && shell.covered)      // non si vedono: non lavorano
-    Timer { interval: 3000; running: win.live; repeat: true; triggeredOnStart: true; onTriggered: sys.running = true }
+    Timer { interval: 3000; running: win.live && (win.has("computer") || win.has("disco")); repeat: true; triggeredOnStart: true; onTriggered: sys.running = true }
 
     // ── dati: rete (velocità e connessione) ──
     property real rxRate: 0
@@ -281,21 +313,28 @@ PanelWindow {
             required property int index
             required property string k
             required property int t
+            required property int s
             readonly property var d: win.defs[k]
             readonly property bool tacche: k === "ora" && tw === th      // quadrato: il quadrante con le tacche
-            readonly property var p: win.placed.tiles[index] || ({ c: 0, r: 0, w: 1, h: 1 })
-            readonly property int tw: p.w
-            readonly property int th: p.h
-            readonly property real homeX: win.gridX + p.c * win.step
-            readonly property real homeY: win.gridY + p.r * win.step
-            x: homeX; y: homeY
-            width: tw * win.cell + (tw - 1) * win.gap
-            height: th * win.cell + (th - 1) * win.gap
-            Behavior on x { enabled: tile.entered; SpringAnimation { spring: 3; damping: 0.32; epsilon: 0.3 } }
-            Behavior on y { enabled: tile.entered; SpringAnimation { spring: 3; damping: 0.32; epsilon: 0.3 } }
-            Behavior on width { enabled: tile.entered; SpringAnimation { spring: 3; damping: 0.32; epsilon: 0.3 } }
-            Behavior on height { enabled: tile.entered; SpringAnimation { spring: 3; damping: 0.32; epsilon: 0.3 } }
-            z: ma.dragging ? 10 : 0
+            readonly property var p: win.placed.tiles[index] || ({ c: 0, r: 0, w: 4, h: 4 })
+            property var tira: null                           // mentre si ridimensiona: forma e misure del momento (win.vicina)
+            property bool molla: true
+            readonly property var forma: d.sizes[tira ? tira.t : Math.min(t, d.sizes.length - 1)]
+            readonly property int tw: forma[0]
+            readonly property int th: forma[1]
+            readonly property real homeW: win.lungo(p.w)
+            readonly property real homeH: win.lungo(p.h)
+            readonly property real homeX: win.gridX + p.c * win.quarto
+            readonly property real homeY: win.gridY + p.r * win.quarto
+            readonly property bool versoSinistra: win.side === "destra"      // attaccati al bordo destro si cresce dall'altra parte
+            x: homeX + (tira && versoSinistra ? homeW - tira.w : 0); y: homeY
+            width: tira ? tira.w : homeW
+            height: tira ? tira.h : homeH
+            Behavior on x { enabled: tile.entered && tile.molla; SpringAnimation { spring: 3; damping: 0.32; epsilon: 0.3 } }
+            Behavior on y { enabled: tile.entered && tile.molla; SpringAnimation { spring: 3; damping: 0.32; epsilon: 0.3 } }
+            Behavior on width { enabled: tile.entered && tile.molla; SpringAnimation { spring: 3; damping: 0.32; epsilon: 0.3 } }
+            Behavior on height { enabled: tile.entered && tile.molla; SpringAnimation { spring: 3; damping: 0.32; epsilon: 0.3 } }
+            z: ma.dragging || tira ? 10 : 0
 
             // spostamento durante il trascinamento e all'entrata
             property real dx: 0
@@ -319,11 +358,11 @@ PanelWindow {
 
             // si alza al passaggio del mouse; trema in modalità modifica
             HoverHandler { id: hov }
-            readonly property bool lifted: hov.hovered && !win.editing
+            readonly property bool lifted: hov.hovered && !win.editing && !win.ridim
             scale: (entered ? 1 : 0.9) * (ma.dragging ? 1.06 : lifted ? 1.03 : 1)
             Behavior on scale { SpringAnimation { spring: 3.5; damping: 0.3; epsilon: 0.002 } }
             SequentialAnimation on rotation {
-                running: win.editing && !ma.dragging
+                running: win.editing && !ma.dragging && !tile.tira
                 loops: Animation.Infinite
                 NumberAnimation { to: 1.1; duration: 120 + (tile.index % 3) * 15; easing.type: Easing.InOutSine }
                 NumberAnimation { to: -1.1; duration: 120 + (tile.index % 3) * 15; easing.type: Easing.InOutSine }
@@ -333,7 +372,7 @@ PanelWindow {
             Rectangle {   // quadrante dell'orologio: bianco pieno (nero col tema scuro)
                 anchors.fill: parent
                 visible: tile.tacche
-                radius: win.tileRadius
+                radius: win.tileRadius * Math.min(1.5, tile.width / (tile.tw * win.cell))
                 color: win.dark ? "#0B0D12" : "#FFFFFF"
                 border.width: 1
                 border.color: win.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.10)
@@ -367,7 +406,12 @@ PanelWindow {
             // contenuto del widget
             Loader {
                 id: carico
-                anchors.fill: parent
+                anchors.centerIn: parent
+                // il quadrante si disegna a ogni misura; gli oggetti sono fatti per la misura di partenza e si ingrandiscono interi
+                readonly property real fattore: tile.tacche ? 1 : Math.min(tile.width / win.lungo(tile.tw * 4), tile.height / win.lungo(tile.th * 4))
+                width: tile.tacche ? tile.width : win.lungo(tile.tw * 4)
+                height: tile.tacche ? tile.height : win.lungo(tile.th * 4)
+                scale: fattore
                 property int tw: tile.tw
                 property int th: tile.th
                 enabled: !win.editing
@@ -387,14 +431,60 @@ PanelWindow {
                 Rectangle { anchors.centerIn: parent; width: 10; height: 2; radius: 1; color: win.dark ? "white" : Theme.ink }
                 MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: { tiles.remove(tile.index); win.changed(); } }
             }
-            Rectangle {   // misura
-                anchors.right: parent.right; anchors.bottom: parent.bottom
-                anchors.rightMargin: 8; anchors.bottomMargin: 8
-                visible: win.editing && tile.d.sizes.length > 1
-                width: sizeTxt.implicitWidth + 16; height: 22; radius: 11
-                color: Theme.p
-                Text { id: sizeTxt; anchors.centerIn: parent; text: tile.tw + "×" + tile.th + "  ⟳"; color: "white"; font.family: Theme.fontUi; font.pixelSize: 11; font.weight: Font.Bold }
-                MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: { tiles.setProperty(tile.index, "t", (tile.t + 1) % tile.d.sizes.length); win.changed(); } }
+            Rectangle {   // dove andrà a finire
+                visible: tile.tira !== null
+                x: tile.versoSinistra ? tile.width - width : 0
+                width: tile.tira ? win.lungo(tile.tw * tile.tira.s) : 0; height: tile.tira ? win.lungo(tile.th * tile.tira.s) : 0
+                radius: 24; color: "transparent"; border.width: 2; border.color: Qt.rgba(1, 1, 1, 0.75)
+            }
+            Item {   // la maniglia: un arco nell'angolo
+                id: maniglia
+                width: 30; height: 30
+                x: tile.versoSinistra ? -8 : tile.width - 22
+                y: tile.height - 22
+                opacity: win.editing || hov.hovered || presa.containsMouse || tile.tira ? 1 : 0
+                visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: 140 } }
+                Canvas {
+                    anchors.fill: parent
+                    transform: Scale { origin.x: 15; xScale: tile.versoSinistra ? -1 : 1 }
+                    onPaint: {
+                        const c = getContext("2d"); c.reset(); c.lineCap = "round";
+                        for (const [col, w] of [["rgba(18,36,90,0.55)", 7], ["#FFFFFF", 4]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(7, 7, 17, 0.12, Math.PI / 2 - 0.12); c.stroke(); }
+                    }
+                }
+                scale: presa.containsMouse || tile.tira ? 1.15 : 1
+                Behavior on scale { SpringAnimation { spring: 4; damping: 0.3; epsilon: 0.005 } }
+            }
+            MouseArea {
+                id: presa
+                x: maniglia.x; y: maniglia.y; width: 30; height: 30
+                enabled: tile.entered; hoverEnabled: true; preventStealing: true
+                cursorShape: tile.versoSinistra ? Qt.SizeBDiagCursor : Qt.SizeFDiagCursor
+                property point inizio
+                property bool mossa: false
+                function qui(m) { const q = mapToItem(win.contentItem, m.x, m.y); return Qt.point(tile.versoSinistra ? win.width - q.x : q.x, q.y); }
+                function fine(tieni) {
+                    const v = tile.tira;
+                    tile.molla = true; tile.tira = null; win.ridim = false;
+                    if (v && tieni) win.misura(tile.index, v.t, v.s);
+                }
+                onPressed: (m) => { inizio = qui(m); mossa = false; }
+                onPositionChanged: (m) => {
+                    if (!pressed) return;
+                    const q = qui(m), a = q.x - inizio.x, b = q.y - inizio.y;
+                    if (!mossa && Math.hypot(a, b) < 4) return;
+                    if (!mossa) { mossa = true; win.ridim = true; tile.molla = false; }
+                    tile.tira = win.vicina(tile.k, tile.tira ? tile.tira.t : tile.t, tile.homeW + a, tile.homeH + b);
+                }
+                onReleased: fine(true)
+                onCanceled: fine(false)
+            }
+            Rectangle {   // quanto è grande
+                visible: tile.tira !== null
+                anchors.centerIn: parent
+                width: quanto.implicitWidth + 24; height: 32; radius: 16; color: "#12245A"
+                Text { id: quanto; anchors.centerIn: parent; text: (tile.tira ? tile.tira.s * 25 : 100) + "%"; color: "white"; font.family: Theme.fontUi; font.pixelSize: 15; font.weight: Font.Bold }
             }
         }
     }
@@ -419,9 +509,9 @@ PanelWindow {
         id: gallery
         variant: win.dark ? "dark" : "light"
         radius: Theme.radiusLg
-        x: win.pad
+        x: win.pad + (win.side === "destra" ? win.agio : 0)
         y: bar.y + bar.height + 12
-        width: win.width - win.pad * 2
+        width: win.width - win.pad * 2 - win.agio
         height: galFlow.implicitHeight + 28
         visible: win.galleryOpen
         Rectangle { anchors.fill: parent; radius: Theme.radiusLg; color: "#0A0F1A"; opacity: win.dark ? 0.55 : 0 }
@@ -458,7 +548,7 @@ PanelWindow {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: { tiles.append({ k: parent.modelData, t: 0 }); win.changed(); }
+                        onClicked: { tiles.append({ k: parent.modelData, t: 0, s: 4 }); win.changed(); }
                     }
                 }
             }
@@ -665,6 +755,8 @@ PanelWindow {
     Component {
         id: cNota
         Item {
+            id: foglio
+            readonly property real fattore: parent && parent.fattore ? parent.fattore : 1
             Pezzo { nome: parent.height > 140 ? "foglio" : "foglietto" }
             FileView {
                 id: noteFile
@@ -698,7 +790,7 @@ PanelWindow {
                     wrapMode: TextEdit.Wrap
                     color: "#12245A"
                     font.family: "Breip"; font.pixelSize: 28
-                    renderType: Text.NativeRendering      // i tratti sottili restano interi
+                    renderType: foglio.fattore === 1 ? Text.NativeRendering : Text.QtRendering      // i tratti sottili restano interi
                     selectionColor: "#FFB347"
                     selectedTextColor: "#12245A"
                     leftPadding: 8; rightPadding: 8; topPadding: 0; bottomPadding: 0

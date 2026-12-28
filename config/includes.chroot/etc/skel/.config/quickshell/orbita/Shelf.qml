@@ -7,7 +7,7 @@ import Quickshell.Services.Pipewire
 
 // Barra delle applicazioni (docs/design-system.md, sezione 7).
 // Una sola barra in vetro scuro, larga tutto lo schermo:
-// simbolo di Orbita · app fissate · … · stato · data e ora.
+// meteo · app fissate · barra di ricerca al centro · stato · data e ora.
 PanelWindow {
     id: win
     required property var shell
@@ -48,7 +48,7 @@ PanelWindow {
         return out;
     }
     // tante app: le icone si stringono, il dock non si accavalla mai allo stato
-    readonly property real slotW: Math.max(26, Math.min(44, (bar.width - rightRow.width - 130) / Math.max(1, pinned.length + guests.length) - 6))
+    readonly property real slotW: Math.max(26, Math.min(44, (bar.width - rightRow.width - 28 - 32 - cerca.minimo - 13 - meteo.width - 20) / Math.max(1, pinned.length + guests.length) - 6))
     readonly property real step: slotW + 6
 
     // trascinare un'icona: le altre le fanno posto; molto in alto = fuori dal dock
@@ -113,7 +113,7 @@ PanelWindow {
         if (!trashSlot.visible) return;
         const r = onScreen(trashSlot);
         if (win.shell.trashRect !== r) win.shell.trashRect = r;
-        const m = { orbita: onScreen(mark), stato: onScreen(status), modo: onScreen(modeBtn), registra: onScreen(recBtn), cestino: r };
+        const m = { meteo: onScreen(meteo), cerca: onScreen(cerca), stato: onScreen(status), modo: onScreen(modeBtn), registra: onScreen(recBtn), cestino: r };
         for (let i = 0; i < driveSlots.count; i++) if (driveSlots.itemAt(i)) m["disco" + i] = onScreen(driveSlots.itemAt(i));
         for (let i = 0; i < apps.count; i++) if (apps.itemAt(i)) m[apps.itemAt(i).modelData.label] = onScreen(apps.itemAt(i));
         const j = {}; for (const k in m) j[k] = [Math.round(m[k].x + m[k].width / 2), Math.round(m[k].y + m[k].height / 2)];
@@ -201,27 +201,38 @@ PanelWindow {
         height: Theme.barHeight
         radius: Theme.barRadius
 
-        // ── sinistra: simbolo e app ──
+        // ── sinistra: il meteo ── si muove sotto il mouse e per qualche secondo quando cambia; fermo non consuma
+        Rectangle {
+            id: meteo
+            readonly property var m: win.shell.meteoOra
+            readonly property bool stretto: (win.pinned.length + win.guests.length) * 38 > bar.width - rightRow.width - 320      // tante app: resta solo l'icona
+            x: 8; width: stretto ? 48 : mRow.implicitWidth + 16; height: 48; radius: 16
+            anchors.verticalCenter: parent.verticalCenter
+            color: win.shell.sheet === "meteo" ? Qt.rgba(1, 1, 1, 0.2) : meteoMa.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
+            Behavior on color { ColorAnimation { duration: 160 } }
+            Timer { id: mossa; interval: 8000 }
+            Connections { target: meteo.m; function onTipoChanged() { mossa.restart(); } }
+            Row {
+                id: mRow
+                x: 3; anchors.verticalCenter: parent.verticalCenter; spacing: 7
+                MeteoIcona { size: 44; tipo: meteo.m.tipo; viva: !win.shell.covered && (meteoMa.containsMouse || mossa.running) }
+                Column {
+                    visible: !meteo.stretto; anchors.verticalCenter: parent.verticalCenter
+                    Text { text: meteo.m.testo; color: Theme.inkOnShell; font.family: Theme.fontUi; font.pixelSize: meteo.m.ok ? 17 : 14; font.weight: Font.Bold; horizontalAlignment: Text.AlignLeft }
+                    Text { visible: meteo.m.ok; width: Math.min(implicitWidth, 92); elide: Text.ElideRight; text: meteo.m.dati.citta || ""; color: Theme.inkOnShellMuted; font.family: Theme.fontUi; font.pixelSize: 12; font.weight: Font.DemiBold; horizontalAlignment: Text.AlignLeft }
+                }
+            }
+            MouseArea { id: meteoMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (win.shell.sheet === "meteo") win.shell.closeAll(); else win.shell.openSheet("meteo") }
+        }
+        Rectangle { id: meteoRiga; x: meteo.x + meteo.width + 7; width: 1; height: 24; color: Qt.rgba(1, 1, 1, 0.24); anchors.verticalCenter: parent.verticalCenter }
+
+        // ── le app ──
         Row {
             id: left
-            anchors.left: parent.left
-            anchors.leftMargin: 14
+            anchors.left: meteoRiga.right
+            anchors.leftMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             spacing: 6
-
-            // simbolo di Orbita: apre il launcher
-            Rectangle {
-                id: mark
-                width: 44; height: 44; radius: 12
-                anchors.verticalCenter: parent.verticalCenter
-                color: win.shell.launcherOpen ? Qt.rgba(1, 1, 1, 0.18) : markMa.containsMouse ? Qt.rgba(1, 1, 1, 0.1) : "transparent"
-                Behavior on color { ColorAnimation { duration: 160 } }
-                OrbitaMark { anchors.centerIn: parent; size: 28 }
-                MouseArea { id: markMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.shell.toggle("launcher") }
-            }
-
-            Rectangle { width: 1; height: 24; color: Qt.rgba(1, 1, 1, 0.3); anchors.verticalCenter: parent.verticalCenter }
-            Item { width: 4; height: 1 }
 
             Repeater {
                 id: apps
@@ -247,6 +258,31 @@ PanelWindow {
             hoverEnabled: true
             onPositionChanged: mouse => win.dockX = mouse.x
             onExited: win.dockX = -9999
+        }
+
+        // ── centro: la barra di ricerca, apre il launcher ──
+        // sta in mezzo allo schermo: se le app si avvicinano prima si stringe, e solo alla fine si sposta
+        Rectangle {
+            id: cerca
+            readonly property int minimo: 120
+            readonly property real da: left.x + left.width + 16
+            readonly property real a: rightRow.x - 16
+            readonly property real centrata: 2 * Math.min(bar.width / 2 - da, a - bar.width / 2)      // quanto può essere larga restando in mezzo
+            width: Math.max(minimo, Math.min(280, centrata >= minimo ? centrata : a - da))
+            x: Math.max(da, Math.min(a - width, (bar.width - width) / 2))
+            height: 40; radius: 20
+            anchors.verticalCenter: parent.verticalCenter
+            color: Qt.rgba(1, 1, 1, win.shell.launcherOpen ? 0.24 : cercaMa.containsMouse ? 0.18 : 0.1)
+            border.width: 1; border.color: Qt.rgba(1, 1, 1, cercaMa.containsMouse ? 0.4 : 0.24)
+            Behavior on color { ColorAnimation { duration: 160 } }
+            Behavior on x { enabled: win.rise === 1; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+            Glyph { x: 14; anchors.verticalCenter: parent.verticalCenter; path: Icons.search; size: 18; stroke: 2.4; color: Theme.inkOnShell }
+            Text {
+                x: 42; width: parent.width - x - 14; anchors.verticalCenter: parent.verticalCenter
+                text: Tr.t("Cerca"); elide: Text.ElideRight; horizontalAlignment: Text.AlignLeft
+                color: Theme.inkOnShellMuted; font.family: Theme.fontUi; font.pixelSize: 15; font.weight: Font.DemiBold
+            }
+            MouseArea { id: cercaMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.shell.toggle("launcher") }
         }
 
         // ── destra: stato e ora ──

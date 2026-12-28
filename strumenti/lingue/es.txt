@@ -1313,3 +1313,86 @@ Usar esta para todas
 Vestir toda la presentación
 Vestir todo el documento
 en total
+El tiempo
+Despejado
+Poco nuboso
+Nublado
+Niebla
+Lluvia
+Chubascos
+Nieve
+Tormenta
+sensación de %1
+Humedad %1
+Viento %1
+datos de %1
+¿Dónde estás?
+Escribe tu ciudad: Orbita no busca tu ubicación por su cuenta.
+No hay ninguna ciudad con ese nombre
+No consigo conectarme a internet
+Busca el arcoíris
+Viento fuerte
+%1 ya estaban aquí
+%1 archivos
+%1 archivos copiados
+%1 fotos y vídeos, ordenados por año
+%1 está conectado
+1 archivo
+Activar
+Otras carpetas
+Abrir la lista
+Abre la página de Orbita en el teléfono
+Por la red de casa, con un código
+Buscando…
+Código
+Conecta el ordenador al Wi-Fi o al cable de red.
+Conectar el teléfono
+Conectar otro teléfono
+Desde otro ordenador
+Desde una copia antigua u otro ordenador
+Fotos del Mac
+Fotos solo en vista previa
+Fotos, archivos y textos, sin cable y sin cuenta
+Mirando qué hay…
+Tus archivos han vuelto
+El código no es correcto. Míralo en el otro ordenador y vuelve a escribirlo.
+El código sirve para un solo teléfono y luego cambia.
+Dirección, solo si no lo encuentra solo
+Escanea el código con la cámara del teléfono
+Escaneas un código y el teléfono abre una página de este ordenador: sin instalar apps. Funciona con iPhone y Android cuando están en la misma red.
+La copia se ha detenido
+La copia se ha interrumpido. Repítela: sigue desde donde estaba.
+La primera vez hace falta la contraseña, para dejar pasar el teléfono por el cortafuegos.
+Enviar al teléfono
+Envía un texto o un enlace
+No arranca: otro programa ya usa el puerto.
+No encuentro el otro ordenador. ¿Está encendido, en la misma red y con la ventana abierta?
+Cada cosa vuelve a su carpeta. Lo que ya hay aquí no se toca.
+Ahora puede intercambiar archivos con este ordenador.
+Página cerrada
+Pequeñas: los originales se quedaron en iCloud
+Preparando la lista…
+Programas del Mac
+Puedes cerrar este panel: sigue solo
+En la copia antigua ya faltaban cosas. La lista está en Documentos: «File riportati dal backup».
+Aquí no encuentro las carpetas de un ordenador.
+Aquí no hay espacio suficiente: deja algo fuera.
+Aquí no se abren: mejor dejarlos
+Recuperar %1
+Recuperar archivos
+Traer archivos de otro ordenador
+Recuperar mis archivos
+Descargado
+Si la copia antigua está en un disco USB, conéctalo: aparece aquí.
+Han llegado %1 archivos del teléfono
+Están en Descargas, en la carpeta «Dal telefono».
+En el ordenador antiguo, Mac o Linux, abre el Terminal y escribe:
+Teléfono
+Texto del teléfono, ya en el portapapeles
+Te muestra un código de ocho letras y números. Escríbelo aquí:
+Arrastra aquí los archivos. O en Archivos: clic derecho, Enviar al teléfono.
+Encontrados en «%1»
+unos %1 minutos
+unas %1 horas
+menos de dos minutos
+Ha llegado un archivo del teléfono

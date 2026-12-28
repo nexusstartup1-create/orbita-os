@@ -115,4 +115,7 @@ Sheet {
             }
         }
     }
+    // ── una copia vecchia, o un altro computer ──
+    Rectangle { width: parent.width; height: 1; color: Theme.line }
+    Btn { text: Tr.t("Riporta i file da un altro computer"); accent: true; onClicked: bk.shell.openSheet("riporta") }
 }

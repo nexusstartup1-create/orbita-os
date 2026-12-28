@@ -1313,3 +1313,86 @@ Für alle verwenden
 Ganze Präsentation gestalten
 Ganzes Dokument gestalten
 insgesamt
+Wetter
+Klar
+Leicht bewölkt
+Bewölkt
+Nebel
+Regen
+Schauer
+Schnee
+Gewitter
+gefühlt %1
+Luftfeuchtigkeit %1
+Wind %1
+Daten von %1
+Wo bist du?
+Gib deine Stadt ein: Orbita sucht deinen Standort nie von selbst.
+Keine Stadt mit diesem Namen
+Keine Verbindung zum Internet möglich
+Halt Ausschau nach dem Regenbogen
+Starker Wind
+%1 waren schon da
+%1 Dateien
+%1 Dateien kopiert
+%1 Fotos und Videos, nach Jahr sortiert
+%1 ist verbunden
+1 Datei
+Einschalten
+Andere Ordner
+Liste öffnen
+Öffne die Orbita-Seite auf dem Telefon
+Über das Heimnetz, mit einem Code
+Suche…
+Code
+Verbinde den Computer mit dem WLAN oder einem Netzwerkkabel.
+Telefon verbinden
+Weiteres Telefon verbinden
+Von einem anderen Computer
+Aus einem alten Backup oder von einem anderen Computer
+Fotos vom Mac
+Fotos nur als Vorschau
+Fotos, Dateien und Texte, ohne Kabel und ohne Konto
+Sehe nach, was da ist…
+Deine Dateien sind wieder da
+Der Code stimmt nicht. Sieh am anderen Computer nach und gib ihn erneut ein.
+Der Code gilt nur für ein Telefon, dann ändert er sich.
+Adresse, nur wenn er nicht gefunden wird
+Scanne den Code mit der Telefonkamera
+Du scannst einen Code und das Telefon öffnet eine Seite dieses Computers: keine App nötig. Klappt mit iPhone und Android im selben Netz.
+Das Kopieren wurde angehalten
+Das Kopieren wurde unterbrochen. Starte es erneut: Es geht dort weiter, wo es war.
+Beim ersten Mal brauchst du das Passwort, um das Telefon durch die Firewall zu lassen.
+An das Telefon senden
+Text oder Link senden
+Startet nicht: Ein anderes Programm belegt bereits den Port.
+Ich finde den anderen Computer nicht. Ist er an, im selben Netz und das Fenster offen?
+Alles kommt in seinen Ordner zurück. Was schon hier ist, bleibt unberührt.
+Es kann jetzt Dateien mit diesem Computer austauschen.
+Seite geschlossen
+Klein: Die Originale lagen noch in iCloud
+Liste wird vorbereitet…
+Mac-Programme
+Du kannst dieses Fenster schließen: Es läuft von allein weiter
+In der alten Kopie fehlte schon etwas. Die Liste liegt in Dokumente: „File riportati dal backup“.
+Hier finde ich keine Ordner eines Computers.
+Hier ist nicht genug Platz: Lass etwas weg.
+Sie laufen hier nicht: besser weglassen
+%1 zurückholen
+Dateien holen
+Dateien von einem anderen Computer holen
+Meine Dateien zurückholen
+Geladen
+Liegt die alte Kopie auf einer USB-Festplatte, schließ sie an: Sie erscheint hier.
+%1 Dateien vom Telefon angekommen
+Sie liegen in Downloads, im Ordner „Dal telefono“.
+Öffne am alten Computer, Mac oder Linux, das Terminal und gib ein:
+Telefon
+Text vom Telefon, schon in der Zwischenablage
+Es zeigt einen Code aus acht Buchstaben und Zahlen. Gib ihn hier ein:
+Dateien zum Senden hierher ziehen. Oder in Dateien: Rechtsklick, An das Telefon senden.
+Gefunden in „%1“
+etwa %1 Minuten
+etwa %1 Stunden
+weniger als zwei Minuten
+Eine Datei vom Telefon ist angekommen

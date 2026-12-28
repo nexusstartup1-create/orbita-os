@@ -1,0 +1,227 @@
+#!/usr/bin/python3 -I
+"""Il telefono collegato a Orbita: si inquadra un codice e foto, file e testi passano nei due sensi, senza app né account.
+  orbita-telefono FILE…        li manda al telefono
+  orbita-telefono servi        lo tiene acceso la scrivania (Telefono.qml): comandi JSON da stdin, stato JSON su stdout, una riga per volta
+Comandi: {"manda":[percorsi]} {"testo":"…"} {"togli":id} {"dimentica":id} {"nuovo":1}
+Risponde solo alla rete di casa e solo ai telefoni che hanno inquadrato il codice; ogni codice vale una volta. Sulla rete i dati non sono
+cifrati oltre al Wi-Fi: il browser del telefono non accetterebbe un certificato fatto in casa."""
+import fcntl, hashlib, hmac, http.server, ipaddress, json, mimetypes, os, re, secrets, shutil, socket, struct, subprocess, sys, threading, time, urllib.parse
+PORTA = int(os.environ.get("ORBITA_PORTA_TEL", 47800)); CASA = os.path.expanduser("~"); CONF = os.path.join(CASA, ".config", "orbita", "telefoni.json")
+PAGINA = "/usr/lib/orbita/telefono/pagina.html"; ICONA = "/usr/lib/orbita/telefono/icona.png"
+lucchetto = threading.RLock(); cose, visti, codice, sbagli = [], {}, [secrets.token_urlsafe(9)], [0]
+
+
+def qr(t):
+    """codice QR (testo in byte, correzione M, versioni 1-4) → righe di 0 e 1"""
+    b = t.encode(); v = next(i for i, n in enumerate((14, 26, 42, 62), 1) if len(b) <= n); dati, corr, blocchi = ((16, 10, 1), (28, 16, 1), (44, 26, 1), (64, 18, 2))[v - 1]
+    s = "0100" + format(len(b), "08b") + "".join(format(x, "08b") for x in b) + "0000"; s = s[:dati * 8]; s += "0" * (-len(s) % 8); d = [int(s[i:i + 8], 2) for i in range(0, len(s), 8)]; d += [(0xEC, 0x11)[i % 2] for i in range(dati - len(d))]
+    e = [0] * 512; l = [0] * 256; x = 1
+    for i in range(255): e[i] = e[i + 255] = x; l[x] = i; x = x << 1 ^ (0x11D if x & 128 else 0)
+    per = lambda a, c: e[l[a] + l[c]] if a and c else 0; g = [1]
+    for i in range(corr): g = [a ^ per(c, e[i]) for a, c in zip(g + [0], [0] + g)]
+    def resto(m):
+        r = m + [0] * corr
+        for i in range(len(m)):
+            f = r[i]
+            for j, c in enumerate(g): r[i + j] ^= per(c, f)
+        return r[-corr:]
+    q = dati // blocchi; B = [d[i * q:(i + 1) * q] for i in range(blocchi)]; C = [resto(m) for m in B]; tutto = [m[i] for i in range(q) for m in B] + [m[i] for i in range(corr) for m in C]; bit = "".join(format(x, "08b") for x in tutto)
+    n = 17 + 4 * v; M = [[None] * n for _ in range(n)]
+    def quadro(r, c, lato):          # mirini: anelli chiari e scuri dal centro
+        for y in range(-lato, lato + 1):
+            for x in range(-lato, lato + 1):
+                if 0 <= r + y < n and 0 <= c + x < n: M[r + y][c + x] = int(max(abs(y), abs(x)) not in ((2, 4) if lato == 4 else (1,)))
+    for r, c in ((3, 3), (3, n - 4), (n - 4, 3)): quadro(r, c, 4)
+    if v > 1: quadro(n - 7, n - 7, 2)
+    for i in range(8, n - 8): M[6][i] = M[i][6] = 1 - i % 2
+    posti = [[(8, 0), (8, 1), (8, 2), (8, 3), (8, 4), (8, 5), (8, 7), (8, 8), (7, 8), (5, 8), (4, 8), (3, 8), (2, 8), (1, 8), (0, 8)], [(n - 1 - i, 8) for i in range(7)] + [(8, n - 8 + i) for i in range(8)]]
+    for p in posti:
+        for r, c in p: M[r][c] = 0
+    M[n - 8][8] = 1; it = iter(bit); c = n - 1; su = True; F = [[x is not None for x in r] for r in M]
+    while c > 0:
+        if c == 6: c -= 1
+        for r in (range(n - 1, -1, -1) if su else range(n)):
+            for k in (c, c - 1):
+                if not F[r][k]: M[r][k] = int(next(it, "0"))
+        c -= 2; su = not su
+    maschere = [lambda r, c: (r + c) % 2, lambda r, c: r % 2, lambda r, c: c % 3, lambda r, c: (r + c) % 3, lambda r, c: (r // 2 + c // 3) % 2, lambda r, c: r * c % 2 + r * c % 3, lambda r, c: (r * c % 2 + r * c % 3) % 2, lambda r, c: ((r + c) % 2 + r * c % 3) % 2]
+    def brutto(m):
+        t = 0
+        for G in (m, list(zip(*m))):
+            for r in G: z = "".join(map(str, r)); t += sum(len(x[0]) - 2 for x in re.finditer(r"0{5,}|1{5,}", z)) + 40 * (z.count("10111010000") + z.count("00001011101"))
+        t += 3 * sum(m[r][c] == m[r][c + 1] == m[r + 1][c] == m[r + 1][c + 1] for r in range(n - 1) for c in range(n - 1)); return t + int(abs(sum(map(sum, m)) * 20 / n / n - 10)) * 10
+    prove = []
+    for k, f in enumerate(maschere):
+        m = [[x ^ (not F[r][c] and f(r, c) == 0) for c, x in enumerate(R)] for r, R in enumerate(M)]; z = k << 10          # livello M = 00
+        for i in range(4, -1, -1): z ^= (0x537 << i) if z >> (i + 10) & 1 else 0
+        z = ((k << 10) | z) ^ 0x5412
+        for p in posti:
+            for i, (r, c) in enumerate(p): m[r][c] = z >> (14 - i) & 1
+        m[n - 8][8] = 1; prove.append((brutto(m), k, m))
+    return ["".join(str(int(x)) for x in r) for r in min(prove)[2]]
+
+
+def telefoni():
+    try: return json.load(open(CONF, encoding="utf-8"))
+    except (OSError, ValueError): return []
+
+
+def salva(t):
+    os.makedirs(os.path.dirname(CONF), exist_ok=True); f = os.open(CONF + ".nuovo", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(f, "w", encoding="utf-8") as x: json.dump(t, x, ensure_ascii=False)
+    os.replace(CONF + ".nuovo", CONF)
+
+
+def indirizzo():
+    # prima le schede vere: con una VPN accesa la strada verso fuori non è quella di casa
+    for n in sorted(os.listdir("/sys/class/net")) if os.path.isdir("/sys/class/net") else []:
+        if not os.path.exists(f"/sys/class/net/{n}/device"): continue
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            try: a = socket.inet_ntoa(fcntl.ioctl(s.fileno(), 0x8915, struct.pack("256s", n.encode()[:15]))[20:24])
+            except OSError: continue
+            if ipaddress.ip_address(a).is_private and not a.startswith("169.254."): return a
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try: s.connect(("192.0.2.1", 9)); return s.getsockname()[0]          # non manda niente: dice solo quale scheda userebbe
+    except OSError: return ""
+    finally: s.close()
+
+
+def scaricati():
+    try: m = re.search(r'^XDG_DOWNLOAD_DIR="\$HOME/?([^"]*)"', open(os.path.join(CASA, ".config", "user-dirs.dirs"), encoding="utf-8").read(), re.M)
+    except OSError: m = None
+    return os.path.join(CASA, m[1] if m and m[1] else "Scaricati", "Dal telefono")
+
+
+def di(**k):
+    with lucchetto: print(json.dumps(k, ensure_ascii=False), flush=True)
+
+
+def stato():
+    with lucchetto:
+        ip = indirizzo(); u = f"http://{ip}:{PORTA}/c/{codice[0]}" if ip else ""; ora = time.time()
+        di(ev="stato", indirizzo=ip, qr=qr(u) if u else [], telefoni=[{"id": t["id"], "nome": t["nome"], "vicino": ora - visti.get(t["id"], 0) < 15} for t in telefoni()], cose=[{k: c.get(k, "") for k in ("id", "nome", "testo", "peso", "preso")} for c in cose])
+
+
+class H(http.server.BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"; timeout = 60; server_version = "Orbita"; sys_version = ""
+    def log_message(s, *a): pass
+    def dai(s, b=b"", tipo="application/json", st=200, **h):
+        s.send_response(st); s.send_header("Content-Type", tipo); s.send_header("Content-Length", str(len(b))); s.send_header("X-Content-Type-Options", "nosniff"); s.send_header("Cache-Control", "no-store"); s.send_header("Referrer-Policy", "no-referrer")
+        s.send_header("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'none'")
+        for k, v in h.items(): s.send_header(k.replace("_", "-"), v)
+        if st >= 400: s.send_header("Connection", "close"); s.close_connection = True
+        s.end_headers(); s.wfile.write(b)
+    def vietato(s): s.dai(b"{}", st=403)
+    def casa(s):
+        """solo dalla rete di casa, e chiamandoci per indirizzo o nome .local: così un sito esterno non può passare dal telefono"""
+        a = ipaddress.ip_address(s.client_address[0]); h = s.headers.get("Host", "").rsplit(":", 1)[0].lower(); return (a.is_private or a.is_loopback or a.is_link_local) and (h == s.connection.getsockname()[0] or h.endswith(".local"))
+    def chi(s, azione=True):
+        if not s.casa() or azione and s.headers.get("X-Orbita") != "1": return None
+        m = re.search(r"(?:^|;\s*)orbita=([\w-]{20,60})", s.headers.get("Cookie", "")); k = hashlib.sha256(m[1].encode()).hexdigest() if m else ""
+        t = next((t for t in telefoni() if hmac.compare_digest(t["chiave"], k)), None)
+        if t:
+            nuovo = time.time() - visti.get(t["id"], 0) > 15; visti[t["id"]] = time.time()
+            if nuovo: stato()
+        return t
+    def do_GET(s):
+        p = urllib.parse.urlparse(s.path).path
+        if not s.casa(): return s.vietato()
+        if p.startswith("/c/"):
+            if s.chi(False): return s.dai(st=303, Location="/")
+            with lucchetto:
+                if sbagli[0] >= 30 or not hmac.compare_digest(p[3:].encode(), codice[0].encode()):
+                    sbagli[0] += 1; return s.dai(open(PAGINA, "rb").read(), "text/html; charset=utf-8", 403)
+                codice[0] = secrets.token_urlsafe(9); g = secrets.token_urlsafe(32); ua = s.headers.get("User-Agent", ""); nome = "iPhone" if "iPhone" in ua else "iPad" if "iPad" in ua else "Android" if "Android" in ua else "Computer" if re.search("Mac|Windows|Linux", ua) else "Telefono"
+                T = telefoni(); nomi = [t["nome"] for t in T]; n, i = nome, 2
+                while n in nomi: n = f"{nome} {i}"; i += 1
+                t = {"id": secrets.token_hex(4), "nome": n, "chiave": hashlib.sha256(g.encode()).hexdigest()}; salva(T + [t]); visti[t["id"]] = time.time()
+            s.dai(st=303, Location="/", Set_Cookie=f"orbita={g}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Strict"); di(ev="collegato", nome=n); stato(); return
+        if p == "/": s.chi(False); return s.dai(open(PAGINA, "rb").read(), "text/html; charset=utf-8")
+        if p == "/icona.png": return s.dai(open(ICONA, "rb").read(), "image/png")
+        if p == "/lista": return s.dai(json.dumps({"nome": socket.gethostname().split(".")[0], "cose": [{k: c[k] for k in ("id", "nome", "testo", "peso") if k in c} for c in reversed(cose)]}).encode()) if s.chi() else s.vietato()
+        if p.startswith("/giu/"):
+            if not s.chi(False): return s.vietato()
+            c = next((c for c in cose if c["id"] == p[5:] and "file" in c), None)
+            try: f = open(c["file"], "rb") if c else None
+            except OSError: f = None
+            if not f: return s.dai(st=404)
+            with f:
+                n = os.fstat(f.fileno()).st_size; m = re.fullmatch(r"bytes=(\d+)-(\d*)", s.headers.get("Range", "")); a, z = (int(m[1]), min(n - 1, int(m[2] or n - 1))) if m else (0, n - 1)
+                if m and a > z: return s.dai(st=416, Content_Range=f"bytes */{n}")
+                s.send_response(206 if m else 200); s.send_header("Content-Type", mimetypes.guess_type(c["nome"])[0] or "application/octet-stream"); s.send_header("Content-Length", str(z - a + 1)); s.send_header("Accept-Ranges", "bytes"); s.send_header("X-Content-Type-Options", "nosniff")
+                if m: s.send_header("Content-Range", f"bytes {a}-{z}/{n}")
+                s.send_header("Content-Disposition", "attachment; filename*=UTF-8''" + urllib.parse.quote(c["nome"])); s.end_headers(); f.seek(a); r = z - a + 1
+                while r:
+                    b = f.read(min(1 << 18, r))
+                    if not b: s.close_connection = True; return
+                    s.wfile.write(b); r -= len(b)
+            if z == n - 1: c["preso"] = True; stato()
+            return
+        s.dai(st=404)
+    def do_POST(s):
+        if s.path != "/testo" or not s.chi(): return s.vietato()
+        n = int(s.headers.get("Content-Length") or 0)
+        if not 0 < n <= 200_000: return s.dai(st=413)
+        t = s.rfile.read(n).decode("utf-8", "replace").replace("\0", ""); s.dai(b"{}"); di(ev="testo", testo=t)
+    def do_PUT(s):
+        u = urllib.parse.urlparse(s.path); q = urllib.parse.parse_qs(u.query)
+        if u.path != "/su" or not s.chi(): return s.vietato()
+        try: n = int(s.headers["Content-Length"]); assert n >= 0
+        except (TypeError, ValueError, AssertionError): return s.dai(st=411)
+        d = scaricati(); os.makedirs(d, exist_ok=True)
+        if n + 200_000_000 > shutil.disk_usage(d).free: return s.dai(st=507)
+        nome = re.sub(r"[\x00-\x1f\x7f/\\]", "-", q.get("nome", [""])[0]).strip().lstrip(".") or "file"; b, e = os.path.splitext(nome); e = e[:20]; b = b.encode()[:180].decode("utf-8", "ignore"); tmp = os.path.join(d, ".arrivo-" + secrets.token_hex(6)); r = n
+        try:
+            with open(tmp, "xb") as f:
+                while r:
+                    x = s.rfile.read(min(1 << 18, r))
+                    if not x: raise OSError("interrotto")
+                    f.write(x); r -= len(x)
+            try: t = int(q.get("data", ["0"])[0]); t and 0 < t < 4e9 and os.utime(tmp, (t, t))
+            except ValueError: pass
+            with lucchetto:
+                p, i = os.path.join(d, b + e), 2
+                while os.path.lexists(p): p = os.path.join(d, f"{b} {i}{e}"); i += 1
+                os.rename(tmp, p)
+        except OSError:
+            if os.path.exists(tmp): os.unlink(tmp)
+            s.close_connection = True; return s.dai(st=500)
+        s.dai(b"{}"); di(ev="arrivato", nome=os.path.basename(p), cartella=d)
+
+
+class S(http.server.ThreadingHTTPServer):
+    daemon_threads = True
+    def handle_error(s, *a): pass
+
+
+def servi():
+    for _ in range(20):          # quando la scrivania si riavvia, quello di prima può metterci un attimo a chiudere
+        try: srv = S(("0.0.0.0", PORTA), H); break
+        except OSError: time.sleep(.5)
+    else: di(ev="occupato"); sys.exit(1)
+    threading.Thread(target=srv.serve_forever, daemon=True).start(); stato()
+    def polso():
+        vecchio = None
+        while True:
+            time.sleep(5); ora = (indirizzo(), tuple(sorted(i for i, t in list(visti.items()) if time.time() - t < 15)))
+            if ora != vecchio: vecchio = ora; stato()
+    threading.Thread(target=polso, daemon=True).start()
+    for l in sys.stdin:          # finisce insieme alla scrivania
+        try: c = json.loads(l)
+        except ValueError: continue
+        with lucchetto:
+            for p in c.get("manda", []):
+                p = os.path.realpath(p)
+                if os.path.isfile(p) and not any(x.get("file") == p for x in cose): cose.append({"id": secrets.token_hex(6), "nome": os.path.basename(p), "file": p, "peso": os.path.getsize(p)})
+            if c.get("testo", "").strip(): cose.append({"id": secrets.token_hex(6), "testo": c["testo"][:200_000]})
+            if "togli" in c: cose[:] = [x for x in cose if x["id"] != c["togli"]]
+            if "dimentica" in c: salva([t for t in telefoni() if t["id"] != c["dimentica"]])
+            if "nuovo" in c: codice[0] = secrets.token_urlsafe(9); sbagli[0] = 0
+        stato()
+
+
+if sys.argv[1:] == ["servi"]: servi()
+elif sys.argv[1:2] == ["qr"] and len(sys.argv) == 3: print("\n".join(qr(sys.argv[2])))
+elif sys.argv[1:] and all(os.path.isfile(p) for p in sys.argv[1:]):
+    for p in sys.argv[1:]: subprocess.run(["qs", "-c", "orbita", "ipc", "call", "orbita", "telefonoManda", os.path.realpath(p)])
+else: print(__doc__); sys.exit(2)

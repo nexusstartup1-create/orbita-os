@@ -1,0 +1,1 @@
+Search now sits in the middle of the dock, instead of the logo on the left: one click to find apps, files and settings. With many apps it shrinks to make room

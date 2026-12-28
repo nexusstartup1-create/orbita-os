@@ -1313,3 +1313,86 @@ Usar em todos
 Aplicar a toda a apresentação
 Aplicar a todo o documento
 no total
+Tempo
+Céu limpo
+Parcialmente nublado
+Nublado
+Neblina
+Chuva
+Pancadas de chuva
+Neve
+Tempestade
+sensação de %1
+Umidade %1
+Vento %1
+dados de %1
+Onde você está?
+Digite sua cidade: o Orbita não procura sua localização sozinho.
+Nenhuma cidade com esse nome
+Não consigo me conectar à internet
+Procure o arco-íris
+Vento forte
+%1 já estavam aqui
+%1 arquivos
+%1 arquivos copiados
+%1 fotos e vídeos, separados por ano
+%1 está conectado
+1 arquivo
+Ativar
+Outras pastas
+Abrir a lista
+Abra a página do Orbita no telefone
+Pela rede de casa, com um código
+Procurando…
+Código
+Conecte o computador ao Wi-Fi ou ao cabo de rede.
+Conectar o telefone
+Conectar outro telefone
+De outro computador
+De um backup antigo ou de outro computador
+Fotos do Mac
+Fotos só em prévia
+Fotos, arquivos e textos, sem cabo e sem conta
+Vendo o que há…
+Seus arquivos voltaram
+O código não está certo. Confira no outro computador e digite de novo.
+O código vale para um só telefone, depois muda.
+Endereço, só se não for encontrado sozinho
+Leia o código com a câmera do telefone
+Você lê um código e o telefone abre uma página deste computador: nenhum app para instalar. Funciona com iPhone e Android quando estão na mesma rede.
+A cópia parou
+A cópia foi interrompida. Refaça: ela continua de onde estava.
+Na primeira vez é preciso a senha, para deixar o telefone passar pelo firewall.
+Enviar ao telefone
+Envie um texto ou link
+Não inicia: outro programa já usa a porta.
+Não encontro o outro computador. Está ligado, na mesma rede e com a janela aberta?
+Cada coisa volta à sua pasta. O que já está aqui não é tocado.
+Agora ele pode trocar arquivos com este computador.
+Página fechada
+Pequenas: os originais tinham ficado no iCloud
+Preparando a lista…
+Programas do Mac
+Você pode fechar este painel: continua sozinho
+Já faltavam coisas na cópia antiga. A lista está em Documentos: “File riportati dal backup”.
+Não encontro aqui as pastas de um computador.
+Não há espaço suficiente aqui: deixe algo de fora.
+Não abrem aqui: melhor deixá-los
+Trazer %1
+Trazer arquivos
+Trazer arquivos de outro computador
+Trazer meus arquivos
+Baixado
+Se a cópia antiga está num disco USB, conecte-o: ele aparece aqui.
+Chegaram %1 arquivos do telefone
+Estão em Downloads, na pasta “Dal telefono”.
+No computador antigo, Mac ou Linux, abra o Terminal e digite:
+Telefone
+Texto do telefone, já na área de transferência
+Ele mostra um código de oito letras e números. Digite aqui:
+Arraste aqui os arquivos. Ou em Arquivos: botão direito, Enviar ao telefone.
+Encontrados em “%1”
+cerca de %1 minutos
+cerca de %1 horas
+menos de dois minutos
+Chegou um arquivo do telefone

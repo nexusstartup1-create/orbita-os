@@ -1313,3 +1313,86 @@ Use this for all
 Restyle the whole presentation
 Restyle the whole document
 in total
+Weather
+Clear
+Partly cloudy
+Cloudy
+Fog
+Rain
+Showers
+Snow
+Thunderstorm
+feels like %1
+Humidity %1
+Wind %1
+data from %1
+Where are you?
+Type your city: Orbita never looks up your location by itself.
+No city with this name
+I can't connect to the internet
+Look for the rainbow
+Strong wind
+%1 were already here
+%1 files
+%1 files copied
+%1 photos and videos, sorted by year
+%1 is connected
+1 file
+Turn on
+Other folders
+Open the list
+Open the Orbita page on your phone
+Over your home network, with a code
+Looking…
+Code
+Connect the computer to Wi-Fi or a network cable.
+Connect your phone
+Connect another phone
+From another computer
+From an old backup or another computer
+Mac photos
+Preview-only photos
+Photos, files and text, no cable and no account
+Looking at what’s there…
+Your files are back
+That code isn’t right. Check it on the other computer and type it again.
+The code works for one phone only, then it changes.
+Address, only if it isn’t found by itself
+Scan the code with your phone’s camera
+Scan a code and your phone opens a page from this computer: no app to install. It works with iPhone and Android when they are on the same network.
+The copy stopped
+The copy was interrupted. Run it again: it picks up where it left off.
+The first time you need your password, to let the phone through the firewall.
+Send to phone
+Send a text or a link
+It can’t start: another program is already using the port.
+I can’t find the other computer. Is it on, on the same network, with the window open?
+Everything goes back to its folder. What is already here is left alone.
+It can now exchange files with this computer.
+Page closed
+Small: the originals had stayed in iCloud
+Preparing the list…
+Mac apps
+You can close this panel: it carries on by itself
+Some things were already missing from the old copy. The list is in Documents: “File riportati dal backup”.
+I can’t find a computer’s folders in here.
+There isn’t enough space here: leave something out.
+They don’t open here: better leave them
+Bring back %1
+Bring files back
+Bring files from another computer
+Bring my files back
+Downloaded
+If the old copy is on a USB drive, plug it in: it shows up here.
+%1 files arrived from your phone
+They are in Downloads, in the “Dal telefono” folder.
+On the old computer, Mac or Linux, open the Terminal and type:
+Phone
+Text from your phone, already on the clipboard
+It shows a code of eight letters and numbers. Type it here:
+Drop files to send here. Or in Files: right click, Send to phone.
+Found in “%1”
+about %1 minutes
+about %1 hours
+less than two minutes
+A file arrived from your phone

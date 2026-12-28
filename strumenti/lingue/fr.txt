@@ -1313,3 +1313,86 @@ Utiliser pour toutes
 Habiller toute la présentation
 Habiller tout le document
 au total
+Météo
+Dégagé
+Peu nuageux
+Nuageux
+Brouillard
+Pluie
+Averses
+Neige
+Orage
+ressenti %1
+Humidité %1
+Vent %1
+données de %1
+Où êtes-vous ?
+Écrivez votre ville : Orbita ne cherche jamais votre position toute seule.
+Aucune ville de ce nom
+Impossible de se connecter à internet
+Cherchez l’arc-en-ciel
+Vent fort
+%1 étaient déjà là
+%1 fichiers
+%1 fichiers copiés
+%1 photos et vidéos, classées par année
+%1 est connecté
+1 fichier
+Activer
+Autres dossiers
+Ouvrir la liste
+Ouvrez la page d’Orbita sur le téléphone
+Par le réseau de la maison, avec un code
+Recherche…
+Code
+Connectez l’ordinateur au Wi-Fi ou au câble réseau.
+Connecter le téléphone
+Connecter un autre téléphone
+Depuis un autre ordinateur
+Depuis une ancienne sauvegarde ou un autre ordinateur
+Photos du Mac
+Photos en aperçu seulement
+Photos, fichiers et textes, sans câble ni compte
+Je regarde ce qu’il y a…
+Vos fichiers sont de retour
+Le code n’est pas bon. Vérifiez-le sur l’autre ordinateur et retapez-le.
+Le code ne vaut que pour un téléphone, puis il change.
+Adresse, seulement s’il n’est pas trouvé tout seul
+Scannez le code avec l’appareil photo du téléphone
+Vous scannez un code et le téléphone ouvre une page de cet ordinateur : aucune app à installer. Fonctionne avec iPhone et Android, sur le même réseau.
+La copie s’est arrêtée
+La copie a été interrompue. Relancez-la : elle reprend où elle en était.
+La première fois, le mot de passe est nécessaire pour laisser passer le téléphone dans le pare-feu.
+Envoyer au téléphone
+Envoyer un texte ou un lien
+Impossible de démarrer : un autre programme utilise déjà le port.
+Je ne trouve pas l’autre ordinateur. Est-il allumé, sur le même réseau et avec la fenêtre ouverte ?
+Chaque chose retourne dans son dossier. Ce qui est déjà ici n’est pas touché.
+Il peut maintenant échanger des fichiers avec cet ordinateur.
+Page fermée
+Petites : les originaux étaient restés dans iCloud
+Préparation de la liste…
+Programmes du Mac
+Vous pouvez fermer ce panneau : cela continue tout seul
+Il manquait déjà des choses dans l’ancienne copie. La liste est dans Documents : « File riportati dal backup ».
+Je ne trouve pas ici les dossiers d’un ordinateur.
+Il n’y a pas assez de place ici : laissez quelque chose de côté.
+Ils ne s’ouvrent pas ici : mieux vaut les laisser
+Récupérer %1
+Récupérer
+Récupérer les fichiers d’un autre ordinateur
+Récupérer mes fichiers
+Téléchargé
+Si l’ancienne copie est sur un disque USB, branchez-le : il apparaît ici.
+%1 fichiers sont arrivés du téléphone
+Ils sont dans Téléchargements, dans le dossier « Dal telefono ».
+Sur l’ancien ordinateur, Mac ou Linux, ouvrez le Terminal et tapez :
+Téléphone
+Texte du téléphone, déjà dans le presse-papiers
+Il affiche un code de huit lettres et chiffres. Tapez-le ici :
+Déposez ici les fichiers à envoyer. Ou dans Fichiers : clic droit, Envoyer au téléphone.
+Trouvés dans « %1 »
+environ %1 minutes
+environ %1 heures
+moins de deux minutes
+Un fichier est arrivé du téléphone

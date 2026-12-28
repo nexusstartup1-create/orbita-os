@@ -84,6 +84,11 @@ def appunti():
 def backup():
     i = Icon(); r = lambda y: soft(f"M512 {y-176}L886 {y}L512 {y+176}L138 {y}Z", 64)
     i.add(r(734), SOLE, glow=[(840, 760, 340, CORALLO)]); i.add(r(526), BLU, .9, glow=[(200, 520, 320, "#3B2FD9")]); return i.add(r(312), ["#D8FAFF", "#7FDCFF", "#3E9DFF"], .86)
+def telefono():
+    i = Icon()
+    i.add(box(242, 48, 540, 928, 150), BLU, glow=[(300, 120, 420, VIVO), (760, 920, 420, "#3B2FD9")]); i.add(box(306, 112, 412, 800, 92), BIANCO, .92, shadow=.14)
+    i.add(box(442, 152, 140, 36, 18), ["#3E9DFF", "#1747DB"], shadow=0, rim=.2); i.add(line("M512 340V610M394 502L512 620L630 502", 78), SOLE, shadow=.2, dir=(390, 330, 640, 640))
+    return i.add(box(392, 736, 240, 60, 30), ["#3E9DFF", "#1747DB"], shadow=.08, rim=.3)
 def programmi():
     i = Icon()
     i.add(box(56, 130, 912, 764, 172), BLU, glow=[(200, 900, 480, VIVO), (900, 200, 420, "#3B2FD9")])
@@ -148,7 +153,7 @@ def password():
     return i.add(soft("M512 690L540 810H484Z", 26), SOLE, shadow=.2, dir=(470, 700, 560, 830))
 
 ALL = dict(giochi=giochi, monitor=monitor, password=password, file=file, impostazioni=impostazioni, negozio=negozio, immagini=immagini, note=note, 
-           aggiornamenti=aggiornamenti, appunti=appunti, backup=backup, programmi=programmi, mac=mac, ritocca=ritocca, scrivi=scrivi, fogli=fogli, presenta=presenta)
+           aggiornamenti=aggiornamenti, appunti=appunti, backup=backup, telefono=telefono, programmi=programmi, mac=mac, ritocca=ritocca, scrivi=scrivi, fogli=fogli, presenta=presenta)
 def render(n, out):
     with tempfile.TemporaryDirectory() as t:
         h = os.path.join(t, "i.html"); open(h, "w").write(f'<!doctype html><style>*{{margin:0}}svg{{display:block}}</style>{ALL[n]().svg()}')

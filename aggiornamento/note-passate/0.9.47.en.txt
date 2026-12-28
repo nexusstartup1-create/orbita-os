@@ -1,0 +1,2 @@
+Brand new 3D weather icons: sun, moon, rain, snow, storms, plus wind, showers and rainbow
+The weather panel takes the colour of the sky: blue by day, navy at night, grey when it rains

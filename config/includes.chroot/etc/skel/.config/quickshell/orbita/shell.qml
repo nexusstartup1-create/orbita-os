@@ -76,12 +76,13 @@ ShellRoot {
     Timer { id: clipAgain; interval: 30000; onTriggered: clipWatch.running = true }
       // ricorda quello che si copia; se ce n'è già uno attivo esce subito
     property bool recording: false                     // si sta registrando lo schermo (orbita-screenshot video)
-    property string sheet: ""                          // "updates" | "backup": pannelli Aggiornamenti e Backup
+    property string sheet: ""                          // "updates" | "backup" | "riporta" | "telefono" | "meteo": pannelli
     property bool updateReady: false                   // c'è una versione nuova (puntino nel dock)
     function closeAll() { launcherOpen = false; quickOpen = false; overviewOpen = false; trashOpen = false; modesOpen = false; clipOpen = false; captureOpen = false; driveOpen = false; dockEdit = false; dockMenu = null; sheet = ""; }
     readonly property bool parlando: voce.visible   // la goccia della voce sta al posto dell'isola
     property string daCercare: ""                  // quello che il launcher trova già scritto (dalla voce)
     function parla() { closeAll(); voce.premi("comandi"); voce.lascia(); }
+    readonly property var meteoOra: meteo          // il meteo, per il dock
     function openSheet(w) { closeAll(); sheet = w; }
     // una finestra a tutto schermo copre tutto: sfondo e widget si fermano
     readonly property bool covered: Hyprland.focusedWorkspace !== null && Hyprland.focusedWorkspace.hasFullscreen
@@ -446,6 +447,10 @@ ShellRoot {
         function modoFine(): void { if (orbita.focusRun) orbita.focusLeft = 1; else if (orbita.pauseLeft > 0) orbita.pauseLeft = 1; }
         function modoOpzione(m: string, cosa: string, si: bool): void { orbita.setModeOpt(m, cosa, si); }
         function backup(): void { orbita.openSheet("backup"); }
+        function meteo(): void { orbita.openSheet("meteo"); }
+        function riporta(): void { orbita.openSheet("riporta"); }
+        function telefono(): void { orbita.openSheet("telefono"); }
+        function telefonoManda(p: string): void { telefono.manda([p]); }
         function tema(m: string): void { Theme.setMode(m); }
         function accento(n: string): void { Theme.setAccent(n); }
         function sfondo(n: string): void { Theme.setWall(n); }
@@ -524,6 +529,9 @@ ShellRoot {
     ModeWave { id: wave; shell: orbita }
     Updates { id: updates; shell: orbita }
     Backup { shell: orbita }
+    Riporta { shell: orbita }
+    Telefono { id: telefono; shell: orbita }
+    Meteo { id: meteo; shell: orbita }
     Password { shell: orbita }
     Truck { shell: orbita }
     Genie { id: genie; shell: orbita }

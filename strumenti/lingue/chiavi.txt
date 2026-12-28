@@ -1313,3 +1313,86 @@ Usa questo per tutte
 Vesti tutta la presentazione
 Vesti tutto il documento
 in tutto
+Meteo
+Sereno
+Poco nuvoloso
+Nuvoloso
+Nebbia
+Pioggia
+Rovesci
+Neve
+Temporale
+percepiti %1
+Umidità %1
+Vento %1
+dati di %1
+Dove ti trovi?
+Scrivi la città: Orbita non cerca la tua posizione da sola.
+Nessuna città con questo nome
+Non riesco a collegarmi a internet
+Cerca l'arcobaleno
+Vento forte
+%1 c'erano già
+%1 file
+%1 file copiati
+%1 foto e video, divisi per anno
+%1 è collegato
+1 file
+Accendi
+Altre cartelle
+Apri l'elenco
+Apri la pagina di Orbita sul telefono
+Attraverso la rete di casa, con un codice
+Cerco…
+Codice
+Collega il computer al Wi-Fi o al cavo di rete.
+Collega il telefono
+Collega un altro telefono
+Da un altro computer
+Da un vecchio backup o da un altro computer
+Foto del Mac
+Foto solo in anteprima
+Foto, file e testi, senza cavo e senza account
+Guardo cosa c'è…
+I tuoi file sono tornati
+Il codice non è giusto. Guardalo sull'altro computer e riscrivilo.
+Il codice vale per un telefono solo, poi cambia.
+Indirizzo, solo se non lo trova da solo
+Inquadra il codice con la fotocamera del telefono
+Inquadri un codice e il telefono apre una pagina di questo computer: niente app da installare. Funziona con iPhone e Android, quando sono sulla stessa rete.
+La copia si è fermata
+La copia si è interrotta. Rifalla: riprende da dov'era.
+La prima volta serve la password, per lasciar passare il telefono nel firewall.
+Manda al telefono
+Manda un testo o un link
+Non parte: la porta è già usata da un altro programma.
+Non trovo l'altro computer. È acceso, sulla stessa rete e con la finestra aperta?
+Ogni cosa torna nella sua cartella. Quello che c'è già qui non viene toccato.
+Ora può scambiare file con questo computer.
+Pagina chiusa
+Piccole: gli originali erano rimasti in iCloud
+Preparo l'elenco…
+Programmi del Mac
+Puoi chiudere questo pannello: continua da solo
+Qualcosa nella vecchia copia mancava già. L'elenco è in Documenti: «File riportati dal backup».
+Qui dentro non trovo le cartelle di un computer.
+Qui non c'è abbastanza spazio: lascia fuori qualcosa.
+Qui non si aprono: meglio lasciarli
+Riporta %1
+Riporta i file
+Riporta i file da un altro computer
+Riporta i miei file
+Scaricato
+Se la vecchia copia è su un disco USB, collegalo: compare qui.
+Sono arrivati %1 file dal telefono
+Sono in Scaricati, nella cartella «Dal telefono».
+Sul vecchio computer, Mac o Linux, apri il Terminale e scrivi:
+Telefono
+Testo dal telefono, già negli appunti
+Ti mostra un codice di otto lettere e numeri. Scrivilo qui:
+Trascina qui i file da mandare. Oppure in File: tasto destro, Manda al telefono.
+Trovati in «%1»
+circa %1 minuti
+circa %1 ore
+meno di due minuti
+È arrivato un file dal telefono

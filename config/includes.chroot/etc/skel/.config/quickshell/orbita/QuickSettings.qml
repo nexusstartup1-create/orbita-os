@@ -147,6 +147,8 @@ PanelWindow {
                 Via { cosa: "razzo"; title: Tr.t("Aggiornamenti"); nuovo: win.shell.updateReady; onClicked: win.shell.openSheet("updates") }
                 Via { cosa: "rullo"; title: Tr.t("Personalizza"); onClicked: win.shell.setup() }
                 Via { cosa: "disco"; title: Tr.t("Backup"); onClicked: win.shell.openSheet("backup") }
+                Via { cosa: "telefono"; title: Tr.t("Telefono"); onClicked: win.shell.openSheet("telefono") }
+                Via { cosa: "scatola"; title: Tr.t("Riporta i file"); onClicked: win.shell.openSheet("riporta") }
             }
         }
         }

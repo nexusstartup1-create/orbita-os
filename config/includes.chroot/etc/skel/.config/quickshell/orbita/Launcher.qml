@@ -120,6 +120,8 @@ PanelWindow {
             { k: "muto volume audio silenzia", text: Tr.t("Muto"), go: sh(["orbita-volume", "muto"]) },
             { k: "aggiornamenti aggiorna versione", text: Tr.t("Aggiornamenti"), go: () => s.openSheet("updates") },
             { k: "backup copia ripristina file", text: Tr.t("Backup"), go: () => s.openSheet("backup") },
+            { k: "riporta ripristina vecchio computer mac backup file migrazione", text: Tr.t("Riporta i miei file"), go: () => s.openSheet("riporta") },
+            { k: "telefono iphone android foto manda ricevi codice", text: Tr.t("Collega il telefono"), go: () => s.openSheet("telefono") },
             { k: "personalizza colore nome accento", text: Tr.t("Personalizza Orbita"), go: () => s.setup() },
             { k: "dock app barra icone fissa scegli", text: Tr.t("Scegli le app del dock"), go: () => { s.dockEdit = true; } },
             { k: "blocca schermo", text: Tr.t("Blocca lo schermo"), go: () => s.lock() },

@@ -96,6 +96,7 @@ Window {
             if (one && !it.dir) L.push([Ui.t("Apri con Note"), "pencil", () => Sys.openWith("orbita-note", it.path)]);
             if (zip && one) L.push([Ui.t("Estrai qui"), "folder", () => Sys.extract(it.path)]);
             L.push(null, [Ui.t("Copia"), "doc", () => Sys.copyFiles(sel, false)], [Ui.t("Taglia"), "minus", () => Sys.copyFiles(sel, true)]);
+            if (!inTrash && !it.dir) L.push([Ui.t("Manda al telefono"), "up", () => sel.forEach(p => Sys.openWith("orbita-telefono", p))]);
             if (one) L.push([Ui.t("Rinomina"), "pencil", rename]);
             if (!inTrash) L.push(null, [Ui.t("Sposta nel cestino"), "trash", trash, true]);
         } else {

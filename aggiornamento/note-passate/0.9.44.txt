@@ -1,0 +1,2 @@
+I widget si ridimensionano: passa sopra con il mouse e trascina la maniglia nell'angolo, dal 75% al 200%. Tirando verso il quadrato, orologio, calendario, nota e cose da fare cambiano forma
+Scrivania più ordinata: orologio, calendario, nota e cose da fare. Luna, timer, computer e disco si rimettono da "Aggiungi widget"

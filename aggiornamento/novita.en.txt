@@ -1,3 +1,15 @@
+Bring your files back: from a drive or your old computer, everything returns to its folder and nothing is overwritten
+Mac photos come back with their own names, sorted by year
+Connect your phone by scanning a code: photos, files and text go both ways, no cable and no account
+In Files, right click: Send to phone
+Brand new 3D weather icons: sun, moon, rain, snow, storms, plus wind, showers and rainbow
+The weather panel takes the colour of the sky: blue by day, navy at night, grey when it rains
+Weather on the left of the dock, with new icons that move: the sun turns, rain falls, lightning flashes
+One click opens the next hours and days. You choose the city: Orbita never looks up your location by itself
+Search shrinks to stay in the middle of the dock while there is room
+Search now sits in the middle of the dock, instead of the logo on the left: one click to find apps, files and settings. With many apps it shrinks to make room
+Widgets can be resized: hover over one and drag the handle in its corner, from 75% to 200%. Pull towards a square and the clock, calendar, note and to-do list change shape
+A tidier desktop: clock, calendar, note and to-do list. Moon, timer, computer and disk are still there under "Add widget"
 Presenta and Scrivi become graphic design tools: a new tab with designed pages, four complete styles and magazine blocks. One click restyles the whole document
 Animations and slide transitions, photos inside shapes, gradients, shadows, transparency, tilt
 Fogli is clearer: a dashboard with key figures and a chart in one click, cell styles, data bars and colours that make numbers speak, a total row

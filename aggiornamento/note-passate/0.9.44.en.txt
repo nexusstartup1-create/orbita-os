@@ -1,0 +1,2 @@
+Widgets can be resized: hover over one and drag the handle in its corner, from 75% to 200%. Pull towards a square and the clock, calendar, note and to-do list change shape
+A tidier desktop: clock, calendar, note and to-do list. Moon, timer, computer and disk are still there under "Add widget"

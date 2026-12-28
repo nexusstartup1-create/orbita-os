@@ -7,7 +7,7 @@ n0=$(wc -l < /tmp/chiamate)
 for a in File Cometa Terminale; do
   : > /tmp/chiamate; clic $(dock $a) 0.9; [ -s /tmp/chiamate ]; verifica "dock: clic su $a lancia qualcosa" $?
 done
-clic $(dock orbita); aperto launcher true; verifica "dock: il logo apre il launcher" $?
+clic $(dock cerca); aperto launcher true; verifica "dock: la barra di ricerca apre il launcher" $?
 foto 02-launcher
 echo "— launcher —"
 # scrive nel launcher, fotografa, preme Invio (una sola tastiera per volta: aprirne due perde dei tasti)
