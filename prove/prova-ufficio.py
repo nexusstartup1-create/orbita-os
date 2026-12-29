@@ -61,7 +61,8 @@ if caso == "word":
     ok([p.style.name for p in e.paragraphs if p.style.name.startswith(("Head", "Title"))] == ["Title", "Heading 1", "Heading 1"], "stili intatti", {p.style.name for p in e.paragraphs}); ok(sum("Clausola" in x for x in tx) == 40, "clausole tutte")
     ok(u.ceraPrima(), "la versione di prima è da parte")
     n = len(tx[-1]); [B.tasto(K.Key_Z, C) for _ in range(3)]; ok(salvato(B) and len(docx.Document(f).paragraphs[-1].text) < n, "annulla")
-    u.esporta("pdf"); B.calma(); B.pausa(.3); ok(any(x.endswith(".pdf") for x in os.listdir(T)), "esporta PDF", os.listdir(T)); fine(B)
+    u.esporta("pdf"); B.calma(); B.pausa(.3); ok(any(x.endswith(".pdf") for x in os.listdir(T)), "esporta PDF", os.listdir(T))
+    pr = []; u.daStampare.connect(pr.append); B.tasto(K.Key_P, C); [B.pausa(.2) for _ in range(40) if not pr]; ok(pr and pr[0] and open(pr[0], "rb").read(5) == b"%PDF-", "Ctrl+P: il documento arriva alla stampa", pr); fine(B)
 
 if caso == "excel":
     import openpyxl; from openpyxl.chart import BarChart, Reference; from openpyxl.formatting.rule import CellIsRule; from openpyxl.styles import PatternFill, Font; from openpyxl.worksheet.datavalidation import DataValidation

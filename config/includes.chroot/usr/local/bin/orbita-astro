@@ -150,16 +150,19 @@ LEGGE_MENTE = HOME + "/.config/orbita/astro-legge-mente"      # c'è solo se la 
 _squadra = [None, None]; _memoria = [None]; _pagine = [None]
 
 
+def casa_pagine():
+    if not _pagine[0]:
+        s = importlib.util.spec_from_file_location("pagine", "/usr/lib/orbita/app/pagine.py"); P = importlib.util.module_from_spec(s); s.loader.exec_module(P)
+        try: d = subprocess.run(["xdg-user-dir", "DOCUMENTS"], capture_output=True, text=True, timeout=3).stdout.strip()
+        except (OSError, subprocess.TimeoutExpired): d = ""
+        _pagine[0] = P.Casa(os.path.join(d if d and d.rstrip("/") != HOME else HOME + "/Documenti", "Mente"))
+    return _pagine[0]
+
+
 def pagine(frase, spazio=700):
     """i pezzi delle pagine di Mente che c'entrano, solo se la persona l'ha acceso"""
     if not os.path.exists(LEGGE_MENTE): return ""
-    try:
-        if not _pagine[0]:
-            s = importlib.util.spec_from_file_location("pagine", "/usr/lib/orbita/app/pagine.py"); P = importlib.util.module_from_spec(s); s.loader.exec_module(P)
-            try: d = subprocess.run(["xdg-user-dir", "DOCUMENTS"], capture_output=True, text=True, timeout=3).stdout.strip()
-            except (OSError, subprocess.TimeoutExpired): d = ""
-            _pagine[0] = P.Casa(os.path.join(d if d and d.rstrip("/") != HOME else HOME + "/Documenti", "Mente"))
-        return _pagine[0].contesto(frase, spazio)
+    try: return casa_pagine().contesto(frase, spazio)
     except Exception as x: print("pagine:", repr(x), file=sys.stderr); return ""      # noqa: senza pagine si risponde lo stesso
 
 
@@ -278,8 +281,8 @@ def programmi():
     return [x for x in v.values() if x]
 
 
-ALTRI = {"cometa.desktop": ("browser", "internet"), "orbita-terminal.desktop": ("terminale", "terminal"), "orbita-scrivi.desktop": ("Scrivi", "Write"), "orbita-fogli.desktop": ("Fogli", "Sheets"), "orbita-presenta.desktop": ("Presenta", "Present"),
-         "orbita-file.desktop": ("i file", "Files"), "orbita-negozio.desktop": ("Negozio", "Store", "Installa app"), "orbita-monitor.desktop": ("Monitor", "Monitor di sistema", "System monitor"), "orbita-giochi.desktop": ("Giochi", "Games", "i giochi"), "orbita-note.desktop": ("Note", "Notes", "Nota"), "orbita-calcolatrice.desktop": ("Calcolatrice", "Calculator"), "orbita-immagini.desktop": ("Immagini", "Images")}
+ALTRI = {"cometa.desktop": ("browser", "internet"), "orbita-terminal.desktop": ("terminale", "terminal"), "orbita-scrivi.desktop": ("Scrivi", "Write"), "orbita-fogli.desktop": ("Fogli", "Sheets"), "orbita-presenta.desktop": ("Presenta", "Present"), "orbita-impagina.desktop": ("Impagina", "Layout"),
+         "orbita-file.desktop": ("i file", "Files"), "orbita-leggio.desktop": ("Leggio", "i PDF", "PDF"), "orbita-onda.desktop": ("Onda", "registratore", "Audio editor"), "orbita-monta.desktop": ("Monta", "montaggio video", "Video editor"), "orbita-negozio.desktop": ("Negozio", "Store", "Installa app"), "orbita-monitor.desktop": ("Monitor", "Monitor di sistema", "System monitor"), "orbita-giochi.desktop": ("Giochi", "Games", "i giochi"), "orbita-note.desktop": ("Note", "Notes", "Nota"), "orbita-calcolatrice.desktop": ("Calcolatrice", "Calculator"), "orbita-immagini.desktop": ("Immagini", "Images")}
 S = "@DEFAULT_AUDIO_SINK@"
 
 
@@ -631,6 +634,21 @@ class Voce:
                 f = s.agenda(testo)
                 if f: s.di(stato="dice", testo=testo, dice=f(), finito=True); return
             except (OSError, ValueError) as e: print("agenda:", repr(e), file=sys.stderr); s.di(stato="errore", testo="Qualcosa non ha funzionato."); return
+            try:
+                f = carica("appunti").capisci(testo, "it" if lingua() == "it" else "en", casa_pagine(), os.path.exists(LEGGE_MENTE), carica("ricordi").SEGRETO)
+                q = None if f else carica("progetti").capisci(testo, "it" if lingua() == "it" else "en", carica("senso"))
+                if q:
+                    def cerca():      # guardare tutti i progetti può volerci qualche secondo: intanto si può fermare
+                        try: d = q()
+                        except (Exception, SystemExit) as e: print("progetti:", repr(e), file=sys.stderr); d = ""      # noqa
+                        with s.l:
+                            if s.giro == g: s.di(stato="dice", testo=testo, dice=d, finito=True) if d else s.di(stato="errore", testo="Qualcosa non ha funzionato.")
+                    s.di(stato="penso", testo=testo); threading.Thread(target=cerca, daemon=True).start(); return
+            except Exception as e: print("appunti:", repr(e), file=sys.stderr); f = None      # noqa: il resto va avanti lo stesso
+            if f:
+                try: s.di(stato="dice", testo=testo, dice=f(), finito=True)
+                except Exception as e: print("appunti:", repr(e), file=sys.stderr); s.di(stato="errore", testo="Qualcosa non ha funzionato.")      # noqa
+                return
             try: x = s.sulla_memoria(testo)
             except Exception as e: print("memoria:", repr(e), file=sys.stderr); x = None      # noqa
             if x: s.di(stato="dice", testo=testo, dice=x, finito=True, memoria=True); return

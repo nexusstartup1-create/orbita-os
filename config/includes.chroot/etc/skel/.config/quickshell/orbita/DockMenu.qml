@@ -35,19 +35,20 @@ PanelWindow {
 
     Glass {
         id: card
-        width: 236; height: col.implicitHeight + 16; radius: 20; amount: 0.98
+        width: 236; height: col.implicitHeight + 16; radius: Theme.rXl; amount: 0.98
+        gradient: null; color: Theme.dark ? Theme.surface800 : Theme.space950; border.color: Theme.dark ? Theme.surface700 : "#B9CBE2"      // pieno e con il bordo: si apre anche sopra il pannello bianco della ricerca
         x: win.m ? Math.max(10, Math.min(win.width - width - 10, win.m.x - 30)) : 0
         y: win.m ? Math.max(10, win.m.y - height - 12) : 0
         focus: true
         Keys.onEscapePressed: win.shell.dockMenu = null
         transformOrigin: Item.BottomLeft
         scale: win.visible ? 1 : 0.9
-        Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: Theme.breve; easing.type: Easing.OutCubic } }
         MouseArea { anchors.fill: parent }
         Column {
             id: col
             x: 8; y: 8; width: parent.width - 16
-            Text { horizontalAlignment: Text.AlignLeft; visible: win.m !== null && !!win.m.label; width: parent.width - 24; x: 12; height: 28; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; text: win.m ? win.m.label || "" : ""; textFormat: Text.PlainText; color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 12; font.weight: Font.DemiBold }
+            Text { horizontalAlignment: Text.AlignLeft; visible: win.m !== null && !!win.m.label; width: parent.width - 24; x: 12; height: 28; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; text: win.m ? win.m.label || "" : ""; textFormat: Text.PlainText; color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tNota; font.weight: Font.DemiBold }
             Repeater {
                 id: rows
                 model: win.voices
@@ -55,10 +56,10 @@ PanelWindow {
                     id: voice
                     required property var modelData
                     required property int index
-                    width: col.width; height: 38; radius: 13
+                    width: col.width; height: 38; radius: Theme.rM
                     color: vm.containsMouse ? Theme.accent : "transparent"
                     Glyph { x: 12; anchors.verticalCenter: parent.verticalCenter; path: voice.modelData.glyph; size: 17; stroke: 2.1; color: vm.containsMouse ? "white" : Theme.inkMuted }
-                    Text { x: 40; anchors.verticalCenter: parent.verticalCenter; text: voice.modelData.text; color: vm.containsMouse ? "white" : Theme.ink; font.family: Theme.fontUi; font.pixelSize: 14; font.weight: Font.Medium }
+                    Text { x: 40; anchors.verticalCenter: parent.verticalCenter; text: voice.modelData.text; color: vm.containsMouse ? "white" : Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.tTesto; font.weight: Font.Medium }
                     MouseArea { id: vm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.pick(voice.modelData.k) }
                 }
             }

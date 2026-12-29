@@ -721,11 +721,59 @@ class Browser(QObject):
         save_json("preferiti.json", self._favorites)
         self.favoritesChanged.emit()
 
+    @Slot(str, result=int)
+    def importFavorites(self, url):
+        """i preferiti di un altro browser: il file .html che esportano tutti, o il file "Bookmarks" di Chrome ed Edge. → quanti nuovi"""
+        import html
+        p = QUrl(url).toLocalFile()
+        try:
+            if os.path.getsize(p) > 30_000_000: return -1
+            with open(p, encoding="utf-8", errors="replace") as f: t = f.read()
+        except OSError: return -1
+        trovati = []
+        if t.lstrip().startswith("{"):
+            def giu(n):
+                if isinstance(n, dict):
+                    if n.get("type") == "url": trovati.append((n.get("name"), n.get("url")))
+                    for x in n.values(): giu(x)
+                elif isinstance(n, list):
+                    for x in n: giu(x)
+            try: giu(json.loads(t).get("roots", {}))
+            except (ValueError, RecursionError): return -1
+        else:
+            trovati = [(html.unescape(re.sub(r"<[^>]*>", "", b)), html.unescape(a)) for a, b in re.findall(r'<a\s[^>]*?href="([^"]*)"[^>]*>(.*?)</a>', t, re.I | re.S)]
+        ci = {f["url"] for f in self._favorites}; nuovi = []
+        for nome, u in trovati:
+            if isinstance(u, str) and re.match(r"https?://", u) and u not in ci and len(nuovi) < 5000:
+                ci.add(u); nuovi.append({"title": " ".join(str(nome or "").split())[:200] or u, "url": u})
+        if nuovi:
+            self._favorites = self._favorites + nuovi; save_json("preferiti.json", self._favorites); self.favoritesChanged.emit()
+        return len(nuovi) if trovati else -1
+
+    # ── stampa ── la pagina diventa un PDF in memoria; la finestra di stampa lo butta quando si chiude
+    @Slot(str, result=str)
+    def printPath(self, title):
+        if TOR: return ""
+        d = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/nessuna", "orbita-stampa")
+        try: os.makedirs(d, mode=0o700, exist_ok=True)
+        except OSError: return ""
+        n = " ".join(re.sub(r"[/\0-\x1f]", " ", title).split()).strip(". ")[:60] or "Pagina"; p = os.path.join(d, n + ".pdf"); i = 2
+        while os.path.exists(p): p = os.path.join(d, f"{n} ({i}).pdf"); i += 1
+        return p
+
+    @Slot(str)
+    def printFile(self, path):
+        import subprocess
+        subprocess.Popen(["orbita-stampa", path], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
     # ── varie ──
     @Property(str, constant=True)
     def accent(self):
         name = read(os.path.join(HOME, ".config", "orbita", "accento")).strip()
         return ACCENTS.get(name, ACCENTS["blu"])
+
+    @Property(bool, constant=True)
+    def fermo(self): return os.path.exists(os.path.join(HOME, ".config", "orbita", "meno-movimento"))
 
     @Property(str, constant=True)
     def userName(self):

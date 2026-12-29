@@ -1,40 +1,48 @@
 <div align="center">
 
-<img src="docs/img/apertura.webp" alt="Orbita OS: a star boiling in ASCII while a planet crosses in front of it" width="100%">
+<img src="docs/img/desktop.webp" alt="The Orbita desktop: a metal clock and calendar, a paper note, a to-do list and the dock, over two blue glass horizons" width="100%">
 
-<br>
+# Orbita OS
 
 **A Linux desktop that feels like a place.**<br>
-Debian underneath, Hyprland for the windows, and a shell drawn from scratch on top.
+Debian underneath, Hyprland for the windows. The desktop and its apps are drawn from scratch.
 
-[**Website**](https://orbita-os-lac.vercel.app/) &nbsp;·&nbsp; [**Download**](../../releases/latest) &nbsp;·&nbsp; [Install guide](docs/INSTALL.md) &nbsp;·&nbsp; [Contribute](CONTRIBUTING.md) &nbsp;·&nbsp; [Italiano](README.it.md)
+[**Website**](https://orbita-os-lac.vercel.app/) &nbsp;·&nbsp; [**Download**](../../releases/latest) &nbsp;·&nbsp; [**Watch the film**](site/media/orbita-os.mp4) &nbsp;·&nbsp; [Install guide](docs/INSTALL.md) &nbsp;·&nbsp; [Contribute](CONTRIBUTING.md) &nbsp;·&nbsp; [Italiano](README.it.md)
 
 </div>
 
-<br>
+- **One design, from the lock screen to the last app.** The dock, the widgets, the panels and the apps are made together, not themed one by one.
+- **An assistant that does the work.** Say it, and Astro opens apps, writes documents and builds presentations. It runs on your computer, with no account.
+- **A studio included.** Drawing, layout, photos, audio, video and PDF, next to an office that opens Word, Excel and PowerPoint files.
+- **Hard to break.** Signed updates that undo themselves if the desktop does not start, and restore points for the whole system.
 
-**[▶ Watch the film](site/media/orbita-os.mp4)**: the whole system in a hundred seconds, with sound.
-
-That star is what the terminal really draws. It is the `pianeta` command: a star, a planet and its shadow, computed in 3D once and turned into characters on every frame.
-
-<img src="docs/img/scene.webp" alt="The four scenes of the pianeta command: transit, sunrise from orbit, the ringed giant, close to the star" width="100%">
-
-Open the terminal and it greets you. Type `pianeta` for full screen, then use the arrow keys to travel and `+` `-` to get closer.
+Free software, under the GPL-3.0. You can try it from a USB stick without touching your disk.
 
 ## The desktop
 
-<img src="docs/img/desktop.webp" alt="The Orbita desktop with the terminal open" width="100%">
-
-The bar, the launcher, the widgets, the notifications, the lock screen and the first-run setup are one piece of QML. Nothing is a theme over something else.
+Clock, calendar and to-do are cut from the same graphite metal. Notes are still paper, held by a pin. The calendar also has an insult for you, every day.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/lock.webp" alt="Lock screen with a small rotating planet"><br><b>Lock screen.</b> A small world keeps turning while you are away.</td>
-<td width="50%"><img src="docs/img/hello.webp" alt="First run setup saying hello"><br><b>First run.</b> Language, keyboard, Wi-Fi, your name. Then it is yours.</td>
+<td width="50%"><img src="docs/img/lock.webp" alt="Lock screen: a large clock above a small world with a rocket, trees and a truck"><br><b>Lock screen.</b> A small world waits while you are away. Change its style, and the size of the clock.</td>
+<td width="50%"><img src="docs/img/globe.webp" alt="First-run setup: a globe zoomed on Japan, with a pin on Tokyo"><br><b>First run.</b> Tell it where you live and the globe flies there. Then language, keyboard, Wi-Fi, and it is yours.</td>
 </tr>
 <tr>
-<td><img src="docs/img/quick.webp" alt="Quick settings panel"><br><b>Quick settings.</b> Wi-Fi, Bluetooth, firewall, VPN, light and sound.</td>
-<td><img src="docs/img/modes.webp" alt="Modes panel in rest mode"><br><b>Modes.</b> Silence, work, rest, cinema, gaming. Each one changes the whole desktop.</td>
+<td><img src="docs/img/quick.webp" alt="Quick settings panel, dark"><br><b>Quick settings.</b> Sound, light and dark, Wi-Fi, Bluetooth, firewall, VPN and Tor in one place.</td>
+<td><img src="docs/img/mente.webp" alt="Mente: pages as stars around a ring of light"><br><b>Mente.</b> Your notes and projects as stars around a ring of light, computed with real black-hole physics.</td>
+</tr>
+</table>
+
+## A studio, included
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/traccia.webp" alt="Traccia with a flyer for a neighbourhood party"><br><b>Traccia.</b> Vector drawing, for logos and flyers.</td>
+<td width="50%"><img src="docs/img/impagina.webp" alt="Impagina with its templates: menu, poster, flyer, magazine, business card"><br><b>Impagina.</b> Magazines, menus and posters, ready to print.</td>
+</tr>
+<tr>
+<td><img src="docs/img/onda.webp" alt="Onda with three audio tracks"><br><b>Onda.</b> Record, clean up and mix audio on several tracks.</td>
+<td valign="top"><br><b>Ritocca.</b> Photos, with layers, masks and retouching.<br><br><b>Monta.</b> Video on several tracks, with titles, colour and music that lowers itself when someone speaks.<br><br><b>Leggio.</b> Read, sign, fill in and reorder PDFs.<br><br>They are young, and made for everyday work. The pictures here show them in Italian; they follow the language of the system.</td>
 </tr>
 </table>
 
@@ -70,16 +78,23 @@ Each step of the installation is a stop on the route. Behind the rocket:
 | **Cometa** | A Chromium-based browser that opens each page as a card, blocks trackers and has a separate window over the Tor network |
 | **Astro** | Hold Super+D and say what to do, inside apps too and several things at once ("open Calculator and do two times three", "run a random command in the terminal", "search Cometa for quick recipes"), or Super+Shift+D to dictate into any app. English and Italian. Recognition runs on the computer and needs one 510 MB download |
 | **Security** | A page in Settings says in plain words what is wrong and fixes it with one click. Astro runs its commands in a closed room, with no network and no view of passwords and keys. |
-| **Liquid glass wallpapers** | Horizons, Encounter and Blade of light: two worlds brushing past each other, in 4K, by day and by night. |
 | **Astro, your secretary** | Tell it your job and it adapts. It keeps appointments and reminders, finds and reads your files, prepares tables and documents. For long jobs it makes a plan and checks the result: they work best with an online brain, which you choose to turn on. Before paying, sending, deleting or running a risky command it always asks |
 | **Office** | Write, Sheets and Present: documents, spreadsheets and slides with Orbita's own interface on the LibreOffice engine. Designed pages, four complete styles, animations, photos inside shapes, one-click dashboards. They open and save Word, Excel and PowerPoint files, and save by themselves |
 | **Mente** | Linked pages, lists, tables and boards, in readable `.md` files. And a brain to explore: every page is a star around a ring of light computed with real black-hole physics |
 | **Restore points** | The whole system as it was: programs, kernel and settings. Three seconds to make one, no doubled space, and you can go back even when the desktop no longer starts |
 | **Accessibility** | High contrast, magnifier, reduced motion, screen reader (Orca) and apps that work with the keyboard alone |
-| **Orbita apps** | Files, Notes, Images, Calculator, Settings, Projects, screenshots with annotations, clipboard history, backup |
 | **Apps for everyone** | Flathub in the dock, or `installa gimp` in the terminal. Windows programs open through Wine |
 | **For developers** | Docker that starts only when you use it, git, ripgrep, fzf, zoxide, lazygit, direnv. VS Code is one click away |
 | **Languages** | 7 complete, 44 more with everything you see every day, and keyboards and dates for almost 300 |
+| **And also** | Files, Notes, Images, Calculator, Settings, Projects, printing, screenshots with annotations, clipboard history, backup, your phone linked with a QR code, three glass wallpapers in 4K |
+
+## The star in the terminal
+
+<img src="docs/img/apertura.webp" alt="A star boiling in ASCII while a planet crosses in front of it" width="100%">
+
+This is what the terminal really draws. It is the `pianeta` command: a star, a planet and its shadow, computed in 3D once and turned into characters on every frame. Open the terminal and it greets you. Type `pianeta` for full screen, then travel with the arrow keys and get closer with `+` and `-`.
+
+<img src="docs/img/scene.webp" alt="The four scenes of the pianeta command: transit, sunrise from orbit, the ringed giant, close to the star" width="100%">
 
 ### Commands worth typing
 
@@ -108,6 +123,8 @@ You need a 64-bit PC or an Intel Mac, 4 GB of memory and a graphics card with Op
 1. Get the image from the [latest release](../../releases/latest) and [put it back together](docs/INSTALL.md#1-get-the-image).
 2. Write it to a USB stick, or [open it in a virtual machine](docs/INSTALL.md#in-a-virtual-machine).
 3. Start from it. Orbita runs from the stick and **touches nothing on your disk** until you choose *Install Orbita*.
+
+The source moves faster than the downloads. The [releases page](../../releases/latest) says which version you get; for everything shown here, on the day it lands, [build it yourself](#build-it-yourself).
 
 | Keys | |
 |---|---|

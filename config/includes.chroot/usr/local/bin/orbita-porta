@@ -162,11 +162,11 @@ def prova(k, chi, *x): return hmac.new(k, "|".join((chi, *x)).encode(), "sha256"
 def offri(p):
     p = os.path.realpath(p or CASA)
     if not casa(p): sys.exit(f"In «{p}» non ci sono le cartelle di una casa (Scrivania, Documenti, Immagini…).")
-    print("Guardo cosa c'è, un attimo…", flush=True); src = Locale(p); gruppi, note = src.elenco(); codice = "".join(secrets.choice(LETTERE) for _ in range(8)); sale = secrets.token_bytes(16); k = chiave(codice, sale); t = tempfile.mkdtemp()
+    print("Guardo cosa c'è, un attimo…", flush=True); src = Locale(p); gruppi, note = src.elenco(); codice = "".join(secrets.choice(LETTERE) for _ in range(10)); sale = secrets.token_bytes(16); k = chiave(codice, sale); t = tempfile.mkdtemp()
     c = os.path.join(t, "c.pem"); r = subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "3", "-subj", "/CN=porta", "-keyout", os.path.join(t, "k.pem"), "-out", c], capture_output=True)
     if r.returncode: sys.exit("Manca openssl.")
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); ctx.load_cert_chain(c, os.path.join(t, "k.pem")); fp = hashlib.sha256(ssl.PEM_cert_to_DER_cert(open(c).read())).hexdigest(); shutil.rmtree(t)
-    gettone = prova(k, "cliente", fp); sbagli = [0]; dato = [0, time.time()]; tot = sum(v[2] for g in gruppi.values() for v in g)
+    gettone = prova(k, "cliente", fp); sbagli = {}; dato = [0, time.time()]; tot = sum(v[2] for g in gruppi.values() for v in g)
     lista = json.dumps({"nome": socket.gethostname().split(".")[0], "gruppi": gruppi, "note": note}).encode("utf-8", "surrogateescape")
     class H(http.server.BaseHTTPRequestHandler):
         timeout = 60
@@ -174,8 +174,9 @@ def offri(p):
         def setup(s): s.request.settimeout(20); s.request = ctx.wrap_socket(s.request, server_side=True); super().setup()
         def dai(s, b, st=200): s.send_response(st); s.send_header("Content-Length", str(len(b))); s.end_headers(); s.wfile.write(b)
         def entra(s):
-            if sbagli[0] < 20 and hmac.compare_digest(s.headers.get("X-Porta", ""), gettone): return True
-            sbagli[0] += 1; s.dai(b"{}", 403); return False
+            a = s.client_address[0]
+            if sbagli.get(a, 0) < 20 and hmac.compare_digest(s.headers.get("X-Porta", ""), gettone): return True
+            sbagli[a] = sbagli.get(a, 0) + 1; s.dai(b"{}", 403); return False
         def do_GET(s):
             u = urllib.parse.urlparse(s.path)
             if u.path == "/ciao": n = urllib.parse.parse_qs(u.query).get("n", [""])[0][:64]; s.dai(json.dumps({"porta": 1, "sale": sale.hex(), "prova": prova(k, "server", fp, n)}).encode())
@@ -198,13 +199,13 @@ def offri(p):
     srv = S(("0.0.0.0", int(os.environ.get("ORBITA_PORTA", PORTA))), H)
     if sys.platform == "darwin": subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())])
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    print(f"\n  Da portare: {sum(len(g) for g in gruppi.values())} file, {tot / 1e9:.1f} GB\n\n  Su Orbita apri Backup → Riporta i miei file → Da un altro computer\n  e scrivi questo codice:\n\n        {codice[:4]} {codice[4:]}\n\n  Indirizzo, se non lo trova da solo: {indirizzo()}\n  Lascia aperta questa finestra. Per smettere: Ctrl+C.\n", flush=True)
+    print(f"\n  Da portare: {sum(len(g) for g in gruppi.values())} file, {tot / 1e9:.1f} GB\n\n  Su Orbita apri Backup → Riporta i miei file → Da un altro computer\n  e scrivi questo codice:\n\n        {codice[:5]} {codice[5:]}\n\n  Indirizzo, se non lo trova da solo: {indirizzo()}\n  Lascia aperta questa finestra. Per smettere: Ctrl+C.\n", flush=True)
     if note["icloud"]: print(f"  Attenzione: {len(note['icloud'])} file sono solo in iCloud e non partono. Per portarli: nel Finder seleziona\n  Scrivania, Documenti e iCloud Drive, tasto destro, Scarica adesso; quando ha finito rilancia questo comando.\n", flush=True)
     try:
         while True:
             time.sleep(2)
             if sys.stdout.isatty() and dato[0]: print(f"\r  Mandati {dato[0] / 1e9:.2f} GB   ", end="", flush=True)
-            if sbagli[0] >= 20: sys.exit("\nTroppi codici sbagliati: mi fermo. Rilancia per averne uno nuovo.")
+            if sum(sbagli.values()) >= 200: sys.exit("\nTroppi codici sbagliati: mi fermo. Rilancia per averne uno nuovo.")
     except KeyboardInterrupt: print("\nFinito.")
 
 
@@ -218,7 +219,7 @@ def indirizzo():
 # ── Orbita ──
 class Rete:
     def __init__(s, dove, codice):
-        if len(pulito(codice)) != 8: raise Guaio("codice")
+        if len(pulito(codice)) not in (8, 10): raise Guaio("codice")
         s.codice = codice; s.porta = int(os.environ.get("ORBITA_PORTA", PORTA)); posti = [dove] if dove else s.cerca()
         if not posti: raise Guaio("assente")
         esito = "assente"
@@ -300,6 +301,16 @@ def copia(sorgente, scelti):
     try: s = apri(sorgente); g, note = s.elenco()
     except Guaio as e: errore(str(e))
     except (OSError, ValueError, KeyError, http.client.HTTPException): errore("assente")
+    puliti = set()
+    def avanzi(d):                                          # il pezzo rimasto da una copia interrotta a metà
+        for x in os.listdir(d):
+            m = re.fullmatch(r"\.porta-(\d+)\.parte", x)
+            if m and not vivo(int(m[1])):
+                try: os.unlink(os.path.join(d, x))
+                except OSError: pass
+    def vivo(p):
+        try: os.kill(p, 0); return True
+        except OSError as e: return isinstance(e, PermissionError)
     dove = posti(); vero = os.path.realpath(CASA); da, link, gia, no = [], [], 0, []; tot = 0
     def arrivo(d):
         """percorso vero su questo computer; None se è strano (un elenco non deve poter scrivere fuori da casa)"""
@@ -337,7 +348,7 @@ def copia(sorgente, scelti):
             for i, n, leggi in s.pacco([v[0] for v in voci]):
                 _, q, byte, data, dst = att[i]
                 if n < 0: no.append(dst); att.pop(i); continue
-                os.makedirs(os.path.dirname(q), exist_ok=True); tmp = os.path.join(os.path.dirname(q), f".porta-{os.getpid()}.parte"); m = n
+                su = os.path.dirname(q); os.makedirs(su, exist_ok=True); su in puliti or (puliti.add(su), avanzi(su)); tmp = os.path.join(os.path.dirname(q), f".porta-{os.getpid()}.parte"); m = n
                 try:
                     with open(tmp, "wb") as f:
                         while m:
@@ -371,7 +382,10 @@ def copia(sorgente, scelti):
                 time.sleep(min(20, 2 ** vuoti))          # il Wi-Fi è caduto un attimo: si riprova per circa un minuto
     for q, l in link:
         try:
-            if not os.path.lexists(q): os.makedirs(os.path.dirname(q), exist_ok=True); os.symlink(l, q)
+            su = os.path.dirname(q); pezzi = l.split("/"); su_di = next((i for i, x in enumerate(pezzi) if x != ".."), len(pezzi)); base = next((dove[a] for a in dove if a != "HOME" and q.startswith(dove[a] + "/")), None) or os.path.join(CASA, os.path.relpath(q, CASA).split("/")[0])
+            # ".." solo all'inizio, dentro la cartella di partenza, e mai passando da un altro collegamento
+            if os.path.isabs(l) or ".." in pezzi[su_di:] or not (os.path.normpath(os.path.join(su, l)) + "/").startswith(base + "/") or os.path.realpath(su) != os.path.join(vero, os.path.relpath(su, CASA)): no.append(q); continue
+            if not os.path.lexists(q): os.makedirs(su, exist_ok=True); os.symlink(l, q)
         except OSError: no.append(q)
     foglio = ""
     if no or note["icloud"] or note["perse"] or "anteprime" in scelti and g.get("anteprime"):

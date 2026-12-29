@@ -35,6 +35,35 @@ QtObject {
     readonly property color bad: "#EC4C4C"
     readonly property color violet: "#7652F0"
 
+    property bool fermo: false         // Accessibilità → Meno movimento (lo dice Main)
+    // ── Misure del disegno (REGOLE-DESIGN.md) ── gli stessi nomi e valori in Ui.qml (app), Theme.qml (scrivania) e P.qml (Cometa):
+    // le controlla prove/misura-design.py. Quello che è tutto tondo non ha una misura sua: radius: height / 2
+    readonly property int rXs: 6             // etichette, quadratini, barrette
+    readonly property int rS: 10             // righe, pulsanti con la sola icona, suggerimenti
+    readonly property int rM: 14             // caselle, voci di lato, menu
+    readonly property int rL: 18             // riquadri e tessere
+    readonly property int rXl: 22            // fogli, colonne, testate, finestrelle
+    readonly property int rFinestra: 28      // pannelli della scrivania
+    readonly property int margine: 10        // aria intorno ai fogli e alle colonne
+    readonly property int hMini: 28          // pulsanti dentro una riga stretta
+    readonly property int hPiccolo: 32       // pulsanti dentro un riquadro
+    readonly property int hNormale: 36       // pulsanti, campi, scelte
+    readonly property int hGrande: 42        // la cosa principale di una pagina, ricerche in cima a una colonna
+    readonly property int tMini: 11          // numeretti
+    readonly property int tNota: 12          // spiegazioni
+    readonly property int tVoce: 13          // pulsanti, menu
+    readonly property int tTesto: 14         // testo e campi
+    readonly property int tCapo: 16          // titolo di un riquadro
+    readonly property int tTitolo: 18        // titolo di una finestrella o di una parte
+    readonly property int tPagina: 22        // titolo di una pagina
+    readonly property int tTestata: 28       // titolo in una testata; più grande solo per orologi e copertine
+    // movimento: con «Meno movimento» è tutto subito
+    readonly property int rapido: fermo ? 0 : 90        // premere, passarci sopra
+    readonly property int breve: fermo ? 0 : 160        // cambiare stato, comparire
+    readonly property int medio: fermo ? 0 : 240        // aprire, spostarsi
+    readonly property int lungo: fermo ? 0 : 420        // pannelli grandi, scene brevi
+    readonly property real premuto: 0.96     // quanto si stringe quello che si preme
+
     readonly property string display: "Space Grotesk"
     readonly property string ui: "Manrope"
 

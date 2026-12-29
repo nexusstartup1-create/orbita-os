@@ -9,7 +9,7 @@ Rectangle {
     property int ora: 0
     signal immagine()
     signal proietta()
-    anchors.fill: parent; visible: false; z: 96; color: Qt.rgba(0.01, 0.03, 0.09, 0.32)
+    anchors.fill: parent; visible: false; z: 96; color: Ui.velo
     readonly property var tutti: {
         const u = c => () => app.uno(c), n = Uff.nome, T = Ui.t;
         const v = [[T("Annulla"), "undo", u("Undo")], [T("Grassetto"), "text", u("Bold")], [T("Corsivo"), "text", u("Italic")], [T("Sottolineato"), "text", u("Underline")], [T("Barrato"), "text", u("Strikeout")], [T("Togli la formattazione"), "blur", u("ResetAttributes")], [T("Seleziona tutto"), "fit", u("SelectAll")],
@@ -29,11 +29,11 @@ Rectangle {
     onMostraChanged: ora = 0
     MouseArea { anchors.fill: parent; onPressed: k.visible = false; onWheel: {} }
     Rectangle {
-        anchors.horizontalCenter: parent.horizontalCenter; y: 110; width: 480; height: 64 + Math.min(8, Math.max(1, k.mostra.length)) * 42 + 8; radius: 24; color: Ui.card; border.width: 1; border.color: Ui.line
+        anchors.horizontalCenter: parent.horizontalCenter; y: 110; width: 480; height: 64 + Math.min(8, Math.max(1, k.mostra.length)) * 42 + 8; radius: Ui.rXl; color: Ui.card; border.width: 1; border.color: Ui.line
         MouseArea { anchors.fill: parent }
-        Field { id: q; x: 12; y: 12; width: parent.width - 24; height: 42; icon: "search"; hint: Ui.t("Cosa vuoi fare?"); onAccepted: if (k.mostra.length) k.fai(k.mostra[k.ora]); onEscaped: { k.visible = false; k.app.torna(); }
+        Field { id: q; x: 12; y: 12; width: parent.width - 24; height: Ui.hGrande; icon: "search"; hint: Ui.t("Cosa vuoi fare?"); onAccepted: if (k.mostra.length) k.fai(k.mostra[k.ora]); onEscaped: { k.visible = false; k.app.torna(); }
             Keys.onDownPressed: k.ora = Math.min(k.mostra.length - 1, k.ora + 1); Keys.onUpPressed: k.ora = Math.max(0, k.ora - 1) }
-        Text { visible: k.mostra.length === 0; x: 26; y: 74; text: Ui.t("Niente con questo nome"); color: Ui.subtle; font.family: Ui.font; font.pixelSize: 14 }
+        Text { visible: k.mostra.length === 0; x: 26; y: 74; text: Ui.t("Niente con questo nome"); color: Ui.subtle; font.family: Ui.font; font.pixelSize: Ui.tTesto }
         ListView {
             id: lv
             x: 10; y: 62; width: parent.width - 20; height: parent.height - y - 8; clip: true; model: k.mostra; currentIndex: k.ora; highlightMoveDuration: 80
@@ -41,10 +41,10 @@ Rectangle {
                 id: d
                 required property var modelData
                 required property int index
-                width: lv.width; height: 42; radius: 13; color: index === k.ora ? Ui.alpha(Ui.accent, 0.14) : "transparent"
+                width: lv.width; height: 42; radius: Ui.rM; color: index === k.ora ? Ui.alpha(Ui.accent, 0.14) : "transparent"
                 Segno { x: 14; anchors.verticalCenter: parent.verticalCenter; name: d.modelData[1]; size: 18; color: d.index === k.ora ? Ui.accent : Ui.muted }
-                Text { x: 46; anchors.verticalCenter: parent.verticalCenter; text: d.modelData[0]; color: Ui.ink; font.family: Ui.font; font.pixelSize: 14; font.weight: Font.DemiBold }
-                MouseArea { anchors.fill: parent; hoverEnabled: true; onPositionChanged: k.ora = d.index; onClicked: k.fai(d.modelData) }
+                Text { x: 46; anchors.verticalCenter: parent.verticalCenter; text: d.modelData[0]; color: Ui.ink; font.family: Ui.font; font.pixelSize: Ui.tTesto; font.weight: Font.DemiBold }
+                MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onPositionChanged: k.ora = d.index; onClicked: k.fai(d.modelData) }
             }
         }
     }

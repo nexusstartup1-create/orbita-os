@@ -30,7 +30,7 @@ PanelWindow {
     function pick(k) { shoot(k.args[0] === "video" && sound ? k.args.concat(["audio"]) : k.args); }
     Glass {
         id: bar
-        width: row.implicitWidth + 28; height: 92; radius: 30; amount: 0.9
+        width: row.implicitWidth + 28; height: 92; radius: Theme.rFinestra; amount: 0.9
         focus: true
         Keys.onEscapePressed: win.shell.closeAll()
         Keys.onPressed: e => { const k = win.kinds.find(x => x && x.key === e.text); if (k) win.pick(k); }
@@ -44,17 +44,17 @@ PanelWindow {
                     required property var modelData
                     width: modelData ? 82 : 17; height: 72
                     Rectangle { visible: !kb.modelData; anchors.centerIn: parent; width: 1; height: 44; color: Theme.line }
-                    Rectangle { visible: !!kb.modelData; anchors.fill: parent; radius: 20; color: km.containsMouse ? Theme.alpha(Theme.accent, 0.16) : "transparent" }
+                    Rectangle { visible: !!kb.modelData; anchors.fill: parent; radius: Theme.rXl; color: km.containsMouse ? Theme.alpha(Theme.accent, 0.16) : "transparent" }
                     Glyph { visible: !!kb.modelData; anchors.horizontalCenter: parent.horizontalCenter; y: 12; size: 26; path: kb.modelData ? kb.modelData.glyph : ""; color: kb.modelData && kb.modelData.id.startsWith("video") ? Theme.danger : Theme.accent }
-                    Text { visible: !!kb.modelData; anchors.horizontalCenter: parent.horizontalCenter; y: 46; text: kb.modelData ? kb.modelData.name : ""; color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: 12; font.weight: Font.DemiBold }
+                    Text { visible: !!kb.modelData; anchors.horizontalCenter: parent.horizontalCenter; y: 46; text: kb.modelData ? kb.modelData.name : ""; color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.tNota; font.weight: Font.DemiBold }
                     MouseArea { id: km; anchors.fill: parent; enabled: !!kb.modelData; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.pick(kb.modelData) }
                 }
             }
             Item {
                 width: 74; height: 72
-                Rectangle { anchors.fill: parent; radius: 20; color: sm.containsMouse ? Theme.alpha(Theme.accent, 0.16) : "transparent" }
+                Rectangle { anchors.fill: parent; radius: Theme.rXl; color: sm.containsMouse ? Theme.alpha(Theme.accent, 0.16) : "transparent" }
                 Glyph { anchors.horizontalCenter: parent.horizontalCenter; y: 12; size: 26; path: win.sound ? Icons.vol : Icons.volOff; color: win.sound ? Theme.accent : Theme.inkSubtle }
-                Text { anchors.horizontalCenter: parent.horizontalCenter; y: 46; text: win.sound ? Tr.t("Con audio") : Tr.t("Muto"); color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Text { anchors.horizontalCenter: parent.horizontalCenter; y: 46; text: win.sound ? Tr.t("Con audio") : Tr.t("Muto"); color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tNota; font.weight: Font.DemiBold }
                 MouseArea { id: sm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.sound = !win.sound }
             }
         }

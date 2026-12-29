@@ -10,6 +10,7 @@ LOG="$HOME/.cache/orbita-shell.log"
 
 ( sleep 8; exec orbita-microfono ) >/dev/null 2>&1 &    # se la presa delle cuffie mente, si torna al microfono interno
 
+rm -f "${XDG_RUNTIME_DIR:-/tmp}/orbita-riserva"
 if command -v qs >/dev/null 2>&1 && [ -f "$HOME/.config/quickshell/orbita/shell.qml" ]; then
   fails=0
   while [ "$fails" -lt 6 ]; do
@@ -36,6 +37,8 @@ if [ -z "${ORBITA_LIVE:-}${ORBITA_SENZA_PASSWORD:-}" ] && [ -n "${XDG_RUNTIME_DI
   touch "$XDG_RUNTIME_DIR/orbita-sbloccato-riserva"
   hyprlock >>"$LOG" 2>&1 &
 fi
-swaybg -i /usr/share/backgrounds/orbita/orbita.png -m fill >>"$LOG" 2>&1 &   # lo sfondo animato era della shell
+# si dice che cosa è successo, e come se ne esce
+: > "${XDG_RUNTIME_DIR:-/tmp}/orbita-riserva"; ( sleep 4; exec orbita-impostazioni cura ) >/dev/null 2>&1 &
+swaybg -i /usr/share/backgrounds/orbita/orizzonti-notte.jpg -m fill >>"$LOG" 2>&1 &   # lo sfondo animato era della shell
 waybar >>"$LOG" 2>&1 &
 exec swaync

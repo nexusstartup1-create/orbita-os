@@ -25,6 +25,14 @@
     <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin</allow_active></defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/local/sbin/orbita-lettore-root</annotate>
   </action>
+  <action id="org.orbita.cura">
+    <description>Repair</description>
+    <description xml:lang="it">Riparazioni</description>
+    <message>Authentication is required to repair this computer</message>
+    <message xml:lang="it">Serve la tua password per sistemare questo computer</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/sbin/orbita-cura-root</annotate>
+  </action>
   <action id="org.orbita.sicurezza">
     <description>Security settings</description>
     <description xml:lang="it">Impostazioni di sicurezza</description>

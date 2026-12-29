@@ -14,7 +14,7 @@ Item {
     readonly property bool timed: shell.mode === "lavoro" || shell.modeUntil > 0
     width: 416; height: 260
     property real t: 0
-    NumberAnimation on t { running: pl.live; from: 0; to: 1; duration: 24000; loops: Animation.Infinite }
+    NumberAnimation on t { running: pl.live && !Theme.fermo; from: 0; to: 1; duration: 24000; loops: Animation.Infinite }
     function wave(n, f) { return Math.sin((t * n + (f || 0)) * Math.PI * 2); }
 
     Repeater {      // dissolvenza da un luogo all'altro

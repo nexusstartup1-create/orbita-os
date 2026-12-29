@@ -1,0 +1,5 @@
+// Chi è seduto davanti al computer può cambiare il fuso orario senza password: serve a «Dove abiti?» della prima configurazione.
+// Solo il fuso: l'ora, la sincronizzazione e tutto il resto seguono le regole di Debian. Non vale da remoto né con lo schermo su un altro utente.
+polkit.addRule(function (action, subject) {
+    if (action.id === "org.freedesktop.timedate1.set-timezone" && subject.local && subject.active) return polkit.Result.YES;
+});

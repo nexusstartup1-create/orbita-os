@@ -1722,3 +1722,1111 @@ One thing to look at
 Use on this network too
 Nothing checks for hidden changes to the system
 One check a day, and a notice if something changes
+Put back
+In %1 days
+%1 days ago
+There's no more room: remove or shrink something.
+Check the spelling, or try one of these
+%1 instead of %2
+%1 doesn't work on Orbita
+%1 system services have stopped
+Turn it on and check it's on the same network, or connect it with a cable: it will appear here by itself.
+Turn up the volume
+Open Monitor
+Open printer settings
+Black and white
+There's room on the disk: %1 free
+Looking for printers…
+The busiest one is “%1”.
+“%1” uses the most. Close what you don't need.
+Some pages are stuck waiting
+Finish it
+With the wrong time many sites won't open.
+Check paper and ink, then start it again.
+Copy the report
+Copy your files to another disk right away: it's the most important thing on this page.
+Copies
+To fix
+It only exists for other systems
+Back up now
+Start again
+Start them again
+Done: if the printer is on, it appears here by itself.
+Until it's finished, nothing can be installed or updated.
+Test page sent.
+Both sides
+See if the printer is on, or cancel them.
+I tried, but it wasn't enough. Restart the computer; if it happens again, copy the report and ask for help.
+Programs are installed properly
+All system services are running
+Your documents stay as they are.
+Wi-Fi is off
+The computer is working too hard
+The computer is very hot: %1 °C
+The disk is healthy
+The disk “%1” has damaged spots
+The disk “%1” is about to fail
+The disk is almost full: %1 left
+The file is gone.
+Their driver needs preparing again: it takes a few minutes.
+The program that runs it isn't responding.
+The program that runs it isn't responding.
+The program that sends pages to the printer isn't responding.
+Its anti-cheat only accepts Windows
+The volume is at zero
+Waiting
+Installing…
+The internet works
+The internet isn't responding
+Sound works
+Sound has stopped
+Sound is muted
+The clock doesn't set itself
+Memory is almost full
+The network has stopped
+The Orbita desktop didn't start
+Printing has stopped
+Printing is ready
+The printer works.
+The printer didn't accept the page. Check that it's on.
+The printer “%1” is paused
+Those pages aren't right: write for example 1-3, 7.
+Your printers
+Free up space
+The Mac speakers are missing
+Sent to the printer.
+Sending…
+Memory and processor are fine
+Less
+No file chosen
+No printer found. Turn it on and wait a few seconds.
+I can't prepare the print.
+You're not connected to any network
+It didn't install: check the connection and try again.
+I can't find speakers or headphones
+I can't find any printers
+Orbita finds printers that are on your network or connected by cable by itself. Older ones, without AirPrint, may not appear.
+It slows down to cool off. Clear the air vents and close heavy programs.
+A component is missing for printing
+More
+Prepare the driver
+It can go on for a long time, but keep a recent backup.
+Something's wrong
+The usual one
+This network wants you to sign in on a page
+This printer is gone.
+This kind of file can't be printed.
+Report copied: paste it wherever you like. It has no names, networks or addresses.
+Restart sound
+Restart the network
+Restart printing
+I'll restart sound. If you use a cable, check it's plugged in properly.
+Reconnect
+Choose the network
+Choose your network, or check the cable.
+If reconnecting isn't enough, turn the router off and on.
+If you need it
+You're connected, but sites can't be found. I'll connect again.
+You're connected, but there's no internet
+Without Wi-Fi or a cable there's no internet.
+Only needed if you have a printer.
+It installs just once
+It installs just once, from Settings.
+Fix everything
+You're using the backup one. Try starting it again; if that's not enough, go back to a restore point.
+Print
+Printer
+Printers
+Print…
+It happens in hotels and cafés: open the browser and follow the page.
+I only remove copies of programs already installed, old logs and previews. Your files and the bin aren't touched.
+Go back to when it worked
+All, or 1-3, 7
+A system service has stopped
+An installation was left half done
+Use this one
+See the queue
+See in the Store
+Coming from Windows or Mac? Search for the program you used: Orbita tells you which one to use here, or if there isn't one.
+It's already here
+About the same thing
+Memory forgotten
+Projects: %1
+Open the project
+Project page
+No microphone
+Where do you live?
+It sets the right time. It stays on this computer.
+There are several time zones here: choose the city that shares yours.
+Search for a country
+No country with this name
+This computer says %1: change the time in Settings.
+Lock screen
+Drag a corner of the clock to resize it. The password field always stays clear.
+Clock size
+Digits
+Bold
+Thin
+Tall
+Minutes color
+Orange
+Green
+Pink
+The photo shows before the password: pick one anyone can see.
+Little planet
+Same as desktop
+What to show
+In place of the clock's colon
+The song you're listening to
+Charge level, on laptops
+Restore defaults
+%1 shapes
+%1 points selected
+Dotted
+Dashed
+Corner
+Snap to edges and centers
+Add an artboard
+Drawing aids
+Align right
+Align middle
+Align left
+Align center
+Align top
+Align bottom
+Height
+Corners
+Rounded corners
+Beveled corner
+Round corner
+Sharp corner
+Animations
+Open the line here
+Open an SVG
+Tools
+Card
+Business card
+Locked
+Draft, kept automatically
+Discard
+Discard this draft?
+Fonts missing here: %1
+Search for a font
+Close the line
+Click: a point. Drag: a curve. Enter to finish.
+Color code
+Start from a blank page
+Outline to filled shape
+Copy the look
+Linked copies that can't be found
+Size
+From the center
+Drawing
+Blank drawing
+Distribute, arrange, flip
+Linear
+Duplicate the artboard
+Text effects
+Unknown elements: %1
+Ellipse
+Export…
+Label
+Previous or next shape
+Shapes
+Filters (shadows, blurs)
+A4 sheet
+A5 sheet
+Color blending
+Rotation
+Groups nested too deep
+Group
+Icon
+The drawing has too many shapes for Traccia.
+The file had changed elsewhere: saved as “%1”
+The file is too big for Traccia.
+Autosave isn't working: is the disk full?
+PNG image
+Square image
+Images that can't be read
+Images stored outside the file
+Start
+Color intensity and brightness
+Solid
+The image would be too big: choose a smaller size.
+The original stays as it is: saved as “%1”
+The photo is too big.
+Width
+Sides
+Letters
+Logos, icons and flyers that stay sharp at any size.
+Logo
+Soft masks
+Pencil
+Place an image or SVG…
+Millimeters
+Size
+Custom size
+Sizes (more than one is fine)
+Edit with Traccia
+Edit points
+Changes not yet saved to the file
+Smooth
+Show
+Show grid
+Move points
+Hide grid
+Hidden
+In the drawing
+File name
+Artboard name
+Nothing would be left: these shapes don't touch.
+Can't save: the disk is full or the folder is protected.
+Can't open this file.
+Not saved
+Not everything came through
+Start from a template
+Grid spacing
+For the next shape
+To move this shape's points, press “Edit points”.
+Weight
+Web page parts
+Solid color
+Polygon
+Bring forward
+Bring forward or send back
+Bring to front
+Send to back
+Send backward
+Programs inside the file (never run)
+Square cap
+Flat cap
+Round cap
+Tips
+Arrowheads and line markers
+Points
+Pixels (px)
+Square
+How open it is
+What you haven't saved to a file can't be recovered.
+This artboard
+This drawing is already open in another window: here you're working on a copy.
+This file contains things Traccia can't draw. The rest is here, and the original file isn't touched.
+This file contains dangerous definitions: Traccia won't open it.
+This file isn't an SVG, or it's damaged.
+This file is damaged.
+Everything you draw is listed here, one row per shape.
+Group
+Complex style rules
+Pattern fills
+Rulers and guides
+Clips that can't be read
+Clip with the top one
+Save as
+Save as…
+Swap fill and outline
+Select and move
+Choose the folder
+Select all
+Choose a line or a shape.
+Shortcuts
+You're inside a group. Esc to leave.
+Without snapping
+Ungroup
+Transparent background
+Linear gradient
+Radial gradient
+Repeating gradients
+Only the selected shapes
+Space
+Flip horizontally
+Flip vertically
+Outline thickness
+Move by 1, by 10
+Pan the view
+Keep proportions
+Equal horizontal spacing
+Equal vertical spacing
+Gradient stop %1
+Artboard
+Artboard %1 of %2
+Next artboard
+Previous artboard
+Artboards
+Canvas
+Keep only the overlap
+Hue
+Click where you want to write.
+Click a point to move it. Double-click the line: one more point.
+Click a shape to pick up its color and outline.
+Remove from the list
+Remove the overlap
+Remove the point
+Remove the clip
+Remove the artboard
+Remove the guides
+Subtract the ones on top
+Remove stop
+Radial
+Back to the drawing
+Traccia
+Path
+Drag from a ruler to place a guide; drag it back to remove it.
+Drag across the shape to set the gradient's direction.
+Drag an artboard to move it with everything on it.
+All artboards
+Fit in window
+One point selected
+One page per artboard, at true size. Text becomes shapes: it prints the same everywhere.
+Join
+Merge shapes
+Direction
+Vertical
+Opacity
+Flyer
+locked
+hidden
+expanded
+transparent
+Select a rectangle
+Select an oval
+Select freehand
+Select by colour
+Move and transform
+Brush
+Eraser
+Patch: removes a blemish
+Stamp: copies from another spot
+Paint bucket
+There's no image on the clipboard.
+Project saved: “%1”
+The background is locked: unlock it with the padlock.
+Copying from here: now paint where you need it.
+View at actual size
+View the whole photo
+Which photo shall we edit?
+This photo is too large.
+Open a photo
+Before and after
+Mark up
+Light and colour
+Compose
+Other ways to save
+Save the project
+Add an image
+Rotate left
+Rotate right
+Mirror
+Flip upside down
+Thick
+Preparing the photo…
+Click a point in the photo.
+Earlier edit
+Show layer
+Hide layer
+Lock layer
+Unlock layer
+Rename layer
+Opacity
+Blend mode
+Move layer
+%1 copy
+Duplicate layer
+At least one layer is needed.
+This layer is locked: unlock it with the padlock.
+Delete layer
+New layer
+Pasted
+Add image
+Copy of everything
+Everything together
+Add mask
+Remove mask
+Mask
+Invert mask
+Selection adjustment
+Adjustment
+Light
+Contrast
+Shadows
+Highlights
+Temperature
+Saturation
+Sharpness
+Curves
+New adjustment
+Reset adjustments
+Auto-enhanced
+Rotate
+Straighten
+Marks
+Mark
+Text style
+Transform
+First select part of the photo.
+Cutout of %1
+Cut to a layer
+Copy to a layer
+Erase the selection
+Selection
+Selection by colour
+Deselect
+Invert the selection
+Feather the selection
+First choose where to copy from: Alt and a click.
+This layer is hidden.
+Blemishes removed
+Stamp
+Patch
+I can't find a clean area nearby: try the stamp.
+Gradient in the mask
+Red
+Yellow
+Black
+Another colour
+Export the photo
+The original stays as it is.
+Loses nothing and keeps transparency; the file is larger.
+Opens anywhere. Transparent areas become white.
+Smaller at the same quality, keeps transparency; good for websites.
+Quality
+Multiply
+Darken
+Burn
+Dodge
+Lighten
+Screen
+Overlay
+Soft light
+Hard light
+Difference
+Exclusion
+Rename the layer
+Move up
+Move down
+Turn the mask off
+Turn the mask on
+Invert the mask
+Remove the mask
+Copy everything to a layer
+Layers
+History
+Empty layer to paint on
+Mask from the selection
+hidden
+locked
+Mask of %1
+Unlock
+As you opened it
+New
+Tolerance
+Only touching areas
+Invert
+Put in a layer
+Erase
+In the mask
+Hardness
+Strength
+Alt and a click: where to copy from
+Fades to transparent
+Another adjustment
+Only in the selection
+On the whole photo
+Other adjustments
+Auto-enhance
+Curve
+R
+G
+B
+Straight curve
+Detail
+Framing
+Pick a colour from the photo
+Postcard
+DL leaflet
+Custom
+All documents
+Saving…
+Saves itself
+What shall we call it?
+Master
+Master page
+What you put here appears on every page
+Use the master page
+Delete page
+Page %1
+Click the frame where the text continues, or draw a new one
+Drag the photo inside the frame. Press Esc when you’re done
+Master page: what you put here appears on every page
+Margins and guides
+Snap (hold Ctrl to skip)
+As it prints
+Fit to window
+Remove guides from this page
+Go back to how it was when opened
+Continue in another frame
+Add the pages it needs
+Change photo
+Move inside
+Open a document
+Use
+For the print shop
+PDF with bleed and crop marks
+To send or read
+PDF at the right size, no extra margins
+One PNG per page, for messages and websites
+My printer
+Opens Orbita’s print window
+Dots per inch
+Bleed
+Crop marks
+Colours are exported in RGB: the print shop converts them to CMYK, and some very bright shades may come out duller. Ask for a proof.
+Sharp photos, text that fits, no empty frames.
+Flyers, posters, magazines, menus and cards, ready to print.
+Start from a template
+Or from a blank page
+You choose
+Width
+Height
+Facing pages
+For magazines and booklets: the first page is the cover
+Rotate page
+Light
+Semibold
+Extra bold
+Update “%1” from this text
+Reset to the style
+New style from this text
+New style
+You can use it on other paragraphs. Change the style and they all change together.
+Rename style
+Format
+Margins and columns
+Top
+Bottom
+Inside
+Left
+Outside
+Right
+Columns
+Gap
+Professional printing
+It’s the red strip around the page: photos and backgrounds that touch the edge should reach it, then it gets trimmed.
+Document colours
+Page numbers
+Number every page
+Starts at
+Selected text
+Mixed styles
+Edit styles
+Weight
+Justified
+Text colour
+Line spacing
+Indent
+Hyphenate
+All capitals
+Dots up to the Tab
+Inner margin
+Continuing text
+The text doesn’t all fit. Make the frame bigger or continue it in another one.
+Frame %1 of %2
+Now click a frame…
+Stop it here
+Fill
+Fit
+%1 dots per inch
+Low resolution: pixels will show in print.
+Fit the frame
+Fill colour
+Depth
+Border
+Stroke
+Solid
+Dashed
+Dotted
+%1 objects
+Rotate
+Opacity
+Centre horizontally
+Centre vertically
+Space evenly across
+Space evenly down
+Text around it
+Text wraps around it
+No colour
+Change this colour
+Remove from document colours
+New colour
+Empty text frame
+Text doesn’t fit: %1 words left out
+Text doesn’t fit: one word left out
+Frame without a photo
+This photo can’t be read any more
+Low-resolution photo: %1 dots per inch, at least 150 needed
+Object outside the page: it won’t print
+Reaches the edge but not the bleed: a white line may show after trimming
+This document is already open in another window.
+I’ve picked up your work where it left off.
+This document can’t be opened: the file is damaged or isn’t a Layout file.
+I can’t change the name.
+It’s locked: unlock it before deleting it.
+These frames are already linked.
+It’s locked: unlock it to write in it.
+Stopped.
+At this size the image is too big: choose fewer dots.
+Printing isn’t available.
+Ink
+Paper
+Menu
+Poster
+Impagina
+Flyers, posters, magazines, menus and cards to print
+Leggio
+Pick and select
+Underline
+Strike through
+Signature
+Hide for real
+Open this address?
+This link can’t be opened
+It doesn’t lead to a web page: %1
+Copy the address
+Rotate the page
+All pages
+Open a PDF
+Add PDFs or photos
+PDFs and images
+Save a copy
+Choose the photo of your signature
+There’s nothing to save.
+I found the changes you hadn’t saved.
+Protected: you can read it, but changing it needs the owner’s password.
+This form is an old kind that can’t be filled in here.
+This is a form: type in the blue fields. Totals aren’t worked out for you.
+This is a form: type in the blue fields.
+There are files attached inside: Leggio doesn’t open them.
+One word copied
+%1 words copied
+One more page
+%1 more pages
+Split
+Extracted
+It’s in “%1”.
+Show the folder
+Hidden. But it also appears elsewhere
+page %1
+pages %1
+Find it
+Saved: what you covered is no longer in the file.
+From %1 to %2
+It was already light: it won’t get any smaller.
+ – copy
+Whoever made this PDF has blocked printing.
+Thumbnails
+Contents
+Notes and marks
+At least one page has to stay.
+This PDF has no table of contents.
+That page is gone.
+No marks yet. The tools are at the bottom.
+Side column
+not saved
+Previous result
+Next result
+Cover what nobody should read. When you save, it really leaves the file and the page becomes an image.
+Click where you want to sign.
+Change signature
+Smaller
+Fit to width
+Whole page
+Zoom
+Bigger
+Esc to leave
+“%1” won’t open
+It’s protected by a password
+Put a PDF on the lectern
+Read, highlight, fill in, sign, move pages. You can also drag it here.
+Enter the password
+Open…
+Save a copy…
+Add PDFs or photos…
+Make it lighter…
+Remove the password…
+Set a password…
+I have the owner’s password
+Highlight all results
+Hide all results
+Covered: they really disappear when you save.
+Owner’s password
+Password needed
+How should I save it?
+ – redacted
+ – edited
+One page has something covered: it becomes an image.
+%1 pages have something covered: they become images.
+The text underneath really disappears, but on those pages you can no longer search or select. If you keep the original, everything is still in it.
+From now on it opens with the password you typed.
+It already has a digital signature: changing the file makes it invalid.
+Choose where…
+Replace the original
+Careful: another program has changed it in the meantime, and those changes would be lost.
+“%1” as it was can’t be brought back.
+Make it lighter
+Shrinks the photos inside the PDF and makes a copy. Text and drawings stay sharp.
+ – light
+A little
+Photos stay good enough to print.
+Just right for sending
+Fine for email and for reading on screen.
+As much as possible
+Photos look a bit grainy.
+Remove the password?
+Set a password
+I’ll make a copy that opens without asking for anything. The original stays protected.
+I’ll make a copy that only opens with this password. If you forget it, nobody can recover it.
+ – no password
+ – protected
+Password, at least 6 characters
+Type it again
+They don’t match.
+Split into several files
+They go into a new folder next to the PDF, which stays as it is.
+One file every
+page
+pages
+That makes %1 files.
+Split
+I can’t find a signature in it: try a clearer photo.
+Draw your signature here
+Use a photo
+Start over
+Use this signature
+Remember it on this computer
+It’s only a picture of your signature: it isn’t a legally valid digital signature.
+There are unsaved changes
+Save…
+I’ll finish later
+The file stays as it was; open it here again to find your changes.
+Discard the changes
+The password is needed.
+The file is damaged or isn’t a PDF.
+There isn’t a single page inside.
+It’s too big to open here.
+It’s taking too long: the file is too heavy or damaged.
+I read back the new file and it wasn’t right: I haven’t touched anything.
+I couldn’t really remove what you covered, so I haven’t saved.
+This image won’t open.
+The signature image is gone: add it again.
+You don’t have permission to open this file.
+That’s not it: try again.
+Adding…
+is protected. Open it on its own and remove the password, then add it.
+Not everything was added
+The text can’t be copied
+Whoever made this PDF has blocked it. You need the owner’s password.
+Not saved
+Not finished
+picked
+Extracting…
+split
+Splitting…
+Getting ready to print…
+I can’t print
+I can’t open it
+This page can’t be drawn.
+Sign here
+Page removed. Ctrl+Z puts it back.
+%1 pages removed. Ctrl+Z puts them back.
+%1 pages
+Extract to a new PDF
+Add pages after this…
+Del
+Open with Leggio
+%1 clips
+%1 tracks
+-16 LUFS, as podcast apps ask for
+Turn on a filter, press Listen and switch between Original and Cleaned to hear the difference.
+Closes the gaps between what is left of these clips. The other tracks don't move.
+Treble
+Snap to edges
+Add a track
+Raises quiet speakers, lowers loud ones
+Undo, redo
+Open settings
+Open an audio file
+Listen
+Listen to how it was before
+Listen with the filters
+Listen to the other tracks meanwhile
+Play or stop
+Reset
+Reset the equalizer
+Backing track
+Bass
+Balance
+Previous or next edge
+Good
+Warmth
+Change folder
+Change color
+Rename
+Samples per second
+Channels
+Song
+Center
+Finding the silences in “%1”
+What to clean up?
+Close now?
+Connect a microphone or a headset, then try again. If it's already there, check in Settings › Audio that it's on.
+Starts at
+From
+R
+Fades
+Split at the playhead
+Smooth
+Two tracks, the rest is up to you
+Two voices, one on each side, with music underneath
+Length
+Delete and close the gap
+Delete track
+Delete this project?
+In
+Fades in over
+Equalizer
+Out
+Fades out over
+Export stopped: nothing was left half done.
+Exporting “%1”
+I found a recording that was cut short: it's back in place.
+The disk is almost full: I stopped the recording. What was recorded is safe.
+The disk is almost full: free up some space and try again.
+The filter didn't work.
+The microphone isn't sending anything: check that it's connected and on.
+The microphone isn't responding: another program may be using it.
+The timeline is empty
+Paste at the playhead
+Crossfade with the next clip
+Input
+You can also drag them on the timeline, using the two dots at the top of the clip.
+Reading “%1”
+Even out the voice
+Level
+I'm preparing it: meanwhile you hear how it was.
+ffmpeg is missing: it's needed to open and save audio. Update Orbita and try again.
+The part of Orbita that listens to the microphone is missing. Update Orbita and try again.
+Mids
+Place the playhead over a clip, then split it.
+Add audio
+Add audio…
+Edit with Onda
+Timeline
+No clip selected
+Track name
+There's nothing to listen to yet.
+There's nothing to export yet.
+That didn't work: try again, or try another file.
+I found no silences to remove.
+I can't write to the disk: it's full or protected.
+Not saved, but I'm keeping it safe
+I can't hear anything: is the microphone muted?
+I can't find speakers or headphones: the playhead moves, but there's no sound.
+I can't find a microphone. Connect one, or turn it on in Settings › Audio, and try again.
+I can't find “%1” anymore: there's silence in its place.
+There's no more audio beyond the cut to crossfade: shorten the two clips a little, or drag them so they overlap.
+Onda is still writing a file: if you close, that file won't be there.
+Original
+Best
+Pauses longer than
+Clip
+Previous or next clip
+Small and open
+Small, opens anywhere
+Full
+Full quality, but lighter
+Full quality, for further work
+As loud as possible
+Podcast for two
+Preparing “%1”
+Presence
+Stop the recording first.
+Onda projects
+Done. The original stays as it is: you can change your mind anytime.
+Try speaking
+Clean up
+Amount
+Anything you haven't saved to a file, recordings included, can't be recovered.
+This audio is over 4 hours long: that's too long for Onda.
+This input doesn't work with Onda: choose another one.
+This project won't open: the file is damaged or isn't from Onda.
+This project is already open in another window: here you're working on a copy.
+This project is too big for Onda.
+There's no audio in here, or the file is damaged.
+Record
+Record now
+Record something, or drag an audio file here.
+Record, cut and clean up voice and music.
+Loop
+Clean up…
+Cleaned
+Saved as “%1”. It was too loud in places: I held it back
+Saving “%1”
+Choose two clips that touch, one after the other on the same track.
+Selected %1
+Without snapping
+L
+Only the selected part
+Solo
+Move the playhead
+Move the clip
+Stereo
+I'm still preparing the filters: wait for them to finish, then export.
+Recording
+Instrument 1
+Instrument 2
+Cut the silences
+Cut, copy, paste
+I hear you well
+Click a clip on the timeline: here you'll find volume, fades and filters. To select more than one, hold Shift.
+Remove hiss
+Removed %1 of silence
+Back to the timeline
+Go to the start
+Tracks
+Track %1
+Track above or below
+Drag along the ruler to select a part: you can loop it, copy it or delete it.
+Too loud: move back a little
+A note, a reading, a message
+One voice
+Use headphones, or the microphone will pick up the speakers too.
+Zoom to selection
+Fans, background hum, air on the microphone
+Voice 1
+Voice 2
+A voice, two instruments and a backing track
+Listening volume
+Podcast loudness
+Podcast loudness (-16 LUFS)
+%1 selected
+of %1
+drag
+Name and role
+Typewriter
+Split at the playhead
+Detach the sound
+Find the file…
+Delete and close the gap
+Delete and leave the gap
+Choose videos, photos and music
+Open an edit
+Where did it go?
+Where should it go?
+These can't be opened: %1
+Some files are no longer where they were
+Files found: %1
+It isn't the same file, or it can't be opened
+Can't save: check the disk space
+Low on space: the preview will use the original file
+“%1”: the preview will use the original file
+This edit was made with a newer version of Monta
+“%1” is damaged or isn't an edit
+“%1” is already open in another window
+A file can't be read properly
+Still exporting
+If you close, the video won't be finished.
+Close anyway
+Saved: it happens by itself after every change
+All edits
+Rename “%1”
+Preparing “%1” for preview: %2
+%1 files missing
+Watch your edit here
+Previous cut
+Next cut
+Preview volume
+Edit a video
+Drag videos, photos and music here, or start from scratch.
+New edit
+Add a title
+Magnet
+Edges snap to each other and to the playhead
+Zoom out
+Zoom in
+Whole edit
+One more video track
+One more audio track
+Video %1
+Audio %1
+visible
+audible
+Remove the track
+The clips on it will go too.
+Close this gap
+Paste here
+Drag your first video here
+Missing
+Titles
+Bring files in
+Drop videos, photos and music here
+Choose files
+Enter adds it to the edit
+Add to the end of the edit
+Add at the playhead
+Remove from the edit
+The clips that use it will go too. The file stays where it is.
+One click puts it at the playhead.
+Role
+Time
+Sound
+The edit
+For TVs and computers
+Upright, for phones
+Almost square, upright
+Like old TVs
+Frames per second
+How it works
+Space plays and pauses. S splits at the playhead. Delete removes and closes the gap. The arrows move by one frame, with Shift by one second.
+Fill
+Left and right
+Up and down
+Crop the edges
+Original
+Warm
+Cool
+Vivid
+Colours
+Lower when someone speaks
+Turn it on for music: it dips by itself while other clips play, then comes back up.
+Speed
+At the start
+At the end
+Transition from the previous clip
+It needs a clip right before it.
+Cut
+From black
+Slide
+How long
+Title text
+For the web
+Works almost anywhere: messages, websites, email
+Fills the phone screen
+Small file: quick to send
+Full quality
+To keep: the best one, but a bigger file
+Open format, takes longer
+Sound only
+No pictures
+Export the video
+Some files are missing: find them first.
+Not enough disk space: about %1 needed.
+about %1 at most
+Getting ready…
+Less than a minute
+About %1 minutes
+The video is ready
+Cancelled
+The disk is full
+A file was damaged in places: the picture freezes there.
+Nothing was left half done.
+Insult of the day
+Nothing planned

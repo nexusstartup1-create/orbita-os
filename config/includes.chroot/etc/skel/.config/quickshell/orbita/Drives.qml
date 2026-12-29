@@ -106,10 +106,10 @@ PanelWindow {
         id: card
         readonly property real home: win.width - width - Theme.screenMargin
         readonly property real off: win.width + 20
-        width: 404; height: 178 + body.implicitHeight + 24; radius: 30; amount: 0.96
+        width: 404; height: 178 + body.implicitHeight + 24; radius: Theme.rFinestra; amount: 0.96
         x: win.open ? home : off
         Behavior on x { NumberAnimation { duration: win.open ? 420 : 260; easing.type: win.open ? Easing.OutBack : Easing.InCubic; easing.overshoot: 0.7 } }
-        Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        Behavior on height { NumberAnimation { duration: Theme.medio; easing.type: Easing.OutCubic } }
         anchors.bottom: parent.bottom; anchors.bottomMargin: 8
         focus: true
         Keys.onEscapePressed: win.hide()
@@ -122,7 +122,7 @@ PanelWindow {
             layer.enabled: true
             layer.effect: MultiEffect { maskEnabled: true; maskSource: sceneMask; maskThresholdMin: 0.5; maskSpreadAtMin: 1 }
             Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0; color: Theme.dark ? "#0A1330" : "#EAF2FB" } GradientStop { position: 1; color: Theme.dark ? "#1A3270" : "#BAD6F7" } } }
-            Rectangle { width: 1100; height: 1100; radius: 550; x: (parent.width - width) / 2; y: 112; gradient: Gradient { GradientStop { position: 0; color: "#4AA8FF" } GradientStop { position: 0.06; color: "#1F6FF0" } } }
+            Rectangle { width: 1100; height: 1100; radius: height / 2; x: (parent.width - width) / 2; y: 112; gradient: Gradient { GradientStop { position: 0; color: "#4AA8FF" } GradientStop { position: 0.06; color: "#1F6FF0" } } }
             Loader {
                 id: rig
                 property bool inn: false
@@ -143,7 +143,7 @@ PanelWindow {
                             visible: rig.kind !== "scheda" && win.plugged
                             id: led
                             readonly property bool blink: win.busy !== "" && win.busyId === win.curId || reader.running && reader.of === win.curId
-                            x: (rig.kind === "disco" ? 124 : 179) - 9; y: (rig.kind === "disco" ? 128 : 94) - 9; width: 18; height: 18; radius: 9; color: "#9BE0FF"; opacity: 0
+                            x: (rig.kind === "disco" ? 124 : 179) - 9; y: (rig.kind === "disco" ? 128 : 94) - 9; width: 18; height: 18; radius: height / 2; color: "#9BE0FF"; opacity: 0
                             SequentialAnimation on opacity { running: led.visible && led.blink && win.open; loops: Animation.Infinite; alwaysRunToEnd: true; NumberAnimation { to: 0.75; duration: 160 } NumberAnimation { to: 0; duration: 240 } }
                         }
                     }
@@ -151,10 +151,10 @@ PanelWindow {
                 }
             }
         }
-        Item { id: sceneMask; x: scene.x; y: scene.y; width: scene.width; height: scene.height; visible: false; layer.enabled: true; Rectangle { anchors.fill: parent; radius: 23 } }
+        Item { id: sceneMask; x: scene.x; y: scene.y; width: scene.width; height: scene.height; visible: false; layer.enabled: true; Rectangle { anchors.fill: parent; radius: Theme.rXl } }
         Rectangle {
-            anchors.right: parent.right; anchors.rightMargin: 18; y: 18; width: 30; height: 30; radius: 15; color: xm.containsMouse ? Theme.accent : Qt.rgba(0.02, 0.06, 0.2, 0.55); opacity: over.hovered ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 120 } }
+            anchors.right: parent.right; anchors.rightMargin: 18; y: 18; width: 30; height: 30; radius: height / 2; color: xm.containsMouse ? Theme.accent : Qt.rgba(0.02, 0.06, 0.2, 0.55); opacity: over.hovered ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Theme.breve } }
             Glyph { anchors.centerIn: parent; path: Icons.close; color: "white"; size: 14; stroke: 2.3 }
             MouseArea { id: xm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.hide() }
         }
@@ -171,17 +171,17 @@ PanelWindow {
                         id: tab
                         required property var modelData
                         readonly property bool on: modelData.id === win.curId
-                        width: Math.min(150, tt.implicitWidth + 24); height: 30; radius: 15; color: on ? Theme.accent : tm.containsMouse ? Theme.surface700 : Theme.surface800
-                        Text { horizontalAlignment: Text.AlignLeft; id: tt; anchors.verticalCenter: parent.verticalCenter; x: 12; width: Math.min(implicitWidth, 126); elide: Text.ElideRight; text: tab.modelData.nome; textFormat: Text.PlainText; color: tab.on ? "white" : Theme.ink; font.family: Theme.fontUi; font.pixelSize: 12; font.weight: Font.DemiBold }
+                        width: Math.min(150, tt.implicitWidth + 24); height: 30; radius: height / 2; color: on ? Theme.accent : tm.containsMouse ? Theme.surface700 : Theme.surface800
+                        Text { horizontalAlignment: Text.AlignLeft; id: tt; anchors.verticalCenter: parent.verticalCenter; x: 12; width: Math.min(implicitWidth, 126); elide: Text.ElideRight; text: tab.modelData.nome; textFormat: Text.PlainText; color: tab.on ? "white" : Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.tNota; font.weight: Font.DemiBold }
                         MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { win.sel = tab.modelData.id; bye.restart(); } }
                     }
                 }
             }
             Column {
                 width: parent.width; spacing: 3
-                Text { horizontalAlignment: Text.AlignLeft; width: parent.width; elide: Text.ElideRight; text: win.cur ? win.cur.nome : ""; textFormat: Text.PlainText; color: Theme.ink; font.family: Theme.fontDisplay; font.pixelSize: 23; font.weight: Font.Bold }
+                Text { horizontalAlignment: Text.AlignLeft; width: parent.width; elide: Text.ElideRight; text: win.cur ? win.cur.nome : ""; textFormat: Text.PlainText; color: Theme.ink; font.family: Theme.fontDisplay; font.pixelSize: Theme.tPagina; font.weight: Font.Bold }
                 Text { horizontalAlignment: Text.AlignLeft;
-                    width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 13
+                    width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tVoce
                     text: !win.cur ? "" : win.state_ === "pronta" ? Tr.t("%1 liberi su %2", win.size(win.free), win.size(win.total)) + (win.vols.every(v => v.sola) ? " · " + Tr.t("solo lettura") : "")
                         : win.state_ === "lettore" ? Tr.t("Vuoto") + (win.cur.marca !== "" ? " · " + win.cur.marca : "")
                         : ({ chiavetta: Tr.t("Chiavetta"), disco: Tr.t("Disco esterno"), scheda: Tr.t("Scheda") })[win.cur.tipo] + " · " + win.size(win.cur.tot) + (win.cur.marca !== "" ? " · " + win.cur.marca : "")
@@ -190,7 +190,7 @@ PanelWindow {
             // spazio: un colore per ogni genere di file
             Rectangle {
                 id: bar
-                visible: win.state_ === "pronta"; width: parent.width; height: 12; radius: 6; color: Theme.surface700
+                visible: win.state_ === "pronta"; width: parent.width; height: 12; radius: height / 2; color: Theme.surface700
                 readonly property real used: Math.max(0, win.total - win.free)
                 readonly property var parts: {
                     const o = win.inside; if (!o || win.total <= 0) return [["altro", "", win.total > 0 ? used / win.total : 0, "#8A9BB5"]];
@@ -200,7 +200,7 @@ PanelWindow {
                 Row {
                     id: segs
                     x: 2; y: 2; spacing: 2
-                    Repeater { model: bar.parts; Rectangle { required property var modelData; height: 8; radius: 4; width: Math.max(6, (bar.width - 4 - 2 * bar.parts.length) * Math.min(1, modelData[2]) - 2); color: modelData[3] } }
+                    Repeater { model: bar.parts; Rectangle { required property var modelData; height: 8; radius: height / 2; width: Math.max(6, (bar.width - 4 - 2 * bar.parts.length) * Math.min(1, modelData[2]) - 2); color: modelData[3] } }
                 }
             }
             Flow {
@@ -208,11 +208,11 @@ PanelWindow {
                 Repeater {
                     model: win.inside ? win.kinds.filter(k => win.inside.quanti[k[0]] > 0) : []
                     Row { required property var modelData; spacing: 6
-                        Rectangle { width: 8; height: 8; radius: 4; color: parent.modelData[2]; anchors.verticalCenter: parent.verticalCenter }
-                        Text { text: parent.modelData[1] + "  " + (win.inside.tutto ? "" : "> ") + (win.inside.quanti[parent.modelData[0]] || 0); color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 12 } }
+                        Rectangle { width: 8; height: 8; radius: height / 2; color: parent.modelData[2]; anchors.verticalCenter: parent.verticalCenter }
+                        Text { text: parent.modelData[1] + "  " + (win.inside.tutto ? "" : "> ") + (win.inside.quanti[parent.modelData[0]] || 0); color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tNota } }
                 }
             }
-            Text { visible: bar.visible && !!win.inside && win.inside.file === 0; text: Tr.t("Non ci sono ancora file."); color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 13 }
+            Text { visible: bar.visible && !!win.inside && win.inside.file === 0; text: Tr.t("Non ci sono ancora file."); color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tVoce }
             // le ultime foto
             Row {
                 visible: bar.visible && !!win.inside && win.inside.foto.length > 0; spacing: 8
@@ -222,8 +222,8 @@ PanelWindow {
                         id: ph
                         required property string modelData
                         width: 84; height: 62; scale: pm.containsMouse ? 1.04 : 1
-                        Behavior on scale { NumberAnimation { duration: 110 } }
-                        RoundImage { anchors.fill: parent; radius: 12; decode: 252; source: "file://" + ph.modelData.split("/").map(encodeURIComponent).join("/") }
+                        Behavior on scale { NumberAnimation { duration: Theme.rapido } }
+                        RoundImage { anchors.fill: parent; radius: Theme.rS; decode: 252; source: "file://" + ph.modelData.split("/").map(encodeURIComponent).join("/") }
                         MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { win.hide(); Quickshell.execDetached(["gio", "open", ph.modelData]); } }
                     }
                 }
@@ -231,7 +231,7 @@ PanelWindow {
             Text { horizontalAlignment: Text.AlignLeft;
                 readonly property string warn: win.said[win.curId] || ""
                 visible: text !== ""; width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText; lineHeight: 1.15
-                color: warn !== "" && !win.ghost ? Theme.danger : Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 13; font.weight: warn !== "" ? Font.DemiBold : Font.Normal
+                color: warn !== "" && !win.ghost ? Theme.danger : Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tVoce; font.weight: warn !== "" ? Font.DemiBold : Font.Normal
                 text: win.state_ === "via" ? Tr.t("Hai staccato senza espellere. La prossima volta premi prima Espelli, così non si perde nessun file.")
                     : win.state_ === "apro" ? Tr.t("Un attimo, guardo cosa c'è dentro.") : win.state_ === "espello" ? Tr.t("Finisco di scrivere, non staccare ancora.")
                     : warn !== "" ? warn

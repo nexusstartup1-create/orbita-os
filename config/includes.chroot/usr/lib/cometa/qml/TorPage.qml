@@ -27,7 +27,7 @@ Rectangle {
         width: 230; height: 230
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.max(20, (parent.height - (tp.pickBridge ? 700 : tp.home && tor.ready ? 600 : 460)) / 2)
-        Behavior on y { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+        Behavior on y { NumberAnimation { duration: P.medio; easing.type: Easing.OutCubic } }
         Repeater {
             model: 3
             Item {
@@ -41,20 +41,20 @@ Rectangle {
                     anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
                     ShapePath {
                         fillColor: "transparent"; strokeWidth: 4; capStyle: ShapePath.RoundCap; strokeColor: orb.part > 0 ? ["#7CC8FF", "#3D92FF", "#FFFFFF"][orb.index] : "transparent"
-                        PathAngleArc { centerX: 115; centerY: 115; radiusX: orb.r - 1; radiusY: orb.r - 1; startAngle: -90; sweepAngle: 360 * orb.part; Behavior on sweepAngle { NumberAnimation { duration: 500; easing.type: Easing.OutCubic } } }
+                        PathAngleArc { centerX: 115; centerY: 115; radiusX: orb.r - 1; radiusY: orb.r - 1; startAngle: -90; sweepAngle: 360 * orb.part; Behavior on sweepAngle { NumberAnimation { duration: P.lungo; easing.type: Easing.OutCubic } } }
                     }
                 }
                 Item {
                     anchors.fill: parent
-                    RotationAnimator on rotation { from: orb.index * 120; to: orb.index * 120 + (orb.index === 1 ? -360 : 360); duration: 9000 + orb.index * 5000; loops: Animation.Infinite; running: tp.visible }
-                    Rectangle { width: 14; height: 14; radius: 7; x: 108; y: 115 - orb.r - 6; color: orb.index === 1 ? "#FF9A2E" : "#DCE9FF"; opacity: orb.part > 0 ? 1 : 0.35; Behavior on opacity { NumberAnimation { duration: 400 } } }
+                    RotationAnimator on rotation { from: orb.index * 120; to: orb.index * 120 + (orb.index === 1 ? -360 : 360); duration: 9000 + orb.index * 5000; loops: Animation.Infinite; running: tp.visible && !P.fermo }
+                    Rectangle { width: 14; height: 14; radius: height / 2; x: 108; y: 115 - orb.r - 6; color: orb.index === 1 ? "#FF9A2E" : "#DCE9FF"; opacity: orb.part > 0 ? 1 : 0.35; Behavior on opacity { NumberAnimation { duration: P.lungo } } }
                 }
             }
         }
         Rectangle {
-            anchors.centerIn: parent; width: 70; height: 70; radius: 35
+            anchors.centerIn: parent; width: 70; height: 70; radius: height / 2
             gradient: Gradient { GradientStop { position: 0; color: "#7CC8FF" } GradientStop { position: 1; color: "#1F6FF0" } }
-            Text { anchors.centerIn: parent; visible: !tor.ready; text: tor.percent + "%"; font.family: P.display; font.pixelSize: 20; font.weight: Font.Bold; color: "white" }
+            Text { anchors.centerIn: parent; visible: !tor.ready; text: tor.percent + "%"; font.family: P.display; font.pixelSize: P.tPagina; font.weight: Font.Bold; color: "white" }
             Ic { anchors.centerIn: parent; visible: tor.ready; d: P.check; size: 40; stroke: 2.4; color: "white" }
         }
     }
@@ -64,21 +64,21 @@ Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
         width: Math.min(620, parent.width - 48); spacing: 14
 
-        Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; font.family: P.display; font.pixelSize: 32; font.weight: Font.DemiBold; color: "white"
+        Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; font.family: P.display; font.pixelSize: P.tTestata; font.weight: Font.DemiBold; color: "white"
             text: tor.ready ? "Navighi con Tor" : "Mi collego a Tor" }
-        Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; font.family: P.ui; font.pixelSize: 15; lineHeight: 1.25; color: tor.error !== "" ? "#FFC27A" : Qt.rgba(1, 1, 1, 0.74)
+        Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; font.family: P.ui; font.pixelSize: P.tTesto; lineHeight: 1.25; color: tor.error !== "" ? "#FFC27A" : Qt.rgba(1, 1, 1, 0.74)
             text: tor.error !== "" ? tor.error : tor.ready ? "I siti vedono un altro computer, non il tuo. Chiudendo la finestra sparisce tutto." : tor.phase + "…" }
 
         // ricerca
         Rectangle {
             visible: tor.ready && tp.home
-            width: parent.width; height: 54; radius: 27
+            width: parent.width; height: 54; radius: height / 2
             color: q.activeFocus ? "white" : Qt.rgba(1, 1, 1, 0.92)
             Ic { x: 20; anchors.verticalCenter: parent.verticalCenter; d: P.search; size: 19; color: "#5B6B8C" }
             TextField {
                 id: q
                 anchors.fill: parent; leftPadding: 52; rightPadding: 20; background: null
-                font.family: P.ui; font.pixelSize: 16; color: "#0E1F4D"; placeholderText: "Cerca con DuckDuckGo o scrivi un indirizzo .onion"; placeholderTextColor: "#6C7A97"
+                font.family: P.ui; font.pixelSize: P.tCapo; color: "#0E1F4D"; placeholderText: "Cerca con DuckDuckGo o scrivi un indirizzo .onion"; placeholderTextColor: "#6C7A97"
                 onAccepted: if (text.trim() !== "") tp.open(text)
             }
         }
@@ -88,7 +88,7 @@ Rectangle {
             TorBtn { label: "Controlla il collegamento"; onClicked: tp.open("https://check.torproject.org/?lang=it") }
             TorBtn { label: "Scarica Tor Browser"; onClicked: tp.open("https://www.torproject.org/it/download/") }
         }
-        Text { visible: tor.ready && tp.home; width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; font.family: P.ui; font.pixelSize: 13; lineHeight: 1.25; color: Qt.rgba(1, 1, 1, 0.6)
+        Text { visible: tor.ready && tp.home; width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; font.family: P.ui; font.pixelSize: P.tVoce; lineHeight: 1.25; color: Qt.rgba(1, 1, 1, 0.6)
             text: "Se accedi con il tuo nome, il sito sa chi sei anche qui. Se essere scoperto ti metterebbe in pericolo, usa Tor Browser: è fatto perché chi lo usa sia indistinguibile dagli altri." }
 
         // ponti, per le reti che bloccano Tor

@@ -9,7 +9,7 @@ docker run --rm "${A[@]}" -v "$PWD/prove:/prove:ro" -v "$PWD/$U:/uscita" -v "$R/
   -v "$R/usr/share/backgrounds/orbita:/usr/share/backgrounds/orbita:ro" -v "$R/usr/share/fonts/truetype/orbita-bundled:/usr/share/fonts/truetype/orbita-bundled:ro" \
   -v "$R/usr/share/icons/hicolor/scalable/apps:/usr/share/icons/hicolor/scalable/apps:ro" \
   -v "$R/usr/share/orbita/lingue:/usr/share/orbita/lingue:ro" -v "$R/usr/lib/orbita:/usr/lib/orbita:ro" \
-  -v "$R/usr/share/orbita/camion:/usr/share/orbita/camion:ro" \
+  -v "$R/usr/share/orbita/al-posto-di.json:/usr/share/orbita/al-posto-di.json:ro" -v "$R/usr/share/orbita/camion:/usr/share/orbita/camion:ro" \
   ${VOCE:+-v "$VOCE:/voce" -v "$R/usr/share/applications:/desktop:ro"} \
   ${AGENTE:+-e ORBITA_ASTRO_DIARIO=/uscita/diario.txt -e QTWEBENGINE_DISABLE_SANDBOX=1 -e "QTWEBENGINE_CHROMIUM_FLAGS=--no-sandbox --disable-gpu" -v "$R/usr/lib/cometa:/usr/lib/cometa:ro" -v "$R/usr/share/applications:/desktop:ro" -v "$AGENTE:/agente"} \
   "$I" dbus-run-session -- bash /prove/prova-clic.sh 2>&1 | grep -v 'unknown child'

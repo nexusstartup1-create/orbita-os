@@ -1722,3 +1722,1111 @@ Una cosa que revisar
 Usar también en esta red
 Nadie comprueba si el sistema cambia a escondidas
 Un control al día y un aviso si algo cambia
+Volver a poner
+En %1 días
+Hace %1 días
+No queda sitio: quita o reduce algo.
+Revisa cómo está escrito o prueba así
+%1 en lugar de %2
+%1 no funciona en Orbita
+%1 servicios del sistema se han detenido
+Enciéndela y comprueba que esté en la misma red, o conéctala con el cable: aparecerá aquí sola.
+Subir el volumen
+Abrir Monitor
+Abrir los ajustes de impresión
+Blanco y negro
+Hay espacio en el disco: %1 libres
+Buscando impresoras…
+El que más trabaja es «%1».
+El que más usa es «%1». Cierra lo que no necesites.
+Hay hojas detenidas en espera
+Completar
+Con la hora equivocada muchos sitios no se abren.
+Comprueba el papel y la tinta y vuelve a ponerla en marcha.
+Copiar el informe
+Copia ya tus archivos en otro disco: es lo más importante de esta página.
+Copias
+Por arreglar
+Solo existe para otros sistemas
+Hacer copia
+Reanudar
+Reiniciarlos
+Hecho: si la impresora está encendida, aparece aquí sola.
+Hasta que se complete no se puede instalar ni actualizar nada.
+Hoja de prueba enviada.
+Doble cara
+Mira si la impresora está encendida, o cancélalas.
+Lo he intentado, pero no ha bastado. Reinicia el ordenador; si vuelve a pasar, copia el informe y pide ayuda.
+Los programas están bien instalados
+Todos los servicios del sistema funcionan
+Tus documentos se quedan como están.
+El Wi-Fi está apagado
+El ordenador está trabajando demasiado
+El ordenador está muy caliente: %1 °C
+El disco está bien
+El disco «%1» tiene puntos dañados
+El disco «%1» está a punto de romperse
+El disco está casi lleno: quedan %1
+El archivo ya no está.
+Hay que preparar de nuevo su controlador: tarda unos minutos.
+El programa que la gestiona no responde.
+El programa que lo gestiona no responde.
+El programa que envía las hojas a la impresora no responde.
+Su antitrampas solo acepta Windows
+El volumen está a cero
+En espera
+Instalando…
+Internet funciona
+Internet no responde
+El sonido funciona
+El sonido está parado
+El sonido está silenciado
+El reloj no se ajusta solo
+La memoria está casi llena
+La red está parada
+El escritorio de Orbita no ha arrancado
+La impresión está parada
+La impresión está lista
+La impresora funciona.
+La impresora no ha aceptado la hoja. Comprueba que esté encendida.
+La impresora «%1» está en pausa
+Las páginas no son correctas: escribe por ejemplo 1-3, 7.
+Tus impresoras
+Liberar espacio
+Faltan los altavoces del Mac
+Enviado a la impresora.
+Enviando…
+La memoria y el procesador están tranquilos
+Menos
+Ningún archivo elegido
+No se ha encontrado ninguna impresora. Enciéndela y espera unos segundos.
+No puedo preparar la impresión.
+No estás conectado a ninguna red
+No se ha instalado: comprueba la conexión e inténtalo de nuevo.
+No encuentro altavoces ni auriculares
+No encuentro impresoras
+Orbita encuentra sola las impresoras encendidas en tu red o conectadas por cable. Las más antiguas, sin AirPrint, pueden no aparecer.
+Para enfriarse va más lento. Despeja las rejillas y cierra los programas pesados.
+Para imprimir falta un componente
+Más
+Preparar el controlador
+Puede durar mucho, pero ten una copia reciente.
+Algo va mal
+La de siempre
+Esta red quiere que entres desde una página
+Esta impresora ya no está.
+Este tipo de archivo no se puede imprimir.
+Informe copiado: pégalo donde quieras. No contiene nombres, redes ni direcciones.
+Reiniciar el sonido
+Reiniciar la red
+Reiniciar la impresión
+Reinicio el sonido. Si usas un cable, comprueba que esté bien metido.
+Reconectar
+Elegir la red
+Elige tu red o comprueba el cable.
+Si no basta con reconectar, apaga y enciende el router.
+Si lo necesitas
+Estás conectado, pero no se encuentran los sitios. Vuelvo a conectar.
+Estás conectado, pero no llega internet
+Sin Wi-Fi ni cable no hay internet.
+Solo hace falta si tienes impresora.
+Se instala una sola vez
+Se instala una sola vez, desde Ajustes.
+Arreglar todo
+Estás usando el de reserva. Intenta arrancarlo de nuevo; si no basta, vuelve a un punto de restauración.
+Imprimir
+Impresora
+Impresoras
+Imprimir…
+Pasa en hoteles y bares: abre el navegador y sigue la página.
+Solo quito copias de programas ya instalados, registros viejos y vistas previas. Tus archivos y la papelera no se tocan.
+Volver a cuando funcionaba
+Todas, o 1-3, 7
+Un servicio del sistema se ha detenido
+Una instalación se quedó a medias
+Usar esta
+Ver la cola
+Ver en la Tienda
+¿Vienes de Windows o de Mac? Busca el programa que usabas: Orbita te dice cuál usar aquí, o si no lo hay.
+Ya está aquí
+Hablan de lo mismo
+Recuerdo olvidado
+Proyectos: %1
+Abrir el proyecto
+Página del proyecto
+Ningún micrófono
+¿Dónde vives?
+Sirve para la hora correcta. Se queda en este ordenador.
+Aquí hay varios horarios: elige la ciudad que tiene el tuyo.
+Busca un país
+Ningún país con ese nombre
+Este ordenador marca las %1: la hora se cambia en Ajustes.
+Pantalla de bloqueo
+Arrastra una esquina de la hora para cambiar su tamaño. La contraseña siempre queda libre.
+Tamaño de la hora
+Cifras
+Gruesas
+Finas
+Altas
+Color de los minutos
+Naranja
+Verde
+Rosa
+La foto se ve antes de la contraseña: elige una que pueda ver cualquiera.
+Planetita
+El del escritorio
+Qué mostrar
+En lugar de los dos puntos de la hora
+La canción que estás escuchando
+La carga, en portátiles
+Dejar como estaba
+%1 figuras
+%1 puntos elegidos
+De puntos
+De rayas
+En ángulo
+Ajustar a bordes y centros
+Añadir una mesa
+Ayudas para dibujar
+Alinear a la derecha
+Alinear a media altura
+Alinear a la izquierda
+Alinear al centro
+Alinear arriba
+Alinear abajo
+Altura
+Esquinas
+Esquinas redondas
+Esquina cortada
+Esquina redonda
+Esquina viva
+Animaciones
+Abrir la línea aquí
+Abrir un SVG
+Herramientas
+Tarjeta
+Tarjeta de visita
+Bloqueada
+Borrador, se guarda solo
+Descartar
+¿Descartar este borrador?
+Fuentes que aquí no están: %1
+Buscar una fuente
+Cerrar la línea
+Clic: un punto. Arrastra: una curva. Intro para terminar.
+Código del color
+Empieza con una hoja en blanco
+Contorno a forma rellena
+Copiar el aspecto
+Copias enlazadas que no se encuentran
+Cuerpo
+Desde el centro
+Dibujo
+Dibujo vacío
+Distribuir, ordenar, reflejar
+Lineal
+Duplicar la mesa
+Efectos de texto
+Elementos desconocidos: %1
+Elipse
+Exportar…
+Etiqueta
+Figura anterior o siguiente
+Figuras
+Filtros (sombras, desenfoques)
+Hoja A4
+Hoja A5
+Fusiones de colores
+Giro
+Grupos demasiado profundos
+Grupo
+Icono
+El dibujo tiene demasiadas figuras para Traccia.
+El archivo había cambiado en otro sitio: guardado como «%1»
+El archivo es demasiado grande para Traccia.
+El guardado automático falla: ¿está lleno el disco?
+Imagen PNG
+Imagen cuadrada
+Imágenes que no se pueden leer
+Imágenes fuera del archivo
+Inicio
+Intensidad y luz del color
+Continuo
+La imagen sería demasiado grande: elige un tamaño menor.
+El original queda como está: guardado como «%1»
+La foto es demasiado grande.
+Anchura
+Lados
+Letras
+Logos, iconos y folletos nítidos a cualquier tamaño.
+Logo
+Máscaras difuminadas
+Lápiz
+Colocar una imagen o un SVG…
+Milímetros
+Medida
+Medida libre
+Medidas (también varias)
+Editar con Traccia
+Editar los puntos
+Cambios por guardar en el archivo
+Suave
+Mostrar
+Mostrar la cuadrícula
+Mover los puntos
+Ocultar la cuadrícula
+Oculta
+En el dibujo
+Nombre del archivo
+Nombre de la mesa
+No queda nada: estas formas no se tocan.
+No puedo guardar: el disco está lleno o la carpeta está protegida.
+No puedo abrir este archivo.
+Sin guardar
+No ha llegado todo
+Empieza con una plantilla
+Paso de la cuadrícula
+Para la próxima figura
+Para mover los puntos de esta forma pulsa «Editar los puntos».
+Grosor
+Trozos de página web
+Color liso
+Polígono
+Traer adelante
+Llevar adelante o atrás
+Traer al frente
+Enviar al fondo
+Llevar atrás
+Programas dentro del archivo (nunca ejecutados)
+Punta cuadrada
+Punta cortada
+Punta redonda
+Puntas
+Puntas de flecha y marcas en las líneas
+Puntos
+Píxeles (px)
+Cuadrado
+Cuánto se abre
+Lo que no hayas guardado en un archivo no se podrá recuperar.
+Esta mesa
+Este dibujo ya está abierto en otra ventana: aquí trabajas en una copia.
+Este archivo contiene cosas que Traccia no sabe dibujar. El resto está, y el archivo original no se toca.
+Este archivo contiene definiciones peligrosas: Traccia no lo abre.
+Este archivo no es un SVG o está dañado.
+Este archivo está dañado.
+Aquí está todo lo que dibujas, una fila por figura.
+Agrupar
+Reglas de estilo complejas
+Rellenos con motivo
+Reglas y guías
+Recortes que no se pueden leer
+Recortar con la de arriba
+Guardar como
+Guardar como…
+Intercambiar relleno y contorno
+Elegir y mover
+Elegir la carpeta
+Seleccionar todo
+Elige una línea o una forma.
+Atajos
+Estás dentro de un grupo. Esc para salir.
+Sin ajuste
+Desagrupar
+Fondo transparente
+Degradado lineal
+Degradado radial
+Degradados que se repiten
+Solo las figuras elegidas
+Espacio
+Reflejar en horizontal
+Reflejar en vertical
+Grosor del contorno
+Mover 1, mover 10
+Mover la vista
+Mismas proporciones
+Mismo espacio en horizontal
+Mismo espacio en vertical
+Parada %1 del degradado
+Mesa
+Mesa %1 de %2
+Mesa siguiente
+Mesa anterior
+Mesas
+Lienzo
+Conservar solo donde se tocan
+Tono
+Toca donde quieras escribir.
+Toca un punto para moverlo. Doble clic en la línea: un punto más.
+Toca una figura para tomar su color y contorno.
+Quitar de la lista
+Quitar donde se tocan
+Quitar el punto
+Quitar el recorte
+Quitar la mesa
+Quitar las guías
+Restar las de arriba
+Quitar parada
+Radial
+Volver al dibujo
+Traccia
+Trazado
+Arrastra desde una regla para poner una guía; devuélvela allí para quitarla.
+Arrastra sobre la figura para dar dirección al degradado.
+Arrastra una mesa para moverla con lo que tiene encima.
+Todas las mesas
+Todo en la ventana
+Un punto elegido
+Una página por mesa, a tamaño real. Los textos se vuelven formas: se imprimen igual en todas partes.
+Unir
+Unir las formas
+Dirección
+Vertical
+Opacidad
+Folleto
+bloqueada
+oculta
+desplegado
+transparente
+Seleccionar un rectángulo
+Seleccionar un óvalo
+Seleccionar a mano alzada
+Seleccionar por color
+Mover y transformar
+Pincel
+Goma
+Parche: quita un defecto
+Sello: copia desde otro punto
+Bote de pintura
+No hay ninguna imagen en el portapapeles.
+Proyecto guardado: «%1»
+El fondo está bloqueado: se desbloquea con el candado.
+Copio desde aquí: ahora pinta donde haga falta.
+Ver a tamaño real
+Ver toda la foto
+¿Qué foto retocamos?
+Esta foto es demasiado grande.
+Abrir una foto
+Antes y después
+Marcar
+Luz y color
+Componer
+Otras formas de guardar
+Guardar el proyecto
+Añadir una imagen
+Girar a la izquierda
+Girar a la derecha
+Reflejar
+Voltear verticalmente
+Grueso
+Preparando la foto…
+Toca un punto de la foto.
+Retoque anterior
+Mostrar capa
+Ocultar capa
+Bloquear capa
+Desbloquear capa
+Cambiar nombre de la capa
+Opacidad
+Modo de fusión
+Mover capa
+%1 copia
+Duplicar capa
+Hace falta al menos una capa.
+Esta capa está bloqueada: ábrela con el candado.
+Eliminar capa
+Nueva capa
+Pegada
+Añadir imagen
+Copia de todo
+Todo junto
+Añadir máscara
+Quitar máscara
+Máscara
+Invertir máscara
+Ajuste de la selección
+Ajuste
+Luz
+Contraste
+Sombras
+Altas luces
+Temperatura
+Saturación
+Nitidez
+Curvas
+Nuevo ajuste
+Restablecer los ajustes
+Mejorada automáticamente
+Girar
+Enderezar
+Marcas
+Marca
+Estilo del texto
+Transformar
+Primero selecciona una parte de la foto.
+Recorte de %1
+Cortar a una capa
+Copiar a una capa
+Borrar la selección
+Selección
+Selección por color
+Deseleccionar
+Invertir la selección
+Difuminar la selección
+Primero elige desde dónde copiar: Alt y un clic.
+Esta capa está oculta.
+Defectos quitados
+Sello
+Parche
+No encuentro una zona limpia cerca: prueba con el sello.
+Degradado en la máscara
+Rojo
+Amarillo
+Negro
+Otro color
+Exportar la foto
+El original se queda como está.
+No pierde nada y conserva la transparencia; el archivo es más grande.
+Se abre en todas partes. Lo transparente pasa a blanco.
+Más ligero con la misma calidad, conserva la transparencia; para sitios web.
+Calidad
+Multiplicar
+Oscurecer
+Subexponer
+Sobreexponer
+Aclarar
+Trama
+Superponer
+Luz suave
+Luz fuerte
+Diferencia
+Exclusión
+Cambiar el nombre de la capa
+Subir
+Bajar
+Desactivar la máscara
+Activar la máscara
+Invertir la máscara
+Quitar la máscara
+Copiar todo a una capa
+Capas
+Historial
+Capa vacía para pintar
+Máscara desde la selección
+oculta
+bloqueada
+Máscara de %1
+Desbloquear
+Como la abriste
+Nueva
+Tolerancia
+Solo lo contiguo
+Invertir
+Poner en una capa
+Borrar
+En la máscara
+Dureza
+Fuerza
+Alt y un clic: desde dónde copiar
+Termina transparente
+Un ajuste más
+Solo en la selección
+En toda la foto
+Otros ajustes
+Mejorar automáticamente
+Curva
+R
+V
+A
+Curva recta
+Detalle
+Encuadre
+Tomar un color de la foto
+Postal
+Folleto DL
+A medida
+Todos los documentos
+Guardando…
+Se guarda solo
+¿Qué nombre le ponemos?
+Maestra
+Página maestra
+Lo que pongas aquí aparece en todas las páginas
+Usar la página maestra
+Eliminar la página
+Página %1
+Haz clic en el cuadro donde sigue el texto o dibuja uno nuevo
+Arrastra la foto dentro del cuadro. Esc al terminar
+Página maestra: lo que pongas aquí aparece en todas las páginas
+Márgenes y guías
+Ajustar (Ctrl para evitarlo)
+Como se imprime
+Ajustar a la ventana
+Quitar las guías de esta página
+Volver a como estaba al abrir
+Continuar en otro cuadro
+Añadir las páginas necesarias
+Cambiar foto
+Mover dentro
+Abrir un documento
+Usar
+Para la imprenta
+PDF con sangrado y marcas de corte
+Para enviar o leer
+PDF del tamaño justo, sin márgenes de más
+Un PNG por página, para mensajes y webs
+Mi impresora
+Se abre la impresión de Orbita
+Puntos por pulgada
+Sangrado
+Marcas de corte
+Los colores salen en RGB: la imprenta los pasa a CMYK y algún tono muy vivo puede quedar más apagado. Pide una prueba.
+Fotos nítidas, textos que caben, ningún cuadro vacío.
+Folletos, carteles, revistas, menús y tarjetas, listos para imprimir.
+Empieza con una plantilla
+O con una página en blanco
+Tú eliges
+Ancho
+Alto
+Páginas enfrentadas
+Para revistas y libretos: la primera página es la portada
+Girar la página
+Ligera
+Seminegrita
+Extranegrita
+Actualizar «%1» con este texto
+Volver al estilo original
+Estilo nuevo a partir de este texto
+Estilo nuevo
+Podrás usarlo en otros párrafos. Si cambias el estilo, cambian todos a la vez.
+Cambiar nombre del estilo
+Formato
+Márgenes y columnas
+Arriba
+Abajo
+Interior
+Izquierda
+Exterior
+Derecha
+Columnas
+Distancia
+Impresión en imprenta
+Es la franja roja alrededor de la página: las fotos y fondos que tocan el borde deben llegar hasta ahí; luego se corta.
+Colores del documento
+Números de página
+Numerar todas las páginas
+Empieza en
+Texto seleccionado
+Estilos distintos
+Cambiar los estilos
+Grosor
+Justificado
+Color del texto
+Interlineado
+Sangría
+Partir palabras con guion
+Todo en mayúsculas
+Puntos hasta el Tab
+Margen interior
+Texto que continúa
+El texto no cabe entero. Agranda el cuadro o haz que siga en otro.
+Cuadro %1 de %2
+Ahora haz clic en un cuadro…
+Que termine aquí
+Rellena
+Entera dentro
+%1 puntos por pulgada
+Poca definición: al imprimir se verán los píxeles.
+Ajustar el cuadro
+Fondo
+Hendidura
+Borde
+Trazo
+Continuo
+A rayas
+De puntos
+%1 objetos
+Girar
+Opacidad
+Centrar en horizontal
+Centrar en vertical
+Mismo espacio en horizontal
+Mismo espacio en vertical
+El texto alrededor
+El texto lo rodea
+Sin color
+Cambiar este color
+Quitar de los colores del documento
+Color nuevo
+Cuadro de texto vacío
+El texto no cabe: quedan fuera %1 palabras
+El texto no cabe: queda fuera una palabra
+Cuadro sin foto
+Esta foto ya no se puede leer
+Foto poco definida: %1 puntos por pulgada, hacen falta al menos 150
+Objeto fuera de la página: no se imprime
+Llega al borde pero no al sangrado: al cortar puede quedar un hilo blanco
+Este documento ya está abierto en otra ventana.
+He retomado el trabajo donde se quedó.
+Este documento no se abre: el archivo está dañado o no es de Maquetación.
+No puedo cambiar el nombre.
+Está bloqueado: desbloquéalo antes de quitarlo.
+Estos cuadros ya están enlazados.
+Está bloqueado: desbloquéalo para escribir.
+Detenido.
+A este tamaño la imagen es demasiado grande: elige menos puntos.
+La impresión no está disponible.
+Tinta
+Papel
+Menú
+Cartel
+Impagina
+Folletos, carteles, revistas, menús y tarjetas para imprimir
+Leggio
+Elegir y seleccionar
+Subrayar
+Tachar el texto
+Firma
+Ocultar de verdad
+¿Abrir esta dirección?
+Este enlace no se abre
+No lleva a una página web: %1
+Copiar la dirección
+Girar la página
+Todas las páginas
+Abrir un PDF
+Añadir PDF o fotos
+PDF e imágenes
+Guardar una copia
+Elige la foto de la firma
+No hay nada que guardar.
+He recuperado los cambios que no habías guardado.
+Protegido: se puede leer, pero para cambiarlo hace falta la contraseña del propietario.
+Este formulario es de un tipo antiguo que aquí no se puede rellenar.
+Es un formulario: escribe en los campos azules. Los totales no se calculan solos.
+Es un formulario: escribe en los campos azules.
+Dentro hay archivos adjuntos: Leggio no los abre.
+Una palabra copiada
+%1 palabras copiadas
+Una página más
+%1 páginas más
+Dividido
+Extraído
+Está en «%1».
+Mostrar la carpeta
+Oculto. Pero también aparece en otro sitio
+página %1
+páginas %1
+Buscarlo
+Guardado: lo que tapaste ya no está en el archivo.
+De %1 a %2
+Ya era ligero: no se puede reducir más.
+ – copia
+Quien hizo este PDF ha prohibido imprimirlo.
+Miniaturas
+Índice
+Notas y marcas
+Al menos una página debe quedar.
+Este PDF no tiene índice.
+Esa página ya no está.
+Aún no hay marcas. Las herramientas están abajo.
+Columna lateral
+sin guardar
+Resultado anterior
+Resultado siguiente
+Tapa lo que no se debe leer. Al guardar desaparece de verdad del archivo y la página se convierte en imagen.
+Haz clic donde quieras firmar.
+Cambiar firma
+Más pequeño
+Ajustar al ancho
+Página completa
+Zoom
+Más grande
+Esc para salir
+«%1» no se abre
+Está protegido con contraseña
+Pon un PDF en el atril
+Lee, resalta, rellena, firma, mueve las páginas. También puedes arrastrarlo aquí.
+Escribe la contraseña
+Abrir…
+Guardar una copia…
+Añadir PDF o fotos…
+Reducir el tamaño…
+Quitar la contraseña…
+Poner una contraseña…
+Tengo la contraseña del propietario
+Resaltar todos los resultados
+Ocultar todos los resultados
+Tapados: desaparecen de verdad al guardar.
+Contraseña del propietario
+Hace falta la contraseña
+¿Cómo lo guardo?
+ – censurado
+ – modificado
+Una página tiene algo tapado: se convierte en imagen.
+%1 páginas tienen algo tapado: se convierten en imágenes.
+El texto de debajo desaparece de verdad, pero en esas páginas ya no se podrá buscar ni seleccionar. Si guardas el original, ahí sigue todo.
+A partir de ahora se abre con la contraseña que has escrito tú.
+Ya tiene una firma digital: si cambias el archivo deja de valer.
+Elegir dónde…
+Reemplazar el original
+Cuidado: mientras tanto otro programa lo ha cambiado, y esos cambios se perderían.
+«%1» tal como era ya no se podrá recuperar.
+Reducir el tamaño
+Reduce las fotos del PDF y hace una copia. El texto y los dibujos siguen nítidos.
+ – ligero
+Un poco
+Las fotos siguen valiendo para imprimir.
+Justo para enviarlo
+Va bien para el correo y para leer en pantalla.
+Todo lo posible
+Las fotos se ven un poco pixeladas.
+¿Quitar la contraseña?
+Poner una contraseña
+Hago una copia que se abre sin pedir nada. El original sigue protegido.
+Hago una copia que solo se abre con esta contraseña. Si la olvidas, nadie puede recuperarla.
+ – sin contraseña
+ – protegido
+Contraseña, al menos 6 caracteres
+Escríbela otra vez
+No coinciden.
+Dividir en varios archivos
+Van a una carpeta nueva junto al PDF, que queda como está.
+Un archivo cada
+página
+páginas
+Salen %1 archivos.
+Dividir
+No encuentro una firma: prueba con una foto más clara.
+Dibuja aquí la firma
+Usar una foto
+Empezar de nuevo
+Usar esta firma
+Recordarla en este ordenador
+Es solo la imagen de tu firma: no es una firma digital con valor legal.
+Hay cambios sin guardar
+Guardar…
+Termino luego
+El archivo queda como estaba; al abrirlo aquí encontrarás los cambios.
+Descartar los cambios
+Hace falta la contraseña.
+El archivo está dañado o no es un PDF.
+No tiene ni una página.
+Es demasiado grande para abrirlo aquí.
+Tarda demasiado: el archivo pesa mucho o está dañado.
+He releído el archivo nuevo y no cuadraba: no he tocado nada.
+No he podido quitar de verdad lo que tapaste, así que no he guardado.
+Esta imagen no se abre.
+La imagen de la firma ya no está: ponla otra vez.
+No tienes permiso para abrir este archivo.
+No es esa: inténtalo otra vez.
+Añadiendo…
+está protegido. Ábrelo solo, quita la contraseña y luego añádelo.
+No lo he añadido todo
+El texto no se puede copiar
+Quien hizo este PDF lo ha prohibido. Hace falta la contraseña del propietario.
+No he guardado
+No he terminado
+elegidas
+Extrayendo…
+dividido
+Dividiendo…
+Preparando la impresión…
+No puedo imprimir
+No puedo abrirlo
+Esta página no se puede mostrar.
+Firma aquí
+Página quitada. Ctrl+Z la devuelve.
+%1 páginas quitadas. Ctrl+Z las devuelve.
+%1 páginas
+Extraer a un PDF nuevo
+Añadir páginas después…
+Supr
+Abrir con Leggio
+%1 clips
+%1 pistas
+-16 LUFS, como piden las apps de pódcast
+Activa un filtro, pulsa Escuchar y cambia entre Original y Limpio para oír la diferencia.
+Junta lo que queda de estos clips. Las otras pistas no se mueven.
+Agudos
+Ajustar a los bordes
+Añadir una pista
+Sube a quien habla bajo, baja a quien habla fuerte
+Deshacer, rehacer
+Abrir los ajustes
+Abrir un audio
+Escuchar
+Escuchar cómo era antes
+Escuchar con los filtros
+Escuchar mientras las otras pistas
+Escuchar o parar
+Restablecer
+Restablecer el ecualizador
+Base musical
+Graves
+Balance
+Borde anterior o siguiente
+Buena
+Calidez
+Cambiar carpeta
+Cambiar color
+Cambiar nombre
+Muestras por segundo
+Canales
+Canción
+Centro
+Buscando los silencios de «%1»
+¿Qué quieres limpiar?
+¿Cerrar ahora?
+Conecta un micrófono o unos auriculares con micrófono y vuelve a intentarlo. Si ya está, mira en Ajustes › Audio que esté activado.
+Empieza en
+Desde
+Der.
+Fundidos
+Dividir en el cursor
+Suave
+Dos pistas y el resto es cosa tuya
+Dos voces, una a cada lado, y la música debajo
+Dura
+Eliminar y juntar
+Eliminar la pista
+¿Eliminar este trabajo?
+Entra
+Entra en
+Ecualizador
+Sale
+Sale en
+Exportación detenida: no ha quedado nada a medias.
+Exportando «%1»
+He encontrado una grabación que quedó a medias: está en su sitio.
+El disco está casi lleno: he detenido la grabación. Lo grabado está a salvo.
+El disco está casi lleno: libera algo de espacio y vuelve a intentarlo.
+El filtro no ha funcionado.
+El micrófono no envía nada: comprueba que esté conectado y encendido.
+El micrófono no responde: quizá lo esté usando otro programa.
+La línea de tiempo está vacía
+Pegar en el cursor
+Fundir con el clip vecino
+Entrada
+También puedes arrastrarlos en la línea de tiempo, con los dos puntos de arriba del clip.
+Leyendo «%1»
+Nivelar la voz
+Nivel
+Lo estoy preparando: mientras tanto oyes cómo era.
+Falta ffmpeg, necesario para abrir y guardar audio. Actualiza Orbita y vuelve a intentarlo.
+Falta la parte de Orbita que escucha el micrófono. Actualiza Orbita y vuelve a intentarlo.
+Medios
+Pon el cursor sobre un clip y luego divídelo.
+Añadir un audio
+Añadir un audio…
+Editar con Onda
+Línea de tiempo
+Ningún clip seleccionado
+Nombre de la pista
+Todavía no hay nada que escuchar.
+Todavía no hay nada que exportar.
+No lo he conseguido: vuelve a intentarlo o prueba con otro archivo.
+No he encontrado silencios que quitar.
+No puedo escribir en el disco: está lleno o protegido.
+Sin guardar, pero yo lo conservo
+No oigo nada: ¿el micrófono está silenciado?
+No encuentro altavoces ni auriculares: el cursor avanza, pero no se oye nada.
+No encuentro ningún micrófono. Conecta uno o actívalo en Ajustes › Audio y vuelve a intentarlo.
+Ya no encuentro «%1»: en su lugar hay silencio.
+Más allá del corte no hay más audio que fundir: acorta un poco los dos clips o arrástralos para que se solapen.
+Onda todavía está escribiendo un archivo: si cierras, ese archivo no existirá.
+Original
+Óptima
+Pausas de más de
+Clip
+Clip anterior o siguiente
+Pequeño y libre
+Pequeño, se abre en todas partes
+Llena
+Calidad completa, pero más ligero
+Calidad completa, para seguir trabajando
+Lo más fuerte posible
+Pódcast a dos
+Preparando «%1»
+Presencia
+Primero detén la grabación.
+Proyectos de Onda
+Listo. El original se queda como está: puedes cambiar de idea cuando quieras.
+Prueba a hablar
+Limpiar
+Cuánto
+Lo que no hayas guardado en un archivo, incluidas las grabaciones, no se podrá recuperar.
+Este audio dura más de 4 horas: es demasiado largo para Onda.
+Esta entrada no funciona con Onda: elige otra.
+Este proyecto no se abre: el archivo está dañado o no es de Onda.
+Este proyecto ya está abierto en otra ventana: aquí trabajas en una copia.
+Este proyecto es demasiado grande para Onda.
+Aquí dentro no hay audio, o el archivo está dañado.
+Grabar
+Grabar ahora
+Graba algo o arrastra aquí un audio.
+Graba, corta y limpia la voz y la música.
+Repetir en bucle
+Limpiar…
+Limpio
+Guardado como «%1». En algún punto estaba demasiado fuerte: lo he contenido
+Guardando «%1»
+Elige dos clips pegados, uno tras otro en la misma pista.
+Selección: %1
+Sin imán
+Izq.
+Solo el tramo elegido
+Solo esta
+Mover el cursor
+Mover el clip
+Estéreo
+Todavía estoy preparando los filtros: espera a que terminen y luego exporta.
+Grabando
+Instrumento 1
+Instrumento 2
+Cortar los silencios
+Cortar, copiar, pegar
+Te oigo bien
+Toca un clip en la línea de tiempo: aquí encontrarás volumen, fundidos y filtros. Para elegir más de uno, mantén pulsada Mayús.
+Quitar el siseo
+Quitados %1 de silencio
+Volver a la línea de tiempo
+Ir al principio
+Pistas
+Pista %1
+Pista de arriba o abajo
+Arrastra por la regla para elegir un tramo: puedes escucharlo en bucle, copiarlo o eliminarlo.
+Demasiado fuerte: aléjate un poco
+Una nota, una lectura, un mensaje
+Una voz
+Usa auriculares, o el micrófono oirá también los altavoces.
+Ir a la selección
+Ventiladores, zumbido de fondo, aire en el micrófono
+Voz 1
+Voz 2
+Voz, dos instrumentos y una base
+Volumen de escucha
+Volumen de pódcast
+Volumen de pódcast (-16 LUFS)
+%1 seleccionado
+de %1
+arrastrar
+Nombre y quién es
+A máquina
+Dividir en el cabezal
+Separar el sonido
+Encontrar el archivo…
+Eliminar y cerrar el hueco
+Eliminar y dejar el hueco
+Elige vídeos, fotos y música
+Abrir un montaje
+¿Dónde está?
+¿Dónde lo pongo?
+Estos no se abren: %1
+Algunos archivos ya no están en su sitio
+Archivos encontrados: %1
+No es el mismo archivo, o no se abre
+No puedo guardar: comprueba el espacio en el disco
+Poco espacio: la vista previa usará el archivo original
+«%1»: la vista previa usará el archivo original
+Este montaje está hecho con una versión más nueva de Monta
+«%1» está dañado o no es un montaje
+«%1» ya está abierto en otra ventana
+Un archivo no se lee bien
+Todavía estoy exportando
+Si cierras, el vídeo no se terminará.
+Cerrar igualmente
+Guardado: lo hace solo con cada cambio
+Todos los montajes
+Cambiar el nombre de «%1»
+Preparando «%1» para la vista previa: %2
+Faltan %1 archivos
+Aquí se ve el montaje
+Corte anterior
+Corte siguiente
+Volumen de la vista previa
+Monta un vídeo
+Arrastra aquí vídeos, fotos y música, o empieza desde cero.
+Nuevo montaje
+Añadir un título
+Imán
+Los bordes se pegan entre sí y al cabezal
+Más lejos
+Más cerca
+Todo el montaje
+Una pista de vídeo más
+Una pista de audio más
+Vídeo %1
+Audio %1
+se ve
+se oye
+Quitar la pista
+También desaparecen los clips que tiene.
+Cerrar este hueco
+Pegar aquí
+Arrastra aquí el primer vídeo
+Ya no está
+Títulos
+Traer archivos
+Suelta aquí vídeos, fotos y música
+Elegir archivos
+Intro lo pone en el montaje
+Poner al final del montaje
+Poner en el cabezal
+Quitar del montaje
+También desaparecen los clips que lo usan. El archivo se queda donde está.
+Un clic lo pone donde está el cabezal.
+Quién es
+Tiempo
+Sonido
+El montaje
+Para teles y ordenadores
+Vertical, para el teléfono
+Casi cuadrado, vertical
+Como las teles antiguas
+Fotogramas por segundo
+Cómo se hace
+Espacio reproduce y para. S divide en el cabezal. Supr elimina y cierra el hueco. Las flechas avanzan y retroceden un fotograma, con Mayús un segundo.
+Llenar
+Izquierda y derecha
+Arriba y abajo
+Recortar los bordes
+Como estaba
+Cálido
+Frío
+Vivo
+Colores
+Baja cuando se habla
+Actívalo en la música: baja sola cuando suenan los demás clips y luego vuelve a subir.
+Velocidad
+Al principio
+Al final
+Transición desde el clip anterior
+Hace falta un clip pegado justo antes.
+Corte
+Desde negro
+Desliza
+Cuánto dura
+Texto del título
+Para la web
+Sirve casi para todo: mensajes, webs, correo
+Llena la pantalla del teléfono
+Pesa poco: se envía rápido
+Calidad máxima
+Para guardar: el mejor, pero pesa más
+Formato libre, tarda más
+Solo el sonido
+Sin imágenes
+Exportar el vídeo
+Faltan archivos: encuéntralos primero.
+No hay sitio en el disco: hacen falta unos %1.
+unos %1 como mucho
+Preparando…
+Menos de un minuto
+Unos %1 minutos
+El vídeo está listo
+Cancelado
+El disco está lleno
+Un archivo estaba dañado en algún punto: ahí la imagen se queda quieta.
+No ha quedado nada a medias.
+Insulto del día
+Nada en la agenda

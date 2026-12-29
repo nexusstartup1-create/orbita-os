@@ -1,0 +1,9 @@
+Orbita più sicuro: una pagina Sicurezza ti dice che cosa non va e lo sistema con un clic
+In Impostazioni › Sicurezza: firewall, correzioni, disco, antivirus, accesso da remoto e altro, spiegati in parole semplici
+Astro lavora in una stanza chiusa: i comandi che lancia da solo non vedono password e chiavi e non escono su internet
+Astro non si porta dietro nella memoria i testi letti da pagine e documenti di altri
+Il telefono risponde solo sulle reti dove l'hai collegato: al bar la porta resta chiusa
+Docker e la cattura del traffico non si danno più a chi crea un utente nuovo. Se li hai già, la pagina Sicurezza ti propone di mettere la password
+Per aggiornare da un computer di casa c'è un comando nuovo, che controlla la firma: orbita-aggiorna da INDIRIZZO
+Il codice per riportare i file è più lungo, e chi sbaglia apposta non può più bloccarlo
+Spente parti del kernel e vecchi protocolli di rete che quasi nessuno usa e che gli attacchi sfruttano spesso

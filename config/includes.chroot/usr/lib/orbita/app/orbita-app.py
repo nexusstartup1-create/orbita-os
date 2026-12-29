@@ -17,7 +17,7 @@ CONF = os.path.join(HOME, ".config", "orbita")
 STATE = os.path.join(HOME, ".local/state/orbita/app")          # quello che le app ricordano da sole
 VERS = os.path.join(HOME, ".local/share/orbita/versioni")       # com'erano i testi prima di ogni modifica
 HEREF = os.path.join(os.environ.get("XDG_RUNTIME_DIR", ""), "orbita-app", str(os.getpid()))
-APPS = {"calcolatrice": "Calcolatrice", "file": "File", "immagini": "Immagini", "note": "Note", "programmi": "Programmi", "impostazioni": "Impostazioni", "ritocca": "Ritocca", "progetti": "Progetti", "scrivi": "Ufficio", "fogli": "Ufficio", "presenta": "Ufficio", "negozio": "Negozio", "monitor": "Monitor", "giochi": "Giochi", "mente": "Mente"}
+APPS = {"stampa": "Stampa", "calcolatrice": "Calcolatrice", "file": "File", "immagini": "Immagini", "note": "Note", "programmi": "Programmi", "impostazioni": "Impostazioni", "ritocca": "Ritocca", "progetti": "Progetti", "scrivi": "Ufficio", "fogli": "Ufficio", "presenta": "Ufficio", "negozio": "Negozio", "monitor": "Monitor", "giochi": "Giochi", "mente": "Mente", "traccia": "Traccia", "impagina": "Impagina", "leggio": "Leggio", "onda": "Onda", "monta": "Monta"}
 ACCENTS = {"blu": "#1F7CF0", "viola": "#7652F0", "verde": "#14995A", "arancio": "#EA6A0C", "rosa": "#DB3F78", "grafite": "#3B4658"}
 IMAGES = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".svg", ".tif", ".tiff", ".ico", ".avif", ".heic")
 MIME = QMimeDatabase()
@@ -153,8 +153,12 @@ class Sys(QObject):
             self.themeChanged.emit()
         k = read(os.path.join(CONF, "contrasto")).strip() == "si"
         if k != getattr(self, "_k", None): self._k = k; self.contrastoChanged.emit()
+        f = os.path.exists(os.path.join(CONF, "meno-movimento"))
+        if f != getattr(self, "_f", None): self._f = f; self.fermoChanged.emit()
     contrastoChanged = Signal()
     contrasto = Property(bool, lambda s: s._k, notify=contrastoChanged)
+    fermoChanged = Signal()
+    fermo = Property(bool, lambda s: s._f, notify=fermoChanged)          # Accessibilità → Meno movimento
     dark = Property(bool, lambda s: s._t[0], notify=themeChanged)
     accent = Property(str, lambda s: s._t[1], notify=themeChanged)
     arg = Property(str, lambda s: s.args[0] if s.args else "", constant=True)
@@ -463,6 +467,7 @@ class Sys(QObject):
         if os.path.isdir(p): spawn(sys.executable, "-I", os.path.abspath(__file__), "file", p)
         elif p.lower().endswith((".exe", ".msi", ".bat", ".lnk")): spawn("orbita-windows", p)
         elif p.lower().endswith((".dmg", ".pkg")): spawn("orbita-mac", p)
+        elif p.lower().endswith(".monta"): spawn("orbita-monta", p)
         else: spawn("gio", "open", p)
 
     @Slot(str, str)
@@ -574,7 +579,7 @@ class Sys(QObject):
 PRONTA = os.path.join(os.environ.get("XDG_RUNTIME_DIR", ""), "orbita-app.pronta")
 def memoria():
     m = dict(re.findall(r"^(MemTotal|MemAvailable):\s+(\d+)", read("/proc/meminfo"), re.M)); return int(m.get("MemTotal", 0)) / 1e6, int(m.get("MemAvailable", 0)) / 1e6
-def firma(): return max((os.path.getmtime(os.path.join(d, f)) for d in (HERE, HERE + "/ui", HERE + "/ufficio", HERE + "/mente") for f in os.listdir(d) if f.endswith((".py", ".qml"))), default=0)
+def firma(): return max((os.path.getmtime(os.path.join(d, f)) for d in (HERE, HERE + "/ui", HERE + "/ufficio", HERE + "/mente", HERE + "/ritocca", HERE + "/traccia", HERE + "/impagina", HERE + "/leggio", HERE + "/onda", HERE + "/monta") for f in os.listdir(d) if f.endswith((".py", ".qml"))), default=0)
 def prepara_prossima():
     t, l = memoria()
     if os.environ.get("ORBITA_FOTO") or not os.environ.get("WAYLAND_DISPLAY") or t < 3.5 or l < 1 or os.path.exists(os.path.join(CONF, "senza-app-pronta")): return
@@ -684,13 +689,15 @@ def main():
     s.args = [os.path.abspath(local(a)) if name not in ("calcolatrice", "impostazioni", "progetti", "monitor", "negozio", "giochi", "mente") else a for a in argv[1:]]
     app.setApplicationName(f"orbita-{name}"); app.setDesktopFileName(f"orbita-{name}")
     app.setWindowIcon(QIcon.fromTheme(f"orbita-{name}"))
-    extra = {"impostazioni": ("sistema", "Set", "Impostazioni"), "ritocca": ("foglio", "", ""), "progetti": ("officina", "Off", "Officina"), "scrivi": ("ufficio", "Uff", "Ufficio"), "fogli": ("ufficio", "Uff", "Ufficio"), "presenta": ("ufficio", "Uff", "Ufficio"), "negozio": ("negozio", "Neg", "Negozio"), "monitor": ("monitor", "Mon", "Monitor"), "giochi": ("giochi", "Gio", "Giochi"), "mente": ("mente", "Men", "Mente")}.get(name)
+    extra = {"stampa": ("foglio_stampa", "Sta", "Stampa"), "impostazioni": ("sistema", "Set", "Impostazioni"), "ritocca": ("foglio", "", ""), "progetti": ("officina", "Off", "Officina"), "scrivi": ("ufficio", "Uff", "Ufficio"), "fogli": ("ufficio", "Uff", "Ufficio"), "presenta": ("ufficio", "Uff", "Ufficio"), "negozio": ("negozio", "Neg", "Negozio"), "monitor": ("monitor", "Mon", "Monitor"), "giochi": ("giochi", "Gio", "Giochi"), "mente": ("mente", "Men", "Mente"), "traccia": ("traccia", "Tra", "Traccia"), "impagina": ("impagina", "Imp", "Impagina"), "leggio": ("leggio", "Leg", "Leggio"), "onda": ("onda", "Ond", "Onda"), "monta": ("monta", "Mnt", "Monta")}.get(name)
     if extra:                                # il pezzo di Python che serve solo a quest'app
         sp = importlib.util.spec_from_file_location(extra[0], os.path.join(HERE, extra[0] + ".py")); mod = importlib.util.module_from_spec(sp); sp.loader.exec_module(mod)
         if extra[1]: s.extra = getattr(mod, extra[2])(*([name] if extra[0] == "ufficio" else [])); e.rootContext().setContextProperty(extra[1], s.extra)
         if name == "mente": s.extra.sys = s
+        if name == "leggio": e.addImageProvider("leggio", s.extra.disegni)
+        if name == "monta": e.addImageProvider("onda", s.extra.onde); s.extra.argomenti = s.args
+        if extra[0] in ("ufficio", "traccia", "onda"): os.environ["QSG_RENDER_LOOP"] = "basic"      # le pagine le disegna Python: con il disegno in un filo a parte i due possono aspettarsi a vicenda per sempre
         if extra[0] == "ufficio":
-            os.environ["QSG_RENDER_LOOP"] = "basic"      # le pagine le disegna Python: con il disegno in un filo a parte i due possono aspettarsi a vicenda per sempre
             e.addImageProvider("ufficio", s.extra.strati)
     e.load(QUrl.fromLocalFile(os.path.join(HERE, APPS[name] + ".qml")))
     if not e.rootObjects(): sys.exit(1)
@@ -701,7 +708,7 @@ def main():
     dopo = QTimer(app, singleShot=True, interval=2500); dopo.timeout.connect(prepara_prossima); dopo.start()
     r = app.exec()
     if dopo.isActive(): prepara_prossima()      # chiusa quasi subito: la prossima si prepara lo stesso
-    if hasattr(s.extra, "chiudi"): s.extra.chiudi(); atexit._run_exitfuncs(); os._exit(r)      # il motore dei documenti non sa spegnersi in fretta: salvato tutto, si esce
+    if hasattr(getattr(s, "extra", None), "chiudi"): s.extra.chiudi(); atexit._run_exitfuncs(); os._exit(r)      # il motore dei documenti non sa spegnersi in fretta: salvato tutto, si esce
     del e; return r
 
 

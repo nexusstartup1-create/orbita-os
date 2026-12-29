@@ -7,6 +7,7 @@ Item {
     id: ic
     property string tipo: "sole"
     property bool viva: false
+    readonly property bool mobile: viva && !Theme.fermo
     property real size: 40
     width: size; height: size; implicitWidth: size; implicitHeight: size
     readonly property string cartella: "file:///usr/lib/orbita/app/ui/3d/meteo/"
@@ -26,17 +27,17 @@ Item {
         arcobaleno: [["arco", 0.474, 0.64, "respira", 0], ["nuvola", 0.264, 0.648, "naviga", 0], ["nuvola2", 0.758, 0.601, "naviga", 0.5]]
     })
     property real t: 0                        // un giro in 12 secondi: ogni movimento ne fa un numero intero, così ricomincia senza scatti
-    NumberAnimation on t { running: ic.viva; from: 0; to: 1; duration: 12000; loops: Animation.Infinite }
+    NumberAnimation on t { running: ic.mobile; from: 0; to: 1; duration: 12000; loops: Animation.Infinite }
 
     Image {
         anchors.fill: parent; source: ic.cartella + ic.tipo + ".png"; sourceSize: Qt.size(288, 288); smooth: true; mipmap: true
-        opacity: mossa.item && ic.viva ? 0 : 1; visible: opacity > 0
+        opacity: mossa.item && ic.mobile ? 0 : 1; visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: 220 } }
     }
     Loader {
         id: mossa
         anchors.fill: parent
-        opacity: ic.viva ? 1 : 0; active: ic.viva || opacity > 0
+        opacity: ic.mobile ? 1 : 0; active: ic.mobile || opacity > 0
         Behavior on opacity { NumberAnimation { duration: 220 } }
         sourceComponent: Component { Item { Repeater {
             model: ic.pezzi[ic.tipo] || []

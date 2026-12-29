@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Qt.labs.folderlistmodel
 
 // Orbita 0.5 · tutti i valori del design system (docs/design-system.md).
 // Tema chiaro "cielo": superfici bianche, testo quasi nero, blu solo per ciò che è attivo.
@@ -82,11 +83,11 @@ Singleton {
         onFileChanged: reload()
         onLoaded: { const n = text().trim(); if (n !== "" && n !== Theme.accentName) Theme.accentName = n; }
     }
-    // ── sfondo della scrivania: "orbita" è quello animato, gli altri sono immagini con versione di giorno e di notte, "mia:FILE" una foto tua ──
+    // ── sfondo della scrivania: i tre di vetro hanno la versione di giorno e quella di notte, "mia:FILE" è una foto tua ──
     property string wall: "orizzonti"      // quello di chi non ha mai scelto
-    readonly property string wallImage: wall === "orbita" || wall === "" ? "" : wall.startsWith("mia:") ? "file://" + wall.slice(4).split("/").map(encodeURIComponent).join("/") : "file:///usr/share/backgrounds/orbita/" + wall + (dark ? "-notte.jpg" : "-giorno.jpg")
+    readonly property string wallImage: wall === "" ? "" : wall.startsWith("mia:") ? "file://" + wall.slice(4).split("/").map(encodeURIComponent).join("/") : "file:///usr/share/backgrounds/orbita/" + wall + (dark ? "-notte.jpg" : "-giorno.jpg")
     function setWall(n) {
-        if (!/^(orizzonti|incontro|lama|orbita|segno|orbite|anelli|alba|mia:\/.+)$/.test(n)) return;
+        if (!/^(orizzonti|incontro|lama|mia:\/.+)$/.test(n)) return;
         wall = n;
         Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.config/orbita\" && printf %s \"$1\" > \"$HOME/.config/orbita/sfondo\"", "sh", n]);
     }
@@ -94,13 +95,18 @@ Singleton {
         path: Quickshell.env("HOME") + "/.config/orbita/sfondo"
         watchChanges: true
         onFileChanged: reload()
-        onLoaded: { const n = text().trim(); if (n !== "" && n !== Theme.wall) Theme.wall = n; }
+        // quelli tolti nella 0.9.57 (orbita, segno, orbite, anelli, alba) diventano Orizzonti
+        onLoaded: { const t = text().trim(), n = /^(orizzonti|incontro|lama|mia:\/.+)$/.test(t) ? t : "orizzonti"; if (n !== Theme.wall) Theme.wall = n; }
     }
     readonly property color inkOnAccent: "#FFFFFF"
     readonly property color accentSoft: accentSet[1]
     readonly property color success: "#16A05A"
     readonly property color warning: "#D98900"
     readonly property color danger: "#EC4C4C"
+    readonly property color bene: dark ? "#3FCB8C" : "#14995A"      // riuscito, acceso, collegato
+    readonly property color attento: dark ? "#FFB03A" : "#C97A00"   // da guardare
+    readonly property color fumetto: dark ? "#0B1019" : "#1C2430"   // suggerimenti, con scritte bianche
+    readonly property color binario: dark ? "#3A465B" : "#CBD5E2"   // la parte spenta di interruttori e cursori
 
     // shell scura (barra, notifiche) e isola
     readonly property color shell: "#1C2430"
@@ -117,10 +123,45 @@ Singleton {
     readonly property string fontMono: "JetBrains Mono"
 
     // ── Spazi e raggi (sezione 4) ──
-    readonly property int radiusSm: 10
-    readonly property int radiusMd: 16
-    readonly property int radiusLg: 24
-    readonly property int radiusWindow: 28
+    // Impostazioni → Accessibilità → Meno movimento
+    readonly property bool fermo: segnoFermo.count > 0
+    FolderListModel { id: segnoFermo; folder: "file://" + Quickshell.env("HOME") + "/.config/orbita"; nameFilters: ["meno-movimento"]; showDirs: false }
+    // ── Misure del disegno (REGOLE-DESIGN.md) ── gli stessi nomi e valori in Ui.qml (app), Theme.qml (scrivania) e P.qml (Cometa):
+    // le controlla prove/misura-design.py. Quello che è tutto tondo non ha una misura sua: radius: height / 2
+    readonly property int rXs: 6             // etichette, quadratini, barrette
+    readonly property int rS: 10             // righe, pulsanti con la sola icona, suggerimenti
+    readonly property int rM: 14             // caselle, voci di lato, menu
+    readonly property int rL: 18             // riquadri e tessere
+    readonly property int rXl: 22            // fogli, colonne, testate, finestrelle
+    readonly property int rFinestra: 28      // pannelli della scrivania
+    readonly property int margine: 10        // aria intorno ai fogli e alle colonne
+    readonly property int hMini: 28          // pulsanti dentro una riga stretta
+    readonly property int hPiccolo: 32       // pulsanti dentro un riquadro
+    readonly property int hNormale: 36       // pulsanti, campi, scelte
+    readonly property int hGrande: 42        // la cosa principale di una pagina, ricerche in cima a una colonna
+    readonly property int tMini: 11          // numeretti
+    readonly property int tNota: 12          // spiegazioni
+    readonly property int tVoce: 13          // pulsanti, menu
+    readonly property int tTesto: 14         // testo e campi
+    readonly property int tCapo: 16          // titolo di un riquadro
+    readonly property int tTitolo: 18        // titolo di una finestrella o di una parte
+    readonly property int tPagina: 22        // titolo di una pagina
+    readonly property int tTestata: 28       // titolo in una testata; più grande solo per orologi e copertine
+    // movimento: con «Meno movimento» è tutto subito
+    readonly property int rapido: fermo ? 0 : 90        // premere, passarci sopra
+    readonly property int breve: fermo ? 0 : 160        // cambiare stato, comparire
+    readonly property int medio: fermo ? 0 : 240        // aprire, spostarsi
+    readonly property int lungo: fermo ? 0 : 420        // pannelli grandi, scene brevi
+    readonly property real premuto: 0.96     // quanto si stringe quello che si preme
+    // le molle: viva per quello che si preme o si tocca, calma per quello che si sposta
+    readonly property real mollaViva: 5
+    readonly property real frenoVivo: 0.4
+    readonly property real mollaCalma: 3.4
+    readonly property real frenoCalmo: 0.32
+    readonly property int radiusSm: rS       // nomi di prima
+    readonly property int radiusMd: rL
+    readonly property int radiusLg: rXl
+    readonly property int radiusWindow: rFinestra
     readonly property int screenMargin: 12
     readonly property int barHeight: 60
     readonly property int barRadius: 20

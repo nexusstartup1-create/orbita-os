@@ -62,11 +62,11 @@ Item {
                             readonly property string valore: { t.ver; const q = t.r[riga.index]; return q && q[index] !== undefined ? q[index] : ""; }
                             onValoreChanged: if (ed.text !== valore) ed.text = valore
                             Rectangle { visible: ce.index > 0; width: 1; height: parent.height; color: riga.index === 0 ? Qt.rgba(1, 1, 1, 0.25) : Ui.line }
-                            Rectangle { visible: ed.activeFocus; anchors.fill: parent; anchors.margins: 1; radius: 6; color: "transparent"; border.width: 2; border.color: riga.index === 0 ? "#FFB45C" : Ui.accent }
+                            Rectangle { visible: ed.activeFocus; anchors.fill: parent; anchors.margins: 1; radius: Ui.rXs; color: "transparent"; border.width: 2; border.color: riga.index === 0 ? Ui.soleChiaro : Ui.accent }
                             TextEdit {
                                 id: ed
                                 x: 12; y: 9; width: parent.width - 20; height: parent.height - 9; wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText; selectByMouse: true; readOnly: t.casa.chiusa
-                                color: riga.index === 0 ? "white" : Ui.ink; selectionColor: riga.index === 0 ? "#0B1F66" : Ui.accent; selectedTextColor: "white"; font.family: Ui.font; font.pixelSize: 14; font.weight: riga.index === 0 ? Font.Bold : Font.Medium
+                                color: riga.index === 0 ? "white" : Ui.ink; selectionColor: riga.index === 0 ? "#0B1F66" : Ui.accent; selectedTextColor: "white"; font.family: Ui.font; font.pixelSize: Ui.tTesto; font.weight: riga.index === 0 ? Font.Bold : Font.Medium
                                 Component.onCompleted: text = ce.valore
                                 onTextChanged: { if (activeFocus && t.r[riga.index][ce.index] !== text) { t.r[riga.index][ce.index] = text; t.manda(); } }
                                 onImplicitHeightChanged: riga.misura()
@@ -90,7 +90,7 @@ Item {
             }
         }
     }
-    component Piu: Rectangle { id: p; signal clicked(); radius: 8; color: pm.containsMouse ? Ui.accent : Ui.side; opacity: hh.hovered ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 120 } } Ic { anchors.centerIn: parent; name: "plus"; size: 13; color: pm.containsMouse ? "white" : Ui.muted } MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: p.clicked() } }
+    component Piu: Rectangle { id: p; signal clicked(); radius: Ui.rS; color: pm.containsMouse ? Ui.accent : Ui.side; opacity: hh.hovered ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Ui.breve } } Ic { anchors.centerIn: parent; name: "plus"; size: 13; color: pm.containsMouse ? "white" : Ui.muted } MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: p.clicked() } }
     Piu { x: fl.width + 6; width: 20; height: griglia.height; onClicked: { t.colonna(t.colonne); fl.contentX = Math.max(0, fl.contentWidth - fl.width); } }
     Piu { y: griglia.height + 6; width: fl.width; height: 20; onClicked: t.riga(t.righe) }
 }

@@ -18,3 +18,9 @@ for i in $(seq 18); do printf '[Desktop Entry]\nType=Application\nName=App %s\nE
 sleep 2; for i in $(seq 18); do ipc dockApp app$i true; done; sleep 2; foto 64-tante; [ "$(stato | jq '.fissate|length')" = 27 ] && [ "$(stato | jq '.dock["App 18"][0] < .dock.modo[0] - 30')" = true ]; verifica "dock: con tante app si stringe e non copre lo stato" $?
 rm ~/.local/share/applications/app5.desktop; sleep 2; [ "$(stato | jq '.fissate|length')" = 26 ] && salvate | grep -q app5; verifica "dock: una disinstallata sparisce ma si ricorda" $?
 ipc dockApp nonesiste true; sleep 0.3; ! salvate | grep -q nonesiste; verifica "dock: un'app che non c'è non entra" $?
+# la parte destra: vassoio con modalità, stato e ora, poi il cestino. Con tante app resta tutto al suo posto e si preme
+tocca() { clic $(dock $1); aperto $2 true; verifica "dock: $3" $?; ipc chiudi; sleep 0.5; }
+tocca stato quick "con tante app lo stato si apre"; tocca modo modi "la luna apre le modalità"; tocca cestino trash "il cestino si apre"
+read x y <<< "$(dock stato)"; clic $((x + 25)) $y; aperto quick true; verifica "dock: anche l'ora apre le impostazioni rapide" $?; ipc chiudi; sleep 0.5
+clic $(dock cerca); aperto launcher true; verifica "dock: con tante app la ricerca si apre" $?; ipc chiudi; sleep 0.5
+stato | jq -e '.dock as $d | ($d.cerca[0] > ([.fissate[] | $d[.][0]] | max) + 20) and ($d.cerca[0] < $d.modo[0] - 30) and ($d.modo[0] < $d.stato[0]) and ($d.stato[0] < $d.cestino[0])' >/dev/null; verifica "dock: app, ricerca, stato e cestino non si accavallano" $?

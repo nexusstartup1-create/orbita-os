@@ -103,6 +103,8 @@ FRASI = [
     ("impostazioni", "audio", "impostazioni audio/apri le impostazioni audio", "sound settings/open sound settings"),
     ("impostazioni", "schermo", "impostazioni dello schermo/apri le impostazioni dello schermo", "display settings/open display settings"),
     ("impostazioni", "voce", "cosa posso dire/cosa sai fare/aiuto/quali comandi ci sono", "what can I say/help/what can you do"),
+    ("impostazioni", "stampa", "impostazioni della stampante/apri le stampanti/la stampante non funziona/non riesco a stampare/la stampante non stampa", "printer settings/open printers/the printer doesn't work/I can't print"),
+    ("impostazioni", "cura", "qualcosa non va/c'è un problema/non funziona internet/internet non funziona/non va internet/non si sente niente/non si sente l'audio/l'audio non funziona/il computer è lento/perché è lento/perché il computer è lento/libera spazio/il disco è pieno/ripara il computer/controlla il computer", "something is wrong/there is a problem/the internet doesn't work/internet is not working/there is no sound/the sound doesn't work/the computer is slow/why is it slow/why is the computer slow/free up space/the disk is full/repair the computer/check the computer"),
     ("cartella", "DOCUMENTS", "apri i documenti/apri la cartella documenti", "open documents/open the documents folder"),
     ("cartella", "DOWNLOAD", "apri gli scaricati/apri la cartella scaricati/apri i download", "open downloads/open the downloads folder"),
     ("cartella", "PICTURES", "apri la cartella immagini/apri la cartella delle foto", "open pictures/open the pictures folder"),

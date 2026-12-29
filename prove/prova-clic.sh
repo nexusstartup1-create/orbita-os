@@ -45,11 +45,14 @@ vuoto() { clic 900 500 0.6; }
 [ "${SOLO:-}" = sfondi ] && . /prove/casi-sfondi.sh
 [ "${SOLO:-}" = segretario ] && . /prove/casi-segretario.sh
 [ "${SOLO:-}" = astro ] && . /prove/casi-astro.sh
+[ "${SOLO:-}" = cursore ] && . /prove/casi-cursore.sh
 [ "${SOLO:-}" = telefono ] && . /prove/casi-telefono.sh
 [ "${SOLO:-nuovi}" = nuovi ] && . /prove/casi-nuovi.sh
 [ "${SOLO:-dischi}" = dischi ] && . /prove/casi-dischi.sh
 [ "${SOLO:-dock}" = dock ] && . /prove/casi-dock.sh
+[ "${SOLO:-}" = pannello ] && . /prove/casi-pannello.sh
 [ "${SOLO:-}" = launcher ] && . /prove/casi-launcher.sh
+[ "${SOLO:-}" = velocita ] && . /prove/casi-velocita.sh
 [ "${SOLO:-}" = primo ] && . /prove/casi-primo.sh
 [ "${SOLO:-}" = password ] && . /prove/casi-password.sh
 [ "${SOLO:-}" = blocco ] && . /prove/casi-blocco.sh

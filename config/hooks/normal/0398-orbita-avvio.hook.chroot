@@ -12,3 +12,4 @@ fi
 # cursore anche dove non arrivano le impostazioni dell'utente
 update-alternatives --install /usr/share/icons/default/index.theme x-cursor-theme /usr/share/icons/Orbita/cursor.theme 95 || true
 gtk-update-icon-cache -q -f /usr/share/icons/hicolor || true
+update-mime-database /usr/share/mime || true

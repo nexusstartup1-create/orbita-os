@@ -20,9 +20,11 @@ Window {
         { id: "rete", name: Ui.t("Rete e Wi-Fi"), og: "wifi", k: "wifi internet rete cavo password ip" },
         { id: "bluetooth", name: "Bluetooth", og: "cuffie", k: "cuffie mouse tastiera abbina" },
         { id: "audio", name: Ui.t("Audio"), og: "cassa", k: "volume casse microfono cuffie suoni" },
+        { id: "stampa", name: Ui.t("Stampanti"), og: "f-scritto", k: "stampa stampante stampanti stampare fogli carta inchiostro coda" },
         { id: "schermo", name: Ui.t("Schermo"), og: "monitor", k: "risoluzione luminosità ingrandimento monitor frequenza hertz ruota" },
         null,
         { id: "aspetto", name: Ui.t("Aspetto"), og: "rullo", k: "tema scuro chiaro sfondo foto immagine colore accento widget suoni dock barra riapri app accensione sessione" },
+        { id: "blocco", name: Ui.t("Schermata di blocco"), og: "lucchetto", k: "schermata blocco bloccare accesso orario ora orologio data luna grande grandezza sfondo foto password musica batteria personalizza" },
         { id: "modi", name: Ui.t("Modalità"), og: "luna", k: "non disturbare silenzio lavoro riposo cinema gioco notte" },
         { id: "voce", name: "Astro", og: "microfono", k: "astro assistente voce presentazione prompt microfono comandi vocali dettatura parla detta" },
         { id: "accesso", name: Ui.t("Accessibilità"), og: "persona", k: "accessibilità vista contrasto lente ingrandire zoom movimento animazioni lettore schermo voce orca ciechi ipovedenti puntatore grande" },
@@ -32,6 +34,7 @@ Window {
         { id: "utente", name: Ui.t("Utente"), og: "chiave", k: "nome password account" },
         { id: "sicurezza", name: Ui.t("Sicurezza"), og: "scudo", k: "sicurezza protezione firewall virus aggiornamenti password docker telefono cifrato ssh scudo" },
         { id: "ora", name: Ui.t("Data e ora"), og: "orologio", k: "fuso orario ora" },
+        { id: "cura", name: Ui.t("Qualcosa non va"), og: "officina", k: "problema guasto aiuto ripara non funziona internet audio suono lento spazio pieno disco stampante errore" },
         { id: "computer", name: Ui.t("Questo computer"), og: "chip", k: "ripristino punti tornare indietro versione aggiornamenti backup memoria disco processore informazioni" },
         { id: "crediti", name: Ui.t("Crediti"), og: "bandiera", k: "crediti licenze open source software libero chi" }
     ]
@@ -60,18 +63,18 @@ Window {
         }
     }
     // le pagine che cambiano da sole si rileggono ogni tanto, solo se si guardano
-    Timer { interval: win.page === "voce" ? 1000 : 6000; repeat: true; running: win.active && win.busy === "" && ["rete", "bluetooth", "audio", "modi", "voce"].includes(win.page) && !keep.visible; onTriggered: Set.load(win.page) }
+    Timer { interval: win.page === "voce" ? 1000 : 6000; repeat: true; running: win.active && win.busy === "" && ["rete", "bluetooth", "audio", "modi", "voce", "stampa"].includes(win.page) && !keep.visible; onTriggered: Set.load(win.page) }
     Shortcut { sequences: ["Ctrl+Q", "Ctrl+W"]; onActivated: win.close() }
     Shortcut { sequence: "Ctrl+F"; onActivated: q.input.forceActiveFocus() }
 
-    component T: Text { color: Ui.ink; font.family: Ui.font; font.pixelSize: 14; textFormat: Text.PlainText }
+    component T: Text { color: Ui.ink; font.family: Ui.font; font.pixelSize: Ui.tTesto; textFormat: Text.PlainText }
 
     // ── pagine ──
     Item {
         id: side
         width: 264; height: parent.height
-        Cielo { x: 10; y: 10; width: parent.width - 20; height: parent.height - 20; radius: 22; sdraiato: false; pianeta: win.height > 900 }
-        T { x: 28; y: 26; text: Ui.t("Impostazioni"); color: "white"; font.family: Ui.display; font.pixelSize: 22; font.weight: Font.Bold }
+        Cielo { x: 10; y: 10; width: parent.width - 20; height: parent.height - 20; radius: Ui.rXl; sdraiato: false; pianeta: win.height > 900 }
+        T { x: 28; y: 26; text: Ui.t("Impostazioni"); color: "white"; font.family: Ui.display; font.pixelSize: Ui.tPagina; font.weight: Font.Bold }
         Field { id: q; x: 20; y: 66; width: parent.width - 40; icon: "search"; hint: Ui.t("Cerca"); onEscaped: text = ""; onAccepted: { const f = win.pages.find(p => p && side.hit(p)); if (f) { win.go(f.id); text = ""; } } }
         function hit(p) { const w = q.text.trim().toLowerCase(); return w === "" || (p.name + " " + p.k).toLowerCase().indexOf(w) >= 0; }
         Flickable { x: 20; y: 114; width: parent.width - 40; height: parent.height - y - 18; contentHeight: elenco.height + 10; clip: true; boundsBehavior: Flickable.StopAtBounds
@@ -94,12 +97,12 @@ Window {
     }
 
     // ── la pagina scelta ──
-    Rectangle { anchors.left: side.right; anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.margins: 10; anchors.leftMargin: 0; radius: 22; color: Ui.bg; border.width: 1; border.color: Ui.line }
+    Rectangle { anchors.left: side.right; anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.margins: 10; anchors.leftMargin: 0; radius: Ui.rXl; color: Ui.bg; border.width: 1; border.color: Ui.line }
     Flickable {
         id: view
         anchors.left: side.right; anchors.right: parent.right; anchors.rightMargin: 11; y: 11; height: parent.height - 22
         contentHeight: body.implicitHeight + 64; clip: true; boundsBehavior: Flickable.StopAtBounds
-        C.ScrollBar.vertical: C.ScrollBar { visible: size < 1; contentItem: Rectangle { implicitWidth: 6; radius: 3; color: Ui.alpha(Ui.ink, 0.22) } }
+        C.ScrollBar.vertical: Scorri { }
         Column {
             id: body
             y: 20; width: Math.min(680, parent.width - 44); anchors.horizontalCenter: parent.horizontalCenter; spacing: 20
@@ -107,14 +110,14 @@ Window {
                 id: scena
                 readonly property var pg: win.pages.find(p => p && p.id === win.page) || ({})
                 width: parent.width; oggetto: pg.og || ""; titolo: pg.name || ""
-                sotto: win.busy !== "" ? win.busy : win.d && win.page === "sicurezza" ? win.daFare(win.d) : win.d && win.page === "computer" ? "Orbita · " + Ui.t("Versione %1", win.d.version) : ""
+                sotto: win.busy !== "" ? win.busy : win.d && win.page === "sicurezza" ? win.daFare(win.d) : win.d && win.page === "cura" ? win.daFare({ voto: 1, cose: win.d.voci }) : win.d && win.page === "computer" ? "Orbita · " + Ui.t("Versione %1", win.d.version) : ""
             }
             Rectangle {
-                visible: win.note !== ""; width: parent.width; height: nt.implicitHeight + 24; radius: 14
+                visible: win.note !== ""; width: parent.width; height: nt.implicitHeight + 24; radius: Ui.rM
                 color: Ui.alpha(win.noteBad ? Ui.danger : Ui.accent, 0.13)
-                T { id: nt; x: 16; y: 12; width: parent.width - 32; wrapMode: Text.Wrap; text: win.note; font.weight: Font.DemiBold; font.pixelSize: 13 }
+                T { id: nt; x: 16; y: 12; width: parent.width - 32; wrapMode: Text.Wrap; text: win.note; font.weight: Font.DemiBold; font.pixelSize: Ui.tVoce }
             }
-            Loader { width: parent.width; active: win.d !== null; sourceComponent: ({ rete: rete, bluetooth: bluetooth, audio: audio, schermo: schermo, aspetto: aspetto, accesso: accesso, modi: modi, tastiera: tastiera, lingua: lingua, utente: utente, ora: ora, voce: voce, sicurezza: sicurezza, crediti: crediti, computer: computer })[win.page] }
+            Loader { width: parent.width; active: win.d !== null; sourceComponent: ({ rete: rete, bluetooth: bluetooth, audio: audio, schermo: schermo, aspetto: aspetto, blocco: blocco, accesso: accesso, modi: modi, tastiera: tastiera, lingua: lingua, utente: utente, ora: ora, voce: voce, sicurezza: sicurezza, cura: cura, stampa: stampa, crediti: crediti, computer: computer })[win.page] }
             T { visible: win.d === null; text: Ui.t("Un momento…"); color: Ui.muted }
         }
     }
@@ -130,24 +133,24 @@ Window {
             readonly property var questa: Sys.lingue.find(l => l[0] === Sys.lingua) || ["it", "Italiano", "", "it", "", 2, "Italian"]
             Group {
                 Item { width: parent.width; height: 92
-                    Rectangle { x: 20; anchors.verticalCenter: parent.verticalCenter; width: 52; height: 52; radius: 17; color: Ui.accent; Ic { anchors.centerIn: parent; name: "globe"; size: 28; color: "white" } }
+                    Rectangle { x: 20; anchors.verticalCenter: parent.verticalCenter; width: 52; height: 52; radius: Ui.rL; color: Ui.accent; Ic { anchors.centerIn: parent; name: "globe"; size: 28; color: "white" } }
                     Column { x: 88; width: parent.width - 100; anchors.verticalCenter: parent.verticalCenter; spacing: 3
-                        T { text: lg.questa[1]; font.family: Ui.display; font.pixelSize: 21; font.weight: Font.Bold }
-                        T { width: parent.width; elide: Text.ElideRight; text: Ui.data(new Date(), "d MMMM") + " · " + Number(1234567.89).toLocaleString(Ui.loc, "f", 2); color: Ui.muted; font.pixelSize: 13 } } }
+                        T { text: lg.questa[1]; font.family: Ui.display; font.pixelSize: Ui.tPagina; font.weight: Font.Bold }
+                        T { width: parent.width; elide: Text.ElideRight; text: Ui.data(new Date(), "d MMMM") + " · " + Number(1234567.89).toLocaleString(Ui.loc, "f", 2); color: Ui.muted; font.pixelSize: Ui.tVoce } } }
             }
-            Field { id: cl; width: parent.width; implicitHeight: 42; radius: 21; icon: "search"; hint: Ui.t("Cerca una lingua") }
+            Field { id: cl; width: parent.width; implicitHeight: Ui.hGrande; radius: height / 2; icon: "search"; hint: Ui.t("Cerca una lingua") }
             Group {
                 note: Ui.t("Le app aperte cambiano subito. Quelle che non fanno parte di Orbita cambiano al prossimo accesso.")
                 ListView {
                     id: ll
                     width: parent.width; height: Math.min(contentHeight, Math.max(260, win.height - 380)); clip: true; model: lg.trovate; boundsBehavior: Flickable.StopAtBounds
-                    C.ScrollBar.vertical: C.ScrollBar { visible: size < 1; contentItem: Rectangle { implicitWidth: 6; radius: 3; color: Ui.alpha(Ui.ink, 0.22) } }
+                    C.ScrollBar.vertical: Scorri { }
                     delegate: Line {
                         required property var modelData
                         required property int index
                         width: ll.width; first: index === 0; press: true; title: modelData[1]; strong: modelData[0] === Sys.lingua
                         onClicked: win.act("scegli", [modelData[0]], Ui.t("Cambio lingua…"))
-                        T { anchors.verticalCenter: parent.verticalCenter; text: modelData[6] + (modelData[5] === 2 ? "" : modelData[5] === 1 ? " · partly in English" : " · Interface in English"); color: Ui.subtle; font.pixelSize: 12 }
+                        T { anchors.verticalCenter: parent.verticalCenter; text: modelData[6] + (modelData[5] === 2 ? "" : modelData[5] === 1 ? " · partly in English" : " · Interface in English"); color: Ui.subtle; font.pixelSize: Ui.tNota }
                         Ic { visible: strong; anchors.verticalCenter: parent.verticalCenter; name: "check"; size: 18; stroke: 2.6; color: Ui.accent }
                     }
                 }
@@ -193,7 +196,7 @@ Window {
                             onClicked: net.join()
                             Ic { visible: net.modelData.secure; name: "lock"; size: 15; color: Ui.subtle; anchors.verticalCenter: parent.verticalCenter }
                             // tacche del segnale
-                            Row { spacing: 2; anchors.verticalCenter: parent.verticalCenter; Repeater { model: 4; Rectangle { required property int index; width: 4; height: 5 + index * 3; radius: 2; anchors.bottom: parent ? parent.bottom : undefined; color: net.modelData.signal > index * 25 ? Ui.accent : Ui.line } } }
+                            Row { spacing: 2; anchors.verticalCenter: parent.verticalCenter; Repeater { model: 4; Rectangle { required property int index; width: 4; height: 5 + index * 3; radius: width / 2; anchors.bottom: parent ? parent.bottom : undefined; color: net.modelData.signal > index * 25 ? Ui.accent : Ui.line } } }
                             IconBtn { visible: net.modelData.saved; icon: "list"; tip: Ui.t("Altro"); onClicked: { const p = mapToItem(menu, 0, 38); menu.show(p.x - 190, p.y, (net.modelData.active ? [[Ui.t("Scollega"), "close", () => win.act("off", [net.modelData.ssid])]] : [[Ui.t("Collega"), "check", () => net.join()]]).concat([[Ui.t("Dimentica questa rete"), "trash", () => ask.show(Ui.t("Dimenticare «%1»?", net.modelData.ssid), Ui.t("Per tornare a usarla dovrai riscrivere la password."), Ui.t("Dimentica"), null, () => win.act("forget", [net.modelData.ssid]), true), true]])); } }
                         }
                         Column {                 // rete di un'azienda o di una scuola: nome e password della persona
@@ -219,7 +222,7 @@ Window {
                 visible: rc.altro || (win.d.vpn || []).length > 0; title: "VPN"; note: rc.altro ? Ui.t("Il file te lo dà chi ti offre la VPN: finisce con .conf o .ovpn.") : ""
                 Repeater { model: win.d.vpn || []
                     Line { id: vp; required property var modelData; required property int index; first: index === 0; icon: "vpn"; strong: modelData.on; title: modelData.name; sub: win.target === modelData.uuid ? Ui.t("Un momento…") : modelData.on ? Ui.t("Accesa") : Ui.t("Spenta")
-                        IconBtn { icon: "trash"; tip: Ui.t("Rimuovi"); onClicked: ask.show(Ui.t("Rimuovere «%1»?", vp.modelData.name), "", Ui.t("Rimuovi"), null, () => win.act("vpn-via", [vp.modelData.uuid]), true) }
+                        IconBtn { icon: "trash"; tip: Ui.t("Togli"); onClicked: ask.show(Ui.t("Togliere «%1»?", vp.modelData.name), "", Ui.t("Togli"), null, () => win.act("vpn-via", [vp.modelData.uuid]), true) }
                         Toggle { on: vp.modelData.on; anchors.verticalCenter: parent.verticalCenter; onToggled: w => win.act("vpn", [vp.modelData.uuid, w], Ui.t("Un momento…"), vp.modelData.uuid) } } }
                 Line { visible: rc.altro; height: visible ? 52 : 0; first: !(win.d.vpn || []).length; icon: "plus"; press: true; title: Ui.t("Aggiungi una VPN da un file"); onClicked: scegliVpn.open() }
             }
@@ -261,7 +264,7 @@ Window {
                     Line { id: bd; required property var modelData; required property int index; first: index === 0; icon: bc.pic(modelData.icon); strong: modelData.live; title: modelData.name
                         sub: win.target === modelData.mac ? Ui.t("Un momento…") : (modelData.live ? Ui.t("Collegato") : Ui.t("Non collegato")) + (modelData.battery >= 0 ? " · " + Ui.t("batteria %1", modelData.battery + "%") : "")
                         Btn { text: bd.modelData.live ? Ui.t("Scollega") : Ui.t("Collega"); enabled: win.busy === ""; onClicked: win.act(bd.modelData.live ? "disconnect" : "connect", [bd.modelData.mac], Ui.t("Un momento…"), bd.modelData.mac) }
-                        IconBtn { icon: "trash"; tip: Ui.t("Rimuovi"); onClicked: ask.show(Ui.t("Rimuovere «%1»?", bd.modelData.name), Ui.t("Per usarlo di nuovo dovrai abbinarlo da capo."), Ui.t("Rimuovi"), null, () => win.act("remove", [bd.modelData.mac]), true) } } }
+                        IconBtn { icon: "trash"; tip: Ui.t("Togli"); onClicked: ask.show(Ui.t("Togliere «%1»?", bd.modelData.name), Ui.t("Per usarlo di nuovo dovrai abbinarlo da capo."), Ui.t("Togli"), null, () => win.act("remove", [bd.modelData.mac]), true) } } }
             }
             Group {
                 visible: win.d.on; title: Ui.t("Nelle vicinanze"); note: Ui.t("Metti cuffie, mouse o tastiera in modalità abbinamento, poi premi Cerca.")
@@ -286,7 +289,7 @@ Window {
             IconBtn { icon: sg.cur && sg.cur.mute ? "mute" : sg.glyph; tip: sg.cur && sg.cur.mute ? Ui.t("Riattiva") : Ui.t("Togli il suono"); on: !!sg.cur && sg.cur.mute; onClicked: win.act("mute", [sg.cur.id, !sg.cur.mute]) }
             Bar { width: 250; anchors.verticalCenter: parent.verticalCenter; value: sg.cur ? sg.cur.vol : 0; opacity: sg.cur && sg.cur.mute ? 0.45 : 1; onMoved: v => { vt.v = v; if (!vt.running) vt.start(); } onReleased: v => { vt.stop(); win.act("vol", [sg.cur.id, v]); if (sg.glyph === "sound") Sys.openWith("orbita-suono", "volume"); }
                 Timer { id: vt; property real v; interval: 60; onTriggered: Set.act("audio", "vol", [sg.cur.id, v]) } }
-            T { width: 40; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: sg.cur ? Math.round(sg.cur.vol * 100) + "%" : ""; color: Ui.muted; font.pixelSize: 13 } }
+            T { width: 40; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: sg.cur ? Math.round(sg.cur.vol * 100) + "%" : ""; color: Ui.muted; font.pixelSize: Ui.tVoce } }
         Repeater { model: sg.list
             Line { id: sl; required property var modelData; icon: sg.glyph; strong: modelData.on; press: !modelData.on; title: modelData.name; onClicked: win.act("use", [modelData.id]); Ic { visible: sl.modelData.on; name: "check"; color: Ui.accent; size: 20 } } }
     }
@@ -303,7 +306,7 @@ Window {
                         IconBtn { icon: va.modelData.mute ? "mute" : "sound"; on: va.modelData.mute; tip: va.modelData.mute ? Ui.t("Riattiva") : Ui.t("Togli il suono"); onClicked: win.act("mute", [va.modelData.id, !va.modelData.mute]) }
                         Bar { width: 250; anchors.verticalCenter: parent.verticalCenter; value: va.modelData.vol; opacity: va.modelData.mute ? 0.45 : 1; onMoved: v => { vq.v = v; if (!vq.running) vq.start(); } onReleased: v => { vq.stop(); win.act("vol", [va.modelData.id, v]); }
                             Timer { id: vq; property real v; interval: 60; onTriggered: Set.act("audio", "vol", [va.modelData.id, v]) } }
-                        T { width: 40; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: Math.round(va.modelData.vol * 100) + "%"; color: Ui.muted; font.pixelSize: 13 } } }
+                        T { width: 40; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: Math.round(va.modelData.vol * 100) + "%"; color: Ui.muted; font.pixelSize: Ui.tVoce } } }
             }
             Group {
                 visible: (win.d.schede || []).length > 0; title: Ui.t("Come lavora l'audio"); note: Ui.t("Se da un'uscita non si sente niente, prova un altro modo.")
@@ -347,7 +350,7 @@ Window {
         property alias source: rpi.source
         visible: String(source) !== ""
         Image { id: rpi; anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 480; visible: false; layer.enabled: true }
-        Rectangle { id: rpm; anchors.fill: parent; radius: 14; visible: false; layer.enabled: true }
+        Rectangle { id: rpm; anchors.fill: parent; radius: Ui.rM; visible: false; layer.enabled: true }
         MultiEffect { anchors.fill: parent; source: rpi; maskEnabled: true; maskSource: rpm; maskThresholdMin: 0.5; maskSpreadAtMin: 1 }
     }
     component Mini: Item {                          // la scrivania in piccolo, chiara o scura
@@ -355,7 +358,7 @@ Window {
         property bool night: false
         property bool empty: false
         clip: true
-        Rectangle { anchors.fill: parent; radius: 14; gradient: Gradient { GradientStop { position: 0; color: mn.night ? "#0A1330" : "#EAF2FB" } GradientStop { position: 0.8; color: mn.night ? "#1A3270" : "#C3DBF5" } } }
+        Rectangle { anchors.fill: parent; radius: Ui.rM; gradient: Gradient { GradientStop { position: 0; color: mn.night ? "#0A1330" : "#EAF2FB" } GradientStop { position: 0.8; color: mn.night ? "#1A3270" : "#C3DBF5" } } }
         Shape { anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
             ShapePath { strokeColor: Qt.rgba(1, 1, 1, 0.7); strokeWidth: 1.2; fillColor: "transparent"; PathAngleArc { centerX: mn.width / 2; centerY: mn.height * 1.75; radiusX: mn.width * 0.95; radiusY: radiusX; startAngle: -140; sweepAngle: 100 } }
             ShapePath { strokeColor: "transparent"; startX: 0; startY: mn.height * 0.74
@@ -363,7 +366,7 @@ Window {
                 PathArc { x: mn.width; y: mn.height * 0.74; radiusX: mn.width; radiusY: mn.width }
                 PathLine { x: mn.width; y: mn.height - 14 } PathArc { x: mn.width - 14; y: mn.height; radiusX: 14; radiusY: 14 }
                 PathLine { x: 14; y: mn.height } PathArc { x: 0; y: mn.height - 14; radiusX: 14; radiusY: 14 } } }
-        Rectangle { visible: !mn.empty; x: parent.width * 0.16; y: parent.height * 0.2; width: parent.width * 0.42; height: parent.height * 0.38; radius: 7; color: mn.night ? "#1E2634" : "white"; Row { x: 6; y: 6; spacing: 3; Repeater { model: ["#FF5D62", "#FFAE34", "#3D86FF"]; Rectangle { required property string modelData; width: 5; height: 5; radius: 3; color: modelData } } } }
+        Rectangle { visible: !mn.empty; x: parent.width * 0.16; y: parent.height * 0.2; width: parent.width * 0.42; height: parent.height * 0.38; radius: Ui.rXs; color: mn.night ? "#1E2634" : "white"; Row { x: 6; y: 6; spacing: 3; Repeater { model: ["#FF5D62", "#FFAE34", "#3D86FF"]; Rectangle { required property string modelData; width: 5; height: 5; radius: height / 2; color: modelData } } } }
     }
     Component {
         id: aspetto
@@ -375,24 +378,23 @@ Window {
                     Row { x: 16; y: 16; spacing: 14
                         Repeater { model: [["auto", Ui.t("Automatico")], ["chiaro", Ui.t("Chiaro")], ["scuro", Ui.t("Scuro")]]
                             Column { id: th; required property var modelData; readonly property bool on: win.d.tema === modelData[0]; spacing: 9
-                                Rectangle { width: (body.width - 60) / 3; height: 98; radius: 18; color: "transparent"; border.width: th.on ? 3 : 0; border.color: Ui.accent
+                                Rectangle { width: (body.width - 60) / 3; height: 98; radius: Ui.rL; color: "transparent"; border.width: th.on ? 3 : 0; border.color: Ui.accent
                                     Mini { anchors.fill: parent; anchors.margins: 5; night: th.modelData[0] === "scuro" }
                                     Item { visible: th.modelData[0] === "auto"; x: parent.width / 2; y: 5; width: parent.width / 2 - 5; height: parent.height - 10; clip: true; Mini { x: -parent.width; width: parent.width * 2; height: parent.height; night: true } }
                                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { win.patch({ tema: th.modelData[0] }); win.act("tema", [th.modelData[0]]); } } }
-                                T { anchors.horizontalCenter: parent.horizontalCenter; text: th.modelData[1]; font.pixelSize: 13; font.weight: th.on ? Font.Bold : Font.Medium } } } } }
+                                T { anchors.horizontalCenter: parent.horizontalCenter; text: th.modelData[1]; font.pixelSize: Ui.tVoce; font.weight: th.on ? Font.Bold : Font.Medium } } } } }
             }
             Group { title: Ui.t("Sfondo"); note: Ui.t("Ognuno ha la versione di giorno e quella di notte: cambia insieme al tema.")
                 Item { width: parent.width; height: walls.height + 32
-                    Grid { id: walls; x: 16; y: 16; columns: 3; spacing: 14
-                        Repeater { model: [["orizzonti", Ui.t("Orizzonti")], ["incontro", Ui.t("Incontro")], ["lama", Ui.t("Lama di luce")], ["orbita", Ui.t("Orbita animata")], ["segno", Ui.t("Logo")], ["orbite", Ui.t("Orbite")], ["anelli", Ui.t("Anelli")], ["alba", Ui.t("Alba")], ["mia", Ui.t("Una tua foto")]]
+                    Grid { id: walls; x: 16; y: 16; columns: 2; spacing: 14
+                        Repeater { model: [["orizzonti", Ui.t("Orizzonti")], ["incontro", Ui.t("Incontro")], ["lama", Ui.t("Lama di luce")], ["mia", Ui.t("Una tua foto")]]
                             Column { id: wl; required property var modelData; readonly property string w: String(win.d.sfondo || "orizzonti"); readonly property bool mine: modelData[0] === "mia"; readonly property bool on: mine ? w.startsWith("mia:") : w === modelData[0]; spacing: 8
-                                Rectangle { width: (body.width - 60) / 3; height: width * 0.6; radius: 18; color: "transparent"; border.width: wl.on ? 3 : 0; border.color: Ui.accent
+                                Rectangle { width: (body.width - 46) / 2; height: width * 0.5625; radius: Ui.rL; color: "transparent"; border.width: wl.on ? 3 : 0; border.color: Ui.accent
                                     Item { anchors.fill: parent; anchors.margins: 5
-                                        Mini { anchors.fill: parent; visible: wl.modelData[0] === "orbita"; night: Ui.dark; empty: true }
-                                        Rectangle { visible: wl.mine && !wl.on; anchors.fill: parent; radius: 14; color: Ui.hover; Ic { anchors.centerIn: parent; name: "plus"; size: 28; color: Ui.accent } }
-                                        RoundPic { anchors.fill: parent; source: wl.mine ? (wl.on ? Sys.url(wl.w.slice(4)) : "") : wl.modelData[0] === "orbita" ? "" : Sys.url("/usr/share/backgrounds/orbita/" + wl.modelData[0] + (Ui.dark ? "-notte.jpg" : "-giorno.jpg")) } }
+                                        Rectangle { visible: wl.mine && !wl.on; anchors.fill: parent; radius: Ui.rM; color: Ui.hover; Ic { anchors.centerIn: parent; name: "plus"; size: 28; color: Ui.accent } }
+                                        RoundPic { anchors.fill: parent; source: wl.mine ? (wl.on ? Sys.url(wl.w.slice(4)) : "") : Sys.url("/usr/share/backgrounds/orbita/" + wl.modelData[0] + (Ui.dark ? "-notte.jpg" : "-giorno.jpg")) } }
                                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { if (wl.mine) return wallPick.open(); win.patch({ sfondo: wl.modelData[0] }); win.act("sfondo", [wl.modelData[0]]); } } }
-                                T { anchors.horizontalCenter: parent.horizontalCenter; text: wl.modelData[1]; font.pixelSize: 13; font.weight: wl.on ? Font.Bold : Font.Medium } } } } }
+                                T { anchors.horizontalCenter: parent.horizontalCenter; text: wl.modelData[1]; font.pixelSize: Ui.tVoce; font.weight: wl.on ? Font.Bold : Font.Medium } } } } }
             }
             FileDialog { id: wallPick; title: Ui.t("Scegli una foto"); nameFilters: [Ui.t("Immagini (*.jpg *.jpeg *.png *.webp *.JPG *.JPEG *.PNG)")]; onAccepted: win.act("foto", [Sys.path(String(selectedFile))]) }
             Group { title: Ui.t("Cursore")
@@ -400,11 +402,11 @@ Window {
                     Row { id: curs; x: 16; y: 16; spacing: 14
                         Repeater { model: [["blu", Ui.t("Blu")], ["notte", Ui.t("Notte")], ["bianco", Ui.t("Bianco")]]
                             Column { id: cu; required property var modelData; readonly property bool on: (win.d.cursore || "blu") === modelData[0]; spacing: 9
-                                Rectangle { width: (body.width - 60) / 3; height: 98; radius: 18; color: "transparent"; border.width: cu.on ? 3 : 0; border.color: Ui.accent
-                                    Rectangle { anchors.fill: parent; anchors.margins: 5; radius: 14; color: Ui.hover
+                                Rectangle { width: (body.width - 60) / 3; height: 98; radius: Ui.rL; color: "transparent"; border.width: cu.on ? 3 : 0; border.color: Ui.accent
+                                    Rectangle { anchors.fill: parent; anchors.margins: 5; radius: Ui.rM; color: Ui.hover
                                         Row { anchors.centerIn: parent; spacing: 12; Repeater { model: ["default", "pointer"]; Image { required property string modelData; width: 46; height: 46; sourceSize: Qt.size(138, 138); smooth: true; mipmap: true; source: Sys.url("/usr/share/orbita/cursori/" + cu.modelData[0] + "-" + modelData + ".png") } } } }
                                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { win.patch({ cursore: cu.modelData[0] }); win.act("cursore", [cu.modelData[0]]); } } }
-                                T { anchors.horizontalCenter: parent.horizontalCenter; text: cu.modelData[1]; font.pixelSize: 13; font.weight: cu.on ? Font.Bold : Font.Medium } } } } }
+                                T { anchors.horizontalCenter: parent.horizontalCenter; text: cu.modelData[1]; font.pixelSize: Ui.tVoce; font.weight: cu.on ? Font.Bold : Font.Medium } } } } }
                 Line { icon: "mouse"; title: Ui.t("Grandezza")
                     Repeater { model: [["24", Ui.t("Normale")], ["32", Ui.t("Grande")], ["48", Ui.t("Enorme")]]
                         Btn { required property var modelData; text: modelData[1]; main: (win.d.misura || "24") === modelData[0]; onClicked: { win.patch({ misura: modelData[0] }); win.act("misura", [modelData[0]]); } } } }
@@ -412,7 +414,7 @@ Window {
             Group { note: Ui.t("Automatico: chiaro di giorno, scuro dal tramonto all'alba.")
                 Line { first: true; icon: "brush"; title: Ui.t("Colore"); sub: Ui.t("Pulsanti, scelte e bordi delle finestre")
                     Repeater { model: [["blu", "#1F7CF0"], ["viola", "#7652F0"], ["verde", "#14995A"], ["arancio", "#EA6A0C"], ["rosa", "#DB3F78"], ["grafite", "#3B4658"]]
-                        Rectangle { id: ac; required property var modelData; readonly property bool on: win.d.accento === modelData[0]; width: 28; height: 28; radius: 14; color: modelData[1]
+                        Rectangle { id: ac; required property var modelData; readonly property bool on: win.d.accento === modelData[0]; width: 28; height: 28; radius: height / 2; color: modelData[1]
                             Ic { visible: ac.on; anchors.centerIn: parent; name: "check"; size: 17; stroke: 2.6; color: "white" }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { win.patch({ accento: ac.modelData[0] }); win.act("accento", [ac.modelData[0]]); } } } } }
                 Line { icon: "sound"; title: Ui.t("Suoni di Orbita"); sub: Ui.t("Notifiche, sblocco, cestino, calcolatrice"); Toggle { on: win.d.suoni; onToggled: w => { win.patch({ suoni: w }); win.act("suoni", [w]); } } }
@@ -422,6 +424,9 @@ Window {
             }
         }
     }
+
+    // ── schermata di blocco ──
+    Component { id: blocco; Blocco { fin: win } }
 
     // ── accessibilità ──
     Component {
@@ -455,10 +460,10 @@ Window {
                 Item { width: parent.width; height: 160
                     Row { x: 12; y: 14; Repeater { model: [["silenzio", Ui.t("Silenzio")], ["lavoro", Ui.t("Lavoro")], ["riposo", Ui.t("Riposo")], ["cinema", Ui.t("Cinema")], ["gioco", Ui.t("Gioco")]]
                         Item { id: md; required property var modelData; readonly property bool on: win.d.modo === modelData[0]; width: (body.width - 24) / 5; height: 132
-                            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 104; height: 104; radius: 26; color: "transparent"; border.width: md.on ? 3 : 0; border.color: Ui.accent
+                            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 104; height: 104; radius: Ui.rFinestra; color: "transparent"; border.width: md.on ? 3 : 0; border.color: Ui.accent
                                 Mini { anchors.fill: parent; anchors.margins: 5; night: Ui.dark; empty: true }
-                                Image { anchors.centerIn: parent; width: 88; height: 88; sourceSize: Qt.size(176, 176); source: Sys.url(win.d.img + "/" + md.modelData[0] + ".png"); scale: mm.containsMouse ? 1.06 : 1; Behavior on scale { NumberAnimation { duration: 140 } } } }
-                            T { y: 111; anchors.horizontalCenter: parent.horizontalCenter; text: md.modelData[1]; font.pixelSize: 13; font.weight: md.on ? Font.Bold : Font.Medium }
+                                Image { anchors.centerIn: parent; width: 88; height: 88; sourceSize: Qt.size(176, 176); source: Sys.url(win.d.img + "/" + md.modelData[0] + ".png"); scale: mm.containsMouse ? 1.06 : 1; Behavior on scale { NumberAnimation { duration: Ui.breve } } } }
+                            T { y: 111; anchors.horizontalCenter: parent.horizontalCenter; text: md.modelData[1]; font.pixelSize: Ui.tVoce; font.weight: md.on ? Font.Bold : Font.Medium }
                             MouseArea { id: mm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { const m = md.on ? "" : md.modelData[0]; win.patch({ modo: m }); win.act("set", [m]); } } } } } }
             }
             Group { Line { first: true; icon: "gear"; title: Ui.t("Cosa fa ogni modalità"); sub: Ui.t("Avvisi, tema, luce calda, durata e silenzio di notte"); Btn { text: Ui.t("Apri il pannello"); onClicked: win.act("panel") } } }
@@ -479,9 +484,9 @@ Window {
                 Line { title: Ui.t("Ripetizione dei tasti"); Pick { menu: win.menu_; value: win.d.repeat_rate <= 18 ? 15 : win.d.repeat_rate >= 35 ? 40 : 25; options: [[15, Ui.t("Lenta")], [25, Ui.t("Normale")], [40, Ui.t("Veloce")]]; onPicked: v => tc.set("repeat_rate", v) } } }
             Group { title: Ui.t("Mouse")
                 Line { first: true; icon: "mouse"; title: Ui.t("Velocità del puntatore")
-                    T { text: Ui.t("Lento"); color: Ui.subtle; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
+                    T { text: Ui.t("Lento"); color: Ui.subtle; font.pixelSize: Ui.tNota; anchors.verticalCenter: parent.verticalCenter }
                     Bar { width: 210; from: -1; to: 1; centered: true; value: win.d.sensitivity; onReleased: v => tc.set("sensitivity", Math.abs(v) < 0.06 ? 0 : Math.round(v * 20) / 20) }
-                    T { text: Ui.t("Veloce"); color: Ui.subtle; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter } }
+                    T { text: Ui.t("Veloce"); color: Ui.subtle; font.pixelSize: Ui.tNota; anchors.verticalCenter: parent.verticalCenter } }
                 Line { title: Ui.t("Scorrimento naturale"); sub: Ui.t("La pagina segue il dito, come sul telefono"); Toggle { on: win.d.natural_scroll > 0; onToggled: w => tc.set("natural_scroll", w ? 1 : 0) } }
                 Line { title: Ui.t("Per mancini"); sub: Ui.t("Scambia il tasto sinistro e il destro"); Toggle { on: win.d.left_handed > 0; onToggled: w => tc.set("left_handed", w ? 1 : 0) } } }
             Group { visible: win.d.touchpad; title: Ui.t("Trackpad")
@@ -496,10 +501,10 @@ Window {
         Column {
             width: parent ? parent.width : 0; spacing: 20
             Row { spacing: 18
-                Rectangle { width: 76; height: 76; radius: 38; gradient: Gradient { GradientStop { position: 0; color: "#4AA8FF" } GradientStop { position: 1; color: "#1449C9" } } T { anchors.centerIn: parent; text: win.d.name.substring(0, 1).toUpperCase(); color: "white"; font.pixelSize: 32; font.weight: Font.Bold } }
+                Rectangle { width: 76; height: 76; radius: height / 2; gradient: Gradient { GradientStop { position: 0; color: "#4AA8FF" } GradientStop { position: 1; color: "#1449C9" } } T { anchors.centerIn: parent; text: win.d.name.substring(0, 1).toUpperCase(); color: "white"; font.pixelSize: Ui.tTestata; font.weight: Font.Bold } }
                 Column { anchors.verticalCenter: parent.verticalCenter; spacing: 3
-                    T { text: win.d.name; font.pixelSize: 20; font.weight: Font.Bold }
-                    T { text: win.d.user + (win.d.admin ? " · " + Ui.t("amministratore") : ""); color: Ui.muted; font.pixelSize: 13 } } }
+                    T { text: win.d.name; font.pixelSize: Ui.tPagina; font.weight: Font.Bold }
+                    T { text: win.d.user + (win.d.admin ? " · " + Ui.t("amministratore") : ""); color: Ui.muted; font.pixelSize: Ui.tVoce } } }
             Group { Line { first: true; icon: "user"; title: Ui.t("Come ti chiami"); sub: Ui.t("Orbita ti saluta con questo nome")
                 Field { id: nm; width: 190; text: win.d.name; onAccepted: win.act("name", [text]) }
                 Btn { text: Ui.t("Salva"); main: true; enabled: nm.text.trim() !== "" && nm.text.trim() !== win.d.name; onClicked: win.act("name", [nm.text]) } } }
@@ -510,7 +515,7 @@ Window {
                         Field { id: p1; width: parent.width; hint: Ui.t("Password nuova"); input.echoMode: TextInput.Password; onAccepted: p2.input.forceActiveFocus() }
                         Field { id: p2; width: parent.width; hint: Ui.t("Ripeti la password nuova"); input.echoMode: TextInput.Password; onAccepted: if (ok.enabled) ok.clicked() }
                         Item { width: parent.width; height: 36
-                            T { anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 12; color: Ui.danger; text: p2.text !== "" && p1.text !== p2.text ? Ui.t("Le due password nuove sono diverse") : "" }
+                            T { anchors.verticalCenter: parent.verticalCenter; font.pixelSize: Ui.tNota; color: Ui.danger; text: p2.text !== "" && p1.text !== p2.text ? Ui.t("Le due password nuove sono diverse") : "" }
                             Btn { id: ok; anchors.right: parent.right; text: Ui.t("Cambia"); main: true; enabled: p0.text !== "" && p1.text !== "" && p1.text === p2.text && win.busy === ""; onClicked: { const a = [p0.text, p1.text]; p0.text = p1.text = p2.text = ""; win.act("password", a, Ui.t("Cambio la password…")); } } } } } }
         }
     }
@@ -533,17 +538,17 @@ Window {
                 Column { visible: oc.choosing; width: parent.width; bottomPadding: 12; spacing: 8
                     Field { id: zq; x: 18; width: parent.width - 36; icon: "search"; hint: Ui.t("Città in inglese, per esempio Rome"); onEscaped: oc.choosing = false }
                     ListView { id: zl; x: 10; width: parent.width - 20; height: 220; clip: true; model: win.d.zones.filter(z => z.toLowerCase().replace(/_/g, " ").includes(zq.text.trim().toLowerCase()))
-                        C.ScrollBar.vertical: C.ScrollBar { visible: size < 1; contentItem: Rectangle { implicitWidth: 6; radius: 3; color: Ui.alpha(Ui.ink, 0.22) } }
-                        delegate: Rectangle { id: zi; required property string modelData; width: zl.width; height: 34; radius: 10; color: zm.containsMouse ? Ui.hover : "transparent"
-                            T { x: 12; anchors.verticalCenter: parent.verticalCenter; text: zi.modelData.replace(/_/g, " ").replace("/", ", "); font.pixelSize: 13; font.weight: zi.modelData === win.d.zone ? Font.Bold : Font.Medium }
-                            MouseArea { id: zm; anchors.fill: parent; hoverEnabled: true; onClicked: { oc.choosing = false; win.act("zone", [zi.modelData], Ui.t("Un momento…")); } } } } }
+                        C.ScrollBar.vertical: Scorri { }
+                        delegate: Rectangle { id: zi; required property string modelData; width: zl.width; height: 34; radius: Ui.rS; color: zm.containsMouse ? Ui.hover : "transparent"
+                            T { x: 12; anchors.verticalCenter: parent.verticalCenter; text: zi.modelData.replace(/_/g, " ").replace("/", ", "); font.pixelSize: Ui.tVoce; font.weight: zi.modelData === win.d.zone ? Font.Bold : Font.Medium }
+                            MouseArea { id: zm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { oc.choosing = false; win.act("zone", [zi.modelData], Ui.t("Un momento…")); } } } } }
             }
         }
     }
 
     // ── voce ──
     component Tasti: Row { property var t: []; spacing: 5; anchors.verticalCenter: parent.verticalCenter
-        Repeater { model: parent.t; Rectangle { id: tk; required property string modelData; width: tl.implicitWidth + 18; height: 28; radius: 9; color: Ui.bg; border.width: 1; border.color: Ui.line; T { id: tl; anchors.centerIn: parent; text: tk.modelData; font.pixelSize: 12; font.weight: Font.Bold } } } }
+        Repeater { model: parent.t; Rectangle { id: tk; required property string modelData; width: tl.implicitWidth + 18; height: 28; radius: Ui.rS; color: Ui.bg; border.width: 1; border.color: Ui.line; T { id: tl; anchors.centerIn: parent; text: tk.modelData; font.pixelSize: Ui.tNota; font.weight: Font.Bold } } } }
     Component {
         id: voce
         Column {
@@ -553,10 +558,10 @@ Window {
                 note: Ui.t("La tua voce non si salva e non lascia mai questo computer.")
                 Item { width: parent.width; height: 118
                     Column { x: 20; width: parent.width - 40 - vb.width; anchors.verticalCenter: parent.verticalCenter; spacing: 4
-                        T { width: parent.width; wrapMode: Text.Wrap; text: win.d.quanto >= 0.97 ? Ui.t("La preparo…") : win.d.quanto >= 0 ? Ui.t("La scarico…") + " " + Math.round(win.d.quanto * 100) + "%" : Ui.t("Parla ad Astro"); font.pixelSize: 17; font.weight: Font.Bold }
-                        T { visible: win.d.quanto < 0; width: parent.width; wrapMode: Text.Wrap; text: win.d.errore || Ui.t("Si scarica una volta sola, circa 510 MB. Funziona in italiano e in inglese."); color: win.d.errore ? Ui.danger : Ui.muted; font.pixelSize: 13 }
+                        T { width: parent.width; wrapMode: Text.Wrap; text: win.d.quanto >= 0.97 ? Ui.t("La preparo…") : win.d.quanto >= 0 ? Ui.t("La scarico…") + " " + Math.round(win.d.quanto * 100) + "%" : Ui.t("Parla ad Astro"); font.pixelSize: Ui.tCapo; font.weight: Font.Bold }
+                        T { visible: win.d.quanto < 0; width: parent.width; wrapMode: Text.Wrap; text: win.d.errore || Ui.t("Si scarica una volta sola, circa 510 MB. Funziona in italiano e in inglese."); color: win.d.errore ? Ui.danger : Ui.muted; font.pixelSize: Ui.tVoce }
                         Item { visible: win.d.quanto >= 0; width: parent.width; height: 14
-                            Rectangle { y: 6; width: parent.width; height: 6; radius: 3; color: Ui.line; Rectangle { width: parent.width * Math.max(0.02, win.d.quanto); height: 6; radius: 3; color: Ui.accent; Behavior on width { NumberAnimation { duration: 500 } } } } } }
+                            Rectangle { y: 6; width: parent.width; height: 6; radius: height / 2; color: Ui.line; Rectangle { width: parent.width * Math.max(0.02, win.d.quanto); height: 6; radius: height / 2; color: Ui.accent; Behavior on width { NumberAnimation { duration: Ui.lungo } } } } } }
                     Item { id: vb; width: win.d.quanto < 0 ? vbt.width + 16 : 0; height: parent.height; anchors.right: parent.right; anchors.rightMargin: 20
                         Btn { id: vbt; visible: win.d.quanto < 0; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: win.d.errore ? Ui.t("Riprova") : Ui.t("Scarica"); main: true; icon: "down"; onClicked: win.act("installa") } } }
             }
@@ -578,10 +583,10 @@ Window {
                 note: ga.a.pronta ? Ui.t("Quando la richiesta non è un comando, risponde l'intelligenza. Può sbagliare: controlla le cose importanti.") : Ui.t("È gratis e lavora su questo computer: le domande non vanno in internet. Serve almeno 8 GB di memoria.") + (ga.a.pronta || !go.o.acceso ? "" : " " + Ui.t("Con i cervelli online accesi fa da riserva quando manca internet."))
                 Item { visible: !ga.a.pronta; width: parent.width; height: 118
                     Column { x: 20; width: parent.width - 40 - ab.width; anchors.verticalCenter: parent.verticalCenter; spacing: 4
-                        T { width: parent.width; wrapMode: Text.Wrap; text: ga.a.quanto >= 0.97 ? Ui.t("La preparo…") : ga.a.quanto >= 0 ? Ui.t("La scarico…") + " " + Math.round(ga.a.quanto * 100) + "%" : Ui.t("Fai domande ad Astro"); font.pixelSize: 17; font.weight: Font.Bold }
-                        T { visible: ga.a.quanto < 0; width: parent.width; wrapMode: Text.Wrap; text: ga.a.errore || Ui.t("Risponde, scrive testi e capisce le richieste dette a modo tuo. Si scarica una volta sola, circa %1.").replace("%1", "2,8 GB"); color: ga.a.errore ? Ui.danger : Ui.muted; font.pixelSize: 13 }
+                        T { width: parent.width; wrapMode: Text.Wrap; text: ga.a.quanto >= 0.97 ? Ui.t("La preparo…") : ga.a.quanto >= 0 ? Ui.t("La scarico…") + " " + Math.round(ga.a.quanto * 100) + "%" : Ui.t("Fai domande ad Astro"); font.pixelSize: Ui.tCapo; font.weight: Font.Bold }
+                        T { visible: ga.a.quanto < 0; width: parent.width; wrapMode: Text.Wrap; text: ga.a.errore || Ui.t("Risponde, scrive testi e capisce le richieste dette a modo tuo. Si scarica una volta sola, circa %1.").replace("%1", "2,8 GB"); color: ga.a.errore ? Ui.danger : Ui.muted; font.pixelSize: Ui.tVoce }
                         Item { visible: ga.a.quanto >= 0; width: parent.width; height: 14
-                            Rectangle { y: 6; width: parent.width; height: 6; radius: 3; color: Ui.line; Rectangle { width: parent.width * Math.max(0.02, ga.a.quanto); height: 6; radius: 3; color: Ui.accent; Behavior on width { NumberAnimation { duration: 500 } } } } } }
+                            Rectangle { y: 6; width: parent.width; height: 6; radius: height / 2; color: Ui.line; Rectangle { width: parent.width * Math.max(0.02, ga.a.quanto); height: 6; radius: height / 2; color: Ui.accent; Behavior on width { NumberAnimation { duration: Ui.lungo } } } } } }
                     Item { id: ab; width: ga.a.quanto < 0 ? abt.width + 16 : 0; height: parent.height; anchors.right: parent.right; anchors.rightMargin: 20
                         Btn { id: abt; visible: ga.a.quanto < 0; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: ga.a.errore ? Ui.t("Riprova") : Ui.t("Scarica"); main: true; icon: "down"; onClicked: win.act("installa-ai") } } }
                 Line { visible: ga.a.pronta; first: true; height: 62; title: Ui.t("Fai domande ad Astro"); sub: Ui.t("«Perché il cielo è blu?», «Scrivi al capo che domani arrivo tardi»"); Btn { text: Ui.t("Togli"); onClicked: win.act("togli-ai") } }
@@ -620,7 +625,7 @@ Window {
                     Line { id: fa; required property int index; readonly property var f: gm.m.fatti[index] || ({ id: 0, testo: "" }); height: 48; title: f.testo; IconBtn { icon: "trash"; tip: Ui.t("Dimentica"); onClicked: win.act("dimentica", [fa.f.id]) } } }
                 Line { visible: gm.m.fatti.length > 0 || gm.m.quante > 0; height: visible ? 58 : 0; title: ""; Btn { text: Ui.t("Dimentica tutto"); onClicked: ask.show(Ui.t("Dimenticare tutto?"), Ui.t("Spariscono i ricordi e tutte le conversazioni. Non si torna indietro."), Ui.t("Dimentica tutto"), null, () => win.act("dimentica-tutto"), true) } }
             }
-            T { x: 4; width: parent.width - 8; wrapMode: Text.Wrap; color: Ui.muted; font.pixelSize: 13; text: Ui.t("Astro può usare le app da solo: chiediglielo a voce con Super+D, o scrivilo nel campo Cerca. Chiede un sì prima di pagare, mandare o pubblicare, cancellare per sempre e cambiare il sistema. Le password le scrivi sempre tu. Esc lo ferma.") }
+            T { x: 4; width: parent.width - 8; wrapMode: Text.Wrap; color: Ui.muted; font.pixelSize: Ui.tVoce; text: Ui.t("Astro può usare le app da solo: chiediglielo a voce con Super+D, o scrivilo nel campo Cerca. Chiede un sì prima di pagare, mandare o pubblicare, cancellare per sempre e cambiare il sistema. Le password le scrivi sempre tu. Esc lo ferma.") }
             Repeater {
                 model: [[Ui.t("Da segretario"), [Ui.t("Confronta i preventivi e dimmi chi conviene"), Ui.t("Ricordami di chiamare Anna domani alle 9"), Ui.t("Ho una riunione con Rossi venerdì alle 15"), Ui.t("Che impegni ho questa settimana?")]],
                         [Ui.t("Da solo, nelle app"), [Ui.t("Sposta le foto di Scaricati in una cartella nuova"), Ui.t("Trova la bolletta e aprila"), Ui.t("Vai sul sito della pizzeria e dimmi quanto costa la margherita")]],
@@ -631,13 +636,13 @@ Window {
                         [Ui.t("Suono e schermo"), [Ui.t("Volume al trenta per cento"), Ui.t("Metti in pausa la musica"), Ui.t("Aumenta la luminosità"), Ui.t("Tema scuro")]],
                         [Ui.t("Tutto il resto"), [Ui.t("Non disturbare"), Ui.t("Timer di dieci minuti"), Ui.t("Fai uno screenshot"), Ui.t("Che ore sono"), Ui.t("Blocca lo schermo"), Ui.t("Spegni il computer")]]]
                 Column { id: vf; required property var modelData; width: parent.width; spacing: 8
-                    T { x: 4; text: vf.modelData[0]; color: Ui.muted; font.pixelSize: 13; font.weight: Font.Bold }
+                    T { x: 4; text: vf.modelData[0]; color: Ui.muted; font.pixelSize: Ui.tVoce; font.weight: Font.Bold }
                     Flow { width: parent.width; spacing: 8
                         Repeater { model: vf.modelData[1]
-                            Rectangle { id: fr; required property string modelData; width: ft.implicitWidth + 28; height: 36; radius: 18; color: Ui.card; border.width: 1; border.color: Ui.line; T { id: ft; anchors.centerIn: parent; text: "«" + fr.modelData + "»"; font.pixelSize: 13 } } } } }
+                            Rectangle { id: fr; required property string modelData; width: ft.implicitWidth + 28; height: 36; radius: height / 2; color: Ui.card; border.width: 1; border.color: Ui.line; T { id: ft; anchors.centerIn: parent; text: "«" + fr.modelData + "»"; font.pixelSize: Ui.tVoce } } } } }
             }
-            T { x: 4; width: parent.width - 8; wrapMode: Text.Wrap; color: Ui.subtle; font.pixelSize: 12; text: Ui.t("Per questi lavori Astro cerca su internet: escono solo le parole da cercare. I testi vengono da Wikipedia e dai siti trovati, le foto da Wikimedia Commons. Ogni riga viene confrontata con la sua fonte, ma rileggi sempre prima di consegnare.") }
-            T { x: 4; width: parent.width - 8; wrapMode: Text.Wrap; color: Ui.subtle; font.pixelSize: 12; text: Ui.t("Prima di spegnere, riavviare o svuotare il cestino chiede sempre conferma.") }
+            T { x: 4; width: parent.width - 8; wrapMode: Text.Wrap; color: Ui.subtle; font.pixelSize: Ui.tNota; text: Ui.t("Per questi lavori Astro cerca su internet: escono solo le parole da cercare. I testi vengono da Wikipedia e dai siti trovati, le foto da Wikimedia Commons. Ogni riga viene confrontata con la sua fonte, ma rileggi sempre prima di consegnare.") }
+            T { x: 4; width: parent.width - 8; wrapMode: Text.Wrap; color: Ui.subtle; font.pixelSize: Ui.tNota; text: Ui.t("Prima di spegnere, riavviare o svuotare il cestino chiede sempre conferma.") }
             Btn { visible: win.d.pronta; text: Ui.t("Togli la voce e libera spazio"); onClicked: win.act("togli") }
         }
     }
@@ -653,9 +658,9 @@ Window {
                         [Ui.t("Dentro le app"), [["LibreOffice", Ui.t("Il motore di Scrivi, Fogli e Presenta"), "MPL-2.0"], ["Qt WebEngine, Chromium", Ui.t("Il motore di Cometa"), "LGPL-3.0 · BSD"], ["Tor", Ui.t("La navigazione anonima di Cometa"), "BSD-3-Clause"], ["NVIDIA Parakeet TDT 0.6B v3", Ui.t("Riconosce la voce"), "CC BY 4.0"], ["sherpa-onnx", Ui.t("Fa girare il riconoscimento sul computer"), "Apache-2.0"], ["Open-Meteo, GeoNames", Ui.t("Meteo"), "CC BY 4.0"], ["Wikipedia, Wikimedia Commons", Ui.t("Testi e foto per le presentazioni"), "CC BY-SA 4.0"], ["OpenStreetMap", Ui.t("Indirizzi e orari delle attività"), "ODbL"], ["Qwen3.5", Ui.t("Risponde alle domande"), "Apache-2.0"], ["llama.cpp", Ui.t("Fa girare le risposte sul computer"), "MIT"]]],
                         [Ui.t("Caratteri e immagini"), [["Manrope, Space Grotesk, Roboto Flex, Bebas Neue", Ui.t("Caratteri"), "SIL OFL 1.1"], ["Roboto Mono", Ui.t("Caratteri"), "Apache-2.0"], ["NASA, ESA, CSA, STScI", Ui.t("Le foto dello spazio in Cometa"), ""]]]]
                 Group { id: cg; required property var modelData; title: modelData[0]
-                    Repeater { model: cg.modelData[1]; Line { id: cr; required property var modelData; required property int index; first: index === 0; title: modelData[0]; sub: modelData[1]; T { text: cr.modelData[2]; color: Ui.muted; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter } } } }
+                    Repeater { model: cg.modelData[1]; Line { id: cr; required property var modelData; required property int index; first: index === 0; title: modelData[0]; sub: modelData[1]; T { text: cr.modelData[2]; color: Ui.muted; font.pixelSize: Ui.tNota; anchors.verticalCenter: parent.verticalCenter } } } }
             }
-            T { x: 4; width: parent.width - 8; wrapMode: Text.Wrap; color: Ui.subtle; font.pixelSize: 12; text: Ui.t("Nomi e marchi sono dei loro proprietari, che non sostengono Orbita. L'elenco completo è in THIRD_PARTY.md, insieme al codice.") }
+            T { x: 4; width: parent.width - 8; wrapMode: Text.Wrap; color: Ui.subtle; font.pixelSize: Ui.tNota; text: Ui.t("Nomi e marchi sono dei loro proprietari, che non sostengono Orbita. L'elenco completo è in THIRD_PARTY.md, insieme al codice.") }
         }
     }
 
@@ -708,6 +713,57 @@ Window {
         }
     }
 
+    // ── qualcosa non va ── cosa trova e cosa ripara lo sa cura.py
+    Component {
+        id: cura
+        Column {
+            id: cu
+            width: parent ? parent.width : 0; spacing: 20
+            readonly property var male_: win.d.voci.filter(v => v.stato === "bad" || v.stato === "warn")
+            readonly property var forse_: win.d.voci.filter(v => v.stato === "info")
+            readonly property var bene_: win.d.voci.filter(v => v.stato === "ok")
+            readonly property var insieme: male_.filter(v => v.fai !== "" && v.apre === "" && !["lento", "disco", "porta", "scrivania"].includes(v.id))
+            readonly property var segni: ({ rete: "wifi", wifi: "wifi", nomi: "globe", porta: "globe", spazio: "disk", disco: "disk", stampa: "print", stampaferma: "print", stampacoda: "print", punti: "undo" })
+            component Guasto: Line {
+                property var v
+                icon: v.stato === "ok" ? "check" : cu.segni[v.id] || "gear"; title: v.titolo; sub: v.testo; strong: v.stato === "bad"
+                Btn { visible: v.fai !== ""; text: v.fai; main: v.stato === "bad"; enabled: win.busy === ""; onClicked: v.apre !== "" ? win.go(v.apre) : win.act("ripara", [v.id], Ui.t("Sistemo…")) }
+            }
+            Group { visible: cu.male_.length > 0; title: Ui.t("Da sistemare")
+                Repeater { model: cu.male_; Guasto { required property var modelData; required property int index; v: modelData; first: index === 0 } } }
+            Btn { visible: cu.insieme.length > 1; main: true; implicitHeight: Ui.hGrande; text: Ui.t("Sistema tutto"); enabled: win.busy === ""; onClicked: win.act("ripara", cu.insieme.map(v => v.id), Ui.t("Sistemo…")) }
+            Group { visible: cu.forse_.length > 0; title: Ui.t("Se ti serve")
+                Repeater { model: cu.forse_; Guasto { required property var modelData; required property int index; v: modelData; first: index === 0 } } }
+            Group { visible: cu.bene_.length > 0; title: Ui.t("A posto")
+                Repeater { model: cu.bene_; Guasto { required property var modelData; required property int index; v: modelData; first: index === 0 } } }
+            Row { spacing: 8
+                Btn { text: Ui.t("Controlla di nuovo"); icon: "refresh"; enabled: win.busy === ""; onClicked: win.act("guarda", [], Ui.t("Controllo…")) }
+                Btn { text: Ui.t("Copia il rapporto"); icon: "doc"; enabled: win.busy === ""; onClicked: win.act("rapporto", [], Ui.t("Controllo…")) } }
+        }
+    }
+
+    // ── stampanti ──
+    Component {
+        id: stampa
+        Column {
+            width: parent ? parent.width : 0; spacing: 20
+            Group { visible: !win.d.pronta
+                Line { first: true; icon: "print"; title: Ui.t("Per stampare manca un componente"); sub: Ui.t("Si installa una volta sola"); Btn { main: true; text: Ui.t("Installa"); enabled: win.busy === ""; onClicked: win.act("installa", [], Ui.t("Installo…")) } } }
+            Group { visible: win.d.pronta; title: Ui.t("Le tue stampanti"); note: Ui.t("Orbita trova da sola le stampanti accese sulla tua rete o collegate col cavo. Le più vecchie, senza AirPrint, possono non comparire.")
+                T { visible: win.d.stampanti.length === 0; x: 18; height: 52; verticalAlignment: Text.AlignVCenter; text: Ui.t("Nessuna stampante trovata. Accendila e aspetta qualche secondo."); color: Ui.muted }
+                Repeater { model: win.d.stampanti
+                    Line { id: st; required property var modelData; required property int index
+                        first: index === 0; icon: "print"; title: modelData.nome; strong: modelData.scelta; sub: modelData.ferma ? Ui.t("In pausa") : modelData.scelta ? Ui.t("Quella di sempre") : ""
+                        Btn { visible: st.modelData.ferma; main: true; text: Ui.t("Fai ripartire"); enabled: win.busy === ""; onClicked: win.act("riparti", [], Ui.t("Sistemo…")) }
+                        Btn { visible: !st.modelData.scelta; text: Ui.t("Usa questa"); enabled: win.busy === ""; onClicked: win.act("scegli", [st.modelData.id]) }
+                        Btn { visible: !st.modelData.ferma; text: Ui.t("Prova"); enabled: win.busy === ""; onClicked: win.act("prova", [st.modelData.id], Ui.t("Mando…")) } } } }
+            Group { visible: win.d.coda.length > 0; title: Ui.t("In attesa")
+                Repeater { model: win.d.coda
+                    Line { id: cd; required property var modelData; required property int index; first: index === 0; icon: "doc"; title: modelData.nome; sub: Math.max(1, Math.round(modelData.peso / 1000)) + " kB"
+                        IconBtn { icon: "close"; tip: Ui.t("Annulla"); onClicked: win.act("annulla", [cd.modelData.id]) } } } }
+        }
+    }
+
     Component {
         id: computer
         Column {
@@ -723,7 +779,7 @@ Window {
                 Line { first: win.d.punti.punti.length === 0; title: win.d.punti.punti.length === 0 ? Ui.t("Ancora nessun punto") : Ui.t("Metti da parte il sistema com'è adesso"); sub: win.d.punti.perche || Ui.t("Ne nasce uno da solo prima degli aggiornamenti. Si tengono gli ultimi tre")
                     Btn { text: Ui.t("Crea un punto"); enabled: win.busy === ""; onClicked: win.act("puntoCrea", [], Ui.t("Creo il punto…")) } }
             }
-            Group { Repeater { model: win.d.rows; Line { id: rw; required property var modelData; required property int index; first: index === 0; height: 44; title: Ui.t(modelData[0]); T { text: rw.modelData[1]; color: Ui.muted; font.pixelSize: 13; width: Math.min(implicitWidth, 400); elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter } } } }
+            Group { Repeater { model: win.d.rows; Line { id: rw; required property var modelData; required property int index; first: index === 0; height: 44; title: Ui.t(modelData[0]); T { text: rw.modelData[1]; color: Ui.muted; font.pixelSize: Ui.tVoce; width: Math.min(implicitWidth, 400); elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter } } } }
         }
     }
 
@@ -736,14 +792,14 @@ Window {
         function start_() { secs = 15; visible = true; keepKeys.forceActiveFocus(); }
         function back() { if (!visible) return; visible = false; win.act("back", old, Ui.t("Rimetto com'era…")); }
         function hold() { visible = false; win.act("keep", neu); }
-        anchors.fill: parent; visible: false; z: 120; color: Qt.rgba(0.01, 0.03, 0.09, 0.5)
+        anchors.fill: parent; visible: false; z: 120; color: Ui.velo
         onVisibleChanged: if (!visible) tick.stop(); else tick.start()
         Timer { id: tick; interval: 1000; repeat: true; onTriggered: { keep.secs -= 1; if (keep.secs <= 0) keep.back(); } }
         MouseArea { anchors.fill: parent; hoverEnabled: true; onWheel: {} }
         Item { id: keepKeys; Keys.onEscapePressed: keep.back(); Keys.onReturnPressed: keep.hold() }
-        Rectangle { anchors.centerIn: parent; width: 380; height: kc.implicitHeight + 44; radius: 24; color: Ui.card; border.width: 1; border.color: Ui.line
+        Rectangle { anchors.centerIn: parent; width: 380; height: kc.implicitHeight + 44; radius: Ui.rXl; color: Ui.card; border.width: 1; border.color: Ui.line
             Column { id: kc; x: 22; y: 22; width: parent.width - 44; spacing: 14
-                T { width: parent.width; wrapMode: Text.Wrap; text: Ui.t("Tenere questo schermo?"); font.pixelSize: 17; font.weight: Font.Bold }
+                T { width: parent.width; wrapMode: Text.Wrap; text: Ui.t("Tenere questo schermo?"); font.pixelSize: Ui.tCapo; font.weight: Font.Bold }
                 T { width: parent.width; wrapMode: Text.Wrap; color: Ui.muted; text: Ui.t("Se non scegli, torna com'era tra %1 s.", keep.secs) }
                 Row { anchors.right: parent.right; spacing: 8; Btn { text: Ui.t("Torna com'era"); onClicked: keep.back() } Btn { text: Ui.t("Tieni"); main: true; onClicked: keep.hold() } } } }
     }
@@ -757,18 +813,18 @@ Window {
         property string tipo: ""
         property string n: ""
         function dice(r) { Set.rispondi(r); tipo = ""; }
-        visible: tipo !== ""; anchors.fill: parent; z: 101; color: Qt.rgba(0.01, 0.03, 0.09, 0.45)
+        visible: tipo !== ""; anchors.fill: parent; z: 101; color: Ui.velo
         MouseArea { anchors.fill: parent; hoverEnabled: true; onWheel: {} }
         Rectangle {
-            anchors.centerIn: parent; width: 400; height: cc.implicitHeight + 48; radius: 26; color: Ui.card; border.width: 1; border.color: Ui.line
+            anchors.centerIn: parent; width: 400; height: cc.implicitHeight + 48; radius: Ui.rFinestra; color: Ui.card; border.width: 1; border.color: Ui.line
             Column {
                 id: cc
                 x: 24; y: 22; width: parent.width - 48; spacing: 14
                 Og { anchors.horizontalCenter: parent.horizontalCenter; width: 110; height: 110; nome: cod.tipo === "mostra" ? "tastiera" : "bluetooth" }
-                T { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; font.pixelSize: 17; font.weight: Font.Bold; text: cod.tipo === "mostra" ? Ui.t("Scrivi questo codice sul dispositivo e premi Invio") : cod.tipo === "uguale" ? Ui.t("Vedi lo stesso numero sul dispositivo?") : Ui.t("Scrivi il codice del dispositivo") }
+                T { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; font.pixelSize: Ui.tCapo; font.weight: Font.Bold; text: cod.tipo === "mostra" ? Ui.t("Scrivi questo codice sul dispositivo e premi Invio") : cod.tipo === "uguale" ? Ui.t("Vedi lo stesso numero sul dispositivo?") : Ui.t("Scrivi il codice del dispositivo") }
                 T { visible: cod.n !== ""; anchors.horizontalCenter: parent.horizontalCenter; text: cod.n; color: Ui.accent; font.family: Ui.display; font.pixelSize: 44; font.weight: Font.Bold; font.letterSpacing: 5 }
                 Field { id: fc; visible: cod.tipo === "scrivi"; width: parent.width; hint: "0000"; onAccepted: cod.dice(text) }
-                Row { visible: cod.tipo !== "mostra"; anchors.horizontalCenter: parent.horizontalCenter; spacing: 10; Btn { implicitHeight: 40; text: cod.tipo === "uguale" ? Ui.t("No") : Ui.t("Annulla"); onClicked: cod.dice("") } Btn { implicitHeight: 40; main: true; text: cod.tipo === "uguale" ? Ui.t("Sì, è uguale") : Ui.t("Avanti"); onClicked: cod.dice(cod.tipo === "uguale" ? "si" : fc.text) } }
+                Row { visible: cod.tipo !== "mostra"; anchors.horizontalCenter: parent.horizontalCenter; spacing: 10; Btn { implicitHeight: Ui.hGrande; text: cod.tipo === "uguale" ? Ui.t("No") : Ui.t("Annulla"); onClicked: cod.dice("") } Btn { implicitHeight: Ui.hGrande; main: true; text: cod.tipo === "uguale" ? Ui.t("Sì, è uguale") : Ui.t("Avanti"); onClicked: cod.dice(cod.tipo === "uguale" ? "si" : fc.text) } }
                 Btn { visible: cod.tipo === "mostra"; anchors.horizontalCenter: parent.horizontalCenter; text: Ui.t("Chiudi"); onClicked: cod.tipo = "" }
             }
         }

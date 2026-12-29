@@ -15,8 +15,8 @@ Rectangle {
     implicitWidth: text === "" ? h : row.implicitWidth + 32
     radius: (ma.pressed || active) ? 14 : h / 2
     color: ma.containsMouse && !active ? Qt.darker(bg, 1.06) : bg
-    Behavior on radius { SpringAnimation { spring: 5; damping: 0.3; epsilon: 0.2 } }
-    Behavior on color { ColorAnimation { duration: 220 } }
+    Behavior on radius { enabled: !Theme.fermo; SpringAnimation { spring: Theme.mollaViva; damping: Theme.frenoVivo; epsilon: 0.2 } }
+    Behavior on color { ColorAnimation { duration: Theme.medio } }
 
     Row {
         id: row
@@ -28,7 +28,7 @@ Rectangle {
             text: b.text
             color: b.fg
             font.family: Theme.fontUi
-            font.pixelSize: 14
+            font.pixelSize: Theme.tTesto
             font.weight: Font.DemiBold
             anchors.verticalCenter: parent.verticalCenter
         }

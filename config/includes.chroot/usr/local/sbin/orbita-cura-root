@@ -1,0 +1,25 @@
+#!/bin/sh
+# Le riparazioni che vogliono l'amministratore (le chiama orbita-cura con pkexec, che chiede la password una volta sola).
+# Solo verbi di questo elenco, anche più di uno: niente percorsi né comandi da fuori. Per ognuno riuscito scrive «fatto VERBO».
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/bin DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
+[ "$(id -u)" = 0 ] || { echo "serve root" >&2; exit 1; }
+[ $# -gt 0 ] || { echo "uso: orbita-cura-root rete|audiomac|stampa|stampaferma|spazio|programmi|servizi …" >&2; exit 2; }
+for v in "$@"; do case "$v" in rete|audiomac|stampa|stampaferma|spazio|programmi|servizi) ;; *) echo "non conosco: $v" >&2; exit 2 ;; esac; done
+STAMPA="cups cups-client cups-filters cups-ipp-utils ipp-usb avahi-daemon libnss-mdns"
+uno() (
+  set -e
+  case "$1" in
+    rete) systemctl restart NetworkManager; sleep 5 ;;
+    audiomac) orbita-audio-mac </dev/null ;;
+    # cups-browsed resta fuori: è quello bucato del 2024, e le stampanti di oggi CUPS le trova da solo
+    stampa) apt-get update -q; apt-get install -y -q --no-install-recommends $STAMPA; systemctl enable --now cups.socket cups.service ;;
+    stampaferma) systemctl restart cups.service; sleep 1
+      LC_ALL=C lpstat -p 2>/dev/null | sed -n 's/^printer \([^ ]*\) disabled.*/\1/p' | while read -r p; do cupsenable -- "$p"; cupsaccept -- "$p"; done ;;
+    spazio) apt-get clean; journalctl --vacuum-size=150M >/dev/null 2>&1; systemd-tmpfiles --clean >/dev/null 2>&1 || true ;;
+    programmi) dpkg --force-confold --configure -a; apt-get install -y -q -f -o Dpkg::Options::=--force-confold ;;
+    servizi) f=$(systemctl --failed --plain --no-legend | awk '$1 ~ /\.service$/ { print $1 }'); for s in $f; do systemctl reset-failed "$s"; systemctl restart "$s" || n=1; done; [ -z "${n:-}" ] ;;
+  esac
+)
+male=0
+for v in "$@"; do uno "$v" >&2; if [ $? = 0 ]; then echo "fatto $v"; else male=1; fi; done
+exit $male

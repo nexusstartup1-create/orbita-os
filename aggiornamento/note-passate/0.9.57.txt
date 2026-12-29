@@ -1,0 +1,9 @@
+La ricerca sale dal dock: apri e scrivi subito, il primo risultato è già scelto e si apre con Invio
+Se la ricerca non trova niente, ti propone il web, Astro o il Negozio
+Accanto al cestino c'è un riquadro solo, ordinato, con modalità, rete, volume, notifiche e ora. Con tante app aperte le icone non si accavallano più
+Sulla scrivania restano quattro widget, fatti meglio: orologio, calendario, post-it e da fare. Gli altri non ci sono più
+Post-it: fino a sei, in quattro colori. Le note che hai già scritto restano
+Calendario: ingrandito, cambia mese con le frecce e mostra gli impegni dati ad Astro
+Da fare: riordini tenendo premuto e, se togli una cosa per sbaglio, premi Rimetti
+Cursori ridisegnati, il tuo e quello di Astro
+Restano solo i tre sfondi di vetro e la tua foto. Se ne avevi scelto un altro, trovi Orizzonti

@@ -1722,3 +1722,1111 @@ Una cosa da guardare
 Usa anche su questa rete
 Nessuno controlla se il sistema cambia di nascosto
 Un controllo al giorno, e un avviso se qualcosa cambia
+Rimetti
+Tra %1 giorni
+%1 giorni fa
+Non c'è più posto: togli o rimpicciolisci qualcosa.
+Controlla come è scritto, oppure prova così
+%1 al posto di %2
+%1 non funziona su Orbita
+%1 servizi di sistema si sono fermati
+Accendila e controlla che sia sulla stessa rete, oppure collegala col cavo: compare qui da sola.
+Alza il volume
+Apri il Monitor
+Apri le impostazioni di stampa
+Bianco e nero
+C'è spazio sul disco: %1 liberi
+Cerco le stampanti…
+Chi lavora di più è «%1».
+Chi ne usa di più è «%1». Chiudi quello che non ti serve.
+Ci sono fogli fermi in attesa
+Completa
+Con l'ora sbagliata molti siti non si aprono.
+Controlla carta e inchiostro, poi falla ripartire.
+Copia il rapporto
+Copia subito i tuoi file su un altro disco: è la cosa più importante di questa pagina.
+Copie
+Da sistemare
+Esiste solo per altri sistemi
+Fai il backup
+Fai ripartire
+Falli ripartire
+Fatto: se la stampante è accesa, compare qui da sola.
+Finché non si completa non si installa né si aggiorna niente.
+Foglio di prova mandato.
+Fronte e retro
+Guarda se la stampante è accesa, oppure annullali.
+Ho provato, ma non è bastato. Riavvia il computer; se succede ancora, copia il rapporto e chiedi aiuto.
+I programmi sono installati bene
+I servizi di sistema girano tutti
+I tuoi documenti restano come sono.
+Il Wi-Fi è spento
+Il computer sta lavorando troppo
+Il computer è molto caldo: %1 °C
+Il disco sta bene
+Il disco «%1» ha dei punti rovinati
+Il disco «%1» sta per rompersi
+Il disco è quasi pieno: restano %1
+Il file non c'è più.
+Il loro driver va preparato di nuovo: ci vuole qualche minuto.
+Il programma che la gestisce non risponde.
+Il programma che lo gestisce non risponde.
+Il programma che manda i fogli alla stampante non risponde.
+Il suo anti-cheat accetta solo Windows
+Il volume è a zero
+In attesa
+Installo…
+Internet funziona
+Internet non risponde
+L'audio funziona
+L'audio è fermo
+L'audio è muto
+L'orologio non si regola da solo
+La memoria è quasi finita
+La rete è ferma
+La scrivania di Orbita non è partita
+La stampa è ferma
+La stampa è pronta
+La stampante funziona.
+La stampante non ha accettato il foglio. Controlla che sia accesa.
+La stampante «%1» è in pausa
+Le pagine non vanno bene: scrivi per esempio 1-3, 7.
+Le tue stampanti
+Libera spazio
+Mancano le casse del Mac
+Mandato alla stampante.
+Mando…
+Memoria e processore sono tranquilli
+Meno
+Nessun file scelto
+Nessuna stampante trovata. Accendila e aspetta qualche secondo.
+Non riesco a preparare la stampa.
+Non sei collegato a nessuna rete
+Non si è installato: controlla la connessione e riprova.
+Non trovo casse né cuffie
+Non trovo stampanti
+Orbita trova da sola le stampanti accese sulla tua rete o collegate col cavo. Le più vecchie, senza AirPrint, possono non comparire.
+Per raffreddarsi va più piano. Libera le prese d'aria e chiudi i programmi pesanti.
+Per stampare manca un componente
+Più
+Prepara il driver
+Può andare avanti a lungo, ma tieni un backup recente.
+Qualcosa non va
+Quella di sempre
+Questa rete vuole che tu entri da una pagina
+Questa stampante non c'è più.
+Questo tipo di file non si può stampare.
+Rapporto copiato: incollalo dove vuoi. Non contiene nomi, reti o indirizzi.
+Riavvia l'audio
+Riavvia la rete
+Riavvia la stampa
+Riavvio l'audio. Se usi un cavo, controlla che sia ben inserito.
+Ricollega
+Scegli la rete
+Scegli la tua rete, oppure controlla il cavo.
+Se non basta ricollegare, spegni e riaccendi il router.
+Se ti serve
+Sei collegato, ma i siti non si trovano. Rifaccio il collegamento.
+Sei collegato, ma internet non arriva
+Senza Wi-Fi né cavo non c'è internet.
+Serve solo se hai una stampante.
+Si installa una volta sola
+Si installa una volta sola, dalle Impostazioni.
+Sistema tutto
+Stai usando quella di riserva. Prova a farla ripartire; se non basta, torna a un punto di ripristino.
+Stampa
+Stampante
+Stampanti
+Stampa…
+Succede negli alberghi e nei bar: apri il browser e segui la pagina.
+Tolgo solo copie di programmi già installati, registri vecchi e anteprime. I tuoi file e il cestino non si toccano.
+Torna a quando funzionava
+Tutte, o 1-3, 7
+Un servizio di sistema si è fermato
+Un'installazione è rimasta a metà
+Usa questa
+Vedi la coda
+Vedi nel Negozio
+Vieni da Windows o da Mac? Cerca il programma che usavi: Orbita ti dice quale usare qui, o se non c'è.
+È già qui
+Parlano della stessa cosa
+Ricordo dimenticato
+Progetti: %1
+Apri il progetto
+Pagina del progetto
+Nessun microfono
+Dove abiti?
+Serve per l'ora giusta. Resta su questo computer.
+Qui ci sono più orari: scegli la città che ha il tuo.
+Cerca un paese
+Nessun paese con questo nome
+Questo computer segna le %1: l'ora si cambia in Impostazioni.
+Schermata di blocco
+Trascina un angolo dell'orario per cambiarne la grandezza. La password resta sempre libera.
+Grandezza dell'orario
+Cifre
+Piene
+Sottili
+Alte
+Colore dei minuti
+Arancio
+Verde
+Rosa
+La foto si vede prima della password: scegline una che possono guardare tutti.
+Pianetino
+Quello della scrivania
+Cosa mostrare
+Al posto dei due punti dell'orario
+Il brano che stai ascoltando
+La carica, sui portatili
+Rimetti com'era
+%1 figure
+%1 punti scelti
+A punti
+A tratti
+Ad angolo
+Aggancia a bordi e centri
+Aggiungi una tavola
+Aiuti per disegnare
+Allinea a destra
+Allinea a metà altezza
+Allinea a sinistra
+Allinea al centro
+Allinea in alto
+Allinea in basso
+Altezza
+Angoli
+Angoli tondi
+Angolo tagliato
+Angolo tondo
+Angolo vivo
+Animazioni
+Apri la linea qui
+Apri un SVG
+Arnesi
+Biglietto
+Biglietto da visita
+Bloccata
+Bozza, si tiene da sola
+Butta
+Buttare questa bozza?
+Caratteri che qui non ci sono: %1
+Cerca un carattere
+Chiudi la linea
+Clic: un punto. Trascina: una curva. Invio per finire.
+Codice del colore
+Comincia da un foglio vuoto
+Contorno in forma piena
+Copia l'aspetto
+Copie collegate che non si trovano
+Corpo
+Dal centro
+Disegno
+Disegno vuoto
+Distribuisci, ordina, specchia
+Dritta
+Duplica la tavola
+Effetti sul testo
+Elementi sconosciuti: %1
+Ellisse
+Esporta…
+Etichetta
+Figura prima o dopo
+Figure
+Filtri (ombre, sfocature)
+Foglio A4
+Foglio A5
+Fusioni fra colori
+Giro
+Gruppi troppo profondi
+Gruppo
+Icona
+Il disegno ha troppe figure per Traccia.
+Il file era cambiato da un'altra parte: salvato come «%1»
+Il file è troppo grande per Traccia.
+Il salvataggio automatico non riesce: il disco è pieno?
+Immagine PNG
+Immagine quadrata
+Immagini che non si leggono
+Immagini che stanno fuori dal file
+Inizio
+Intensità e luce del colore
+Intero
+L'immagine sarebbe troppo grande: scegli una misura più piccola.
+L'originale resta com'è: salvato come «%1»
+La foto è troppo grande.
+Larghezza
+Lati
+Lettere
+Marchi, icone e volantini che restano nitidi a ogni misura.
+Marchio
+Maschere sfumate
+Matita
+Metti un'immagine o un SVG…
+Millimetri
+Misura
+Misura libera
+Misure (anche più di una)
+Modifica con Traccia
+Modifica i punti
+Modifiche da salvare nel file
+Morbido
+Mostra
+Mostra la griglia
+Muovi i punti
+Nascondi la griglia
+Nascosta
+Nel disegno
+Nome del file
+Nome della tavola
+Non resta niente: queste forme non si toccano.
+Non riesco a salvare: il disco è pieno o la cartella è protetta.
+Non riesco ad aprire questo file.
+Non salvato
+Non tutto è arrivato
+Parti da un modello
+Passo della griglia
+Per la prossima figura
+Per muovere i punti di questa forma premi «Modifica i punti».
+Peso
+Pezzi di pagina web
+Pieno
+Poligono
+Porta avanti
+Porta avanti o indietro
+Porta davanti a tutto
+Porta dietro a tutto
+Porta indietro
+Programmi dentro il file (mai eseguiti)
+Punta quadra
+Punta tagliata
+Punta tonda
+Punte
+Punte di freccia e segni sulle linee
+Punti
+Punti (px)
+Quadrato
+Quanto è aperta
+Quello che non hai salvato in un file non si potrà recuperare.
+Questa tavola
+Questo disegno è già aperto in un'altra finestra: qui lavori su una copia.
+Questo file contiene cose che Traccia non sa disegnare. Il resto c'è, e il file originale non viene toccato.
+Questo file contiene definizioni pericolose: Traccia non lo apre.
+Questo file non è un SVG, o è rovinato.
+Questo file è rovinato.
+Qui trovi tutto quello che disegni, una riga per figura.
+Raggruppa
+Regole di stile complesse
+Riempimenti a motivo
+Righelli e guide
+Ritagli che non si leggono
+Ritaglia con quella sopra
+Salva con nome
+Salva con nome…
+Scambia riempimento e contorno
+Scegli e sposta
+Scegli la cartella
+Scegli tutto
+Scegli una linea o una forma.
+Scorciatoie
+Sei dentro un gruppo. Esc per uscire.
+Senza agganci
+Separa il gruppo
+Sfondo trasparente
+Sfumatura dritta
+Sfumatura tonda
+Sfumature che si ripetono
+Solo le figure scelte
+Spazio
+Specchia in orizzontale
+Specchia in verticale
+Spessore del contorno
+Sposta di 1, di 10
+Sposta la vista
+Stesse proporzioni
+Stessi spazi in orizzontale
+Stessi spazi in verticale
+Tappa %1 della sfumatura
+Tavola
+Tavola %1 di %2
+Tavola dopo
+Tavola prima
+Tavole
+Tela
+Tieni solo dove si toccano
+Tinta
+Tocca dove vuoi scrivere.
+Tocca un punto per muoverlo. Doppio clic sulla linea: un punto in più.
+Tocca una figura per prenderne colore e contorno.
+Togli dall'elenco
+Togli dove si toccano
+Togli il punto
+Togli il ritaglio
+Togli la tavola
+Togli le guide
+Togli quelle sopra
+Togli tappa
+Tonda
+Torna al disegno
+Traccia
+Tracciato
+Trascina da un righello per mettere una guida; riportala lì per toglierla.
+Trascina sulla figura per dare il verso alla sfumatura.
+Trascina una tavola per spostarla con quello che c'è sopra.
+Tutte le tavole
+Tutto nella finestra
+Un punto scelto
+Una pagina per tavola, nella misura vera. I testi diventano forme: si stampano uguali ovunque.
+Unisci
+Unisci le forme
+Verso
+Verticale
+Visibile
+Volantino
+bloccata
+nascosta
+steso
+trasparente
+Seleziona un rettangolo
+Seleziona un ovale
+Seleziona a mano libera
+Seleziona per colore
+Sposta e trasforma
+Pennello
+Gomma
+Cerotto: toglie un difetto
+Timbro: copia da un altro punto
+Secchiello
+Negli appunti non c'è un'immagine.
+Progetto salvato: «%1»
+Lo sfondo è bloccato: si sblocca dal lucchetto.
+Copio da qui: adesso dipingi dove serve.
+Guarda a grandezza vera
+Guarda tutta la foto
+Quale foto ritocchiamo?
+Questa foto è troppo grande.
+Apri una foto
+Prima e dopo
+Segna
+Luce e colore
+Componi
+Altri modi di salvare
+Salva il progetto
+Aggiungi un'immagine
+Ruota a sinistra
+Ruota a destra
+Specchia
+Capovolgi
+Grosso
+Preparo la foto…
+Tocca un punto della foto.
+Ritocco di prima
+Mostra livello
+Nascondi livello
+Blocca livello
+Sblocca livello
+Rinomina livello
+Opacità
+Metodo di fusione
+Sposta livello
+%1 copia
+Duplica livello
+Serve almeno un livello.
+Questo livello è bloccato: aprilo dal lucchetto.
+Elimina livello
+Nuovo livello
+Incollata
+Aggiungi immagine
+Copia di tutto
+Tutto insieme
+Aggiungi maschera
+Togli maschera
+Maschera
+Rovescia maschera
+Regolazione della selezione
+Regolazione
+Luce
+Contrasto
+Ombre
+Alte luci
+Temperatura
+Saturazione
+Nitidezza
+Curve
+Nuova regolazione
+Azzera le regolazioni
+Migliorata da sola
+Ruota
+Raddrizza
+Segni
+Segno
+Stile del testo
+Trasforma
+Prima seleziona una parte della foto.
+Ritaglio di %1
+Taglia in un livello
+Copia in un livello
+Cancella la selezione
+Selezione
+Selezione per colore
+Deseleziona
+Inverti la selezione
+Sfuma la selezione
+Prima scegli da dove copiare: Alt e un clic.
+Questo livello è nascosto.
+Difetti tolti
+Timbro
+Cerotto
+Non trovo un pezzo pulito qui vicino: prova con il timbro.
+Sfumatura nella maschera
+Rosso
+Giallo
+Nero
+Altro colore
+Esporta la foto
+L'originale resta com'è.
+Non perde niente e tiene la trasparenza; il file è più grande.
+Si apre ovunque. Dove è trasparente mette il bianco.
+Più leggero a parità di qualità, tiene la trasparenza; per i siti.
+Qualità
+Moltiplica
+Scurisci
+Brucia
+Scolora
+Schiarisci
+Scherma
+Sovrapponi
+Luce soffusa
+Luce decisa
+Differenza
+Esclusione
+Rinomina il livello
+Porta su
+Porta giù
+Spegni la maschera
+Accendi la maschera
+Rovescia la maschera
+Togli la maschera
+Copia di tutto in un livello
+Livelli
+Storia
+Livello vuoto da dipingere
+Maschera dalla selezione
+nascosto
+bloccato
+Maschera di %1
+Sblocca
+Come l'hai aperta
+Nuova
+Tolleranza
+Solo lì attaccato
+Inverti
+Metti in un livello
+Cancella
+Nella maschera
+Durezza
+Forza
+Alt e un clic: da dove copiare
+Finisce trasparente
+Una regolazione in più
+Solo nella selezione
+Su tutta la foto
+Altre regolazioni
+Migliora da sola
+Curva
+R
+V
+B
+Curva dritta
+Dettaglio
+Inquadratura
+Prendi un colore dalla foto
+Cartolina
+Pieghevole
+Su misura
+Tutti i documenti
+Salvo da solo…
+Si salva da solo
+Che nome gli diamo?
+Mastro
+Pagina mastro
+Quello che metti qui compare su tutte le pagine
+Usa la pagina mastro
+Elimina la pagina
+Pagina %1
+Clicca il riquadro in cui il testo continua, o disegnane uno nuovo
+Trascina la foto dentro il riquadro. Esc quando hai finito
+Pagina mastro: quello che metti qui compare su tutte le pagine
+Margini e guide
+Aggancia (Ctrl per farne a meno)
+Come viene stampata
+Adatta alla finestra
+Togli le guide da questa pagina
+Torna a com’era all’apertura
+Continua in un altro riquadro
+Aggiungi le pagine che servono
+Cambia foto
+Sposta dentro
+Apri un documento
+Usa
+Per la tipografia
+PDF con abbondanza e segni di taglio
+Da mandare o leggere
+PDF della misura giusta, senza margini in più
+Un PNG per pagina, per messaggi e siti
+La mia stampante
+Si apre la stampa di Orbita
+Punti per pollice
+Abbondanza
+Segni di taglio
+I colori escono in RGB: il CMYK lo fa la tipografia, e qualche tinta molto accesa può venire più spenta. Chiedi una prova.
+Foto definite, testi che ci stanno, niente riquadri vuoti.
+Volantini, locandine, riviste, menu e biglietti, pronti da stampare.
+Comincia da un modello
+Oppure da una pagina bianca
+La scegli tu
+Largo
+Alto
+Pagine affiancate
+Per riviste e libretti: la prima pagina è la copertina
+Gira la pagina
+Leggero
+Deciso
+Molto grasso
+Aggiorna «%1» da questo testo
+Rimetti lo stile com’è
+Stile nuovo da questo testo
+Stile nuovo
+Lo potrai usare su altri paragrafi. Se cambi lo stile, cambiano tutti insieme.
+Rinomina lo stile
+Formato
+Margini e colonne
+Sopra
+Sotto
+Interno
+Sinistra
+Esterno
+Destra
+N° colonne
+Distanza
+Stampa in tipografia
+È la striscia rossa attorno alla pagina: foto e fondi che toccano il bordo vanno allungati fin lì, poi si taglia.
+Colori del documento
+Numeri di pagina
+Metti il numero su ogni pagina
+Parte da
+Testo scelto
+Stili diversi
+Cambia gli stili
+Spessore
+A filo da tutte e due le parti
+Colore del testo
+Interlinea
+Rientro
+Va a capo con il trattino
+Tutto maiuscolo
+Puntini fino al Tab
+Bordo interno
+Testo che continua
+Il testo non ci sta tutto. Allarga il riquadro o fallo continuare in un altro.
+Riquadro %1 di %2
+Ora clicca un riquadro…
+Fermalo qui
+Riempie
+Tutta dentro
+%1 punti per pollice
+Poco definita: in stampa si vedranno i quadretti.
+Adatta il riquadro
+Fondo
+Rientranza
+Bordo
+Tratto
+Continuo
+A trattini
+A puntini
+%1 oggetti
+Gira
+Si vede
+Centra in orizzontale
+Centra in verticale
+Stesso spazio in orizzontale
+Stesso spazio in verticale
+Il testo intorno
+Il testo gli gira intorno
+Nessun colore
+Cambia questo colore
+Togli dai colori del documento
+Colore nuovo
+Riquadro di testo vuoto
+Testo che non ci sta: restano fuori %1 parole
+Testo che non ci sta: resta fuori una parola
+Riquadro senza foto
+Questa foto non si legge più
+Foto poco definita: %1 punti per pollice, ne servono almeno 150
+Oggetto fuori dalla pagina: non si stampa
+Arriva al bordo ma non all’abbondanza: al taglio può restare un filo bianco
+Questo documento è già aperto in un’altra finestra.
+Ho ripreso il lavoro da dove era rimasto.
+Questo documento non si apre: il file è rovinato o non è di Impagina.
+Non riesco a cambiare il nome.
+È bloccato: sbloccalo prima di toglierlo.
+Questi riquadri sono già collegati.
+È bloccato: sbloccalo per scriverci.
+Fermato.
+A questa misura l’immagine è troppo grande: scegli meno punti.
+La stampa non è disponibile.
+Inchiostro
+Carta
+Menu
+Locandina
+Impagina
+Volantini, locandine, riviste, menu e biglietti da stampare
+Leggio
+Scegli e seleziona
+Sottolinea
+Barra il testo
+Firma
+Nascondi per davvero
+Aprire questo indirizzo?
+Questo collegamento non si apre
+Non porta a una pagina web: %1
+Copia l'indirizzo
+Ruota la pagina
+Tutte le pagine
+Apri un PDF
+Aggiungi PDF o foto
+PDF e immagini
+Salva una copia
+Scegli la foto della firma
+Non c'è niente da salvare.
+Ho ritrovato le modifiche che non avevi salvato.
+Protetto: si legge, ma per cambiarlo serve la password del proprietario.
+Questo modulo è di un tipo vecchio che qui non si può compilare.
+È un modulo: scrivi nei campi azzurri. I totali non si calcolano da soli.
+È un modulo: scrivi nei campi azzurri.
+Dentro ci sono file allegati: Leggio non li apre.
+Copiata una parola
+Copiate %1 parole
+Una pagina in più
+%1 pagine in più
+Diviso
+Estratto
+È in «%1».
+Mostra la cartella
+Nascosto. Ma compare anche altrove
+pagina %1
+pagine %1
+Cercalo
+Salvato: quello che hai coperto non è più nel file.
+Da %1 a %2
+Era già leggero: più di così non si riduce.
+ – copia
+Chi ha fatto questo PDF ha vietato di stamparlo.
+Miniature
+Indice
+Note e segni
+Almeno una pagina deve restare.
+Questo PDF non ha un indice.
+Questa pagina non c'è più.
+Ancora nessun segno. Gli attrezzi sono in basso.
+Colonna di lato
+da salvare
+Risultato prima
+Risultato dopo
+Copri quello che non si deve leggere. Quando salvi sparisce davvero dal file, e la pagina diventa un'immagine.
+Clicca dove vuoi firmare.
+Cambia firma
+Più piccolo
+Larga quanto la finestra
+Pagina intera
+Ingrandimento
+Più grande
+Esc per uscire
+«%1» non si apre
+È protetto da una password
+Metti un PDF sul leggio
+Leggi, evidenzia, compila, firma, sposta le pagine. Puoi anche trascinarlo qui.
+Scrivi la password
+Apri…
+Salva una copia…
+Aggiungi PDF o foto…
+Riduci il peso…
+Togli la password…
+Metti una password…
+Ho la password del proprietario
+Evidenzia tutti i risultati
+Nascondi tutti i risultati
+Coperti: spariscono davvero quando salvi.
+Password del proprietario
+Serve la password
+Come lo salvo?
+ – oscurato
+ – modificato
+Una pagina ha qualcosa di coperto: diventa un'immagine.
+%1 pagine hanno qualcosa di coperto: diventano immagini.
+Il testo sotto sparisce davvero, ma in quelle pagine non si potrà più cercare né selezionare. Se tieni l'originale, lì c'è ancora tutto.
+D'ora in poi si apre con la password che hai scritto tu.
+C'è già una firma digitale: cambiando il file non vale più.
+Scegli dove…
+Sostituisci l'originale
+Attenzione: intanto un altro programma lo ha cambiato, e quelle modifiche si perderebbero.
+«%1» com'era prima non torna più.
+Riduci il peso
+Rimpicciolisce le foto dentro il PDF e ne fa una copia. Testo e disegni restano nitidi.
+ – leggero
+Un po'
+Le foto restano buone anche da stampare.
+Giusto per mandarlo
+Va bene per la posta e per leggere sullo schermo.
+Più che puoi
+Le foto si vedono un po' sgranate.
+Togliere la password?
+Metti una password
+Ne faccio una copia che si apre senza chiedere niente. L'originale resta protetto.
+Ne faccio una copia che si apre solo con questa password. Se la dimentichi non la può recuperare nessuno.
+ – senza password
+ – protetto
+Password, almeno 6 caratteri
+Scrivila di nuovo
+Non sono uguali.
+Dividi in più file
+Finiscono in una cartella nuova accanto al PDF, che resta com'è.
+Un file ogni
+pagina
+pagine
+Vengono %1 file.
+Dividi
+Non ci trovo una firma: prova con una foto più chiara.
+Disegna qui la firma
+Usa una foto
+Ricomincia
+Usa questa firma
+Ricordala su questo computer
+È solo l'immagine della tua firma: non è una firma digitale con valore legale.
+Ci sono modifiche non salvate
+Salva…
+Finisco dopo
+Il file resta com'era; riaprendolo qui ritrovi le modifiche.
+Butta le modifiche
+Serve la password.
+Il file è rovinato o non è un PDF.
+Dentro non c'è nemmeno una pagina.
+È troppo grande per aprirlo qui.
+Ci mette troppo: il file è troppo pesante o rovinato.
+Ho riletto il file appena fatto e non tornava: non ho toccato niente.
+Non sono riuscito a togliere davvero quello che hai coperto, quindi non ho salvato.
+Questa immagine non si apre.
+L'immagine della firma non c'è più: mettila di nuovo.
+Non hai il permesso di aprire questo file.
+Non è questa: riprova.
+Aggiungo…
+è protetto. Aprilo da solo e togli la password, poi aggiungilo.
+Non ho aggiunto tutto
+Il testo non si può copiare
+Chi ha fatto questo PDF lo ha vietato. Serve la password del proprietario.
+Non ho salvato
+Non ho finito
+scelte
+Estraggo…
+diviso
+Divido…
+Preparo la stampa…
+Non riesco a stampare
+Non riesco ad aprirlo
+Questa pagina non si riesce a disegnare.
+Firma qui
+Pagina tolta. Ctrl+Z la rimette.
+%1 pagine tolte. Ctrl+Z le rimette.
+%1 pagine
+Estrai in un nuovo PDF
+Aggiungi pagine qui dopo…
+Canc
+Apri con Leggio
+%1 pezzi
+%1 tracce
+-16 LUFS, come chiedono le app di podcast
+Accendi un filtro, premi Ascolta e passa da Originale a Ripulito per sentire la differenza.
+Accosta quello che resta di questi pezzi. Le altre tracce non si muovono.
+Acuti
+Aggancia ai bordi
+Aggiungi una traccia
+Alza chi parla piano, abbassa chi parla forte
+Annulla, ripeti
+Apri le impostazioni
+Apri un audio
+Ascolta
+Ascolta com'era prima
+Ascolta con i filtri
+Ascolta intanto le altre tracce
+Ascolta o ferma
+Azzera
+Azzera l'equalizzatore
+Base musicale
+Bassi
+Bilanciamento
+Bordo prima o dopo
+Buona
+Calore
+Cambia cartella
+Cambia colore
+Cambia nome
+Campioni al secondo
+Canali
+Canzone
+Centro
+Cerco i silenzi di «%1»
+Che cosa ripulire?
+Chiudere adesso?
+Collega un microfono o delle cuffie con il microfono, poi riprova. Se c'è già, guarda in Impostazioni › Audio che sia acceso.
+Comincia a
+Da
+Des.
+Dissolvenze
+Dividi nel cursore
+Dolce
+Due tracce, poi fai tu
+Due voci, una per parte, e la musica sotto
+Dura
+Elimina e accosta
+Elimina la traccia
+Eliminare questo lavoro?
+Entra
+Entra in
+Equalizzatore
+Esce
+Esce in
+Esportazione fermata: non ho lasciato niente a metà.
+Esporto «%1»
+Ho ritrovato una registrazione rimasta a metà: è al suo posto.
+Il disco è quasi pieno: ho fermato la registrazione. Quello che c'era è salvo.
+Il disco è quasi pieno: libera un po' di spazio e riprova.
+Il filtro non è riuscito.
+Il microfono non manda niente: controlla che sia collegato e acceso.
+Il microfono non risponde: forse lo sta usando un altro programma.
+Il nastro è vuoto
+Incolla nel cursore
+Incrocia con il vicino
+Ingresso
+Le puoi trascinare anche sul nastro, dai due pallini in cima al pezzo.
+Leggo «%1»
+Livella la voce
+Livello
+Lo sto preparando: intanto senti com'era.
+Manca ffmpeg, che serve ad aprire e salvare l'audio. Aggiorna Orbita e riprova.
+Manca il pezzo di Orbita che ascolta il microfono. Aggiorna Orbita e riprova.
+Medi
+Metti il cursore sopra un pezzo, poi dividilo.
+Metti un audio
+Metti un audio…
+Modifica con Onda
+Nastro
+Nessun pezzo scelto
+Nome della traccia
+Non c'è ancora niente da ascoltare.
+Non c'è ancora niente da esportare.
+Non ci sono riuscito: riprova, o prova con un altro file.
+Non ho trovato silenzi da togliere.
+Non riesco a scrivere sul disco: è pieno o protetto.
+Non salvato, ma lo tengo io
+Non sento niente: il microfono è muto?
+Non trovo casse né cuffie: il cursore va, ma non si sente niente.
+Non trovo nessun microfono. Collegane uno, o accendilo in Impostazioni › Audio, e riprova.
+Non trovo più «%1»: al suo posto c'è silenzio.
+Oltre il taglio non c'è altro audio da incrociare: accorcia un po' i due pezzi, o sovrapponili trascinandoli.
+Onda sta ancora scrivendo un file: se chiudi, quel file non ci sarà.
+Originale
+Ottima
+Pause più lunghe di
+Pezzo
+Pezzo prima o dopo
+Piccolo e libero
+Piccolo, si apre ovunque
+Piena
+Pieno ma più leggero
+Pieno, per lavorarci ancora
+Più forte che si può
+Podcast a due
+Preparo «%1»
+Presenza
+Prima ferma la registrazione.
+Progetti di Onda
+Pronto. L'originale resta com'è: puoi cambiare idea quando vuoi.
+Prova a parlare
+Pulisci
+Quanto
+Quello che non hai salvato in un file, registrazioni comprese, non si potrà recuperare.
+Questo audio dura più di 4 ore: è troppo lungo per Onda.
+Questo ingresso non va d'accordo con Onda: scegline un altro.
+Questo progetto non si apre: il file è rovinato o non è di Onda.
+Questo progetto è già aperto in un'altra finestra: qui lavori su una copia.
+Questo progetto è troppo grande per Onda.
+Qui dentro non c'è audio, o il file è rovinato.
+Registra
+Registra adesso
+Registra qualcosa, oppure trascina qui un audio.
+Registra, taglia e ripulisci la voce e la musica.
+Ripeti in tondo
+Ripulisci…
+Ripulito
+Salvato come «%1». In qualche punto era troppo forte: l'ho trattenuto
+Salvo «%1»
+Scegli due pezzi attaccati, uno dopo l'altro sulla stessa traccia.
+Scelti %1
+Senza calamita
+Sin.
+Solo il tratto scelto
+Solo questa
+Sposta il cursore
+Sposta il pezzo
+Stereo
+Sto ancora preparando i filtri: aspetta che finiscano, poi esporta.
+Sto registrando
+Strumento 1
+Strumento 2
+Taglia i silenzi
+Taglia, copia, incolla
+Ti sento bene
+Tocca un pezzo sul nastro: qui trovi volume, dissolvenze e filtri. Per sceglierne più di uno tieni premuto Maiusc.
+Togli il fruscio
+Tolti %1 di silenzio
+Torna al nastro
+Torna all'inizio
+Tracce
+Traccia %1
+Traccia sopra o sotto
+Trascinando sul righello scegli un tratto: puoi ascoltarlo in tondo, copiarlo o eliminarlo.
+Troppo forte: allontanati un po'
+Un appunto, una lettura, un messaggio
+Una voce
+Usa le cuffie, o il microfono sentirà anche le casse.
+Vai alla selezione
+Ventole, ronzio di fondo, aria nel microfono
+Voce 1
+Voce 2
+Voce, due strumenti e una base
+Volume d'ascolto
+Volume da podcast
+Volume da podcast (-16 LUFS)
+scelto %1
+su %1
+trascina
+Nome e chi è
+A macchina
+Dividi alla testina
+Stacca il suono
+Ritrova il file…
+Elimina e chiudi il buco
+Elimina e lascia il vuoto
+Scegli video, foto e musica
+Apri un montaggio
+Dov'è finito?
+Dove lo metto?
+Questi non si aprono: %1
+Qualche file non è più al suo posto
+File ritrovati: %1
+Non è lo stesso file, o non si apre
+Non riesco a salvare: controlla lo spazio sul disco
+Poco spazio: l'anteprima userà il file originale
+«%1»: l'anteprima userà il file originale
+Questo montaggio è fatto con una versione più nuova di Monta
+«%1» è rovinato o non è un montaggio
+«%1» è già aperto in un'altra finestra
+Un file non si legge bene
+Sto ancora esportando
+Se chiudi, il video non viene finito.
+Chiudi lo stesso
+Salvato: lo fa da solo a ogni modifica
+Tutti i montaggi
+Rinomina «%1»
+Preparo «%1» per l'anteprima: %2
+Mancano %1 file
+Qui si guarda il montaggio
+Taglio prima
+Taglio dopo
+Volume dell'anteprima
+Monta un video
+Trascina qui video, foto e musica, oppure comincia da una pagina vuota.
+Nuovo montaggio
+Aggiungi un titolo
+Calamita
+I bordi si attaccano fra loro e alla testina
+Più lontano
+Più vicino
+Tutto il montaggio
+Una traccia video in più
+Una traccia audio in più
+Video %1
+Audio %1
+si vede
+si sente
+Togli la traccia
+Spariscono anche i pezzi che ci stanno sopra.
+Chiudi questo buco
+Incolla qui
+Trascina qui il primo video
+Non c'è più
+Titoli
+Porta dentro dei file
+Lascia cadere qui video, foto e musica
+Scegli i file
+Invio lo mette nel montaggio
+Metti in fondo al montaggio
+Metti alla testina
+Togli dal montaggio
+Spariscono anche i pezzi che lo usano. Il file resta dov'è.
+Un clic lo mette dove sta la testina.
+Chi è
+Tempo
+Suono
+Il montaggio
+Per tele e computer
+In piedi, per il telefono
+Quasi quadrato, in piedi
+Come le vecchie tele
+Fotogrammi al secondo
+Come si fa
+Spazio fa partire e ferma. S divide dove sta la testina. Canc elimina e chiude il buco. Le frecce vanno avanti e indietro di un fotogramma, con Maiusc di un secondo.
+Riempi
+Sinistra e destra
+Su e giù
+Ritaglia i bordi
+Com'era
+Caldo
+Freddo
+Vivace
+Colori
+Si abbassa quando si parla
+Da accendere sulla musica: scende da sola quando suonano gli altri pezzi, poi risale.
+Velocità
+All'inizio
+Alla fine
+Passaggio dal pezzo prima
+Serve un pezzo attaccato subito prima.
+Netto
+Dal nero
+Scorre
+Quanto dura
+Testo del titolo
+Per il web
+Va bene quasi ovunque: messaggi, siti, posta
+Riempie lo schermo del telefono
+Pesa poco: si manda in fretta
+Piena qualità
+Da tenere: il migliore, ma pesa di più
+Formato libero, ci mette di più
+Solo il suono
+Senza immagini
+Esporta il video
+Manca qualche file: prima ritrovali.
+Sul disco non c'è posto: servono circa %1.
+circa %1 al massimo
+Sto preparando…
+Meno di un minuto
+Circa %1 minuti
+Il video è pronto
+Annullato
+Il disco è pieno
+Un file era rovinato in qualche punto: lì l'immagine resta ferma.
+Non è rimasto niente a metà.
+Insulto del giorno
+Niente in agenda

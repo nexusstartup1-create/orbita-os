@@ -25,7 +25,7 @@ di_chi() {
     usr/lib/cometa/*|usr/share/cometa/*|usr/local/bin/cometa|usr/share/applications/cometa.desktop) echo orbita-cometa ;;
     usr/local/bin/orbita-aggiorna|usr/local/sbin/*|usr/share/polkit-1/*|usr/share/keyrings/*|usr/share/orbita/orbita.sources) echo orbita-base ;;
     etc/xdg/kitty/*|usr/lib/orbita/*|usr/share/applications/*|usr/local/share/*|usr/share/orbita/terminale/*) echo orbita-app ;;
-    usr/share/orbita/kali.tsv) echo orbita-app ;;
+    usr/share/orbita/kali.tsv|usr/share/mime/packages/*) echo orbita-app ;;
     usr/local/bin/orbita-*) echo orbita-shell ;;
     usr/local/bin/*) echo orbita-app ;;
     usr/share/icons/*|usr/share/fonts/*|usr/share/sounds/*|usr/share/backgrounds/*|usr/share/plymouth/*|usr/share/orbita/*) echo orbita-tema ;;

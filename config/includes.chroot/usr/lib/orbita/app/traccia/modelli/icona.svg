@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:orbita="https://orbita.os/traccia" width="512" height="512" viewBox="0 0 512 512">
+<metadata><orbita:disegno unita="px" griglia="10" verticali="" orizzontali=""><orbita:tavola nome="" x="0" y="0" w="512" h="512" sfondo=""/></orbita:disegno></metadata>
+
+<rect orbita:nome="Fondo" x="16" y="16" width="480" height="480" rx="124" fill="#5B3FE0"/>
+<path orbita:nome="Luna" fill="#FFD24A" d="M262 104A152 152 0 1 0 408 296A122 122 0 0 1 262 104Z"/>
+<path orbita:nome="Stella" orbita:k="stella" orbita:lati="5" orbita:w="96" orbita:h="96" orbita:r="9" orbita:dentro="0.55" transform="translate(300 118) rotate(0 48.0 48.0)" fill="#FFFFFF" d="M0 0"/>
+<path orbita:nome="Stellina" orbita:k="stella" orbita:lati="5" orbita:w="48" orbita:h="48" orbita:r="5" orbita:dentro="0.55" transform="translate(388 214) rotate(12 24.0 24.0)" fill="#FF9A3D" d="M0 0"/>
+</svg>

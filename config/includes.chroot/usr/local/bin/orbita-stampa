@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stampa un file:  orbita-stampa FILE · orbita-stampa --elenco
+case "${1:-}" in --elenco) exec python3 -I /usr/lib/orbita/stampa.py --elenco ;; "") exec orbita-impostazioni stampa ;; esac
+exec orbita-app stampa "$1"

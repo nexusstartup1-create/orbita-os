@@ -73,7 +73,7 @@ PanelWindow {
         y: win.tacca ? (win.shown ? win.nh : win.nh - height - 2) : win.shown ? 8 : -height - 20
         topLeftRadius: win.tacca ? 0 : radius; topRightRadius: topLeftRadius
         opacity: win.shown ? 1 : 0
-        Behavior on y { SpringAnimation { spring: 3.4; damping: win.tacca ? 0.6 : 0.3; epsilon: 0.3 } }
+        Behavior on y { enabled: !Theme.fermo; SpringAnimation { spring: 3.4; damping: win.tacca ? 0.6 : 0.3; epsilon: 0.3 } }
         Behavior on opacity { NumberAnimation { duration: win.shown ? 160 : 320; easing.type: Easing.OutCubic } }
         // larghezza: parte da una goccia piccola e si apre poco dopo essere scesa
         property bool open: false
@@ -91,9 +91,9 @@ PanelWindow {
         border.width: win.tacca ? 0 : 1
         border.color: Qt.rgba(1, 1, 1, 0.08)
         clip: true
-        Behavior on width { SpringAnimation { spring: 4; damping: 0.3; epsilon: 0.3 } }
-        Behavior on height { SpringAnimation { spring: 4; damping: 0.3; epsilon: 0.3 } }
-        Behavior on radius { SpringAnimation { spring: 4; damping: 0.3; epsilon: 0.3 } }
+        Behavior on width { enabled: !Theme.fermo; SpringAnimation { spring: 4; damping: 0.3; epsilon: 0.3 } }
+        Behavior on height { enabled: !Theme.fermo; SpringAnimation { spring: 4; damping: 0.3; epsilon: 0.3 } }
+        Behavior on radius { enabled: !Theme.fermo; SpringAnimation { spring: 4; damping: 0.3; epsilon: 0.3 } }
 
         MouseArea {
             anchors.fill: parent
@@ -112,7 +112,7 @@ PanelWindow {
         // ── compatta: copertina a sinistra, onda a destra ──
         IslandLayer {
             active: win.mode === "mini"
-            RoundImage { x: 6; anchors.verticalCenter: parent.verticalCenter; width: 19; height: 19; radius: 6; source: win.player ? win.player.trackArtUrl : "" }
+            RoundImage { x: 6; anchors.verticalCenter: parent.verticalCenter; width: 19; height: 19; radius: Theme.rXs; source: win.player ? win.player.trackArtUrl : "" }
             Bars { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; playing: win.player !== null && win.player.isPlaying; barHeight: 13 }
         }
 
@@ -126,12 +126,12 @@ PanelWindow {
                     id: head
                     width: parent.width
                     spacing: 14
-                    RoundImage { width: 48; height: 48; radius: 12; source: win.player ? win.player.trackArtUrl : "" }
+                    RoundImage { width: 48; height: 48; radius: Theme.rS; source: win.player ? win.player.trackArtUrl : "" }
                     Column {
                         width: parent.width - 48 - 14 - 46
                         anchors.verticalCenter: parent.verticalCenter
-                        Text { horizontalAlignment: Text.AlignLeft; width: parent.width; elide: Text.ElideRight; text: win.player ? (win.player.trackTitle || Tr.t("Brano")) : ""; color: "white"; font.family: Theme.font; font.pixelSize: 14; font.weight: Font.Bold }
-                        Text { horizontalAlignment: Text.AlignLeft; width: parent.width; elide: Text.ElideRight; text: win.player ? (win.player.trackArtist || win.player.identity) : ""; color: Qt.rgba(1, 1, 1, 0.6); font.family: Theme.font; font.pixelSize: 12 }
+                        Text { horizontalAlignment: Text.AlignLeft; width: parent.width; elide: Text.ElideRight; text: win.player ? (win.player.trackTitle || Tr.t("Brano")) : ""; color: "white"; font.family: Theme.font; font.pixelSize: Theme.tTesto; font.weight: Font.Bold }
+                        Text { horizontalAlignment: Text.AlignLeft; width: parent.width; elide: Text.ElideRight; text: win.player ? (win.player.trackArtist || win.player.identity) : ""; color: Qt.rgba(1, 1, 1, 0.6); font.family: Theme.font; font.pixelSize: Theme.tNota }
                     }
                     Bars { anchors.verticalCenter: parent.verticalCenter; playing: win.player !== null && win.player.isPlaying; barHeight: 20 }
                 }
@@ -143,9 +143,9 @@ PanelWindow {
                     spacing: 10
                     readonly property real frac: (win.player && win.player.length > 0) ? Math.min(1, win.player.position / win.player.length) : 0
                     function fmt(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
-                    Text { text: prog.fmt(win.player ? win.player.position : 0); color: Qt.rgba(1, 1, 1, 0.55); font.family: Theme.mono; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter }
+                    Text { text: prog.fmt(win.player ? win.player.position : 0); color: Qt.rgba(1, 1, 1, 0.55); font.family: Theme.mono; font.pixelSize: Theme.tMini; anchors.verticalCenter: parent.verticalCenter }
                     WavyProgress { width: parent.width - 100; height: 14; value: prog.frac; playing: win.player !== null && win.player.isPlaying; anchors.verticalCenter: parent.verticalCenter }
-                    Text { text: "-" + prog.fmt(win.player ? win.player.length - win.player.position : 0); color: Qt.rgba(1, 1, 1, 0.55); font.family: Theme.mono; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter }
+                    Text { text: "-" + prog.fmt(win.player ? win.player.length - win.player.position : 0); color: Qt.rgba(1, 1, 1, 0.55); font.family: Theme.mono; font.pixelSize: Theme.tMini; anchors.verticalCenter: parent.verticalCenter }
                 }
                 Row {
                     anchors.top: prog.bottom
@@ -171,8 +171,8 @@ PanelWindow {
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - nicon.width - 12 - (act.visible ? act.width + 12 : 0)
-                    Text { horizontalAlignment: Text.AlignLeft; width: parent.width; elide: Text.ElideRight; text: win.notif ? Tr.t(win.notif.appName) : ""; color: Qt.rgba(1, 1, 1, 0.6); font.family: Theme.font; font.pixelSize: 13 }
-                    Text { horizontalAlignment: Text.AlignLeft; width: parent.width; elide: Text.ElideRight; text: win.notif ? (Tr.t(win.notif.summary) + (win.notif.body ? " · " + Tr.t(win.notif.body) : "")) : ""; color: "white"; font.family: Theme.font; font.pixelSize: 14; font.weight: Font.Bold; textFormat: Text.PlainText }
+                    Text { horizontalAlignment: Text.AlignLeft; width: parent.width; elide: Text.ElideRight; text: win.notif ? Tr.t(win.notif.appName) : ""; color: Qt.rgba(1, 1, 1, 0.6); font.family: Theme.font; font.pixelSize: Theme.tVoce }
+                    Text { horizontalAlignment: Text.AlignLeft; width: parent.width; elide: Text.ElideRight; text: win.notif ? (Tr.t(win.notif.summary) + (win.notif.body ? " · " + Tr.t(win.notif.body) : "")) : ""; color: "white"; font.family: Theme.font; font.pixelSize: Theme.tTesto; font.weight: Font.Bold; textFormat: Text.PlainText }
                 }
                 Pill {
                     id: act
@@ -200,7 +200,7 @@ PanelWindow {
         Rectangle {
             id: tile
             anchors.fill: parent
-            radius: 12
+            radius: Theme.rS
             visible: !appImg.visible
             gradient: Gradient {
                 GradientStop { position: 0.0; color: "#6AA8FF" }
@@ -211,7 +211,7 @@ PanelWindow {
                 anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
                 anchors.margins: 1
                 height: parent.height * 0.5
-                radius: 11
+                radius: Theme.rS
                 gradient: Gradient {
                     GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.35) }
                     GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0) }
@@ -225,7 +225,7 @@ PanelWindow {
                 Glyph { anchors.centerIn: parent; path: Icons.bell; color: "white"; size: 24; stroke: 2.2 }
             }
             Rectangle {   // pallino rosso
-                width: 11; height: 11; radius: 5.5
+                width: 11; height: 11; radius: height / 2
                 color: "#FF3B30"
                 border.width: 2; border.color: "#000000"
                 x: parent.width - 9; y: -2
@@ -241,18 +241,18 @@ PanelWindow {
         }
         SequentialAnimation {
             id: pop
-            NumberAnimation { target: ni; property: "scale"; from: 0.4; to: 1.12; duration: 260; easing.type: Easing.OutBack }
-            NumberAnimation { target: ni; property: "scale"; to: 1.0; duration: 160; easing.type: Easing.OutCubic }
+            NumberAnimation { target: ni; property: "scale"; from: 0.4; to: 1.12; duration: Theme.medio; easing.type: Easing.OutBack }
+            NumberAnimation { target: ni; property: "scale"; to: 1.0; duration: Theme.breve; easing.type: Easing.OutCubic }
         }
         SequentialAnimation {
             id: ring
             PauseAnimation { duration: 220 }
-            NumberAnimation { target: bellBox; property: "rotation"; to: 18; duration: 90; easing.type: Easing.OutSine }
-            NumberAnimation { target: bellBox; property: "rotation"; to: -16; duration: 120; easing.type: Easing.InOutSine }
-            NumberAnimation { target: bellBox; property: "rotation"; to: 12; duration: 110; easing.type: Easing.InOutSine }
-            NumberAnimation { target: bellBox; property: "rotation"; to: -8; duration: 100; easing.type: Easing.InOutSine }
-            NumberAnimation { target: bellBox; property: "rotation"; to: 4; duration: 90; easing.type: Easing.InOutSine }
-            NumberAnimation { target: bellBox; property: "rotation"; to: 0; duration: 80; easing.type: Easing.OutSine }
+            NumberAnimation { target: bellBox; property: "rotation"; to: 18; duration: Theme.rapido; easing.type: Easing.OutCubic }
+            NumberAnimation { target: bellBox; property: "rotation"; to: -16; duration: Theme.breve; easing.type: Easing.InOutSine }
+            NumberAnimation { target: bellBox; property: "rotation"; to: 12; duration: Theme.rapido; easing.type: Easing.InOutSine }
+            NumberAnimation { target: bellBox; property: "rotation"; to: -8; duration: Theme.rapido; easing.type: Easing.InOutSine }
+            NumberAnimation { target: bellBox; property: "rotation"; to: 4; duration: Theme.rapido; easing.type: Easing.InOutSine }
+            NumberAnimation { target: bellBox; property: "rotation"; to: 0; duration: Theme.rapido; easing.type: Easing.OutCubic }
         }
     }
     component IslandLayer: Item {
@@ -262,8 +262,8 @@ PanelWindow {
         opacity: layerItem.active ? 1 : 0
         scale: layerItem.active ? 1 : 0.88
         visible: opacity > 0.01
-        Behavior on opacity { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
-        Behavior on scale { SpringAnimation { spring: 4; damping: 0.32; epsilon: 0.005 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.medio; easing.type: Easing.OutCubic } }
+        Behavior on scale { enabled: !Theme.fermo; SpringAnimation { spring: 4; damping: 0.32; epsilon: 0.005 } }
     }
     component IconTap: Item {
         id: tap
@@ -285,7 +285,7 @@ PanelWindow {
             Rectangle {
                 required property var modelData
                 required property int index
-                width: 3; radius: 1.5
+                width: 3; radius: width / 2
                 color: Theme.p
                 anchors.verticalCenter: parent.verticalCenter
                 height: bars.barHeight * modelData

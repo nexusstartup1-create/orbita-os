@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Leggio
+Comment=Leggi, segna, compila e riordina i PDF
+Exec=orbita-leggio %f
+Icon=orbita-leggio
+StartupWMClass=orbita-leggio
+Categories=Office;Viewer;
+Keywords=pdf;leggere;documento;modulo;firma;evidenziare;unire;dividere;
+MimeType=application/pdf;

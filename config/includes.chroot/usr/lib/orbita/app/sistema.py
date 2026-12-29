@@ -352,7 +352,7 @@ def ipc(*a): return sh("qs", "-c", "orbita", "ipc", "call", "orbita", *map(str, 
 
 def p_aspetto(*_):
     cur = (read(os.path.join(CONF, "cursore"), "").split() + ["", ""])[:2]
-    return {"cursore": cur[0] or "blu", "misura": cur[1] or "24", "tema": read(os.path.join(CONF, "tema"), "auto") or "auto", "accento": read(os.path.join(CONF, "accento"), "blu") or "blu", "sfondo": read(os.path.join(CONF, "sfondo"), "orizzonti").strip() or "orizzonti", "suoni": not os.path.exists(os.path.join(CONF, "suoni-spenti")), "riapri": not os.path.exists(os.path.join(CONF, "non-riaprire"))}
+    return {"cursore": cur[0] or "blu", "misura": cur[1] or "24", "tema": read(os.path.join(CONF, "tema"), "auto") or "auto", "accento": read(os.path.join(CONF, "accento"), "blu") or "blu", "sfondo": next((x for x in [read(os.path.join(CONF, "sfondo"), "").strip()] if x in ("orizzonti", "incontro", "lama") or x.startswith("mia:")), "orizzonti"), "suoni": not os.path.exists(os.path.join(CONF, "suoni-spenti")), "riapri": not os.path.exists(os.path.join(CONF, "non-riaprire"))}
 
 
 def a_aspetto(what, *a):
@@ -373,6 +373,68 @@ def a_aspetto(what, *a):
         f = os.path.join(CONF, "non-riaprire")
         if a[0] is True: os.path.exists(f) and os.remove(f)
         else: open(f, "w").close()
+
+
+# ── schermata di blocco ── (~/.config/orbita/blocco; le stesse regole sono in Blocco.js della shell, che non si fida lo stesso)
+BLOCCO = {"ora": 1, "posto": "centro", "cifre": "piene", "colore": "blu", "sfondo": "pianeta", "data": True, "luna": True, "musica": True, "batteria": True}
+BLOCCO_TRA = {"posto": ("sinistra", "centro", "destra"), "cifre": ("piene", "sottili", "alte"), "colore": ("blu", "bianco", "arancio", "verde", "rosa")}
+BLOCCO_FOTO = r"blocco-foto-[0-9]{1,20}\.jpg"
+_blocco_n = 0
+
+
+def blocco_pulisci(o):
+    r = dict(BLOCCO)
+    if not isinstance(o, dict): return r
+    v = o.get("ora")
+    if isinstance(v, (int, float)) and not isinstance(v, bool) and .4 <= v <= 4: r["ora"] = v
+    for k, tra in BLOCCO_TRA.items():
+        if isinstance(o.get(k), str) and o[k] in tra: r[k] = o[k]
+    s = o.get("sfondo")
+    if s == "scrivania" or isinstance(s, str) and re.fullmatch("mia:" + BLOCCO_FOTO, s): r["sfondo"] = s
+    for k in ("data", "luna", "musica", "batteria"):
+        if isinstance(o.get(k), bool): r[k] = o[k]
+    return r
+
+
+def blocco_ora():
+    t = read(os.path.join(CONF, "blocco")); s = blocco_pulisci(js(t, None) if len(t) <= 4000 else None)
+    if s["sfondo"].startswith("mia:") and not os.path.isfile(os.path.join(CONF, s["sfondo"][4:])): s["sfondo"] = "pianeta"      # la foto non c'è più: anche la schermata torna al pianetino
+    return s
+
+
+def blocco_scrivi(s):
+    write(os.path.join(CONF, "blocco"), json.dumps(s) + "\n")
+    for f in os.listdir(CONF):                            # delle foto si tiene solo quella che si vede
+        if re.fullmatch(BLOCCO_FOTO, f) and s["sfondo"] != "mia:" + f: os.remove(os.path.join(CONF, f))
+
+
+def p_blocco(*_):
+    u = p_utente(); bat = "/sys/class/power_supply"
+    return {"scelte": blocco_ora(), "nome": u["name"], "scrivania": p_aspetto()["sfondo"], "conf": CONF, "tasti": (read(os.path.join(CONF, "tastiera")).split(",")[0] or "it").upper(),
+            "batteria": os.path.isdir(bat) and any(read(f"{bat}/{x}/type") == "Battery" and read(f"{bat}/{x}/scope") != "Device" for x in os.listdir(bat)), "shell": os.path.join(HOME, ".config/quickshell/orbita")}
+
+
+def a_blocco(what, *a):
+    global _blocco_n
+    if what == "salva":                                  # tutte le scelte insieme; se due cambi si sorpassano vince l'ultimo fatto
+        if a[1] <= _blocco_n: return
+        _blocco_n = a[1]; s = blocco_pulisci(js(a[0], None))
+        if s["sfondo"].startswith("mia:") and not os.path.isfile(os.path.join(CONF, s["sfondo"][4:])): s["sfondo"] = blocco_ora()["sfondo"]
+        blocco_scrivi(s)
+    elif what == "foto":                                 # una copia già dritta e della misura di uno schermo: bloccando si apre subito, e l'originale si può spostare
+        from PySide6.QtCore import QSize, Qt
+        from PySide6.QtGui import QImageReader
+        male = "Questa immagine non va bene: serve un file JPG, PNG o WebP."
+        if not os.path.isfile(a[0]): return male
+        q = QImageReader(a[0]); q.setDecideFormatFromContent(True); q.setAutoTransform(True); m = q.size()
+        if bytes(q.format().data()) not in (b"jpeg", b"jpg", b"png", b"webp") or not m.isValid() or min(m.width(), m.height()) < 1: return male
+        if max(m.width(), m.height()) > 3840: q.setScaledSize(m.scaled(QSize(3840, 3840), Qt.AspectRatioMode.KeepAspectRatio).expandedTo(QSize(1, 1)))
+        i = q.read()
+        if i.isNull(): return male
+        os.makedirs(CONF, exist_ok=True); f = f"blocco-foto-{time.time_ns() // 1000000}.jpg"
+        if not i.save(os.path.join(CONF, f + ".nuovo"), "JPG", 92): return "Non riesco a leggere questa immagine."
+        os.replace(os.path.join(CONF, f + ".nuovo"), os.path.join(CONF, f)); s = blocco_ora(); s["sfondo"] = "mia:" + f; blocco_scrivi(s)
+    elif what == "prova": return "La scrivania non risponde." if ipc("lock")[0] else ""
 
 
 def segno(nome, si):
@@ -479,6 +541,42 @@ def a_computer(what, *a):
         c, _, e = sh("pkexec", "/usr/local/sbin/orbita-punto", what[5:].lower(), *map(str, a), t=900)
         if c in (126, 127): return ""                    # password non data: non è un errore
         return T(e.strip().splitlines()[-1]) if c and e.strip() else T("Non ci sono riuscito.") if c else ""
+
+
+# ── qualcosa non va ──
+def accanto(nome):
+    """un pezzo di Orbita che sta una cartella più su"""
+    import importlib.util
+    s = importlib.util.spec_from_file_location(nome, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", nome + ".py")); n = importlib.util.module_from_spec(s); s.loader.exec_module(n); return n
+
+
+def p_cura(*_): return {"voci": accanto("cura").controlla()}
+
+
+def a_cura(what, *a):
+    C = accanto("cura")
+    if what == "rapporto": return sh("wl-copy", "--", C.rapporto(), t=60)[0] and T("Non ci sono riuscito.") or "ok:" + T("Rapporto copiato: incollalo dove vuoi. Non contiene nomi, reti o indirizzi.")
+    if what != "ripara": return
+    r = C.ripara([str(x) for x in a]); v = list(r.values())
+    if v and all(x is None for x in v): return ""            # password non data: non è un errore
+    if any(x is False for x in v): return T("Ho provato, ma non è bastato. Riavvia il computer; se succede ancora, copia il rapporto e chiedi aiuto.")
+    return "" if set(r) & {"lento", "disco", "porta", "scrivania"} else "ok:" + T("Fatto.")
+
+
+# ── stampa ──
+def p_stampa(*_): return accanto("stampa").stato()
+
+
+def a_stampa(what, *a):
+    S = accanto("stampa")
+    if what == "installa": r = accanto("cura").ripara(["stampa"])["stampa"]; return "" if r is None else "ok:" + T("Fatto: se la stampante è accesa, compare qui da sola.") if r else T("Non si è installato: controlla la connessione e riprova.")
+    if what == "scegli": return "" if S.scegli(a[0]) else T("Non ci sono riuscito.")
+    if what == "annulla": S.annulla(a[0]); time.sleep(.5); return ""
+    if what == "riparti": r = accanto("cura").ripara(["stampaferma"])["stampaferma"]; return "" if r or r is None else T("Non ci sono riuscito.")
+    if what == "prova":
+        import tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".txt", prefix="orbita-", encoding="utf-8") as f: f.write("\n\n      Orbita\n\n      " + T("La stampante funziona.") + "\n"); f.flush(); e = S.stampa(f.name, a[0])
+        return T(e) if e else "ok:" + T("Foglio di prova mandato.")
 
 
 # ── sicurezza ──

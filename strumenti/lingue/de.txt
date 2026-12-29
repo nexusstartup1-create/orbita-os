@@ -1722,3 +1722,1111 @@ Eine Sache zu prüfen
 Auch in diesem Netzwerk nutzen
 Niemand prüft, ob sich das System heimlich ändert
 Eine Prüfung am Tag und ein Hinweis bei Änderungen
+Zurückholen
+In %1 Tagen
+Vor %1 Tagen
+Kein Platz mehr: Entferne oder verkleinere etwas.
+Prüfe die Schreibweise oder versuch es so
+%1 statt %2
+%1 funktioniert nicht unter Orbita
+%1 Systemdienste sind stehen geblieben
+Schalte ihn ein und prüfe, ob er im selben Netz ist, oder schließe ihn per Kabel an: Er erscheint hier von selbst.
+Lauter stellen
+Monitor öffnen
+Druckeinstellungen öffnen
+Schwarzweiß
+Genug Platz auf der Festplatte: %1 frei
+Drucker werden gesucht…
+Am meisten arbeitet „%1“.
+Am meisten braucht „%1“. Schließe, was du nicht brauchst.
+Einige Druckaufträge hängen fest
+Abschließen
+Mit falscher Uhrzeit öffnen sich viele Seiten nicht.
+Prüfe Papier und Tinte und starte ihn dann wieder.
+Bericht kopieren
+Kopiere deine Dateien sofort auf eine andere Festplatte: Das ist das Wichtigste auf dieser Seite.
+Kopien
+Zu beheben
+Gibt es nur für andere Systeme
+Backup machen
+Wieder starten
+Wieder starten
+Fertig: Ist der Drucker eingeschaltet, erscheint er hier von selbst.
+Bis das abgeschlossen ist, lässt sich nichts installieren oder aktualisieren.
+Testseite gesendet.
+Beidseitig
+Sieh nach, ob der Drucker an ist, oder brich sie ab.
+Ich habe es versucht, aber es hat nicht gereicht. Starte den Computer neu; passiert es wieder, kopiere den Bericht und bitte um Hilfe.
+Programme sind richtig installiert
+Alle Systemdienste laufen
+Deine Dokumente bleiben, wie sie sind.
+WLAN ist aus
+Der Computer arbeitet zu viel
+Der Computer ist sehr heiß: %1 °C
+Der Festplatte geht es gut
+Die Festplatte „%1“ hat beschädigte Stellen
+Die Festplatte „%1“ geht bald kaputt
+Die Festplatte ist fast voll: noch %1
+Die Datei ist nicht mehr da.
+Ihr Treiber muss neu vorbereitet werden: Das dauert ein paar Minuten.
+Das zuständige Programm antwortet nicht.
+Das zuständige Programm antwortet nicht.
+Das Programm, das Seiten an den Drucker schickt, antwortet nicht.
+Sein Anti-Cheat akzeptiert nur Windows
+Die Lautstärke ist auf null
+Wartend
+Wird installiert…
+Das Internet funktioniert
+Das Internet antwortet nicht
+Der Ton funktioniert
+Der Ton ist ausgefallen
+Der Ton ist stumm
+Die Uhr stellt sich nicht von selbst
+Der Arbeitsspeicher ist fast voll
+Das Netzwerk ist ausgefallen
+Der Orbita-Schreibtisch ist nicht gestartet
+Das Drucken ist ausgefallen
+Drucken ist bereit
+Der Drucker funktioniert.
+Der Drucker hat die Seite nicht angenommen. Prüfe, ob er an ist.
+Der Drucker „%1“ ist angehalten
+Die Seiten stimmen nicht: Schreib zum Beispiel 1-3, 7.
+Deine Drucker
+Platz schaffen
+Die Mac-Lautsprecher fehlen
+An den Drucker gesendet.
+Wird gesendet…
+Speicher und Prozessor sind entspannt
+Weniger
+Keine Datei gewählt
+Kein Drucker gefunden. Schalte ihn ein und warte ein paar Sekunden.
+Der Druck lässt sich nicht vorbereiten.
+Du bist mit keinem Netz verbunden
+Nicht installiert: Prüfe die Verbindung und versuch es noch einmal.
+Keine Lautsprecher oder Kopfhörer gefunden
+Keine Drucker gefunden
+Orbita findet eingeschaltete Drucker im Netz oder am Kabel von selbst. Ältere ohne AirPrint erscheinen vielleicht nicht.
+Zum Abkühlen wird er langsamer. Mach die Lüftung frei und schließe schwere Programme.
+Zum Drucken fehlt eine Komponente
+Mehr
+Treiber vorbereiten
+Sie kann noch lange halten, aber halte ein aktuelles Backup bereit.
+Etwas stimmt nicht
+Der übliche
+Dieses Netz verlangt eine Anmeldung auf einer Seite
+Dieser Drucker ist nicht mehr da.
+Diese Art Datei lässt sich nicht drucken.
+Bericht kopiert: Füge ihn ein, wo du willst. Er enthält keine Namen, Netze oder Adressen.
+Ton neu starten
+Netzwerk neu starten
+Drucken neu starten
+Ich starte den Ton neu. Wenn du ein Kabel nutzt, prüfe, ob es richtig steckt.
+Neu verbinden
+Netz wählen
+Wähle dein Netz oder prüfe das Kabel.
+Reicht das Neuverbinden nicht, schalte den Router aus und wieder ein.
+Falls du es brauchst
+Du bist verbunden, aber Seiten werden nicht gefunden. Ich verbinde neu.
+Du bist verbunden, aber es kommt kein Internet an
+Ohne WLAN oder Kabel gibt es kein Internet.
+Nur nötig, wenn du einen Drucker hast.
+Wird nur einmal installiert
+Wird nur einmal installiert, in den Einstellungen.
+Alles beheben
+Du nutzt den Ersatz. Versuch, ihn neu zu starten; reicht das nicht, geh zu einem Wiederherstellungspunkt zurück.
+Drucken
+Drucker
+Drucker
+Drucken…
+Das gibt es in Hotels und Cafés: Öffne den Browser und folge der Seite.
+Ich entferne nur Kopien schon installierter Programme, alte Protokolle und Vorschauen. Deine Dateien und der Papierkorb bleiben unberührt.
+Zurück, als es noch ging
+Alle, oder 1-3, 7
+Ein Systemdienst ist stehen geblieben
+Eine Installation blieb auf halbem Weg stehen
+Diesen verwenden
+Warteschlange ansehen
+Im Store ansehen
+Kommst du von Windows oder Mac? Such das Programm, das du benutzt hast: Orbita sagt dir, welches du hier nimmst, oder ob es keines gibt.
+Schon da
+Zum selben Thema
+Erinnerung vergessen
+Projekte: %1
+Projekt öffnen
+Projektseite
+Kein Mikrofon
+Wo wohnst du?
+Für die richtige Uhrzeit. Bleibt auf diesem Computer.
+Hier gibt es mehrere Zeitzonen: Wähle die Stadt mit deiner Uhrzeit.
+Land suchen
+Kein Land mit diesem Namen
+Dieser Computer zeigt %1: Die Uhrzeit änderst du in den Einstellungen.
+Sperrbildschirm
+Zieh an einer Ecke der Uhr, um ihre Größe zu ändern. Das Passwortfeld bleibt immer frei.
+Größe der Uhr
+Ziffern
+Kräftig
+Dünn
+Hoch
+Farbe der Minuten
+Orange
+Grün
+Rosa
+Das Foto ist schon vor dem Passwort zu sehen: Wähle eines, das jeder sehen darf.
+Kleiner Planet
+Wie auf dem Schreibtisch
+Was angezeigt wird
+Anstelle des Doppelpunkts der Uhr
+Der Titel, den du gerade hörst
+Ladestand, bei Laptops
+Zurücksetzen
+%1 Figuren
+%1 Punkte ausgewählt
+Gepunktet
+Gestrichelt
+Als Ecke
+An Kanten und Mitten einrasten
+Zeichenfläche hinzufügen
+Zeichenhilfen
+Rechts ausrichten
+Vertikal mittig ausrichten
+Links ausrichten
+Zentriert ausrichten
+Oben ausrichten
+Unten ausrichten
+Höhe
+Ecken
+Runde Ecken
+Abgeschrägte Ecke
+Runde Ecke
+Spitze Ecke
+Animationen
+Linie hier öffnen
+SVG öffnen
+Werkzeuge
+Karte
+Visitenkarte
+Gesperrt
+Entwurf, wird automatisch behalten
+Verwerfen
+Diesen Entwurf verwerfen?
+Hier fehlende Schriften: %1
+Schrift suchen
+Linie schließen
+Klick: ein Punkt. Ziehen: eine Kurve. Eingabe zum Beenden.
+Farbcode
+Mit einem leeren Blatt beginnen
+Kontur in gefüllte Form
+Aussehen übernehmen
+Verknüpfte Kopien, die fehlen
+Größe
+Von der Mitte aus
+Zeichnung
+Leere Zeichnung
+Verteilen, anordnen, spiegeln
+Linear
+Zeichenfläche duplizieren
+Texteffekte
+Unbekannte Elemente: %1
+Ellipse
+Exportieren…
+Etikett
+Vorige oder nächste Figur
+Figuren
+Filter (Schatten, Unschärfe)
+Blatt A4
+Blatt A5
+Farbmischungen
+Drehung
+Zu tief verschachtelte Gruppen
+Gruppe
+Symbol
+Die Zeichnung hat zu viele Figuren für Traccia.
+Die Datei wurde anderswo geändert: gesichert als „%1“
+Die Datei ist zu groß für Traccia.
+Automatisches Sichern klappt nicht: Ist die Festplatte voll?
+PNG-Bild
+Quadratisches Bild
+Nicht lesbare Bilder
+Bilder außerhalb der Datei
+Start
+Sättigung und Helligkeit
+Durchgehend
+Das Bild wäre zu groß: Wähle eine kleinere Größe.
+Das Original bleibt unverändert: gesichert als „%1“
+Das Foto ist zu groß.
+Breite
+Seiten
+Buchstaben
+Logos, Symbole und Flyer, die in jeder Größe scharf bleiben.
+Logo
+Weiche Masken
+Bleistift
+Bild oder SVG einfügen…
+Millimeter
+Größe
+Freie Größe
+Größen (auch mehrere)
+Mit Traccia bearbeiten
+Punkte bearbeiten
+Änderungen noch nicht in der Datei
+Weich
+Einblenden
+Raster einblenden
+Punkte bewegen
+Raster ausblenden
+Ausgeblendet
+In der Zeichnung
+Dateiname
+Name der Zeichenfläche
+Es bleibt nichts übrig: Diese Formen berühren sich nicht.
+Sichern nicht möglich: Die Festplatte ist voll oder der Ordner geschützt.
+Diese Datei lässt sich nicht öffnen.
+Nicht gesichert
+Nicht alles ist angekommen
+Mit einer Vorlage beginnen
+Rasterabstand
+Für die nächste Figur
+Um die Punkte dieser Form zu bewegen, drücke „Punkte bearbeiten“.
+Stärke
+Webseiten-Teile
+Einfarbig
+Polygon
+Nach vorne
+Nach vorne oder hinten
+Ganz nach vorne
+Ganz nach hinten
+Nach hinten
+Programme in der Datei (nie ausgeführt)
+Eckiges Ende
+Flaches Ende
+Rundes Ende
+Zacken
+Pfeilspitzen und Linienmarken
+Punkte
+Pixel (px)
+Quadrat
+Öffnung
+Was nicht in einer Datei gesichert ist, lässt sich nicht wiederherstellen.
+Diese Zeichenfläche
+Diese Zeichnung ist schon in einem anderen Fenster offen: Hier arbeitest du an einer Kopie.
+Diese Datei enthält Dinge, die Traccia nicht zeichnen kann. Der Rest ist da, und die Originaldatei bleibt unberührt.
+Diese Datei enthält gefährliche Definitionen: Traccia öffnet sie nicht.
+Diese Datei ist kein SVG oder beschädigt.
+Diese Datei ist beschädigt.
+Hier steht alles, was du zeichnest, eine Zeile pro Figur.
+Gruppieren
+Komplexe Stilregeln
+Musterfüllungen
+Lineale und Hilfslinien
+Nicht lesbare Beschnitte
+Mit der oberen beschneiden
+Sichern unter
+Sichern unter…
+Füllung und Kontur tauschen
+Auswählen und bewegen
+Ordner wählen
+Alles auswählen
+Wähle eine Linie oder Form.
+Tastenkürzel
+Du bist in einer Gruppe. Esc zum Verlassen.
+Ohne Einrasten
+Gruppierung aufheben
+Transparenter Hintergrund
+Linearer Verlauf
+Radialer Verlauf
+Wiederholte Verläufe
+Nur die gewählten Figuren
+Leertaste
+Horizontal spiegeln
+Vertikal spiegeln
+Konturstärke
+Um 1 oder 10 verschieben
+Ansicht verschieben
+Gleiche Proportionen
+Gleiche horizontale Abstände
+Gleiche vertikale Abstände
+Verlaufspunkt %1
+Zeichenfläche
+Zeichenfläche %1 von %2
+Nächste Zeichenfläche
+Vorige Zeichenfläche
+Zeichenflächen
+Leinwand
+Nur die Überschneidung behalten
+Farbton
+Klicke dorthin, wo du schreiben willst.
+Klicke einen Punkt an, um ihn zu bewegen. Doppelklick auf die Linie: ein Punkt mehr.
+Klicke eine Figur an, um Farbe und Kontur zu übernehmen.
+Aus der Liste entfernen
+Überschneidung entfernen
+Punkt entfernen
+Beschnitt entfernen
+Zeichenfläche entfernen
+Hilfslinien entfernen
+Obere abziehen
+Verlaufspunkt entfernen
+Radial
+Zurück zur Zeichnung
+Traccia
+Pfad
+Ziehe aus einem Lineal eine Hilfslinie; ziehe sie zurück, um sie zu entfernen.
+Ziehe über die Figur, um die Richtung des Verlaufs festzulegen.
+Ziehe eine Zeichenfläche, um sie samt Inhalt zu bewegen.
+Alle Zeichenflächen
+Ins Fenster einpassen
+Ein Punkt ausgewählt
+Eine Seite pro Zeichenfläche, in echter Größe. Texte werden zu Formen: Sie drucken überall gleich.
+Verbinden
+Formen vereinen
+Richtung
+Vertikal
+Deckkraft
+Flyer
+gesperrt
+ausgeblendet
+aufgeklappt
+transparent
+Rechteck auswählen
+Oval auswählen
+Freihändig auswählen
+Nach Farbe auswählen
+Verschieben und transformieren
+Pinsel
+Radierer
+Pflaster: entfernt einen Makel
+Stempel: kopiert von einer anderen Stelle
+Farbeimer
+In der Zwischenablage ist kein Bild.
+Projekt gesichert: „%1“
+Der Hintergrund ist gesperrt: Am Schloss lässt er sich entsperren.
+Ich kopiere von hier: Male jetzt, wo es nötig ist.
+In Originalgröße ansehen
+Ganzes Foto ansehen
+Welches Foto bearbeiten wir?
+Dieses Foto ist zu groß.
+Foto öffnen
+Vorher und nachher
+Markieren
+Licht und Farbe
+Gestalten
+Weitere Speicheroptionen
+Projekt sichern
+Bild hinzufügen
+Nach links drehen
+Nach rechts drehen
+Spiegeln
+Auf den Kopf stellen
+Dick
+Foto wird vorbereitet …
+Klicke auf eine Stelle im Foto.
+Frühere Bearbeitung
+Ebene einblenden
+Ebene ausblenden
+Ebene sperren
+Ebene entsperren
+Ebene umbenennen
+Deckkraft
+Mischmodus
+Ebene verschieben
+%1 Kopie
+Ebene duplizieren
+Mindestens eine Ebene ist nötig.
+Diese Ebene ist gesperrt: Entsperre sie am Schloss.
+Ebene löschen
+Neue Ebene
+Eingefügt
+Bild hinzufügen
+Kopie von allem
+Alles zusammen
+Maske hinzufügen
+Maske entfernen
+Maske
+Maske umkehren
+Anpassung der Auswahl
+Anpassung
+Licht
+Kontrast
+Tiefen
+Lichter
+Temperatur
+Sättigung
+Schärfe
+Kurven
+Neue Anpassung
+Anpassungen zurücksetzen
+Automatisch verbessert
+Drehen
+Gerade ausrichten
+Markierungen
+Markierung
+Textstil
+Transformieren
+Wähle zuerst einen Teil des Fotos aus.
+Ausschnitt aus %1
+In eine Ebene ausschneiden
+In eine Ebene kopieren
+Auswahl löschen
+Auswahl
+Auswahl nach Farbe
+Auswahl aufheben
+Auswahl umkehren
+Auswahlkante weichzeichnen
+Wähle zuerst die Quelle: Alt und ein Klick.
+Diese Ebene ist ausgeblendet.
+Makel entfernt
+Stempel
+Pflaster
+Ich finde in der Nähe keine saubere Stelle: Versuch es mit dem Stempel.
+Verlauf in der Maske
+Rot
+Gelb
+Schwarz
+Andere Farbe
+Foto exportieren
+Das Original bleibt, wie es ist.
+Verlustfrei und mit Transparenz; die Datei ist größer.
+Lässt sich überall öffnen. Transparente Stellen werden weiß.
+Kleiner bei gleicher Qualität, mit Transparenz; gut für Websites.
+Qualität
+Multiplizieren
+Abdunkeln
+Nachbelichten
+Abwedeln
+Aufhellen
+Negativ multiplizieren
+Überlagern
+Weiches Licht
+Hartes Licht
+Differenz
+Ausschluss
+Ebene umbenennen
+Nach oben
+Nach unten
+Maske ausschalten
+Maske einschalten
+Maske umkehren
+Maske entfernen
+Alles in eine Ebene kopieren
+Ebenen
+Verlauf
+Leere Ebene zum Malen
+Maske aus der Auswahl
+ausgeblendet
+gesperrt
+Maske von %1
+Entsperren
+Wie beim Öffnen
+Neu
+Toleranz
+Nur Zusammenhängendes
+Umkehren
+In eine Ebene legen
+Löschen
+In der Maske
+Härte
+Stärke
+Alt und ein Klick: Quelle wählen
+Läuft transparent aus
+Weitere Anpassung
+Nur in der Auswahl
+Auf dem ganzen Foto
+Weitere Anpassungen
+Automatisch verbessern
+Kurve
+R
+G
+B
+Gerade Kurve
+Details
+Bildausschnitt
+Farbe aus dem Foto aufnehmen
+Postkarte
+DIN-lang-Flyer
+Eigene Größe
+Alle Dokumente
+Wird gesichert…
+Sichert sich von selbst
+Wie soll es heißen?
+Muster
+Musterseite
+Was du hier einfügst, erscheint auf allen Seiten
+Musterseite verwenden
+Seite löschen
+Seite %1
+Klicke auf den Rahmen, in dem der Text weitergeht, oder zeichne einen neuen
+Ziehe das Foto im Rahmen. Esc, wenn du fertig bist
+Musterseite: Was du hier einfügst, erscheint auf allen Seiten
+Ränder und Hilfslinien
+Einrasten (Strg hebt es auf)
+Wie gedruckt
+An Fenster anpassen
+Hilfslinien dieser Seite entfernen
+Zurück zum Stand beim Öffnen
+In einem anderen Rahmen fortsetzen
+Nötige Seiten hinzufügen
+Foto ändern
+Innen verschieben
+Dokument öffnen
+Verwenden
+Für die Druckerei
+PDF mit Beschnitt und Schnittmarken
+Zum Senden oder Lesen
+PDF in der richtigen Größe, ohne Zusatzränder
+Ein PNG pro Seite, für Nachrichten und Websites
+Mein Drucker
+Öffnet das Druckfenster von Orbita
+Punkte pro Zoll
+Beschnitt
+Schnittmarken
+Die Farben werden in RGB ausgegeben: Die Umwandlung in CMYK macht die Druckerei, sehr kräftige Töne können matter ausfallen. Bitte um einen Probedruck.
+Scharfe Fotos, passende Texte, keine leeren Rahmen.
+Flyer, Plakate, Magazine, Speisekarten und Visitenkarten, druckfertig.
+Mit einer Vorlage beginnen
+Oder mit einer leeren Seite
+Du entscheidest
+Breite
+Höhe
+Doppelseiten
+Für Magazine und Hefte: Die erste Seite ist das Cover
+Seite drehen
+Leicht
+Halbfett
+Extrafett
+„%1“ nach diesem Text aktualisieren
+Auf den Stil zurücksetzen
+Neuer Stil aus diesem Text
+Neuer Stil
+Du kannst ihn für andere Absätze verwenden. Änderst du den Stil, ändern sich alle gemeinsam.
+Stil umbenennen
+Format
+Ränder und Spalten
+Oben
+Unten
+Innen
+Links
+Außen
+Rechts
+Spalten
+Abstand
+Druck in der Druckerei
+Das ist der rote Streifen um die Seite: Fotos und Flächen am Rand müssen bis dorthin reichen, dann wird geschnitten.
+Farben des Dokuments
+Seitenzahlen
+Jede Seite nummerieren
+Beginnt bei
+Ausgewählter Text
+Verschiedene Stile
+Stile bearbeiten
+Stärke
+Blocksatz
+Textfarbe
+Zeilenabstand
+Einzug
+Silbentrennung
+Alles in Großbuchstaben
+Punkte bis zum Tab
+Innenabstand
+Fortlaufender Text
+Der Text passt nicht ganz hinein. Vergrößere den Rahmen oder setze ihn in einem anderen fort.
+Rahmen %1 von %2
+Jetzt auf einen Rahmen klicken…
+Hier beenden
+Füllen
+Ganz sichtbar
+%1 Punkte pro Zoll
+Zu geringe Auflösung: Im Druck sieht man Pixel.
+Rahmen anpassen
+Füllung
+Tiefe
+Rand
+Strich
+Durchgezogen
+Gestrichelt
+Gepunktet
+%1 Objekte
+Drehen
+Deckkraft
+Horizontal zentrieren
+Vertikal zentrieren
+Horizontal gleichmäßig verteilen
+Vertikal gleichmäßig verteilen
+Text drumherum
+Text fließt darum herum
+Keine Farbe
+Diese Farbe ändern
+Aus den Dokumentfarben entfernen
+Neue Farbe
+Leerer Textrahmen
+Text passt nicht: %1 Wörter fehlen
+Text passt nicht: Ein Wort fehlt
+Rahmen ohne Foto
+Dieses Foto ist nicht mehr lesbar
+Foto mit geringer Auflösung: %1 Punkte pro Zoll, mindestens 150 nötig
+Objekt außerhalb der Seite: wird nicht gedruckt
+Reicht bis zum Rand, aber nicht in den Beschnitt: Nach dem Schnitt kann ein weißer Streifen bleiben
+Dieses Dokument ist schon in einem anderen Fenster geöffnet.
+Deine Arbeit geht da weiter, wo sie aufgehört hat.
+Das Dokument lässt sich nicht öffnen: Die Datei ist beschädigt oder stammt nicht aus Layout.
+Der Name lässt sich nicht ändern.
+Es ist gesperrt: Entsperre es vor dem Löschen.
+Diese Rahmen sind schon verbunden.
+Es ist gesperrt: Entsperre es zum Schreiben.
+Angehalten.
+In dieser Größe ist das Bild zu groß: Wähle weniger Punkte.
+Drucken ist nicht verfügbar.
+Tinte
+Papier
+Speisekarte
+Plakat
+Impagina
+Flyer, Plakate, Magazine, Speisekarten und Karten zum Drucken
+Leggio
+Auswählen und markieren
+Unterstreichen
+Durchstreichen
+Unterschrift
+Wirklich verbergen
+Diese Adresse öffnen?
+Dieser Link lässt sich nicht öffnen
+Er führt nicht zu einer Webseite: %1
+Adresse kopieren
+Seite drehen
+Alle Seiten
+PDF öffnen
+PDFs oder Fotos hinzufügen
+PDFs und Bilder
+Kopie sichern
+Foto der Unterschrift wählen
+Es gibt nichts zu sichern.
+Deine nicht gesicherten Änderungen sind wieder da.
+Geschützt: Lesen geht, zum Ändern brauchst du das Passwort des Eigentümers.
+Dieses Formular ist von einer alten Art, die sich hier nicht ausfüllen lässt.
+Das ist ein Formular: Schreib in die blauen Felder. Summen werden nicht berechnet.
+Das ist ein Formular: Schreib in die blauen Felder.
+Darin stecken angehängte Dateien: Leggio öffnet sie nicht.
+Ein Wort kopiert
+%1 Wörter kopiert
+Eine Seite mehr
+%1 Seiten mehr
+Geteilt
+Herausgenommen
+Es liegt in „%1“.
+Ordner zeigen
+Verborgen. Aber es steht noch woanders
+Seite %1
+Seiten %1
+Suchen
+Gesichert: Was du abgedeckt hast, ist nicht mehr in der Datei.
+Von %1 auf %2
+Schon leicht: Kleiner geht es nicht.
+ – Kopie
+Wer dieses PDF erstellt hat, hat das Drucken gesperrt.
+Miniaturen
+Inhalt
+Notizen und Markierungen
+Mindestens eine Seite muss bleiben.
+Dieses PDF hat kein Inhaltsverzeichnis.
+Diese Seite gibt es nicht mehr.
+Noch keine Markierungen. Die Werkzeuge sind unten.
+Seitenspalte
+nicht gesichert
+Voriger Treffer
+Nächster Treffer
+Decke ab, was niemand lesen soll. Beim Sichern verschwindet es wirklich aus der Datei, und die Seite wird ein Bild.
+Klick dahin, wo du unterschreiben willst.
+Unterschrift ändern
+Kleiner
+An Breite anpassen
+Ganze Seite
+Zoom
+Größer
+Esc zum Beenden
+„%1“ lässt sich nicht öffnen
+Es ist mit einem Passwort geschützt
+Leg ein PDF aufs Lesepult
+Lesen, markieren, ausfüllen, unterschreiben, Seiten verschieben. Du kannst es auch hierher ziehen.
+Passwort eingeben
+Öffnen…
+Kopie sichern…
+PDFs oder Fotos hinzufügen…
+Dateigröße verringern…
+Passwort entfernen…
+Passwort festlegen…
+Ich habe das Passwort des Eigentümers
+Alle Treffer markieren
+Alle Treffer verbergen
+Abgedeckt: Beim Sichern verschwinden sie wirklich.
+Passwort des Eigentümers
+Passwort nötig
+Wie soll ich es sichern?
+ – geschwärzt
+ – bearbeitet
+Auf einer Seite ist etwas abgedeckt: Sie wird ein Bild.
+Auf %1 Seiten ist etwas abgedeckt: Sie werden Bilder.
+Der Text darunter verschwindet wirklich, aber auf diesen Seiten kann man nicht mehr suchen oder markieren. Behältst du das Original, steht dort noch alles.
+Ab jetzt öffnet es sich mit dem Passwort, das du eingegeben hast.
+Es hat schon eine digitale Signatur: Änderst du die Datei, gilt sie nicht mehr.
+Ort wählen…
+Original ersetzen
+Achtung: Ein anderes Programm hat es inzwischen geändert, und diese Änderungen gingen verloren.
+„%1“, wie es war, kommt nicht zurück.
+Dateigröße verringern
+Verkleinert die Fotos im PDF und macht eine Kopie. Text und Zeichnungen bleiben scharf.
+ – leicht
+Ein bisschen
+Fotos bleiben auch zum Drucken gut.
+Genau richtig zum Verschicken
+Gut für E-Mail und zum Lesen am Bildschirm.
+So viel wie möglich
+Fotos wirken etwas körnig.
+Passwort entfernen?
+Passwort festlegen
+Ich mache eine Kopie, die sich ohne Nachfrage öffnet. Das Original bleibt geschützt.
+Ich mache eine Kopie, die sich nur mit diesem Passwort öffnet. Vergisst du es, kann es niemand wiederherstellen.
+ – ohne Passwort
+ – geschützt
+Passwort, mindestens 6 Zeichen
+Noch einmal eingeben
+Sie stimmen nicht überein.
+In mehrere Dateien teilen
+Sie landen in einem neuen Ordner neben dem PDF, das bleibt, wie es ist.
+Eine Datei je
+Seite
+Seiten
+Das ergibt %1 Dateien.
+Teilen
+Ich finde darin keine Unterschrift: Versuch es mit einem klareren Foto.
+Hier unterschreiben
+Foto verwenden
+Neu anfangen
+Diese Unterschrift verwenden
+Auf diesem Computer merken
+Das ist nur ein Bild deiner Unterschrift: keine rechtsgültige digitale Signatur.
+Es gibt nicht gesicherte Änderungen
+Sichern…
+Ich mache später weiter
+Die Datei bleibt, wie sie war; öffnest du sie hier wieder, sind die Änderungen da.
+Änderungen verwerfen
+Das Passwort ist nötig.
+Die Datei ist beschädigt oder kein PDF.
+Es ist keine einzige Seite darin.
+Zu groß, um es hier zu öffnen.
+Es dauert zu lange: Die Datei ist zu groß oder beschädigt.
+Ich habe die neue Datei geprüft und sie stimmte nicht: Es wurde nichts verändert.
+Das Abgedeckte ließ sich nicht wirklich entfernen, deshalb wurde nicht gesichert.
+Dieses Bild lässt sich nicht öffnen.
+Das Bild der Unterschrift fehlt: Füg es neu hinzu.
+Du darfst diese Datei nicht öffnen.
+Das war es nicht: Versuch es noch einmal.
+Wird hinzugefügt…
+ist geschützt. Öffne es einzeln, entferne das Passwort und füg es dann hinzu.
+Nicht alles wurde hinzugefügt
+Der Text lässt sich nicht kopieren
+Wer dieses PDF erstellt hat, hat es gesperrt. Du brauchst das Passwort des Eigentümers.
+Nicht gesichert
+Nicht fertig geworden
+ausgewählt
+Wird herausgenommen…
+geteilt
+Wird geteilt…
+Druck wird vorbereitet…
+Drucken geht nicht
+Öffnen geht nicht
+Diese Seite lässt sich nicht darstellen.
+Hier unterschreiben
+Seite entfernt. Strg+Z holt sie zurück.
+%1 Seiten entfernt. Strg+Z holt sie zurück.
+%1 Seiten
+In ein neues PDF herausnehmen
+Seiten danach hinzufügen…
+Entf
+Mit Leggio öffnen
+%1 Clips
+%1 Spuren
+-16 LUFS, wie Podcast-Apps es verlangen
+Schalte einen Filter ein, drücke Anhören und wechsle zwischen Original und Bereinigt, um den Unterschied zu hören.
+Rückt zusammen, was von diesen Clips bleibt. Die anderen Spuren bewegen sich nicht.
+Höhen
+An Kanten einrasten
+Spur hinzufügen
+Hebt leise Stimmen an, senkt laute ab
+Widerrufen, wiederholen
+Einstellungen öffnen
+Audiodatei öffnen
+Anhören
+Anhören, wie es vorher war
+Mit den Filtern anhören
+Dabei die anderen Spuren hören
+Anhören oder stoppen
+Zurücksetzen
+Equalizer zurücksetzen
+Begleitmusik
+Bässe
+Balance
+Vorherige oder nächste Kante
+Gut
+Wärme
+Ordner ändern
+Farbe ändern
+Umbenennen
+Abtastwerte pro Sekunde
+Kanäle
+Lied
+Mitte
+Suche die Pausen in „%1“
+Was soll bereinigt werden?
+Jetzt schließen?
+Schließe ein Mikrofon oder ein Headset an und versuche es erneut. Falls es schon da ist, prüfe unter Einstellungen › Ton, ob es eingeschaltet ist.
+Beginnt bei
+Ab
+R
+Blenden
+An der Abspielposition teilen
+Weich
+Zwei Spuren, der Rest liegt bei dir
+Zwei Stimmen, eine pro Seite, darunter Musik
+Dauer
+Löschen und Lücke schließen
+Spur löschen
+Dieses Projekt löschen?
+Ein
+Einblenden in
+Equalizer
+Aus
+Ausblenden in
+Export gestoppt: Es ist nichts Halbfertiges übrig.
+Exportiere „%1“
+Ich habe eine unterbrochene Aufnahme gefunden: Sie ist wieder an ihrem Platz.
+Die Festplatte ist fast voll: Ich habe die Aufnahme gestoppt. Das bisher Aufgenommene ist sicher.
+Die Festplatte ist fast voll: Schaffe etwas Platz und versuche es erneut.
+Der Filter hat nicht funktioniert.
+Das Mikrofon sendet nichts: Prüfe, ob es angeschlossen und eingeschaltet ist.
+Das Mikrofon antwortet nicht: Vielleicht nutzt es gerade ein anderes Programm.
+Die Zeitleiste ist leer
+An der Abspielposition einsetzen
+Mit dem Nachbarn überblenden
+Eingang
+Du kannst sie auch auf der Zeitleiste ziehen, an den zwei Punkten oben am Clip.
+Lese „%1“
+Stimme ausgleichen
+Pegel
+Wird vorbereitet: Bis dahin hörst du, wie es war.
+ffmpeg fehlt: Es wird zum Öffnen und Sichern von Audio gebraucht. Aktualisiere Orbita und versuche es erneut.
+Der Teil von Orbita, der das Mikrofon abhört, fehlt. Aktualisiere Orbita und versuche es erneut.
+Mitten
+Setze die Abspielposition auf einen Clip und teile ihn dann.
+Audio einfügen
+Audio einfügen…
+Mit Onda bearbeiten
+Zeitleiste
+Kein Clip ausgewählt
+Name der Spur
+Es gibt noch nichts anzuhören.
+Es gibt noch nichts zu exportieren.
+Das hat nicht geklappt: Versuche es erneut oder mit einer anderen Datei.
+Ich habe keine Pausen zum Entfernen gefunden.
+Ich kann nicht auf die Festplatte schreiben: Sie ist voll oder geschützt.
+Nicht gesichert, aber ich bewahre es auf
+Ich höre nichts: Ist das Mikrofon stumm?
+Ich finde weder Lautsprecher noch Kopfhörer: Die Abspielposition läuft, aber es ist nichts zu hören.
+Ich finde kein Mikrofon. Schließe eines an oder schalte es unter Einstellungen › Ton ein und versuche es erneut.
+Ich finde „%1“ nicht mehr: An seiner Stelle ist Stille.
+Hinter dem Schnitt gibt es kein weiteres Audio zum Überblenden: Kürze die beiden Clips etwas oder ziehe sie übereinander.
+Onda schreibt noch eine Datei: Wenn du schließt, wird es sie nicht geben.
+Original
+Sehr gut
+Pausen länger als
+Clip
+Vorheriger oder nächster Clip
+Klein und frei
+Klein, öffnet sich überall
+Voll
+Volle Qualität, aber kleiner
+Volle Qualität, zum Weiterarbeiten
+So laut wie möglich
+Podcast zu zweit
+Bereite „%1“ vor
+Präsenz
+Beende zuerst die Aufnahme.
+Onda-Projekte
+Fertig. Das Original bleibt, wie es ist: Du kannst es dir jederzeit anders überlegen.
+Sprich etwas
+Bereinigen
+Stärke
+Was du nicht in einer Datei gesichert hast, auch Aufnahmen, lässt sich nicht wiederherstellen.
+Dieses Audio dauert über 4 Stunden: Das ist zu lang für Onda.
+Dieser Eingang funktioniert nicht mit Onda: Wähle einen anderen.
+Dieses Projekt lässt sich nicht öffnen: Die Datei ist beschädigt oder nicht von Onda.
+Dieses Projekt ist schon in einem anderen Fenster geöffnet: Hier arbeitest du an einer Kopie.
+Dieses Projekt ist zu groß für Onda.
+Hier ist kein Audio enthalten, oder die Datei ist beschädigt.
+Aufnehmen
+Jetzt aufnehmen
+Nimm etwas auf oder ziehe eine Audiodatei hierher.
+Stimme und Musik aufnehmen, schneiden und bereinigen.
+In Schleife wiederholen
+Bereinigen…
+Bereinigt
+Gespeichert als „%1“. Stellenweise war es zu laut: Ich habe es begrenzt
+Sichere „%1“
+Wähle zwei aneinanderliegende Clips auf derselben Spur.
+Ausgewählt: %1
+Ohne Einrasten
+L
+Nur den ausgewählten Bereich
+Nur diese
+Abspielposition bewegen
+Clip bewegen
+Stereo
+Die Filter werden noch vorbereitet: Warte, bis sie fertig sind, und exportiere dann.
+Aufnahme läuft
+Instrument 1
+Instrument 2
+Pausen herausschneiden
+Ausschneiden, kopieren, einsetzen
+Ich höre dich gut
+Klicke auf einen Clip in der Zeitleiste: Hier findest du Lautstärke, Blenden und Filter. Für mehrere halte die Umschalttaste gedrückt.
+Rauschen entfernen
+%1 Stille entfernt
+Zurück zur Zeitleiste
+Zum Anfang
+Spuren
+Spur %1
+Spur darüber oder darunter
+Ziehe über das Lineal, um einen Bereich auszuwählen: Du kannst ihn in Schleife hören, kopieren oder löschen.
+Zu laut: Geh etwas weiter weg
+Eine Notiz, eine Lesung, eine Nachricht
+Eine Stimme
+Nutze Kopfhörer, sonst hört das Mikrofon auch die Lautsprecher.
+Zur Auswahl
+Lüfter, Brummen im Hintergrund, Luft am Mikrofon
+Stimme 1
+Stimme 2
+Stimme, zwei Instrumente und eine Begleitung
+Abhörlautstärke
+Podcast-Lautstärke
+Podcast-Lautstärke (-16 LUFS)
+%1 ausgewählt
+von %1
+ziehen
+Name und Rolle
+Schreibmaschine
+Am Abspielkopf teilen
+Ton abtrennen
+Datei suchen…
+Löschen und Lücke schließen
+Löschen und Lücke lassen
+Videos, Fotos und Musik wählen
+Projekt öffnen
+Wo ist sie hin?
+Wohin damit?
+Diese lassen sich nicht öffnen: %1
+Einige Dateien sind nicht mehr an ihrem Platz
+Gefundene Dateien: %1
+Es ist nicht dieselbe Datei, oder sie lässt sich nicht öffnen
+Speichern nicht möglich: prüfe den Speicherplatz
+Wenig Speicher: Die Vorschau nutzt die Originaldatei
+„%1“: Die Vorschau nutzt die Originaldatei
+Dieses Projekt stammt aus einer neueren Version von Monta
+„%1“ ist beschädigt oder kein Projekt
+„%1“ ist schon in einem anderen Fenster geöffnet
+Eine Datei lässt sich nicht richtig lesen
+Der Export läuft noch
+Wenn du schließt, wird das Video nicht fertig.
+Trotzdem schließen
+Gespeichert: Das passiert nach jeder Änderung von selbst
+Alle Projekte
+„%1“ umbenennen
+„%1“ wird für die Vorschau vorbereitet: %2
+%1 Dateien fehlen
+Hier siehst du dein Video
+Voriger Schnitt
+Nächster Schnitt
+Lautstärke der Vorschau
+Ein Video schneiden
+Zieh Videos, Fotos und Musik hierher oder fang bei null an.
+Neues Projekt
+Titel hinzufügen
+Magnet
+Kanten rasten aneinander und am Abspielkopf ein
+Verkleinern
+Vergrößern
+Ganzes Projekt
+Eine weitere Videospur
+Eine weitere Audiospur
+Video %1
+Audio %1
+sichtbar
+hörbar
+Spur entfernen
+Die Clips darauf verschwinden auch.
+Diese Lücke schließen
+Hier einfügen
+Zieh dein erstes Video hierher
+Fehlt
+Titel
+Dateien hinzufügen
+Videos, Fotos und Musik hier ablegen
+Dateien wählen
+Mit der Eingabetaste kommt es ins Projekt
+Ans Ende des Projekts setzen
+Am Abspielkopf einsetzen
+Aus dem Projekt entfernen
+Die Clips, die sie nutzen, verschwinden auch. Die Datei bleibt, wo sie ist.
+Ein Klick setzt ihn an den Abspielkopf.
+Rolle
+Zeit
+Ton
+Das Projekt
+Für Fernseher und Computer
+Hochformat, fürs Handy
+Fast quadratisch, hochkant
+Wie alte Fernseher
+Bilder pro Sekunde
+So geht's
+Leertaste startet und hält an. S teilt am Abspielkopf. Entf löscht und schließt die Lücke. Die Pfeile springen um ein Bild, mit Umschalt um eine Sekunde.
+Füllen
+Links und rechts
+Hoch und runter
+Ränder zuschneiden
+Original
+Warm
+Kühl
+Lebhaft
+Farben
+Leiser, wenn gesprochen wird
+Für Musik gedacht: Sie wird von selbst leiser, wenn andere Clips klingen, und danach wieder lauter.
+Geschwindigkeit
+Am Anfang
+Am Ende
+Übergang vom vorigen Clip
+Dafür muss direkt davor ein Clip liegen.
+Harter Schnitt
+Aus Schwarz
+Schieben
+Dauer
+Titeltext
+Fürs Web
+Passt fast überall: Nachrichten, Websites, E-Mail
+Füllt den Handybildschirm
+Kleine Datei: schnell verschickt
+Volle Qualität
+Zum Aufheben: das Beste, aber größer
+Freies Format, dauert länger
+Nur der Ton
+Ohne Bild
+Video exportieren
+Einige Dateien fehlen: Such sie zuerst.
+Zu wenig Speicherplatz: etwa %1 nötig.
+höchstens etwa %1
+Wird vorbereitet…
+Weniger als eine Minute
+Etwa %1 Minuten
+Das Video ist fertig
+Abgebrochen
+Die Festplatte ist voll
+Eine Datei war stellenweise beschädigt: Dort bleibt das Bild stehen.
+Es ist nichts Halbfertiges übrig.
+Beleidigung des Tages
+Nichts geplant

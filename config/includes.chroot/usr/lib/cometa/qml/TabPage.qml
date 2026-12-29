@@ -119,6 +119,7 @@ Item {
         onNewWindowRequested: request => page.browser.openRequest(request, page.privat)
         onFeaturePermissionRequested: (origin, feature) => page.browser.askPermission(page, origin, feature)
         onFullScreenRequested: request => { request.accept(); page.browser.setFull(request.toggleOn); }
+        onPdfPrintingFinished: (path, ok) => { if (ok) cometa.printFile(path); }
         onFindTextFinished: result => page.browser.findResult(result)
         onRenderProcessTerminated: (status, code) => {
             if (status !== WebEngineView.NormalTerminationStatus) reloadTimer.start();
@@ -142,13 +143,13 @@ Item {
     Rectangle {
         visible: !torMode && page.host === "accounts.google.com" && /\/signin\/rejected/.test(page.urlText)
         anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 24
-        width: Math.min(620, parent.width - 32); height: ffCol.height + 32; radius: 22
+        width: Math.min(620, parent.width - 32); height: ffCol.height + 32; radius: P.rXl
         color: P.card; border.width: 1; border.color: P.line
         Column {
             id: ffCol
             x: 20; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 56 - ffBtn.width; spacing: 2
-            Text { width: parent.width; wrapMode: Text.WordWrap; text: "Google non fa accedere da Cometa"; font.family: P.ui; font.pixelSize: 15; font.weight: Font.Bold; color: P.ink }
-            Text { width: parent.width; wrapMode: Text.WordWrap; text: "Accetta solo i browser che conosce. Cometa non ha un problema di sicurezza."; font.family: P.ui; font.pixelSize: 13; color: P.muted }
+            Text { width: parent.width; wrapMode: Text.WordWrap; text: "Google non fa accedere da Cometa"; font.family: P.ui; font.pixelSize: P.tCapo; font.weight: Font.Bold; color: P.ink }
+            Text { width: parent.width; wrapMode: Text.WordWrap; text: "Accetta solo i browser che conosce. Cometa non ha un problema di sicurezza."; font.family: P.ui; font.pixelSize: P.tVoce; color: P.muted }
         }
         Btn { id: ffBtn; anchors.right: parent.right; anchors.rightMargin: 18; anchors.verticalCenter: parent.verticalCenter; label: "Accedi con Firefox"; primary: true; onClicked: cometa.openFirefox("https://accounts.google.com/") }
     }
@@ -163,7 +164,7 @@ Item {
             width: Math.min(520, parent.width - 48)
             spacing: 16
             Rectangle {
-                width: 72; height: 72; radius: 24
+                width: 72; height: 72; radius: P.rXl
                 color: P.alpha(P.warn, 0.14)
                 anchors.horizontalCenter: parent.horizontalCenter
                 Ic { anchors.centerIn: parent; d: P.unlock; color: P.warn; size: 34; stroke: 2 }
@@ -172,14 +173,14 @@ Item {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: "Questo sito non ha una connessione sicura"
-                font.family: P.display; font.pixelSize: 26; font.weight: Font.DemiBold
+                font.family: P.display; font.pixelSize: P.tTestata; font.weight: Font.DemiBold
                 color: P.ink; wrapMode: Text.WordWrap
             }
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: page.failedHost + " non risponde in HTTPS. Se continui, quello che vedi e scrivi può essere letto da chi è sulla tua stessa rete."
-                font.family: P.ui; font.pixelSize: 15; color: P.muted
+                font.family: P.ui; font.pixelSize: P.tTesto; color: P.muted
                 wrapMode: Text.WordWrap; lineHeight: 1.25
             }
             Row {
@@ -206,11 +207,11 @@ Item {
         property string label
         property bool primary: false
         signal clicked
-        width: t.implicitWidth + 36; height: 42; radius: 21
+        width: t.implicitWidth + 36; height: 42; radius: height / 2
         color: primary ? (ma.pressed ? Qt.darker(P.accent, 1.15) : P.accent) : (ma.containsMouse ? P.hover : P.card)
         border.width: primary ? 0 : 1
         border.color: P.line
-        Text { id: t; anchors.centerIn: parent; text: b.label; font.family: P.ui; font.pixelSize: 14; font.weight: Font.DemiBold; color: b.primary ? "white" : P.ink }
+        Text { id: t; anchors.centerIn: parent; text: b.label; font.family: P.ui; font.pixelSize: P.tTesto; font.weight: Font.DemiBold; color: b.primary ? "white" : P.ink }
         MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked() }
     }
 }

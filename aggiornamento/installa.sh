@@ -38,14 +38,17 @@ for p in python3-pyside6.qtwebenginequick python3-pyside6.qtwebenginecore python
   python3-pyside6.qtgui python3-pyside6.qtcore python3-pyside6.qtnetwork qml6-module-qtwebengine qml6-module-qtqml-models \
   qml6-module-qtquick-dialogs qml6-module-qtquick-effects qml6-module-qtquick-shapes qml6-module-qtquick-layouts \
   qml6-module-qtquick-controls qml6-module-qtquick-templates qml6-module-qtquick-window qml6-module-qt-labs-folderlistmodel \
-  qt6-svg-plugins curl plymouth plymouth-label qt5ct qt6ct rsync udisks2 openssl pkexec avahi-daemon libnss-mdns 7zip unzip \
+  qt6-svg-plugins qt6-image-formats-plugins curl plymouth plymouth-label qt5ct qt6ct rsync udisks2 openssl pkexec avahi-daemon libnss-mdns 7zip unzip \
   wl-clipboard wtype pipewire-bin grim slurp wf-recorder pciutils ntfs-3g exfatprogs dosfstools \
   tor tor-geoipdb bubblewrap snowflake-client obfs4proxy debsecan bind9-dnsutils systemd-zram-generator \
   fonts-noto-core fonts-noto-cjk locales-all \
+  ffmpeg python3-pyside6.qtmultimedia qml6-module-qtmultimedia \
   libreoffice-writer-nogui libreoffice-calc-nogui libreoffice-impress-nogui libreoffice-math-nogui \
   libreoffice-uiconfig-writer libreoffice-uiconfig-calc libreoffice-uiconfig-impress libreoffice-uiconfig-draw \
   mesa-vulkan-drivers libvulkan1 libgomp1 libreoffice-uiconfig-math libreoffice-l10n-it hunspell-it hunspell-en-us hunspell-fr hunspell-es hunspell-de-de \
   hunspell-pt-br fonts-crosextra-carlito fonts-crosextra-caladea fonts-liberation \
+  cups cups-client cups-filters cups-ipp-utils ipp-usb \
+  poppler-utils python3-pikepdf \
   zoxide ripgrep fd-find git-delta direnv lazygit btop jq; do
   dpkg -s "$p" 2>/dev/null | grep -q '^Status: install ok installed' || need="$need $p"
 done
@@ -91,6 +94,7 @@ sync   # sul disco subito: se manca la corrente adesso non restano file vuoti
 fc-cache -f /usr/share/fonts/truetype/orbita-bundled >/dev/null 2>&1 || true
 gtk-update-icon-cache -q -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
 update-desktop-database -q >/dev/null 2>&1 || true
+update-mime-database /usr/share/mime >/dev/null 2>&1 || true
 update-alternatives --install /usr/share/icons/default/index.theme x-cursor-theme /usr/share/icons/Orbita/cursor.theme 95 >/dev/null 2>&1 || true
 systemctl daemon-reload 2>/dev/null || true
 systemctl start orbita-archivio.timer >/dev/null 2>&1 || true
@@ -169,7 +173,7 @@ if os.fstat(c).st_uid == u:
         os.close(d)
 PY
 asu bash -c "$(declare -f in_casa); in_casa \"\$1\"" casa "$stamp"
-for a in file immagini note programmi mac; do     # i tipi di file aperti dalle app di Orbita
+for a in file immagini note programmi mac impagina ritocca onda; do     # i tipi di file aperti dalle app di Orbita
   # shellcheck disable=SC2046
   asu xdg-mime default orbita-$a.desktop $(sed -n 's/^MimeType=//p' /usr/share/applications/orbita-$a.desktop | tr ';' ' ') 2>/dev/null || true
 done

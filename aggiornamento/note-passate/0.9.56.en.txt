@@ -1,0 +1,9 @@
+A safer Orbita: a Security page tells you what is wrong and fixes it with one click
+In Settings › Security: firewall, fixes, disk, antivirus, remote access and more, explained in plain words
+Astro works in a closed room: the commands it runs by itself cannot see passwords and keys and cannot reach the internet
+Astro no longer carries text read from other people's pages and documents into its memory
+The phone link only answers on networks where you paired it: in a café the port stays closed
+Docker and traffic capture are no longer given to new users. If you already have them, the Security page offers to ask for the password
+There is a new command to update from a computer at home, which checks the signature: orbita-aggiorna da ADDRESS
+The code for bringing your files back is longer, and nobody can block it any more by getting it wrong on purpose
+Kernel parts and old network protocols that hardly anyone uses, and that attacks often exploit, are now off

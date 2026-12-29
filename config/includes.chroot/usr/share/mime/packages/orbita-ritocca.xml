@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-orbita-ritocca">
+    <comment>Progetto di Ritocca</comment>
+    <icon name="orbita-ritocca"/>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.ritocca" weight="80"/>
+  </mime-type>
+</mime-info>

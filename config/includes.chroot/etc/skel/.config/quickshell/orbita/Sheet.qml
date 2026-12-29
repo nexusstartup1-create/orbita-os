@@ -31,7 +31,7 @@ PanelWindow {
         anchors.bottom: parent.bottom
         width: parent.width
         height: col.implicitHeight + 40
-        radius: 28
+        radius: Theme.rFinestra
         amount: 0.95
         focus: true
         Keys.onEscapePressed: win.shell.closeAll()
@@ -46,8 +46,8 @@ PanelWindow {
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 1
-                    Text { text: win.title; color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: 18; font.weight: Font.Bold }
-                    Text { horizontalAlignment: Text.AlignLeft; width: win.inner - 62; wrapMode: Text.Wrap; text: win.sub; color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 13 }
+                    Text { text: win.title; color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.tTitolo; font.weight: Font.Bold }
+                    Text { horizontalAlignment: Text.AlignLeft; width: win.inner - 62; wrapMode: Text.Wrap; text: win.sub; color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tVoce }
                 }
             }
             Column { id: body; width: parent.width; spacing: 12 }

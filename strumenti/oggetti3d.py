@@ -55,17 +55,30 @@ NOTTE = lambda: opaco("12245A")
 BUIO = lambda: opaco("091433", .75)
 ARANCIO = lambda: opaco("FF8A1E")
 CARTA = lambda c="FCFDFF": mat(c, .85, 0)
-ROSSO = lambda: opaco("D3141F", .6)      # il calendario resta rosso, bianco e nero
+ROSSO = lambda: opaco("D3141F", .6)      # le altre cose rosse
 NERO = lambda: opaco("141416", .6)
 
 
+# ── i widget (tranne i post-it, di carta) sono blocchi dello stesso metallo grafite, coi pannelli neri: li si riconosce come una famiglia ──
+GRAFITE = lambda: tex(mat("4A4C52", .4, .3), "n", "3E4046", "565960", 60, lo=.3, hi=.7, bump=.05)
+PANNELLO = lambda: mat("0C0D0F", .5, .2)
+PALETTA = lambda: mat("2C2D32", .42, .35)
+
+
+def _blocco(w, h, piedi=True, r=30):
+    scene(w, h, 30, False, luce=.22)
+    if piedi:
+        for x in ((34, w - 70) if w > 200 else (22, w - 50)): box(x, h - 14, 36 if w > 200 else 28, 16, 5, 4, 20, BLACK(), 3)
+    box(0, 6, w, h - 12, r, 0, 30, GRAFITE(), 6)
+
+
 def orologio():
-    scene(276, 132, 30, False, luce=.22); g = tex(mat("4A4C52", .4, .3), "n", "3E4046", "565960", 60, lo=.3, hi=.7, bump=.05)
-    for x in (34, 206): box(x, 118, 36, 16, 5, 4, 20, BLACK(), 3)
-    a = box(0, 6, 276, 120, 30, 0, 30, g, 6); 
-    box(12, 18, 252, 96, 20, 29.4, 1.2, mat("0C0D0F", .5, .2), .5)
-    for x in (138,):
-        for y in (52, 80): cyl(x, y, 4.6, 30, 3, mat("F5F1E6", .35), 1.4)
+    _blocco(276, 132); box(12, 18, 252, 96, 20, 29.4, 1.2, PANNELLO(), .5)
+    for y in (52, 80): cyl(138, y, 4.6, 30, 3, mat("F5F1E6", .35), 1.4)
+
+
+def quadrante(): _blocco(132, 132); box(11, 17, 110, 98, 21, 29.4, 1.2, PANNELLO(), .5)
+def quadrante_grande(): _blocco(276, 276, r=44); box(13, 19, 250, 238, 33, 29.4, 1.2, PANNELLO(), .5)
 
 
 def paletta():       # 54×84, due metà separate: la shell le fa cadere
@@ -74,28 +87,20 @@ def paletta():       # 54×84, due metà separate: la shell le fa cadere
     for x in (-1, 50): box(x, 36, 5, 12, 1.5, 2, 5, METAL("9A9DA3"), 1)
 
 
-def _strappo(w, h):
-    """calendario a strappo: cartone nero, blocco di fogli, fascia rossa coi punti metallici e i resti dei fogli già strappati"""
-    scene(w, h, 20, luce=.1); box(0, 0, w, h, 20, 0, 6, NERO(), 2.5); random.seed(w + h); n = bpy.context.scene.world.node_tree      # luce neutra: la carta è bianca, non azzurrina
-    for l in list(n.links):
-        if l.to_node.name == "Background": n.links.remove(l)
-    n.nodes["Background"].inputs[0].default_value = (.42, .42, .42, 1)
-    for o in bpy.context.scene.objects:
-        if o.type == "LIGHT": o.data.color = (1, 1, 1)
-    for i in range(7): box(10 + (i % 2) * .6, 24, w - 20 - (i % 3) * .5, h - 34 - .3 * i, 5, 6 + i * 2, 1.7, CARTA("BDBDC0" if i % 2 else "F2F2F3"), .4)
-    box(10, 24, w - 20, h - 36, 5, 20, .8, CARTA("FFFFFF"), .2)
-    for k, c in ((0, "E2E2E5"), (1, "FFFFFF")):      # brandelli
-        x, giu = 11.0, [P(11, 26)]
-        while x < w - 13: giu.append(P(x, 35.6 - k * 1.5 + random.uniform(-1.3, 1.9))); x += random.uniform(2.2, 6)
-        plate(giu + [P(w - 11, 35), P(w - 11, 26)], (21 + k * .8) / 100, .006, CARTA(c), .001)
-    box(6, 5, w - 12, 27, 7, 6, 18, ROSSO(), 3)
-    for x in ((w * .2, w * .8) if w > 140 else (22, 110)): rod([(x - 8, 18, 24.4), (x + 8, 18, 24.4)], 1.4, mat("E8E8EA", .35, 0, metal=.6))
+def _calendario(w, h, fin):
+    """fin: pannelli (x, y, largo, alto, raggio), gli stessi di cCal in Widgets.qml; il numero sta su due palette, come le ore"""
+    _blocco(w, h)
+    for i, (x, y, l, a, r) in enumerate(fin):
+        if i != 1: box(x, y, l, a, r, 29.4, 1.2, PANNELLO(), .5); continue
+        box(x, y, l, a, r, 29.2, 1, PANNELLO(), .4); m = PALETTA()
+        box(x + 2, y + 2, l - 4, a / 2 - 2.8, r - 2, 29.6, 4, m, 1.1); box(x + 2, y + a / 2 + .8, l - 4, a / 2 - 2.8, r - 2, 29.6, 4, m, 1.1)
+        for q in (x, x + l - 5): box(q, y + a / 2 - 5, 5, 10, 1.5, 31, 5, METAL("9A9DA3"), 1)
 
 
-
-def strappo(): _strappo(132, 132)
-def strappo_largo(): _strappo(276, 132)
-def strappo_grande(): _strappo(276, 276)
+COLONNA = lambda x, l: [(x, 17, l, 15, 7.4), (x, 36, l, 58, 10), (x, 98, l, 15, 7.4)]      # giorno, numero, mese
+def calendario(): _calendario(132, 132, COLONNA(13, 106))
+def calendario_largo(): _calendario(276, 132, COLONNA(13, 92) + COLONNA(110, 153))
+def calendario_grande(): _calendario(276, 276, COLONNA(13, 92) + COLONNA(110, 153) + [(13, 118, 250, 139, 18)])
 
 
 def timer():
@@ -179,18 +184,12 @@ def luna():
         bpy.ops.mesh.primitive_torus_add(location=(x + d * math.cos(a), y + d * math.sin(a), z - .002), rotation=(-.9 * d / .31 * math.sin(a), .9 * d / .31 * math.cos(a), 0), major_radius=q, minor_radius=q * .2, major_segments=32, minor_segments=8); bpy.context.object.data.materials.append(m); bpy.ops.object.shade_smooth()
 
 
-def _cartella(w, h):
-    """cartellina con la molletta: le voci (e il conto, sulla molletta) le scrive la shell"""
-    scene(w, h, 14); box(0, 4, w, h - 4, 26, 0, 9, NOTTE(), 3); box(9, 14, w - 18, h - 23, 18, 9, 1.6, CARTA("DCE6F4"), .4); box(9, 13, w - 18, h - 24, 18, 10.8, 1.4, CARTA(), .4)
-    box(w / 2 - 12, -7, 24, 16, 7, 8, 9, ARANCIO(), 3); box(w / 2 - 42, 1, 84, 19, 8, 11, 7, opaco("C9D8EE"), 2.6)
+def _elenco(w, h): _blocco(w, h, False); box(8, 14, w - 16, h - 28, 22, 29.4, 1.2, PANNELLO(), .5)      # le cose da fare
+def elenco(): _elenco(276, 132)
+def elenco_grande(): _elenco(276, 276)
 
 
-
-def cartella(): _cartella(276, 132)
-def cartellina(): _cartella(276, 276)
-
-
-ALL = [orologio, paletta, strappo, strappo_largo, strappo_grande, timer, luna_arancio, foglietto, foglio, monitor, dischetto, lucchetto, lucchetto_aperto, router, luna, cartella, cartellina]
+ALL = [orologio, paletta, quadrante, quadrante_grande, calendario, calendario_largo, calendario_grande, timer, luna_arancio, monitor, dischetto, lucchetto, lucchetto_aperto, router, luna, elenco, elenco_grande, foglietto, foglio]
 for f in ALL:
     if _a[1:] and f.__name__ not in _a[1:]: continue
     f(); s = bpy.context.scene; s.render.filepath = os.path.join(_a[0], f.__name__ + ".png"); bpy.ops.render.render(write_still=True); print("FATTO", f.__name__, flush=True)

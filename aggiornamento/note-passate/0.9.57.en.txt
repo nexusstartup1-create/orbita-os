@@ -1,0 +1,9 @@
+Search rises from the dock: open it and type, the first result is already selected and opens with Enter
+If search finds nothing, it offers the web, Astro or the Store
+Next to the bin there is one tidy box with modes, network, volume, notifications and time. With many apps open, icons no longer overlap
+Four widgets stay on the desktop, made better: clock, calendar, sticky notes and to-do. The others are gone
+Sticky notes: up to six, in four colours. The notes you already wrote stay
+Calendar: when enlarged, change month with the arrows and see the appointments you gave Astro
+To-do: press and hold to reorder and, if you remove something by mistake, press Put back
+Redrawn pointers, yours and Astro's
+Only the three glass wallpapers and your own photo remain. If you had chosen another one, you will find Orizzonti

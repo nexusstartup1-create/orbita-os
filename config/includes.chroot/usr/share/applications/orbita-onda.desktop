@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Onda
+Comment=Registrare, montare e ripulire la voce e la musica
+Exec=orbita-onda %f
+Icon=orbita-onda
+StartupWMClass=orbita-onda
+Categories=AudioVideo;Audio;AudioVideoEditing;
+Keywords=registrare;registratore;microfono;podcast;voce;musica;montaggio;tagliare;audio;suono;mp3;wav;recorder;audio editor;
+MimeType=application/x-orbita-onda;

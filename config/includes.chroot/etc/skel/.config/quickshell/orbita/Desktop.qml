@@ -245,7 +245,7 @@ while True:
             desk.piega = !desk.dragging && Math.abs(p) < 0.05 ? 0 : p;
         }
     }
-    NumberAnimation { id: scartoVia; target: desk; properties: "scartoX,scartoY"; to: 0; duration: 110; easing.type: Easing.OutCubic }
+    NumberAnimation { id: scartoVia; target: desk; properties: "scartoX,scartoY"; to: 0; duration: Theme.rapido; easing.type: Easing.OutCubic }
 
     // ── presa, rilascio, ritorno ──
     function prendi(tile, px, py) {
@@ -276,6 +276,7 @@ while True:
         }
         if (dentro !== "") {
             const s = slots[dentro];
+            trama.onda(cellX(s[0]) + cellW / 2, cellY(s[1]) + 38, true);
             esci(nomi, cellX(s[0]) + cellW / 2, cellY(s[1]) + cellH / 2); molla(); scelti = [];
             Quickshell.execDetached(["mv", "-n", "--"].concat(nomi.map(path), [path(dentro) + "/"]));
             return;
@@ -286,6 +287,7 @@ while True:
         // anche le altre si ricordano dove sono: il posto lasciato libero non deve attirarne nessuna
         for (const n in s) if (!l[n]) l[n] = s[n];
         slots = s; layout = l;
+        if (dove.length) trama.onda(cellX(dove[0][0]) + cellW / 2, cellY(dove[0][1]) + 38, false);
         molla();
         save();
     }
@@ -378,25 +380,98 @@ while True:
         visible: desk.lazo && width + height > 6
         x: Math.min(x0, x1); y: Math.min(y0, y1)
         width: Math.abs(x1 - x0); height: Math.abs(y1 - y0)
-        radius: 6
+        radius: Theme.rXs
         color: Theme.alpha(Theme.accent, 0.10)
         border.width: 1; border.color: Theme.alpha(Theme.accent, 0.55)
     }
 
-    // ── il posto d'arrivo: un'impronta appena visibile, una per icona ──
+    // ── la trama: puntini che affiorano attorno alla mano e si aprono al suo passaggio; quando l'icona si posa parte un'onda ──
+    // Si ridisegna solo un riquadro attorno alla mano, e solo se qualcosa si è mosso
+    Canvas {
+        id: trama
+        readonly property int lato: 680
+        readonly property int raggio: 250
+        readonly property int passoX: desk.cellW / 4         // quattro puntini per casella: la trama segue la griglia
+        readonly property int passoY: desk.cellH / 4
+        property real mx: 0                // dove sta la trama: insegue la mano con un filo di ritardo
+        property real my: 0
+        property real viva: 0              // 0 = non si vede, 1 = piena
+        property real verso: 1             // 1 = i puntini si scostano, -1 = vanno verso la cartella
+        property real tempo: -1            // secondi dall'inizio dell'onda, -1 = ferma
+        property real ox: 0                // da dove parte l'onda
+        property real oy: 0
+        property bool dentro: false        // entrando in una cartella l'onda si chiude invece di aprirsi
+        readonly property real durata: 0.75
+        readonly property bool attiva: !desk.fermo && (desk.dragging || viva > 0 || tempo >= 0)
+        width: lato; height: lato
+        x: Math.round(mx - lato / 2); y: Math.round(my - lato / 2)
+        visible: attiva
+        function onda(px, py, chiude) { if (desk.fermo) return; ox = px; oy = py; dentro = chiude; tempo = 0; }
+        FrameAnimation {
+            running: trama.attiva
+            onTriggered: {
+                const t = trama, dt = Math.min(0.05, Math.max(0.001, frameTime)), c = desk.cartellaSotto !== "" ? desk.slots[desk.cartellaSotto] : null;
+                const px = c ? desk.cellX(c[0]) + desk.cellW / 2 : desk.dragCX, py = c ? desk.cellY(c[1]) + 38 : desk.dragCY - 14;
+                if (desk.dragging && t.viva === 0) { t.mx = px; t.my = py; }
+                const k = 1 - Math.exp(-dt / 0.075), prima = [t.mx, t.my, t.viva, t.verso];
+                if (desk.dragging) { t.mx += (px - t.mx) * k; t.my += (py - t.my) * k; }
+                const v = !desk.dragging ? 0 : desk.sulCestino ? 0.25 : 1;
+                t.viva += (v - t.viva) * (1 - Math.exp(-dt / 0.11)); if (v === 0 && t.viva < 0.01) t.viva = 0;
+                t.verso += ((c ? -1 : 1) - t.verso) * k;
+                if (t.tempo >= 0) { t.tempo += dt; if (t.tempo > t.durata) t.tempo = -1; }
+                if (t.tempo >= 0 || Math.abs(t.mx - prima[0]) + Math.abs(t.my - prima[1]) > 0.1 || Math.abs(t.viva - prima[2]) + Math.abs(t.verso - prima[3]) > 0.002) t.requestPaint();
+            }
+        }
+        onPaint: {
+            const c = getContext("2d"); c.reset();
+            const X = x, Y = y, R = raggio, u = tempo >= 0 ? tempo / durata : -1, spinta = u < 0 ? 0 : Math.pow(1 - u, 1.4) * Math.min(1, u * 9);
+            const fronte = u < 0 ? 0 : 30 + 270 * (dentro ? Math.pow(1 - u, 2) : 1 - Math.pow(1 - u, 2));
+            const bordo = Theme.dark ? "#0B1E4A" : "#1F63D6", punti = [];      // bianchi con un filo di blu attorno: si leggono su ogni sfondo
+            const x0 = desk.offX + passoX / 2, y0 = desk.offY + passoY / 2;
+            for (let i = Math.ceil((X - x0) / passoX); x0 + i * passoX < X + lato; i++) for (let j = Math.ceil((Y - y0) / passoY); y0 + j * passoY < Y + lato; j++) {
+                let px = x0 + i * passoX, py = y0 + j * passoY, a = 0, g = 1.3;
+                const dx = px - mx, dy = py - my, d = Math.sqrt(dx * dx + dy * dy) || 1;
+                if (d < R && viva > 0) {
+                    const f = 1 - d / R, l = f * f * (3 - 2 * f) * viva, s = 15 * verso * viva * Math.exp(-(d - 62) * (d - 62) / 3600);
+                    a = 0.95 * l; g += 1.7 * l; px += dx / d * s; py += dy / d * s;
+                }
+                if (spinta > 0) {
+                    const wx = x0 + i * passoX - ox, wy = y0 + j * passoY - oy, w = Math.sqrt(wx * wx + wy * wy) || 1, h = spinta * Math.exp(-(w - fronte) * (w - fronte) / 1700);
+                    a += h; g += 2.4 * h; px += wx / w * 8 * h * (dentro ? -1 : 1); py += wy / w * 8 * h * (dentro ? -1 : 1);
+                }
+                if (a < 0.015) continue;
+                punti.push([px - X, py - Y, g, Math.min(1, a)]);
+            }
+            c.fillStyle = bordo; for (const p of punti) { c.globalAlpha = p[3] * 0.5; c.beginPath(); c.arc(p[0], p[1], p[2] + 0.9, 0, 6.2832); c.fill(); }
+            c.fillStyle = "#FFFFFF"; for (const p of punti) { c.globalAlpha = p[3]; c.beginPath(); c.arc(p[0], p[1], p[2], 0, 6.2832); c.fill(); }
+        }
+    }
+
+    // ── il posto d'arrivo: un'impronta per icona, che scivola da una casella all'altra e quando l'icona si posa si allarga e svanisce ──
+    property var impronte: []          // le ultime caselle d'arrivo: restano mentre l'impronta svanisce
+    onPostiChanged: if (posti.length) impronte = posti
     Repeater {
-        model: desk.posti.length
+        model: desk.impronte.length
         Rectangle {
+            id: orma
             required property int index
-            readonly property var p: desk.posti[index] || [0, 0]
+            readonly property var p: desk.impronte[index] || [0, 0]
+            readonly property bool qui: index < desk.posti.length
             x: desk.cellX(p[0]) + 12; y: desk.cellY(p[1]) + 4
             width: desk.cellW - 24; height: 68
-            radius: 18
-            color: Theme.alpha(Theme.accent, 0.10)
-            border.width: 1; border.color: Theme.alpha(Theme.accent, 0.30)
-            opacity: 0
-            Component.onCompleted: opacity = 1
-            Behavior on opacity { NumberAnimation { duration: desk.fermo ? 0 : 160 } }
+            radius: Theme.rL
+            color: Qt.rgba(1, 1, 1, Theme.dark ? 0.12 : 0.30)
+            border.width: 2; border.color: Qt.rgba(1, 1, 1, Theme.dark ? 0.55 : 0.90)
+            Rectangle { anchors.fill: parent; anchors.margins: -1; radius: parent.radius + 1; color: Theme.alpha(Theme.accent, 0.08); border.width: 1; border.color: Theme.alpha(Theme.accent, 0.45) }
+            property bool nata: false
+            Component.onCompleted: nata = true
+            opacity: nata && qui ? 1 : 0; visible: opacity > 0
+            scale: desk.fermo || (nata && qui) ? 1 : desk.dragging ? 0.86 : 1.14
+            Behavior on opacity { enabled: !desk.fermo; NumberAnimation { duration: Theme.medio; easing.type: Easing.OutCubic } }
+            Behavior on scale { enabled: !desk.fermo; NumberAnimation { duration: Theme.medio; easing.type: Easing.OutCubic } }
+            // se non si vedeva compare già al suo posto; altrimenti ci scivola
+            Behavior on x { enabled: !desk.fermo && orma.opacity > 0.05; SpringAnimation { spring: 5; damping: 0.5; epsilon: 0.2 } }
+            Behavior on y { enabled: !desk.fermo && orma.opacity > 0.05; SpringAnimation { spring: 5; damping: 0.5; epsilon: 0.2 } }
         }
     }
 
@@ -456,7 +531,7 @@ while True:
             Behavior on alta { enabled: !desk.fermo; SpringAnimation { spring: 5; damping: 0.42; epsilon: 0.004 } }
             // sopra una cartella resta sospesa più in alto e senza nome, così la si vede aprirsi
             property real entra: isDrag && desk.cartellaSotto !== "" ? 1 : 0
-            Behavior on entra { enabled: !desk.fermo; NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+            Behavior on entra { enabled: !desk.fermo; NumberAnimation { duration: Theme.breve; easing.type: Easing.OutCubic } }
             transform: Translate { y: -24 * tile.entra }
             scale: esce ? 0.2 : verso ? 0.78 : isDrag ? 1.08 : ma.pressed ? 0.96 : 1
             Behavior on scale { enabled: !desk.fermo; SpringAnimation { spring: 5; damping: 0.42; epsilon: 0.004 } }
@@ -472,12 +547,12 @@ while True:
             Rectangle {
                 anchors.fill: parent
                 anchors.margins: 4
-                radius: 18
+                radius: Theme.rL
                 opacity: 1 - Math.max(0, Math.min(1, tile.alta))       // in mano resta solo l'oggetto
                 color: tile.isSel ? Theme.alpha(Theme.accent, 0.14) : ma.containsMouse && !desk.dragging && !desk.lazo ? Qt.rgba(1, 1, 1, 0.35) : Qt.rgba(1, 1, 1, 0)
                 border.width: tile.isSel ? 1 : 0
                 border.color: Theme.alpha(Theme.accent, 0.45)
-                Behavior on color { ColorAnimation { duration: 120 } }
+                Behavior on color { ColorAnimation { duration: Theme.breve } }
             }
 
             // ombra a terra: una sfumatura già pronta, niente sfocature. Sollevando l'icona si allontana, si allarga e si schiarisce
@@ -513,7 +588,7 @@ while True:
             // la cartella che accoglie si apre un poco: il foglio sale e il davanti si abbassa
             Loader {
                 property real aperta: tile.accoglie ? 1 : 0
-                Behavior on aperta { enabled: !desk.fermo; NumberAnimation { duration: 190; easing.type: Easing.OutCubic } }
+                Behavior on aperta { enabled: !desk.fermo; NumberAnimation { duration: Theme.breve; easing.type: Easing.OutCubic } }
                 active: aperta > 0
                 anchors.fill: ico
                 sourceComponent: Item {
@@ -538,7 +613,7 @@ while True:
                 y: 70
                 width: Math.min(parent.width - 8, label.implicitWidth + 14)
                 height: label.implicitHeight + 4
-                radius: 8
+                radius: Theme.rS
                 color: tile.isSel ? Theme.accent : Theme.alpha(Theme.space950, 0.76)
                 Text {
                     id: label
@@ -546,7 +621,7 @@ while True:
                     width: Math.min(desk.cellW - 22, implicitWidth)
                     text: tile.fileName
                     color: tile.isSel ? "white" : Theme.ink
-                    font.family: Theme.fontUi; font.pixelSize: 12; font.weight: Font.DemiBold
+                    font.family: Theme.fontUi; font.pixelSize: Theme.tNota; font.weight: Font.DemiBold
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
@@ -558,7 +633,7 @@ while True:
                 visible: desk.renaming === tile.fileName
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: 68
-                width: parent.width - 4; height: 26; radius: 8
+                width: parent.width - 4; height: 26; radius: Theme.rS
                 color: "white"
                 border.width: 2; border.color: Theme.accent
                 TextInput {
@@ -566,7 +641,7 @@ while True:
                     anchors.fill: parent; anchors.margins: 4
                     text: tile.fileName
                     color: Theme.ink
-                    font.family: Theme.fontUi; font.pixelSize: 12; font.weight: Font.DemiBold
+                    font.family: Theme.fontUi; font.pixelSize: Theme.tNota; font.weight: Font.DemiBold
                     horizontalAlignment: TextInput.AlignHCenter
                     clip: true
                     selectByMouse: true
@@ -622,7 +697,8 @@ while True:
         onPositionChanged: d => { desk.dragCX = d.x; desk.dragCY = d.y; if (desk.dragName === "") desk.dragName = "\u0000drop"; }
         onExited: if (desk.dragName === "\u0000drop") desk.dragName = ""
         onDropped: d => {
-            const dentro = desk.cartellaSotto, prese = {};
+            const dentro = desk.cartellaSotto, prese = {}, qui = dentro !== "" ? desk.slots[dentro] : desk.posti[0];
+            if (qui) trama.onda(desk.cellX(qui[0]) + desk.cellW / 2, desk.cellY(qui[1]) + 38, dentro !== "");
             desk.dragName = "";
             const l = Object.assign({}, desk.layout);
             for (const u of d.urls) {
@@ -676,12 +752,12 @@ while True:
         opacity: 0
         scale: 0.96
         transformOrigin: Item.TopLeft
-        Behavior on opacity { NumberAnimation { duration: 120 } }
-        Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Theme.breve } }
+        Behavior on scale { NumberAnimation { duration: Theme.breve; easing.type: Easing.OutCubic } }
         z: 100
         width: 232
         height: menuCol.implicitHeight + 12
-        radius: 16
+        radius: Theme.rM
         amount: 1.0
 
         Column {
@@ -692,14 +768,14 @@ while True:
                 model: menu.entries
                 Rectangle {
                     required property var modelData
-                    width: menuCol.width; height: 36; radius: 10
+                    width: menuCol.width; height: 36; radius: Theme.rS
                     color: rowMa.containsMouse ? (modelData.danger ? Theme.alpha(Theme.danger, 0.12) : Theme.pc) : "transparent"
                     Glyph { x: 10; anchors.verticalCenter: parent.verticalCenter; path: parent.modelData.g; size: 16; stroke: 2; color: parent.modelData.danger ? Theme.danger : Theme.ink }
                     Text {
                         x: 36; anchors.verticalCenter: parent.verticalCenter
                         text: parent.modelData.t
                         color: parent.modelData.danger ? Theme.danger : Theme.ink
-                        font.family: Theme.fontUi; font.pixelSize: 13; font.weight: Font.DemiBold
+                        font.family: Theme.fontUi; font.pixelSize: Theme.tVoce; font.weight: Font.DemiBold
                     }
                     MouseArea { id: rowMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: menu.act(parent.modelData.a) }
                 }

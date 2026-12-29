@@ -18,7 +18,7 @@ Item {
     Flickable {
         id: fl
         anchors.fill: parent; contentHeight: col.y + col.implicitHeight + 70; boundsBehavior: Flickable.StopAtBounds
-        C.ScrollBar.vertical: C.ScrollBar { visible: size < 1; contentItem: Rectangle { implicitWidth: 6; radius: 3; color: Ui.alpha(Ui.ink, 0.22) } }
+        C.ScrollBar.vertical: Scorri { }
 
         Testata {
             id: cielo
@@ -26,9 +26,9 @@ Item {
             Column {
                 x: col.x; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: -4; spacing: 8
                 Text { text: h.app.nomi[Uff.nome]; color: "white"; font.family: Ui.display; font.pixelSize: 60; font.weight: Font.Bold }
-                Text { text: h.frasi[Uff.nome]; color: Qt.rgba(1, 1, 1, 0.92); font.family: Ui.font; font.pixelSize: 16; font.weight: Font.DemiBold }
+                Text { text: h.frasi[Uff.nome]; color: Qt.rgba(1, 1, 1, 0.92); font.family: Ui.font; font.pixelSize: Ui.tCapo; font.weight: Font.DemiBold }
                 Item { width: 1; height: 8 }
-                Bianco { pieno: true; height: 42; radius: 14; text: Ui.t("Apri un file"); icon: "folder"; onClicked: h.sfoglia() }
+                Bianco { pieno: true; height: Ui.hGrande; text: Ui.t("Apri un file"); icon: "folder"; onClicked: h.sfoglia() }
             }
         }
         // l'oggetto esce un po' dal cielo
@@ -41,9 +41,9 @@ Item {
         Column {
             id: col
             width: Math.min(1180, h.width - 96); x: (h.width - width) / 2; y: cielo.height + 34; spacing: 36
-            Rectangle { visible: !Uff.c_e; width: parent.width; height: 84; radius: 22; color: Ui.card; border.width: 1; border.color: Ui.line
-                Text { x: 24; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 48; wrapMode: Text.Wrap; text: Ui.t("Manca il motore dei documenti. Collega il computer a internet e fai gli aggiornamenti."); color: Ui.ink; font.family: Ui.font; font.pixelSize: 14; font.weight: Font.DemiBold } }
-            component Titolo: Text { color: Ui.ink; font.family: Ui.display; font.pixelSize: 22; font.weight: Font.Bold }
+            Rectangle { visible: !Uff.c_e; width: parent.width; height: 84; radius: Ui.rXl; color: Ui.card; border.width: 1; border.color: Ui.line
+                Text { x: 24; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 48; wrapMode: Text.Wrap; text: Ui.t("Manca il motore dei documenti. Collega il computer a internet e fai gli aggiornamenti."); color: Ui.ink; font.family: Ui.font; font.pixelSize: Ui.tTesto; font.weight: Font.DemiBold } }
+            component Titolo: Text { color: Ui.ink; font.family: Ui.display; font.pixelSize: Ui.tPagina; font.weight: Font.Bold }
             component Foglio: Item {
                 id: fo
                 property string foto
@@ -54,16 +54,16 @@ Item {
                 width: h.largo; height: h.largo * h.rap + (sotto !== "" ? 54 : 38)
                 Item {
                     id: carta
-                    width: parent.width; height: width * h.rap; y: fm.containsMouse ? -6 : 0; Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                    width: parent.width; height: width * h.rap; y: fm.containsMouse ? -6 : 0; Behavior on y { NumberAnimation { duration: Ui.breve; easing.type: Easing.OutCubic } }
                     Repeater { model: 11; Rectangle { required property int index; anchors.fill: parent; anchors.margins: -index * 1.7; anchors.topMargin: (fm.containsMouse ? 12 : 7) - index * 1.7; anchors.bottomMargin: (fm.containsMouse ? -12 : -7) - index * 1.7; radius: 14 + index * 1.7; color: Ui.dark ? Qt.rgba(0, 0, 0, 0.05) : Ui.alpha(Ui.fam.t1, 0.015) } }
-                    Rectangle { anchors.fill: parent; radius: 14; color: "white"; visible: !fo.vuoto }
+                    Rectangle { anchors.fill: parent; radius: Ui.rM; color: "white"; visible: !fo.vuoto }
                     Image { visible: source != "" && status === Image.Ready; anchors.fill: parent; anchors.margins: 6; source: fo.foto; fillMode: Image.PreserveAspectCrop; verticalAlignment: Image.AlignTop; horizontalAlignment: Image.AlignLeft; mipmap: true; asynchronous: true }
-                    Rectangle { visible: fo.vuoto; anchors.fill: parent; radius: 14; clip: true; gradient: Gradient { GradientStop { position: 0; color: Ui.fam.t2 } GradientStop { position: 1; color: Ui.fam.t1 } }
-                        Rectangle { anchors.centerIn: parent; width: 58; height: 58; radius: 20; color: Qt.rgba(1, 1, 1, 0.18); scale: fm.containsMouse ? 1.1 : 1; Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack } } Ic { anchors.centerIn: parent; name: "plus"; size: 30; color: "white" } } }
-                    Rectangle { anchors.fill: parent; radius: 14; color: "transparent"; border.width: 2.5; border.color: Ui.accent; opacity: fm.containsMouse && !fo.vuoto ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 120 } } }
+                    Rectangle { visible: fo.vuoto; anchors.fill: parent; radius: Ui.rM; clip: true; gradient: Gradient { GradientStop { position: 0; color: Ui.fam.t2 } GradientStop { position: 1; color: Ui.fam.t1 } }
+                        Rectangle { anchors.centerIn: parent; width: 58; height: 58; radius: Ui.rXl; color: Qt.rgba(1, 1, 1, 0.18); scale: fm.containsMouse ? 1.1 : 1; Behavior on scale { NumberAnimation { duration: Ui.breve; easing.type: Easing.OutBack } } Ic { anchors.centerIn: parent; name: "plus"; size: 30; color: "white" } } }
+                    Rectangle { anchors.fill: parent; radius: Ui.rM; color: "transparent"; border.width: 2.5; border.color: Ui.accent; opacity: fm.containsMouse && !fo.vuoto ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Ui.breve } } }
                 }
-                Text { y: carta.height + 15; width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: fo.testo; color: Ui.ink; font.family: Ui.font; font.pixelSize: 14; font.weight: Font.Bold }
-                Text { y: carta.height + 35; width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: fo.sotto; color: Ui.muted; font.family: Ui.font; font.pixelSize: 12; font.weight: Font.Medium }
+                Text { y: carta.height + 15; width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: fo.testo; color: Ui.ink; font.family: Ui.font; font.pixelSize: Ui.tTesto; font.weight: Font.Bold }
+                Text { y: carta.height + 35; width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: fo.sotto; color: Ui.muted; font.family: Ui.font; font.pixelSize: Ui.tNota; font.weight: Font.Medium }
                 MouseArea { id: fm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: m => fo.clicked(m) }
             }
             Column {

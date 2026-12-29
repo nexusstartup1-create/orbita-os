@@ -7,5 +7,5 @@ Image {
     source: nome !== "" ? Qt.resolvedUrl("3d/" + nome + ".png") : ""
     smooth: true; mipmap: true; fillMode: Image.PreserveAspectFit
     transformOrigin: Item.Bottom; scale: su ? 1.07 : 1
-    Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack } }
+    Behavior on scale { NumberAnimation { duration: Ui.breve; easing.type: Easing.OutBack } }
 }

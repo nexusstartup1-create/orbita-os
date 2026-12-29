@@ -83,18 +83,18 @@ Sheet {
     Timer { interval: 700; repeat: true; running: rp.copia; onTriggered: if (!leggi.running) leggi.running = true }
     Timer { interval: 3000; repeat: true; running: rp.visible && rp.fase === "dove"; onTriggered: if (!cerca.running) cerca.running = true }
 
-    component Testo: Text { horizontalAlignment: Text.AlignLeft; width: parent.width; wrapMode: Text.Wrap; lineHeight: 1.15; color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: 14 }
+    component Testo: Text { horizontalAlignment: Text.AlignLeft; width: parent.width; wrapMode: Text.Wrap; lineHeight: 1.15; color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.tTesto }
     component Voce: Rectangle {
         id: vo
         property string nome; property string sotto; property string cosa
         signal scelta()
-        width: parent.width; height: 60; radius: 18
+        width: parent.width; height: 60; radius: Theme.rL
         color: voMa.containsMouse ? Theme.surface700 : Theme.alpha(Theme.space950, 0.7); border.width: 1; border.color: Theme.line
         Cosa { x: 12; anchors.verticalCenter: parent.verticalCenter; nome: vo.cosa; size: 38 }
         Column {
             x: 62; width: parent.width - 100; anchors.verticalCenter: parent.verticalCenter
-            Text { width: parent.width; elide: Text.ElideRight; text: vo.nome; color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: 14; font.weight: Font.DemiBold }
-            Text { width: parent.width; elide: Text.ElideMiddle; text: vo.sotto; color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 12 }
+            Text { width: parent.width; elide: Text.ElideRight; text: vo.nome; color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.tTesto; font.weight: Font.DemiBold }
+            Text { width: parent.width; elide: Text.ElideMiddle; text: vo.sotto; color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tNota }
         }
         Glyph { anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter; path: Icons.chevron; size: 16; color: Theme.inkSubtle }
         MouseArea { id: voMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: vo.scelta() }
@@ -103,9 +103,9 @@ Sheet {
         property alias campo: ca
         property alias segnaposto: ca.placeholderText
         signal invio()
-        width: parent.width; height: 46; radius: 23
+        width: parent.width; height: 46; radius: height / 2
         color: Theme.alpha(Theme.space950, 0.8); border.width: 1; border.color: ca.activeFocus ? Theme.accent : Theme.line
-        TextField { id: ca; x: 14; width: parent.width - 28; anchors.verticalCenter: parent.verticalCenter; placeholderTextColor: Theme.inkSubtle; color: Theme.ink; background: null; font.family: Theme.fontUi; font.pixelSize: 15; Keys.onEscapePressed: rp.shell.closeAll(); onAccepted: parent.invio() }
+        TextField { id: ca; x: 14; width: parent.width - 28; anchors.verticalCenter: parent.verticalCenter; placeholderTextColor: Theme.inkSubtle; color: Theme.ink; background: null; font.family: Theme.fontUi; font.pixelSize: Theme.tTesto; Keys.onEscapePressed: rp.shell.closeAll(); onAccepted: parent.invio() }
     }
 
     Testo { visible: rp.guaio !== ""; text: rp.guaio; color: Theme.danger; font.weight: Font.DemiBold }
@@ -116,7 +116,7 @@ Sheet {
         width: parent.width; spacing: 8
         Repeater { model: rp.dischi || []; Voce { required property string modelData; cosa: "disco"; nome: modelData.split("/").pop() === "adesso" ? modelData.split("/").slice(-2)[0] : modelData.split("/").pop(); sotto: modelData; onScelta: rp.apriCasa(modelData, "") } }
         Voce { cosa: "monitor"; nome: Tr.t("Da un altro computer"); sotto: Tr.t("Attraverso la rete di casa, con un codice"); onScelta: { rp.guaio = ""; rp.rete = true; } }
-        Testo { color: Theme.inkMuted; font.pixelSize: 13; text: rp.cerco ? Tr.t("Guardo cosa c'è…") : Tr.t("Se la vecchia copia è su un disco USB, collegalo: compare qui.") }
+        Testo { color: Theme.inkMuted; font.pixelSize: Theme.tVoce; text: rp.cerco ? Tr.t("Guardo cosa c'è…") : Tr.t("Se la vecchia copia è su un disco USB, collegalo: compare qui.") }
     }
     // ── dal vecchio computer ──
     Column {
@@ -124,8 +124,8 @@ Sheet {
         width: parent.width; spacing: 10
         Testo { text: Tr.t("Sul vecchio computer, Mac o Linux, apri il Terminale e scrivi:") }
         Rectangle {
-            width: parent.width; height: riga.height + 24; radius: 14; color: "#0C1B4A"
-            Text { id: riga; x: 14; y: 12; width: parent.width - 28; wrapMode: Text.WrapAnywhere; text: "curl -LO https://orbita-os-lac.vercel.app/porta\npython3 porta offri"; color: "#DCE8FF"; font.family: "monospace"; font.pixelSize: 12; lineHeight: 1.25 }
+            width: parent.width; height: riga.height + 24; radius: Theme.rM; color: "#0C1B4A"
+            Text { id: riga; x: 14; y: 12; width: parent.width - 28; wrapMode: Text.WrapAnywhere; text: "curl -LO https://orbita-os-lac.vercel.app/porta\npython3 porta offri"; color: "#DCE8FF"; font.family: "monospace"; font.pixelSize: Theme.tNota; lineHeight: 1.25 }
         }
         Testo { text: Tr.t("Ti mostra un codice di dieci lettere e numeri. Scrivilo qui:") }
         Campo { id: cod; segnaposto: Tr.t("Codice"); campo.font.capitalization: Font.AllUppercase; campo.font.letterSpacing: 2; campo.maximumLength: 12; onInvio: vai.clicked() }
@@ -149,19 +149,19 @@ Sheet {
                 readonly property bool si: !rp.no[modelData.id]
                 width: ListView.view.width; height: 48
                 Rectangle {
-                    x: 2; anchors.verticalCenter: parent.verticalCenter; width: 24; height: 24; radius: 8; color: gr.si ? Theme.accent : "transparent"; border.width: gr.si ? 0 : 2; border.color: Theme.line
+                    x: 2; anchors.verticalCenter: parent.verticalCenter; width: 24; height: 24; radius: Theme.rS; color: gr.si ? Theme.accent : "transparent"; border.width: gr.si ? 0 : 2; border.color: Theme.line
                     Glyph { visible: gr.si; anchors.centerIn: parent; path: Icons.check; size: 15; color: "white" }
                 }
                 Column {
                     x: 40; width: parent.width - 120; anchors.verticalCenter: parent.verticalCenter
-                    Text { width: parent.width; elide: Text.ElideRight; text: rp.nome(gr.modelData.id); color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: 14; font.weight: Font.DemiBold }
-                    Text { width: parent.width; elide: Text.ElideRight; text: rp.spiega(gr.modelData); color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 12 }
+                    Text { width: parent.width; elide: Text.ElideRight; text: rp.nome(gr.modelData.id); color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.tTesto; font.weight: Font.DemiBold }
+                    Text { width: parent.width; elide: Text.ElideRight; text: rp.spiega(gr.modelData); color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tNota }
                 }
-                Text { anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter; text: rp.peso(gr.modelData.byte); color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 13 }
+                Text { anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter; text: rp.peso(gr.modelData.byte); color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tVoce }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { const n = Object.assign({}, rp.no); n[gr.modelData.id] = gr.si; rp.no = n; } }
             }
         }
-        Testo { color: rp.ciSta ? Theme.inkMuted : Theme.danger; font.pixelSize: 13; text: rp.ciSta ? Tr.t("Ogni cosa torna nella sua cartella. Quello che c'è già qui non viene toccato.") : rp.perche("spazio") }
+        Testo { color: rp.ciSta ? Theme.inkMuted : Theme.danger; font.pixelSize: Theme.tVoce; text: rp.ciSta ? Tr.t("Ogni cosa torna nella sua cartella. Quello che c'è già qui non viene toccato.") : rp.perche("spazio") }
         Row {
             spacing: 8
             Btn { text: Tr.t("Riporta %1", rp.peso(rp.totale)); main: true; enabled: rp.scelti.length > 0 && rp.ciSta; onClicked: rp.parti() }
@@ -172,19 +172,19 @@ Sheet {
     Column {
         visible: rp.fase === "copia"
         width: parent.width; spacing: 12
-        Testo { font.pixelSize: 22; font.weight: Font.Bold; text: rp.lavoro.fase === "preparo" ? Tr.t("Preparo l'elenco…") : (rp.lavoro.perc || 0) + "%" }
-        Rectangle { width: parent.width; height: 8; radius: 4; color: Theme.scnt; Rectangle { height: 8; radius: 4; color: Theme.accent; width: Math.max(8, parent.width * (rp.lavoro.perc || 0) / 100); Behavior on width { NumberAnimation { duration: 500 } } } }
-        Testo { visible: rp.lavoro.fase === "copio"; color: Theme.inkMuted; font.pixelSize: 13; text: Tr.t("%1 di %2", rp.peso(rp.lavoro.byte || 0), rp.peso(rp.lavoro.totale || 0)) + (rp.lavoro.manca ? " · " + rp.tempo(rp.lavoro.manca) : "") }
-        Text { width: parent.width; elide: Text.ElideMiddle; textFormat: Text.PlainText; text: rp.lavoro.nome || ""; color: Theme.inkSubtle; font.family: Theme.fontUi; font.pixelSize: 12 }
+        Testo { font.pixelSize: Theme.tPagina; font.weight: Font.Bold; text: rp.lavoro.fase === "preparo" ? Tr.t("Preparo l'elenco…") : (rp.lavoro.perc || 0) + "%" }
+        Rectangle { width: parent.width; height: 8; radius: height / 2; color: Theme.scnt; Rectangle { height: 8; radius: height / 2; color: Theme.accent; width: Math.max(8, parent.width * (rp.lavoro.perc || 0) / 100); Behavior on width { NumberAnimation { duration: Theme.lungo } } } }
+        Testo { visible: rp.lavoro.fase === "copio"; color: Theme.inkMuted; font.pixelSize: Theme.tVoce; text: Tr.t("%1 di %2", rp.peso(rp.lavoro.byte || 0), rp.peso(rp.lavoro.totale || 0)) + (rp.lavoro.manca ? " · " + rp.tempo(rp.lavoro.manca) : "") }
+        Text { width: parent.width; elide: Text.ElideMiddle; textFormat: Text.PlainText; text: rp.lavoro.nome || ""; color: Theme.inkSubtle; font.family: Theme.fontUi; font.pixelSize: Theme.tNota }
         Btn { text: Tr.t("Ferma"); onClicked: { rp.lavoro = {}; rp.inizio = 0; Quickshell.execDetached(["orbita-porta", "ferma"]); } }
     }
     // ── fatto ──
     Column {
         visible: rp.fase === "fatto"
         width: parent.width; spacing: 12
-        Row { spacing: 10; Glyph { path: Icons.check; size: 26; color: Theme.success } Text { text: Tr.t("I tuoi file sono tornati"); color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: 18; font.weight: Font.Bold } }
+        Row { spacing: 10; Glyph { path: Icons.check; size: 26; color: Theme.success } Text { text: Tr.t("I tuoi file sono tornati"); color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.tTitolo; font.weight: Font.Bold } }
         Testo { text: Tr.t("%1 file copiati", rp.lavoro.fatti || 0) + (rp.lavoro.gia ? ", " + Tr.t("%1 c'erano già", rp.lavoro.gia) : "") + "." }
-        Testo { visible: !!rp.lavoro.foglio; color: Theme.inkMuted; font.pixelSize: 13; text: Tr.t("Qualcosa nella vecchia copia mancava già. L'elenco è in Documenti: «File riportati dal backup».") }
+        Testo { visible: !!rp.lavoro.foglio; color: Theme.inkMuted; font.pixelSize: Theme.tVoce; text: Tr.t("Qualcosa nella vecchia copia mancava già. L'elenco è in Documenti: «File riportati dal backup».") }
         Row {
             spacing: 8
             Btn { visible: !!rp.lavoro.foglio; text: Tr.t("Apri l'elenco"); onClicked: { Quickshell.execDetached(["orbita-note", rp.lavoro.foglio]); rp.shell.closeAll(); } }

@@ -2,7 +2,7 @@
 Solo Python, senza finestre: lo usano l'app (mente.py), Astro quando la persona gli lascia leggere le pagine, e le prove.
   leggi(testo) → (dati, blocchi)     scrivi(dati, blocchi) → testo     Casa(cartella).elenco() · crea · salva · rinomina · cerca
 Un blocco: {"t": tipo, "x": testo, "on": spuntato o aperto, "dati": tabella o bacheca in JSON, "liv": rientro}"""
-import hashlib, json, os, re, secrets, time
+import hashlib, importlib.util, json, os, re, secrets, time
 
 TIPI = ("testo", "h1", "h2", "h3", "punto", "numero", "fare", "piega", "cita", "avviso", "codice", "riga", "img", "tabella", "bacheca")
 LISTE = ("punto", "numero", "fare")
@@ -142,13 +142,28 @@ def in_chiaro(bb):
     return "\n".join(r)
 
 
+def _senso():
+    s = importlib.util.spec_from_file_location("senso", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "astro", "senso.py")); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
+S = _senso()
+
+
 def parole(t): return {w for w in re.findall(r"[^\W\d_]{4,}", t.lower()) if w not in VUOTE}
 def nome_file(t): return re.sub(r"\s+", " ", re.sub(r'[\x00-\x1f/\\:*?"<>|]', " ", t)).strip(" .")[:80].encode()[:200].decode("utf-8", "ignore").strip() or "Pagina"
 def titolo_pulito(t): return " ".join(re.sub(r"[\[\]]", "", t).split())[:120]
 
 
 class Casa:
-    def __init__(s, cartella): s.d = cartella; s.m = {}
+    S = S
+    def __init__(s, cartella): s.d = cartella; s.m = {}; s.r = {}
+
+    def radici(s, p):
+        """le radici di una pagina, rifatte solo se è cambiata"""
+        k = (p["time"], len(p["testo"]), p["titolo"]); v = s.r.get(p["path"])
+        if not v or v[0] != k:
+            r = set(S.radici(p["titolo"]))
+            for x in p["testo"].split("\n"): r |= S.radici(x)
+            v = s.r[p["path"]] = (k, frozenset(r))
+        return v[1]
 
     def _pagina(s, n, st):
         with open(os.path.join(s.d, n), encoding="utf-8", errors="replace") as f: testo = f.read(3_000_000)
@@ -231,28 +246,71 @@ class Casa:
         return [p for x in r for p in L if p["id"] == x]
 
     def cerca(s, frase, quante=20):
-        w = [x for x in re.findall(r"\w+", frase.lower())]
-        def voto(p): t, c = p["titolo"].lower(), p["testo"].lower(); return 0 if not all(x in t or x in c for x in w) else 1 + sum(5 * (x in t) + min(4, c.count(x)) for x in w)
-        return sorted((p for p in s.elenco() if voto(p)), key=lambda p: -voto(p))[:quante] if w else []
+        """prima le pagine con le parole scritte così, poi quelle che dicono la stessa cosa con altre parole («cani» trova «cagnolino»)"""
+        w = re.findall(r"\w+", frase.lower()); q = [(x, S.radici(x)) for x in w]
+        def voto(p):
+            t, c = p["titolo"].lower(), p["testo"].lower()
+            if all(x in t or x in c for x in w): return 100 + sum(5 * (x in t) + min(4, c.count(x)) for x in w)
+            r = s.radici(p); n = [1 if x in t or x in c or not k else min(S.quanto(y, r) for y in k) for x, k in q]
+            return sum(n) + S.voto(set().union(*(k for _, k in q)), S.radici(p["titolo"])) if all(n) else 0
+        v = [(voto(p), p) for p in s.elenco()] if w else []
+        return [p for n, p in sorted((x for x in v if x[0]), key=lambda x: -x[0])[:quante]]
+
+    def pezzi(s, frase, quanti=8):
+        """le righe che c'entrano con la frase → [(voto, titolo, sezione, riga)]"""
+        w = S.radici(frase); r = []
+        if not [x for x in w if x not in S.LEGGERE and not x.isdigit()]: return r      # «quanto fa 12 per 7» non parla di nessuna pagina
+        L = s.elenco(); peso = S.Peso(s.radici(p) for p in L); serve = max(peso(x) for x in w) * .5
+        for p in L:
+            if not any(S.quanto(x, s.radici(p)) for x in w): continue
+            t = S.radici(p["titolo"]); capo = ""; kc = frozenset(); n = s.titoletti(p)
+            for x in p["testo"].split("\n"):
+                if x.strip() in n: capo = x.strip(); kc = S.radici(capo); continue
+                k = S.radici(x); a = S.voto(w, k, peso); v = max(a, .6 * S.voto(w, kc, peso), .5 * S.voto(w, t, peso)) + .2 * min(1, a) if k else 0      # sotto «Regali» vale anche la riga che non lo ripete
+                if v >= serve: r.append((v - len(x) / 4000, p["titolo"], capo, x.strip()))
+        return sorted(r, key=lambda z: -z[0])[:quanti]
+
+    def titoletti(s, p):
+        try:
+            with open(p["path"], encoding="utf-8", errors="replace") as f: return {re.sub(r"\*\*|`|\[\[|\]\]", "", x[1]).strip() for x in re.finditer(r"^#{1,3} (.+)$", f.read(3_000_000), re.M)}
+        except OSError: return set()
 
     def contesto(s, frase, spazio=700):
         """i pezzi di pagina che c'entrano con la domanda: li legge Astro, solo se la persona l'ha acceso"""
-        w = parole(frase); r = []
-        if not w: return ""
-        for p in s.elenco():
-            for x in p["testo"].split("\n"):
-                c = parole(x); n = len(w & c) + .7 * len(w & parole(p["titolo"])); 
-                if n >= 1: r.append((n - len(x) / 4000, f"- dalla pagina «{p['titolo']}»: {x.strip()[:220]}"))
         out, k = [], 0
-        for _, x in sorted(r, key=lambda z: -z[0])[:8]:
+        for _, t, capo, x in s.pezzi(frase):
+            x = f"- dalla pagina «{t}»{f', {capo}' if capo else ''}: {x[:220]}"
             if k + len(x) <= spazio: out.append(x); k += len(x) + 1
         return "\n".join(out)
 
+    def simili(s, i, quante=4):
+        """le pagine che parlano delle stesse cose e non sono ancora collegate"""
+        L = s.elenco(); io = next((p for p in L if p["id"] == i), None)
+        if not io or len(L) > 1500: return []
+        mie = s.radici(io); peso = S.Peso(s.radici(p) for p in L); gia = {x.strip().lower() for x in io["legami"]}; r = []
+        for p in L:
+            if p["id"] in (i, io["padre"]) or p["padre"] == i or p["titolo"].lower() in gia or any(x.strip().lower() == io["titolo"].lower() for x in p["legami"]): continue
+            k = s.radici(p); c = mie & k - S.LEGGERE; v = sum(peso(x) for x in c) / (1 + min(len(mie), len(k))) ** .5
+            if len(c) >= 2 and v >= .9: r.append((v, p))
+        return [p for v, p in sorted(r, key=lambda z: -z[0])[:quante]]
 
-def mappa(pagine, fatti=()):
+    def aggiungi(s, i, testo, capo=""):
+        """una riga in fondo alla pagina, come le altre: se finisce con una lista di cose da fare, un'altra da fare. capo = il titoletto sotto cui metterla"""
+        p, d, bb, _ = s.apri(i)
+        while bb and bb[-1]["t"] == "testo" and not bb[-1]["x"].strip(): bb.pop()
+        if capo and capo not in [b["x"] for b in bb if b["t"] == "h3"][-1:]: bb.append(blocco("h3", capo))
+        bb.append(blocco(bb[-1]["t"] if bb and bb[-1]["t"] in ("fare", "numero") else "punto", testo)); d = {"titolo": p["titolo"], "id": i, **d}; s.scrivi(p["path"], scrivi(d, bb))
+
+
+def _senza_segni(t): return " ".join(re.sub(r"[\W_]+", " ", t.lower()).split())
+
+
+def mappa(pagine, fatti=(), progetti=()):
     """le stelle del cervello: pagine e ricordi, con i collegamenti scritti, quelli fra pagina e sottopagina e quelli per parole in comune"""
     N = [{"id": p["id"], "tipo": "pagina", "titolo": p["titolo"], "gruppo": p["padre"], "colore": p["colore"], "punti": p["punti"], "testo": (p["titolo"] + " " + p["testo"]).lower()[:4000], "legami": []} for p in pagine]
     N += [{"id": f"r{f['id']}", "tipo": "ricordo", "titolo": f["testo"][:80], "gruppo": "", "colore": "arancio", "punti": [f["testo"]] if len(f["testo"]) > 40 else [], "testo": f["testo"].lower(), "legami": []} for f in fatti]
+    primo = len(N); N += [{"id": p["id"], "tipo": "progetto", "titolo": p["nome"], "gruppo": "", "colore": "rosa", "punti": [x for x in (p.get("parla", "")[:140], " · ".join(x for x in (p["lingua"], p["ramo"]) if x), p["ultimo"]) if x],
+           "testo": (p["nome"] + " " + _senza_segni(p["nome"]) + " " + p["lingua"] + " " + p.get("parla", "")).lower(), "legami": []} for p in progetti]
     tit = {p["titolo"].lower(): i for i, p in enumerate(pagine)}; ids = {p["id"]: i for i, p in enumerate(pagine)}; nome = {p["id"]: p["titolo"] for p in pagine}
     for n in N: n["gruppo"] = nome.get(n["gruppo"], "")
     def lega(a, b, che):
@@ -262,6 +320,13 @@ def mappa(pagine, fatti=()):
             if x.strip().lower() in tit: lega(i, tit[x.strip().lower()], "scritto")
     for i, p in enumerate(pagine):
         if p["padre"] in ids: lega(i, ids[p["padre"]], "dentro")
+    P = [f" {_senza_segni(n['testo'])} " for n in N[:primo]] if progetti else []      # chi nomina un progetto gli è collegato
+    for j, p in enumerate(progetti, primo):
+        n = _senza_segni(p["nome"])
+        for i, t in enumerate(P):
+            if len(n) > 3 and f" {n} " in t: lega(i, j, "scritto")
+        for k, q in enumerate(progetti, primo):
+            if p["cartella"].startswith(q["cartella"] + "/"): lega(j, k, "dentro")
     W = [parole(n["testo"]) for n in N]; df = {}
     for w in W:
         for x in w: df.setdefault(x, []).append(0)

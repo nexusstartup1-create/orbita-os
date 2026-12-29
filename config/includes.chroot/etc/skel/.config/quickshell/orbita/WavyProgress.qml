@@ -10,7 +10,7 @@ Item {
     property color track: Qt.rgba(1, 1, 1, 0.22)
     property real phase: 0
 
-    NumberAnimation on phase { from: 0; to: Math.PI * 2; duration: 1200; loops: Animation.Infinite; running: w.playing }
+    NumberAnimation on phase { from: 0; to: Math.PI * 2; duration: 1200; loops: Animation.Infinite; running: w.playing && !Theme.fermo }
 
     function wave(len) {
         let d = "M0 " + (height / 2);

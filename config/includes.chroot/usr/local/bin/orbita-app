@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -IS
-"""Le app di Orbita: orbita-app calcolatrice|file|immagini|note|programmi|impostazioni|ritocca|progetti [file]
+"""Le app di Orbita: orbita-app calcolatrice|file|immagini|note|programmi|impostazioni|ritocca|progetti|traccia|impagina|leggio|onda|monta [file]
 Se c'è un'app già pronta in attesa le passa la richiesta (si apre subito), altrimenti la avvia da zero."""
 import os, sys
 APP = "/usr/lib/orbita/app/orbita-app.py"; R = os.environ.get("XDG_RUNTIME_DIR", "")

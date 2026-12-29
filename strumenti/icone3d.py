@@ -382,15 +382,28 @@ def cattura():
 
 
 
+def traccia():
+    """un pennino grande che lascia una curva coi suoi punti"""
+    m = lambda c: mat(c, .6, 0); B = lambda a, b, c, d, t: tuple(a[i] * (1 - t) ** 3 + 3 * b[i] * t * (1 - t) ** 2 + 3 * c[i] * t * t * (1 - t) + d[i] * t ** 3 for i in (0, 1))
+    with gira(-16, 14, 0, .84, (-.04, -.1, .3)):
+        a, b, c, d = (-.74, .30), (-.62, -.62), (.02, -.98), (.70, -.58)
+        tube([(*B(a, b, c, d, i / 60), 0) for i in range(61)], .062, m("FF8A1E"), 0)
+        for x, y in (a, d): plate(rrect(x - .15, y - .15, x + .15, y + .15, .05), -.13, .26, m("5DB4FF"), .045)
+        with gira(-6, 10, -38, 1, (.12, .12, .34)):
+            sin = [B((-.07, -.74), (-.13, -.52), (-.40, -.34), (-.30, .16), i / 24) for i in range(25)]; pts = [(.07 * math.sin(math.radians(v)), -.74 - .07 * math.cos(math.radians(v))) for v in range(75, -76, -15)] + sin + [(-x, y) for x, y in reversed(sin)]
+            plate(pts, -.12, .24, m("E6EDF8"), .05); plate(disc(0, -.20, .085), .1, .05, m("14286A"), .015); plate(rrect(-.016, -.74, .016, -.2, .014), .1, .035, m("14286A"), .008)
+            plate(rrect(-.34, .12, .34, .34, .07), -.2, .4, m("14286A"), .07); plate(rrect(-.29, .30, .29, .92, .13), -.18, .36, m("1F6FF0"), .12)
+
+
 def opaco():
     """niente lucido: via lo strato trasparente e i riflessi, resta un materiale satinato come plastica vera"""
     for m in bpy.data.materials:
         if not m.node_tree or "Principled BSDF" not in m.node_tree.nodes: continue
         b = m.node_tree.nodes["Principled BSDF"].inputs
         b["Coat Weight"].default_value = 0; b["Roughness"].default_value = max(.72, b["Roughness"].default_value); b["Metallic"].default_value *= .25; b["Specular IOR Level"].default_value = .22
-OPACHE = ("terminale", "cattura", "calcolatrice", "cometa")
+OPACHE = ("terminale", "cattura", "calcolatrice", "cometa", "traccia")
 
 
-for f in (terminale, file, cometa, negozio, immagini, ritocca, note, programmi, aggiornamenti, backup, calcolatrice, impostazioni, cattura, mac, appunti):
+for f in (terminale, file, cometa, negozio, immagini, ritocca, note, programmi, aggiornamenti, backup, calcolatrice, impostazioni, cattura, mac, appunti, traccia):
     if ONLY and f.__name__ not in ONLY: continue
     new(); f(); f.__name__ in OPACHE and opaco(); bpy.context.scene.render.filepath = os.path.join(OUT, f.__name__ + ".png"); bpy.ops.render.render(write_still=True)

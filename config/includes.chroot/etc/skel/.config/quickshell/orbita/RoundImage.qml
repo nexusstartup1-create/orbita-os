@@ -5,7 +5,7 @@ import QtQuick.Effects
 Item {
     id: r
     property string source: ""
-    property real radius: 8
+    property real radius: Theme.rS
     property int decode: 0                    // larghezza a cui leggere le foto grandi (0 = intera)
     readonly property bool pronta: img.status === Image.Ready
 

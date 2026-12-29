@@ -54,10 +54,10 @@ Column {
                     readonly property var s: g.stili[modelData]
                     readonly property bool on: g.stile === modelData
                     function c(i) { return "#" + s[i].toString(16).padStart(6, "0"); }
-                    width: (parent.width - 8) / 2; height: 66; radius: 13; color: c(2); border.width: on || qm.containsMouse ? 2 : 1; border.color: on ? Ui.accent : qm.containsMouse ? Ui.alpha(Ui.accent, 0.5) : Ui.line
-                    Text { x: 12; y: 8; text: "Aa"; color: q.c(4); font.family: q.s[0]; font.pixelSize: 24; font.weight: Font.Bold }
-                    Text { x: 12; y: 42; text: g.nomi[q.modelData]; color: q.c(5); font.family: Ui.font; font.pixelSize: 11; font.weight: Font.DemiBold }
-                    Row { anchors.right: parent.right; anchors.rightMargin: 11; y: 14; spacing: -5; Repeater { model: [6, 7, 8]; Rectangle { required property int modelData; width: 16; height: 16; radius: 8; color: q.c(modelData); border.width: 1.5; border.color: q.c(2) } } }
+                    width: (parent.width - 8) / 2; height: 66; radius: Ui.rM; color: c(2); border.width: on || qm.containsMouse ? 2 : 1; border.color: on ? Ui.accent : qm.containsMouse ? Ui.alpha(Ui.accent, 0.5) : Ui.line
+                    Text { x: 12; y: 8; text: "Aa"; color: q.c(4); font.family: q.s[0]; font.pixelSize: Ui.tPagina; font.weight: Font.Bold }
+                    Text { x: 12; y: 42; text: g.nomi[q.modelData]; color: q.c(5); font.family: Ui.font; font.pixelSize: Ui.tMini; font.weight: Font.DemiBold }
+                    Row { anchors.right: parent.right; anchors.rightMargin: 11; y: 14; spacing: -5; Repeater { model: [6, 7, 8]; Rectangle { required property int modelData; width: 16; height: 16; radius: height / 2; color: q.c(modelData); border.width: 1.5; border.color: q.c(2) } } }
                     Accessible.role: Accessible.RadioButton; Accessible.name: g.nomi[modelData]; Accessible.checked: on
                     MouseArea { id: qm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: g.stile = q.modelData }
                 }
@@ -78,7 +78,7 @@ Column {
                     required property var modelData
                     width: (parent.width - 8 * (parent.columns - 1)) / parent.columns; spacing: 5
                     Tavola { width: parent.width; height: g.n === "scrivi" ? width * 1.28 : width * 0.5625; quale: v.modelData[0]; nome: v.modelData[1]; st: g.st; onClicked: g.n === "scrivi" ? g.blocco(v.modelData[0]) : g.pagina(v.modelData[0]) }
-                    Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; text: v.modelData[1]; color: Ui.muted; font.family: Ui.font; font.pixelSize: 11; font.weight: Font.DemiBold }
+                    Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; text: v.modelData[1]; color: Ui.muted; font.family: Ui.font; font.pixelSize: Ui.tMini; font.weight: Font.DemiBold }
                 }
             }
         }
@@ -97,19 +97,19 @@ Column {
                     id: a
                     required property var modelData
                     readonly property bool su: am.containsMouse
-                    width: (parent.width - 12) / 3; height: 68; radius: 13; color: su ? Ui.hover : Ui.card; border.width: 1; border.color: su ? Ui.accent : Ui.line
+                    width: (parent.width - 12) / 3; height: 68; radius: Ui.rM; color: su ? Ui.hover : Ui.card; border.width: 1; border.color: su ? Ui.accent : Ui.line
                     Item {      // passandoci sopra, il quadratino fa vedere il movimento
                         id: s; property real k: 1; width: 34; height: 26; x: (parent.width - width) / 2; y: 12; clip: true
-                        Rectangle { readonly property string e: a.modelData[0]; readonly property real gr: e === "cresce" ? 0.5 + 0.5 * s.k : 1; width: (e === "scopre" ? s.k : 1) * 30 * gr; height: 20 * gr; radius: 5; x: e === "scopre" ? 2 : 17 - width / 2; y: 13 - height / 2 + (e === "sale" ? 8 : e === "vola" ? 26 : 0) * (1 - s.k); opacity: e === "scopre" || e === "vola" || e === "niente" ? 1 : s.k; color: e === "niente" ? Ui.alpha(Ui.ink, 0.22) : Ui.accent }
+                        Rectangle { readonly property string e: a.modelData[0]; readonly property real gr: e === "cresce" ? 0.5 + 0.5 * s.k : 1; width: (e === "scopre" ? s.k : 1) * 30 * gr; height: 20 * gr; radius: Ui.rXs; x: e === "scopre" ? 2 : 17 - width / 2; y: 13 - height / 2 + (e === "sale" ? 8 : e === "vola" ? 26 : 0) * (1 - s.k); opacity: e === "scopre" || e === "vola" || e === "niente" ? 1 : s.k; color: e === "niente" ? Ui.alpha(Ui.ink, 0.22) : Ui.accent }
                         NumberAnimation on k { id: an; running: false; from: 0; to: 1; duration: 700; easing.type: Easing.OutCubic }
                     }
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; y: 45; text: a.modelData[1]; color: Ui.muted; font.family: Ui.font; font.pixelSize: 11; font.weight: Font.DemiBold }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; y: 45; text: a.modelData[1]; color: Ui.muted; font.family: Ui.font; font.pixelSize: Ui.tMini; font.weight: Font.DemiBold }
                     Accessible.role: Accessible.Button; Accessible.name: a.modelData[1]
                     MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onEntered: if (a.modelData[0] !== "niente") an.restart(); onClicked: g.anima(a.modelData[0]) }
                 }
             }
         }
-        Text { visible: g.chi === "scelto" && !(Uff.oggetto.w > 0); width: parent.width; wrapMode: Text.Wrap; text: Ui.t("Prima scegli un oggetto nella diapositiva."); color: Ui.subtle; font.family: Ui.font; font.pixelSize: 12 }
+        Text { visible: g.chi === "scelto" && !(Uff.oggetto.w > 0); width: parent.width; wrapMode: Text.Wrap; text: Ui.t("Prima scegli un oggetto nella diapositiva."); color: Ui.subtle; font.family: Ui.font; font.pixelSize: Ui.tNota }
         Btn { text: Ui.t("Guarda"); icon: "play"; onClicked: g.app.proietta(Uff.parte) }
     }
     Sezione {
@@ -122,13 +122,13 @@ Column {
     Sezione {
         visible: g.n === "fogli"; titolo: Ui.t("Quadro d'insieme")
         Rectangle {
-            width: parent.width; height: 116; radius: 15; color: qf.containsMouse ? Ui.hover : Ui.card; border.width: 1; border.color: qf.containsMouse ? Ui.accent : Ui.line
-            Row { x: 14; y: 14; spacing: 6; Repeater { model: 4; Rectangle { required property int index; width: (qf.width - 46) / 4; height: 24; radius: 5; color: index === 0 ? "#12348C" : Ui.alpha(Ui.accent, 0.16); Rectangle { x: 7; y: 9; width: parent.width * 0.5; height: 6; radius: 2; color: parent.index === 0 ? "white" : Ui.accent } } } }
+            width: parent.width; height: 116; radius: Ui.rM; color: qf.containsMouse ? Ui.hover : Ui.card; border.width: 1; border.color: qf.containsMouse ? Ui.accent : Ui.line
+            Row { x: 14; y: 14; spacing: 6; Repeater { model: 4; Rectangle { required property int index; width: (qf.width - 46) / 4; height: 24; radius: Ui.rXs; color: index === 0 ? "#12348C" : Ui.alpha(Ui.accent, 0.16); Rectangle { x: 7; y: 9; width: parent.width * 0.5; height: 6; radius: 2; color: parent.index === 0 ? "white" : Ui.accent } } } }
             Row { x: 14; y: 46; height: 56; spacing: 8; Repeater { model: [0.95, 0.7, 0.56, 0.48, 0.36, 0.3, 0.22]; Rectangle { required property real modelData; anchors.bottom: parent.bottom; width: (qf.width - 76) / 7; height: 56 * modelData; radius: 3; color: Ui.accent } } }
             Accessible.role: Accessible.Button; Accessible.name: Ui.t("Crea il quadro d'insieme")
             MouseArea { id: qf; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: g.quadro() }
         }
-        Text { width: parent.width; wrapMode: Text.Wrap; text: Ui.t("Dalla tabella dove ti trovi: numeri chiave e grafico in un foglio nuovo, che si aggiorna da solo."); color: Ui.subtle; font.family: Ui.font; font.pixelSize: 12 }
+        Text { width: parent.width; wrapMode: Text.Wrap; text: Ui.t("Dalla tabella dove ti trovi: numeri chiave e grafico in un foglio nuovo, che si aggiorna da solo."); color: Ui.subtle; font.family: Ui.font; font.pixelSize: Ui.tNota }
         Btn { text: Ui.t("Aggiungi la riga dei totali"); icon: "plus"; onClicked: g.totali() }
     }
     Sezione {
@@ -141,7 +141,7 @@ Column {
                     id: ce
                     required property var modelData
                     readonly property var d: ({ titolo: ["white", "#12348C", 700, 17], testa: ["#12348C", "white", 700, 13], scrivi: ["#F8FBFF", "#0B5FD0", 500, 13], totale: ["#EDF4FD", "#12348C", 700, 13], chiave: ["#EDF4FD", "#12348C", 700, 17], altro: ["white", "#0E7A45", 500, 13], bene: ["#E4F5EC", "#0E7A45", 700, 13], male: ["#FDE8E6", "#B3261E", 700, 13], nota: ["white", "#5A6679", 500, 12] })[modelData[0]]
-                    width: (parent.width - 6) / 2; height: 38; radius: 9; color: d[0]; border.width: cm.containsMouse ? 2 : 1; border.color: cm.containsMouse ? Ui.accent : Ui.line
+                    width: (parent.width - 6) / 2; height: 38; radius: Ui.rS; color: d[0]; border.width: cm.containsMouse ? 2 : 1; border.color: cm.containsMouse ? Ui.accent : Ui.line
                     Text { x: 11; width: parent.width - 18; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: ce.modelData[1]; color: ce.d[1]; font.family: ce.d[3] > 14 ? Ui.display : Ui.font; font.pixelSize: Math.min(15, ce.d[3]); font.weight: ce.d[2] }
                     Accessible.role: Accessible.Button; Accessible.name: ce.modelData[1]
                     MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: g.cella(ce.modelData[0]) }
@@ -159,11 +159,11 @@ Column {
                     id: se
                     required property var modelData
                     readonly property string k: modelData[0]
-                    width: (parent.width - 12) / 3; height: 80; radius: 13; color: em.containsMouse ? Ui.hover : Ui.card; border.width: 1; border.color: em.containsMouse ? Ui.accent : Ui.line
+                    width: (parent.width - 12) / 3; height: 80; radius: Ui.rM; color: em.containsMouse ? Ui.hover : Ui.card; border.width: 1; border.color: em.containsMouse ? Ui.accent : Ui.line
                     Column { x: (parent.width - 44) / 2; y: 11; spacing: 3
                         Repeater { model: [0.9, 0.55, 0.3]; Rectangle { required property real modelData; required property int index; width: se.k === "barre" ? 44 * modelData : 44; height: 9; radius: 2
                             color: se.k === "barre" ? "#A9CDFB" : se.k === "scala" ? ["#1F7CF0", "#8DBDF9", "#DCEAFD"][index] : se.k === "alti" ? (index === 0 ? "#7FD3A6" : Ui.alpha(Ui.ink, 0.09)) : se.k === "bassi" || se.k === "zero" ? (index === 2 ? "#F4A59E" : Ui.alpha(Ui.ink, 0.09)) : index !== 1 ? "#F4A59E" : Ui.alpha(Ui.ink, 0.09) } } }
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; y: 54; width: parent.width - 6; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: se.modelData[1]; color: Ui.muted; font.family: Ui.font; font.pixelSize: 11; font.weight: Font.DemiBold }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; y: 54; width: parent.width - 6; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: se.modelData[1]; color: Ui.muted; font.family: Ui.font; font.pixelSize: Ui.tMini; font.weight: Font.DemiBold }
                     Accessible.role: Accessible.Button; Accessible.name: se.modelData[1]
                     MouseArea { id: em; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: g.segnale(se.k) }
                 }

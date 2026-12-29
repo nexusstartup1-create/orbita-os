@@ -139,7 +139,7 @@ def users(paths):
             else: continue
             with open(f"/proc/{pid}/cmdline", "rb") as f: a = f.read().decode(errors="replace").split("\0")
             n = os.path.basename(a[0]); app = next((x for x in a if x.endswith("orbita-app.py")), "")
-            n = {"file": "File", "immagini": "Immagini", "note": "Note", "ritocca": "Ritocca"}.get(a[a.index(app) + 1], "Orbita") if app else {"zsh": "Terminale", "bash": "Terminale", "kitty": "Terminale", "mpv": "il lettore video"}.get(n.lstrip("-"), n)
+            n = {"file": "File", "immagini": "Immagini", "note": "Note", "ritocca": "Ritocca", "traccia": "Traccia", "impagina": "Impagina", "leggio": "Leggio", "onda": "Onda", "monta": "Monta"}.get(a[a.index(app) + 1], "Orbita") if app else {"zsh": "Terminale", "bash": "Terminale", "kitty": "Terminale", "mpv": "il lettore video"}.get(n.lstrip("-"), n)
             if n and n not in names: names.append(n)
         except (OSError, IndexError): pass
     return names

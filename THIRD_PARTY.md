@@ -33,4 +33,6 @@ The weather in the dock comes from [Open-Meteo](https://open-meteo.com) (CC BY 4
 
 Downloaded while building the image, not stored here: Debian packages, some of them from *non-free* and *non-free-firmware* (graphics, Wi-Fi and processor firmware), and Peter Lowe's list of trackers (pgl.yoyo.org).
 
+World map in the first setup: Made with [Natural Earth](https://www.naturalearthdata.com) (public domain) and the tz database (public domain); country and city names from Unicode CLDR, © Unicode, Inc. (Unicode License).
+
 Small site icons in `usr/share/cometa/icone/` belong to their owners and are there only to recognise the sites. Names and trademarks belong to their owners; mentioning them does not mean they endorse Orbita.

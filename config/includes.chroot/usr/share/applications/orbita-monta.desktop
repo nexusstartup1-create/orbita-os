@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Monta
+Comment=Monta video, foto e musica
+Exec=orbita-monta %F
+Icon=orbita-monta
+StartupWMClass=orbita-monta
+Categories=AudioVideo;Video;AudioVideoEditing;
+Keywords=monta;video;montaggio;taglia;filmato;film;musica;titoli;esporta;editor;
+MimeType=video/mp4;video/quicktime;video/x-matroska;video/webm;video/x-msvideo;video/mpeg;video/mp2t;

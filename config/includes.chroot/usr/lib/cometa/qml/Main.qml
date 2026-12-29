@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import QtWebEngine
 import QtQuick.Shapes
 import QtQuick.Effects
+import QtQuick.Dialogs
 import "Occhi.js" as Occhi
 
 // Cometa, il browser di Orbita
@@ -34,7 +35,7 @@ ApplicationWindow {
     readonly property string engineName: torMode ? "DuckDuckGo" : ({ duckduckgo: "DuckDuckGo", startpage: "Startpage", google: "Google", brave: "Brave" })[cometa.searchEngine] || "DuckDuckGo"
 
     Component.onCompleted: {
-        P.accent = torMode ? "#3D92FF" : cometa.accent; P.tor = torMode;
+        P.fermo = cometa.fermo; P.accent = torMode ? "#3D92FF" : cometa.accent; P.tor = torMode;
         if (torMode) privateProfile.userScripts.collection = [{ name: "uguali", sourceCode: torScript, injectionPoint: WebEngineScript.DocumentCreation, worldId: WebEngineScript.MainWorld, runsOnSubFrames: true }];
         // le schede dell'ultima volta tornano "addormentate": si caricano quando ci si va sopra
         const old = cometa.loadTabs(), n = old.schede.length;
@@ -212,6 +213,8 @@ ApplicationWindow {
     Shortcut { sequence: "Alt+Left"; onActivated: if (win.cur) win.cur.view.goBack() }
     Shortcut { sequence: "Alt+Right"; onActivated: if (win.cur) win.cur.view.goForward() }
     Shortcut { sequence: "Ctrl+F"; onActivated: { win.finding = true; findField.forceActiveFocus(); findField.selectAll(); } }
+    function stampa() { if (torMode || !win.cur || win.cur.home) return; const p = cometa.printPath(win.cur.title || ""); if (p !== "") win.cur.view.printToPdf(p); }
+    Shortcut { sequence: "Ctrl+P"; enabled: !torMode; onActivated: win.stampa() }
     Shortcut { sequence: "Ctrl+D"; onActivated: if (win.cur && !win.cur.home) cometa.toggleFavorite(win.cur.urlText, win.cur.title) }
     Shortcut { sequences: ["Ctrl++", "Ctrl+="]; onActivated: if (win.cur) win.cur.view.zoomFactor = Math.min(3, win.cur.view.zoomFactor + 0.1) }
     Shortcut { sequence: "Ctrl+-"; onActivated: if (win.cur) win.cur.view.zoomFactor = Math.max(0.3, win.cur.view.zoomFactor - 0.1) }
@@ -263,7 +266,7 @@ ApplicationWindow {
             id: tabStrip
             Layout.fillWidth: true
             Layout.preferredHeight: win.chromeShown ? 44 : 0
-            Behavior on Layout.preferredHeight { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            Behavior on Layout.preferredHeight { NumberAnimation { duration: P.breve; easing.type: Easing.OutCubic } }
             visible: Layout.preferredHeight > 0
             color: "transparent"
             clip: true
@@ -286,7 +289,7 @@ ApplicationWindow {
                 spacing: 0
                 property bool hot: lightsHover.hovered
                 property real t: hot ? 1 : 0
-                Behavior on t { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
+                Behavior on t { NumberAnimation { duration: P.rapido; easing.type: Easing.OutCubic } }
                 HoverHandler { id: lightsHover }
                 Repeater {
                     model: [["#FF5D62", "#5E0A12", "chiudi"], ["#FFAE34", "#5F3500", "riduci"], ["#3D86FF", "#041F57", "ingrandisci"]]
@@ -353,16 +356,16 @@ ApplicationWindow {
                             readonly property bool active: index === win.current
                             property real grow: 0                       // la scheda nuova si allarga, non appare di colpo
                             Component.onCompleted: grow = 1
-                            Behavior on grow { NumberAnimation { duration: 190; easing.type: Easing.OutCubic } }
+                            Behavior on grow { NumberAnimation { duration: P.breve; easing.type: Easing.OutCubic } }
                             width: strip.tabW * grow; opacity: grow
-                            Behavior on width { enabled: tab.grow === 1; NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+                            Behavior on width { enabled: tab.grow === 1; NumberAnimation { duration: P.breve; easing.type: Easing.OutCubic } }
                             height: 37; clip: grow < 1
 
                             // la scheda: una "pillola" bianca con ombra quando è attiva
                             Rectangle {
                                 visible: tab.active
                                 anchors.fill: bgTab; anchors.topMargin: 2; anchors.bottomMargin: -1.5
-                                radius: 17
+                                radius: P.rL
                                 color: Qt.rgba(0.05, 0.1, 0.22, P.dark ? 0.35 : 0.09)
                             }
                             Rectangle {
@@ -370,9 +373,9 @@ ApplicationWindow {
                                 anchors.fill: parent
                                 anchors.topMargin: 1; anchors.bottomMargin: 4
                                 anchors.leftMargin: 2; anchors.rightMargin: 2
-                                radius: 16
+                                radius: P.rM
                                 color: tab.active ? P.toolbar : tma.containsMouse ? P.tabHover : "transparent"
-                                Behavior on color { ColorAnimation { duration: 110 } }
+                                Behavior on color { ColorAnimation { duration: P.rapido } }
                             }
                             // separatore tra schede non attive
                             Rectangle {
@@ -417,7 +420,7 @@ ApplicationWindow {
                                     color: "transparent"
                                     border.width: 2
                                     border.color: P.alpha(P.accent, 0.22)
-                                    Rectangle { width: 6; height: 6; radius: 3; color: P.comet; x: parent.width / 2 - 3; y: -2 }
+                                    Rectangle { width: 6; height: 6; radius: height / 2; color: P.comet; x: parent.width / 2 - 3; y: -2 }
                                     RotationAnimator on rotation { from: 0; to: 360; duration: 850; loops: Animation.Infinite; running: ico.loading }
                                 }
                             }
@@ -427,14 +430,14 @@ ApplicationWindow {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: tab.page ? tab.page.title : ""
                                 elide: Text.ElideRight
-                                font.family: P.ui; font.pixelSize: 13
+                                font.family: P.ui; font.pixelSize: P.tVoce
                                 font.weight: tab.active ? Font.DemiBold : Font.Medium
                                 color: tab.active ? P.ink : P.muted
                             }
                             Rectangle {
                                 id: closeBtn
                                 visible: tab.active || tma.containsMouse || cma.containsMouse
-                                width: 22; height: 22; radius: 11
+                                width: 22; height: 22; radius: height / 2
                                 anchors.right: parent.right; anchors.rightMargin: 8
                                 anchors.verticalCenter: parent.verticalCenter
                                 color: cma.containsMouse ? P.tabHover : "transparent"
@@ -462,7 +465,7 @@ ApplicationWindow {
             Layout.fillWidth: true
             id: toolStrip
             Layout.preferredHeight: win.chromeShown ? 50 : 0
-            Behavior on Layout.preferredHeight { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            Behavior on Layout.preferredHeight { NumberAnimation { duration: P.breve; easing.type: Easing.OutCubic } }
             visible: Layout.preferredHeight > 0
             clip: true
             color: "transparent"
@@ -487,29 +490,29 @@ ApplicationWindow {
                     Layout.fillWidth: true; Layout.horizontalStretchFactor: 40
                     Layout.maximumWidth: 760
                     Layout.preferredHeight: 38
-                    radius: 19
+                    radius: P.rL
                     color: address.activeFocus ? P.toolbar : (barma.containsMouse ? P.fieldHover : P.field)
                     border.width: address.activeFocus ? 2 : 0
                     border.color: P.accent
-                    Behavior on color { ColorAnimation { duration: 120 } }
+                    Behavior on color { ColorAnimation { duration: P.breve } }
                     MouseArea { id: barma; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton }
 
                     // protezione: scudo e numero di cose bloccate, dentro la capsula
                     Rectangle {
                         id: shieldBtn
                         x: 4; anchors.verticalCenter: parent.verticalCenter
-                        height: 30; radius: 15
+                        height: 30; radius: height / 2
                         width: shRow.implicitWidth + 18
                         visible: !!win.cur && !win.cur.home
                         readonly property bool on: win.cur ? (cometa.blockTrackers && cometa.shieldOn(win.cur.host)) : true
                         readonly property int n: win.cur && !win.cur.home ? win.cur.blocked : 0
                         color: shma.containsMouse || shieldPop.opened ? P.alpha(on ? P.shieldTone : P.ink, 0.2) : on && n > 0 ? P.alpha(P.shieldTone, 0.13) : "transparent"
-                        Behavior on color { ColorAnimation { duration: 140 } }
+                        Behavior on color { ColorAnimation { duration: P.breve } }
                         Row {
                             id: shRow
                             anchors.centerIn: parent; spacing: 5
                             Ic { anchors.verticalCenter: parent.verticalCenter; d: shieldBtn.on ? P.shieldCheck : P.shieldOff; size: 17; stroke: 2.1; color: shieldBtn.on ? P.shieldTone : P.subtle }
-                            Text { anchors.verticalCenter: parent.verticalCenter; visible: shieldBtn.on && shieldBtn.n > 0; text: shieldBtn.n > 999 ? "999+" : shieldBtn.n; font.family: P.ui; font.pixelSize: 12; font.weight: Font.Bold; color: P.dark ? "#FFB56B" : P.shieldDark }
+                            Text { anchors.verticalCenter: parent.verticalCenter; visible: shieldBtn.on && shieldBtn.n > 0; text: shieldBtn.n > 999 ? "999+" : shieldBtn.n; font.family: P.ui; font.pixelSize: P.tNota; font.weight: Font.Bold; color: P.dark ? "#FFB56B" : P.shieldDark }
                         }
                         MouseArea { id: shma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: shieldPop.toggle() }
                         Tip { visible: shma.containsMouse && !shieldPop.opened
@@ -522,20 +525,20 @@ ApplicationWindow {
                         readonly property bool on: !!win.cur && win.cur.view.loading && !win.cur.home
                         anchors.fill: parent; anchors.leftMargin: 18; anchors.rightMargin: 18
                         opacity: on ? 1 : 0; visible: opacity > 0
-                        Behavior on opacity { NumberAnimation { duration: 260 } }
+                        Behavior on opacity { NumberAnimation { duration: P.medio } }
                         Rectangle {
                             anchors.bottom: parent.bottom; anchors.bottomMargin: -1
-                            height: 3; radius: 1.5
+                            height: 3; radius: height / 2
                             width: win.cur ? parent.width * Math.max(0.08, win.cur.view.loadProgress / 100) : 0
-                            Behavior on width { enabled: run.on; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+                            Behavior on width { enabled: run.on; NumberAnimation { duration: P.medio; easing.type: Easing.OutCubic } }
                             gradient: Gradient {
                                 orientation: Gradient.Horizontal
                                 GradientStop { position: 0; color: P.alpha(P.accent, 0) }
                                 GradientStop { position: 0.6; color: P.accent }
                                 GradientStop { position: 1; color: P.comet }
                             }
-                            Rectangle { anchors.right: parent.right; anchors.rightMargin: -4; anchors.verticalCenter: parent.verticalCenter; width: 14; height: 14; radius: 7; color: P.alpha(P.comet, 0.22) }
-                            Rectangle { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; width: 7; height: 7; radius: 3.5; color: P.comet }
+                            Rectangle { anchors.right: parent.right; anchors.rightMargin: -4; anchors.verticalCenter: parent.verticalCenter; width: 14; height: 14; radius: height / 2; color: P.alpha(P.comet, 0.22) }
+                            Rectangle { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; width: 7; height: 7; radius: height / 2; color: P.comet }
                         }
                     }
 
@@ -561,7 +564,7 @@ ApplicationWindow {
                         background: null
                         leftPadding: 0; rightPadding: 4
                         verticalAlignment: TextInput.AlignVCenter
-                        font.family: P.ui; font.pixelSize: 14
+                        font.family: P.ui; font.pixelSize: P.tTesto
                         color: P.ink
                         selectionColor: P.alpha(P.accent, 0.3)
                         selectedTextColor: P.ink
@@ -599,22 +602,22 @@ ApplicationWindow {
                             anchors.verticalCenter: parent.verticalCenter
                             width: Math.min(implicitWidth, bar.width - 200)
                             elide: Text.ElideMiddle; textFormat: Text.PlainText
-                            font.family: P.ui; font.pixelSize: 14; font.weight: Font.DemiBold
+                            font.family: P.ui; font.pixelSize: P.tTesto; font.weight: Font.DemiBold
                             color: P.ink
                             text: win.cur ? (win.cur.host.replace(/^www\./, "") || win.cur.urlText) : ""
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: !!win.cur && !win.cur.secure && win.cur.urlText.startsWith("http:")
-                            text: "Non sicuro"; font.family: P.ui; font.pixelSize: 12; font.weight: Font.Bold; color: P.warn
+                            text: "Non sicuro"; font.family: P.ui; font.pixelSize: P.tNota; font.weight: Font.Bold; color: P.warn
                         }
                     }
                     // Tor: la versione .onion del sito, quando c'è
                     Rectangle {
                         visible: torMode && !!win.cur && win.cur.onion !== "" && !address.activeFocus
                         anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter
-                        height: 30; width: onT.implicitWidth + 26; radius: 15; color: onM.containsMouse ? "#4B9BFF" : "#2F86FF"
-                        Text { id: onT; anchors.centerIn: parent; text: "Passa a .onion"; font.family: P.ui; font.pixelSize: 12; font.weight: Font.Bold; color: "white" }
+                        height: 30; width: onT.implicitWidth + 26; radius: height / 2; color: onM.containsMouse ? "#4B9BFF" : "#2F86FF"
+                        Text { id: onT; anchors.centerIn: parent; text: "Passa a .onion"; font.family: P.ui; font.pixelSize: P.tNota; font.weight: Font.Bold; color: "white" }
                         MouseArea { id: onM; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.cur.go(win.cur.onion) }
                     }
                     // preferito
@@ -622,7 +625,7 @@ ApplicationWindow {
                         id: starBtn
                         anchors.right: parent.right; anchors.rightMargin: 4
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 30; height: 30; radius: 15
+                        width: 30; height: 30; radius: height / 2
                         visible: win.cur && !win.cur.home && !win.cur.privat
                         readonly property bool fav: { cometa.favorites; return win.cur ? cometa.isFavorite(win.cur.urlText) : false; }
                         color: stma.containsMouse ? P.tabHover : "transparent"
@@ -664,10 +667,10 @@ ApplicationWindow {
                 anchors.verticalCenterOffset: -2
                 spacing: 2
                 Repeater {
-                    model: cometa.favorites
+                    model: cometa.favorites.slice(0, 40)        // importandoli possono essere migliaia: gli altri si trovano con Ctrl+K
                     Rectangle {
                         required property var modelData
-                        height: 26; radius: 8
+                        height: 26; radius: P.rS
                         width: Math.min(180, fr.implicitWidth + 18)
                         color: fbma.containsMouse ? P.tabHover : "transparent"
                         Row {
@@ -681,7 +684,7 @@ ApplicationWindow {
                                 Image { id: ffi; anchors.fill: parent; sourceSize: Qt.size(28, 28); source: parent.si.src || ("image://favicon/" + modelData.url); smooth: true; mipmap: true; visible: status === Image.Ready && implicitWidth > 1 }
                                 Ic { anchors.centerIn: parent; size: 14; d: P.globe; color: P.subtle; visible: !ffi.visible }
                             }
-                            Text { textFormat: Text.PlainText; text: modelData.title; font.family: P.ui; font.pixelSize: 12; font.weight: Font.Medium; color: P.ink; elide: Text.ElideRight; width: Math.min(implicitWidth, 140) }
+                            Text { textFormat: Text.PlainText; text: modelData.title; font.family: P.ui; font.pixelSize: P.tNota; font.weight: Font.Medium; color: P.ink; elide: Text.ElideRight; width: Math.min(implicitWidth, 140) }
                         }
                         MouseArea { id: fbma; anchors.fill: parent; hoverEnabled: true; onClicked: win.go(modelData.url) }
                     }
@@ -696,19 +699,19 @@ ApplicationWindow {
             visible: Layout.preferredHeight > 0
             clip: true
             color: "transparent"
-            Behavior on Layout.preferredHeight { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+            Behavior on Layout.preferredHeight { NumberAnimation { duration: P.breve; easing.type: Easing.OutCubic } }
             RowLayout {
                 anchors.fill: parent; anchors.leftMargin: 18; anchors.rightMargin: 14
                 spacing: 12
                 Rectangle {
-                    width: 34; height: 34; radius: 12; color: P.alpha(P.accent, 0.12)
+                    width: 34; height: 34; radius: P.rS; color: P.alpha(P.accent, 0.12)
                     Ic { anchors.centerIn: parent; size: 18; color: P.accent; d: win.permission ? win.featureText(win.permission.feature).i : P.shield }
                 }
                 Text {
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                     textFormat: Text.StyledText
-                    font.family: P.ui; font.pixelSize: 14; color: P.ink
+                    font.family: P.ui; font.pixelSize: P.tTesto; color: P.ink
                     text: win.permission ? "<b>" + win.permission.host + "</b> " + win.featureText(win.permission.feature).t : ""
                 }
                 Pill { label: "Blocca"; onClicked: win.answerPermission(false) }
@@ -728,11 +731,11 @@ ApplicationWindow {
             Rectangle {
                 visible: !win.full
                 anchors.fill: parent; anchors.topMargin: 2; anchors.bottomMargin: -3; anchors.leftMargin: -1; anchors.rightMargin: -1
-                radius: 16
+                radius: P.rM
                 color: Qt.rgba(0.04, 0.09, 0.2, P.dark ? 0.5 : 0.10)
             }
             // forma della carta, usata come maschera per arrotondare la pagina
-            Rectangle { id: cardMask; anchors.fill: parent; radius: 14; visible: false; layer.enabled: true; layer.smooth: true }
+            Rectangle { id: cardMask; anchors.fill: parent; radius: P.rM; visible: false; layer.enabled: true; layer.smooth: true }
             Item {
                 id: card
                 anchors.fill: parent
@@ -764,7 +767,7 @@ ApplicationWindow {
             Rectangle {
                 visible: win.finding
                 anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 14
-                width: 340; height: 46; radius: 23
+                width: 340; height: 46; radius: height / 2
                 color: P.card
                 border.width: 1; border.color: P.line
                 RowLayout {
@@ -775,14 +778,14 @@ ApplicationWindow {
                         id: findField
                         Layout.fillWidth: true
                         background: null
-                        font.family: P.ui; font.pixelSize: 14; color: P.ink
+                        font.family: P.ui; font.pixelSize: P.tTesto; color: P.ink
                         placeholderText: "Trova nella pagina"
                         placeholderTextColor: P.subtle
                         onTextChanged: if (win.cur) win.cur.view.findText(text)
                         onAccepted: if (win.cur) win.cur.view.findText(text)
                         Keys.onEscapePressed: { win.finding = false; if (win.cur) win.cur.view.findText(""); }
                     }
-                    Text { id: findCount; font.family: P.ui; font.pixelSize: 12; color: P.subtle }
+                    Text { id: findCount; font.family: P.ui; font.pixelSize: P.tNota; color: P.subtle }
                     RoundBtn { size: 32; icon: P.back; rotation: 90; onClicked: if (win.cur) win.cur.view.findText(findField.text, WebEngineView.FindBackward) }
                     RoundBtn { size: 32; icon: P.fwd; rotation: 90; onClicked: if (win.cur) win.cur.view.findText(findField.text) }
                     RoundBtn { size: 32; icon: P.close; onClicked: { win.finding = false; if (win.cur) win.cur.view.findText(""); } }
@@ -792,7 +795,7 @@ ApplicationWindow {
                 Rectangle {
                     visible: !win.full
                     anchors.fill: parent
-                    radius: 14
+                    radius: P.rM
                     color: "transparent"
                     border.width: 1
                     border.color: P.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0.05, 0.1, 0.2, 0.08)
@@ -859,7 +862,7 @@ ApplicationWindow {
                     anchors.fill: parent
                     leftPadding: 44
                     background: null
-                    font.family: P.ui; font.pixelSize: 17
+                    font.family: P.ui; font.pixelSize: P.tCapo
                     color: P.ink
                     placeholderText: "Cerca schede, preferiti, cronologia o comandi"
                     placeholderTextColor: P.subtle
@@ -877,16 +880,16 @@ ApplicationWindow {
                 Rectangle {
                     required property var modelData
                     required property int index
-                    width: quick.availableWidth; height: 46; radius: 12
+                    width: quick.availableWidth; height: 46; radius: P.rS
                     color: index === quick.sel ? P.alpha(P.accent, P.dark ? 0.22 : 0.1) : plma.containsMouse ? P.hover : "transparent"
                     Rectangle {
                         x: 10; anchors.verticalCenter: parent.verticalCenter
-                        width: 30; height: 30; radius: 10
+                        width: 30; height: 30; radius: P.rS
                         color: modelData.k === "cmd" ? P.alpha(P.accent, 0.12) : P.alpha(P.ink, 0.06)
                         Ic { anchors.centerIn: parent; d: modelData.i; size: 15; color: modelData.k === "cmd" ? P.accent : P.muted; filled: modelData.i === P.star }
                     }
-                    Text { x: 52; width: parent.width - 220; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; elide: Text.ElideRight; font.family: P.ui; font.pixelSize: 14; font.weight: Font.DemiBold; color: P.ink }
-                    Text { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 200); horizontalAlignment: Text.AlignRight; text: modelData.d; elide: Text.ElideMiddle; font.family: P.ui; font.pixelSize: 12; color: P.subtle }
+                    Text { x: 52; width: parent.width - 220; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; elide: Text.ElideRight; font.family: P.ui; font.pixelSize: P.tTesto; font.weight: Font.DemiBold; color: P.ink }
+                    Text { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 200); horizontalAlignment: Text.AlignRight; text: modelData.d; elide: Text.ElideMiddle; font.family: P.ui; font.pixelSize: P.tNota; color: P.subtle }
                     MouseArea { id: plma; anchors.fill: parent; hoverEnabled: true; onClicked: quick.run(modelData) }
                 }
             }
@@ -894,7 +897,7 @@ ApplicationWindow {
                 visible: quick.items.length === 0
                 width: quick.availableWidth; height: 40
                 horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                text: "Nessun risultato"; font.family: P.ui; font.pixelSize: 13; color: P.subtle
+                text: "Nessun risultato"; font.family: P.ui; font.pixelSize: P.tVoce; color: P.subtle
             }
         }
     }
@@ -915,22 +918,22 @@ ApplicationWindow {
         padding: 6
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
         focus: false
-        background: Rectangle { radius: 18; color: P.card; border.width: 1; border.color: P.line
-            Rectangle { z: -1; anchors.fill: parent; anchors.topMargin: 8; anchors.margins: -3; radius: 21; color: Qt.rgba(0.05, 0.12, 0.25, 0.08) } }
+        background: Rectangle { radius: P.rL; color: P.card; border.width: 1; border.color: P.line
+            Rectangle { z: -1; anchors.fill: parent; anchors.topMargin: 8; anchors.margins: -3; radius: P.rXl; color: Qt.rgba(0.05, 0.12, 0.25, 0.08) } }
         contentItem: Column {
             Repeater {
                 model: suggest.model
                 Rectangle {
                     required property var modelData
                     required property int index
-                    width: suggest.availableWidth; height: 44; radius: 12
+                    width: suggest.availableWidth; height: 44; radius: P.rS
                     color: index === suggest.sel || sgma.containsMouse ? P.hover : "transparent"
                     Ic { x: 14; anchors.verticalCenter: parent.verticalCenter; size: 16; d: modelData.fav ? P.star : P.globe; color: modelData.fav ? "#F2A40C" : P.subtle; filled: modelData.fav }
                     Column {
                         x: 44; width: parent.width - 56
                         anchors.verticalCenter: parent.verticalCenter
-                        Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: modelData.title || modelData.url; font.family: P.ui; font.pixelSize: 14; font.weight: Font.DemiBold; color: P.ink }
-                        Text { width: parent.width; elide: Text.ElideRight; text: modelData.url; font.family: P.ui; font.pixelSize: 12; color: P.subtle }
+                        Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: modelData.title || modelData.url; font.family: P.ui; font.pixelSize: P.tTesto; font.weight: Font.DemiBold; color: P.ink }
+                        Text { width: parent.width; elide: Text.ElideRight; text: modelData.url; font.family: P.ui; font.pixelSize: P.tNota; color: P.subtle }
                     }
                     MouseArea { id: sgma; anchors.fill: parent; hoverEnabled: true; onClicked: { suggest.close(); win.go(modelData.url); } }
                 }
@@ -971,14 +974,14 @@ ApplicationWindow {
             Item {
                 width: shieldPop.width; height: 74
                 Rectangle {
-                    x: 16; anchors.verticalCenter: parent.verticalCenter; width: 42; height: 42; radius: 14
+                    x: 16; anchors.verticalCenter: parent.verticalCenter; width: 42; height: 42; radius: P.rM
                     color: P.alpha(shieldPop.on ? P.shieldTone : P.ink, shieldPop.on ? 0.15 : 0.08)
                     Ic { anchors.centerIn: parent; size: 22; d: shieldPop.on ? P.shieldCheck : P.shieldOff; color: shieldPop.on ? P.shieldTone : P.subtle }
                 }
                 Column {
                     x: 70; width: parent.width - 150; anchors.verticalCenter: parent.verticalCenter; spacing: 1
-                    Text { width: parent.width; elide: Text.ElideMiddle; text: shieldPop.host.replace(/^www\./, ""); font.family: P.ui; font.pixelSize: 15; font.weight: Font.Bold; color: P.ink }
-                    Text { text: shieldPop.on ? "Protezione attiva" : "Protezione spenta"; font.family: P.ui; font.pixelSize: 12; color: P.muted }
+                    Text { width: parent.width; elide: Text.ElideMiddle; text: shieldPop.host.replace(/^www\./, ""); font.family: P.ui; font.pixelSize: P.tCapo; font.weight: Font.Bold; color: P.ink }
+                    Text { text: shieldPop.on ? "Protezione attiva" : "Protezione spenta"; font.family: P.ui; font.pixelSize: P.tNota; color: P.muted }
                 }
                 Toggle {
                     anchors.right: parent.right; anchors.rightMargin: 18; anchors.verticalCenter: parent.verticalCenter
@@ -989,18 +992,18 @@ ApplicationWindow {
             // quanti ne ha fermati: il pianeta con il numero, e un puntino per ogni sito bloccato che gli gira attorno
             Item {
                 width: shieldPop.width; height: 168
-                Rectangle { x: 14; width: parent.width - 28; height: 160; radius: 18; color: shieldPop.on ? P.alpha(P.shieldTone, P.dark ? 0.12 : 0.08) : P.alpha(P.ink, 0.05) }
+                Rectangle { x: 14; width: parent.width - 28; height: 160; radius: P.rL; color: shieldPop.on ? P.alpha(P.shieldTone, P.dark ? 0.12 : 0.08) : P.alpha(P.ink, 0.05) }
                 Item {
                     x: 26; y: 16; width: 128; height: 128
                     Rectangle { anchors.fill: parent; radius: 64; color: "transparent"; border.width: 1.5; border.color: P.alpha(P.ink, 0.13) }
                     Rectangle {
-                        anchors.centerIn: parent; width: 84; height: 84; radius: 42
+                        anchors.centerIn: parent; width: 84; height: 84; radius: height / 2
                         gradient: Gradient { GradientStop { position: 0; color: shieldPop.on ? "#FFB347" : P.subtle } GradientStop { position: 1; color: shieldPop.on ? "#F0650F" : P.muted } }
                         Text { anchors.centerIn: parent; text: win.cur ? win.cur.blocked : 0; font.family: P.display; font.pixelSize: win.cur && win.cur.blocked > 999 ? 26 : 34; font.weight: Font.Bold; color: "white" }
                     }
                     Item {
                         anchors.fill: parent
-                        RotationAnimator on rotation { from: 0; to: 360; duration: 26000; loops: Animation.Infinite; running: shieldPop.opened }
+                        RotationAnimator on rotation { from: 0; to: 360; duration: 26000; loops: Animation.Infinite; running: shieldPop.opened && !P.fermo }
                         Repeater {
                             model: win.cur ? Math.min(12, win.cur.blockedList.length) : 0
                             Rectangle {
@@ -1015,7 +1018,7 @@ ApplicationWindow {
                 }
                 Column {
                     x: 168; width: parent.width - 168 - 26; y: (160 - height) / 2; spacing: 8
-                    Text { width: parent.width; wrapMode: Text.WordWrap; text: win.cur && win.cur.blocked > 0 ? "tracker e pubblicità fermati qui" : "Qui niente da fermare"; font.family: P.ui; font.pixelSize: 14; font.weight: Font.DemiBold; color: P.ink }
+                    Text { width: parent.width; wrapMode: Text.WordWrap; text: win.cur && win.cur.blocked > 0 ? "tracker e pubblicità fermati qui" : "Qui niente da fermare"; font.family: P.ui; font.pixelSize: P.tTesto; font.weight: Font.DemiBold; color: P.ink }
                     Pill { id: chev; small: true; visible: !!win.cur && win.cur.blockedList.length > 0; label: shieldPop.details ? "Nascondi" : "Vedi quali"; onClicked: shieldPop.details = !shieldPop.details }
                 }
             }
@@ -1024,7 +1027,7 @@ ApplicationWindow {
                 visible: shieldPop.details
                 width: shieldPop.width - 28; x: 14
                 height: Math.min(180, list.contentHeight + 12)
-                radius: 14
+                radius: P.rM
                 color: P.field
                 ListView {
                     id: list
@@ -1038,7 +1041,7 @@ ApplicationWindow {
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
                         text: modelData
-                        font.family: "JetBrains Mono"; font.pixelSize: 12
+                        font.family: "JetBrains Mono"; font.pixelSize: P.tNota
                         color: P.muted
                     }
                 }
@@ -1080,14 +1083,14 @@ ApplicationWindow {
             id: mcol
             width: parent.width
             spacing: 2
-            Text { text: "Cometa"; font.family: P.display; font.pixelSize: 22; font.weight: Font.DemiBold; color: P.ink; leftPadding: 4 }
-            Text { text: "Il browser di Orbita · " + cometa.trackerCount.toLocaleString(Qt.locale("it_IT"), "f", 0) + " tracker in lista"; font.family: P.ui; font.pixelSize: 13; color: P.muted; leftPadding: 4; bottomPadding: 10 }
+            Text { text: "Cometa"; font.family: P.display; font.pixelSize: P.tPagina; font.weight: Font.DemiBold; color: P.ink; leftPadding: 4 }
+            Text { text: "Il browser di Orbita · " + cometa.trackerCount.toLocaleString(Qt.locale("it_IT"), "f", 0) + " tracker in lista"; font.family: P.ui; font.pixelSize: P.tVoce; color: P.muted; leftPadding: 4; bottomPadding: 10 }
             SettingRow { label: "Blocca tracker e pubblicità"; checked: cometa.blockTrackers; onToggled: v => cometa.blockTrackers = v }
             SettingRow { label: "HTTPS sempre"; checked: cometa.httpsOnly; onToggled: v => cometa.httpsOnly = v }
             SettingRow { visible: !torMode; label: "Cancella i dati alla chiusura"; checked: cometa.clearOnExit; onToggled: v => cometa.clearOnExit = v }
             SettingRow { visible: !torMode; label: "Tema scuro"; checked: cometa.theme === "scuro"; onToggled: v => cometa.theme = v ? "scuro" : "chiaro" }
             Item { width: 1; height: 8 }
-            Text { visible: !torMode; text: "Motore di ricerca"; font.family: P.ui; font.pixelSize: 13; font.weight: Font.Bold; color: P.subtle; leftPadding: 4; bottomPadding: 4 }
+            Text { visible: !torMode; text: "Motore di ricerca"; font.family: P.ui; font.pixelSize: P.tVoce; font.weight: Font.Bold; color: P.subtle; leftPadding: 4; bottomPadding: 4 }
             Flow {
                 visible: !torMode
                 width: parent.width; spacing: 4
@@ -1106,11 +1109,11 @@ ApplicationWindow {
             Item {
                 width: parent.width; height: 40
                 visible: !!win.cur && !win.cur.home
-                Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: "Grandezza della pagina"; font.family: P.ui; font.pixelSize: 14; font.weight: Font.Medium; color: P.ink }
+                Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: "Grandezza della pagina"; font.family: P.ui; font.pixelSize: P.tTesto; font.weight: Font.Medium; color: P.ink }
                 Row {
                     anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: 2
                     RoundBtn { size: 30; icon: "M5 12h14"; onClicked: win.cur.view.zoomFactor = Math.max(0.3, win.cur.view.zoomFactor - 0.1) }
-                    Text { width: 44; height: 30; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; text: win.cur ? Math.round(win.cur.view.zoomFactor * 100) + "%" : ""; font.family: P.ui; font.pixelSize: 13; font.weight: Font.Bold; color: P.ink }
+                    Text { width: 44; height: 30; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; text: win.cur ? Math.round(win.cur.view.zoomFactor * 100) + "%" : ""; font.family: P.ui; font.pixelSize: P.tVoce; font.weight: Font.Bold; color: P.ink }
                     RoundBtn { size: 30; icon: P.plus; onClicked: win.cur.view.zoomFactor = Math.min(3, win.cur.view.zoomFactor + 0.1) }
                 }
             }
@@ -1119,9 +1122,19 @@ ApplicationWindow {
             MenuRow { visible: !torMode; icon: P.mask; label: "Nuova scheda privata"; keys: "Ctrl+Maiusc+N"; onClicked: { menuPop.close(); win.newTab("", true); win.focusAddress(); } }
             MenuRow { icon: P.sparkle; label: "Ricerca rapida"; keys: "Ctrl+K"; onClicked: { menuPop.close(); quick.show(); } }
             MenuRow { icon: P.search; label: "Trova nella pagina"; keys: "Ctrl+F"; onClicked: { menuPop.close(); win.finding = true; findField.forceActiveFocus(); } }
+            MenuRow { visible: !torMode && !!win.cur && !win.cur.home; icon: "M7 8.5V3.5h10v5M7 17H5a2 2 0 0 1-2-2v-4.500a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-2M7 14h10v6.500H7z"; label: "Stampa"; keys: "Ctrl+P"; onClicked: { menuPop.close(); win.stampa(); } }
+            MenuRow { visible: !torMode; icon: P.star; label: importa.esito || "Importa i preferiti"; onClicked: { importa.esito = ""; importa.open(); } }
             MenuRow { visible: !torMode; icon: P.trash; label: "Cancella cronologia e cookie"; onClicked: { cometa.clearHistory(); cometa.clearCookies(); menuPop.close(); } }
         }
         }
+    }
+
+    FileDialog {
+        id: importa
+        property string esito: ""
+        title: "Scegli i preferiti esportati dall'altro browser"
+        nameFilters: ["Preferiti (*.html *.htm Bookmarks)", "Tutti i file (*)"]
+        onAccepted: { const n = cometa.importFavorites(selectedFile.toString()); esito = n < 0 ? "Non ci sono preferiti in questo file" : n === 0 ? "Li avevi già tutti" : n === 1 ? "Importato un preferito" : "Importati " + n + " preferiti"; }
     }
 
     // ── scaricamenti ──
@@ -1139,34 +1152,34 @@ ApplicationWindow {
         background: Card { }
         contentItem: Column {
             spacing: 6
-            Text { text: "Scaricamenti"; font.family: P.display; font.pixelSize: 18; font.weight: Font.DemiBold; color: P.ink; leftPadding: 4; bottomPadding: 6 }
-            Text { visible: torMode; width: dlPop.availableWidth; leftPadding: 4; wrapMode: Text.WordWrap; text: "Le altre app non passano da Tor: aprire un file mentre sei collegato può mostrare il tuo indirizzo."; font.family: P.ui; font.pixelSize: 12; color: "#FFC27A" }
+            Text { text: "Scaricamenti"; font.family: P.display; font.pixelSize: P.tTitolo; font.weight: Font.DemiBold; color: P.ink; leftPadding: 4; bottomPadding: 6 }
+            Text { visible: torMode; width: dlPop.availableWidth; leftPadding: 4; wrapMode: Text.WordWrap; text: "Le altre app non passano da Tor: aprire un file mentre sei collegato può mostrare il tuo indirizzo."; font.family: P.ui; font.pixelSize: P.tNota; color: "#FFC27A" }
             Repeater {
                 model: downloads
                 Rectangle {
                     required property var item
-                    width: dlPop.availableWidth; height: 58; radius: 14
+                    width: dlPop.availableWidth; height: 58; radius: P.rM
                     color: dma.containsMouse ? P.hover : "transparent"
                     readonly property bool done: item && item.state === WebEngineDownloadRequest.DownloadCompleted
                     Rectangle {
                         x: 8; anchors.verticalCenter: parent.verticalCenter
-                        width: 40; height: 40; radius: 13; color: P.alpha(P.accent, 0.12)
+                        width: 40; height: 40; radius: P.rM; color: P.alpha(P.accent, 0.12)
                         Ic { anchors.centerIn: parent; d: P.file; size: 19; color: P.accent }
                     }
                     Column {
                         x: 58; width: parent.width - 70
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 5
-                        Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideMiddle; text: item ? item.downloadFileName : ""; font.family: P.ui; font.pixelSize: 14; font.weight: Font.DemiBold; color: P.ink }
+                        Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideMiddle; text: item ? item.downloadFileName : ""; font.family: P.ui; font.pixelSize: P.tTesto; font.weight: Font.DemiBold; color: P.ink }
                         Rectangle {
                             visible: !parent.parent.done
-                            width: parent.width; height: 4; radius: 2; color: P.line
-                            Rectangle { height: 4; radius: 2; color: P.accent; width: item && item.totalBytes > 0 ? parent.width * item.receivedBytes / item.totalBytes : 0 }
+                            width: parent.width; height: 4; radius: height / 2; color: P.line
+                            Rectangle { height: 4; radius: height / 2; color: P.accent; width: item && item.totalBytes > 0 ? parent.width * item.receivedBytes / item.totalBytes : 0 }
                         }
                         Text {
                             visible: parent.parent.done
                             text: "Fatto · apri"
-                            font.family: P.ui; font.pixelSize: 12; color: P.good
+                            font.family: P.ui; font.pixelSize: P.tNota; color: P.good
                         }
                     }
                     MouseArea { id: dma; anchors.fill: parent; hoverEnabled: true
@@ -1193,8 +1206,8 @@ ApplicationWindow {
         id: tp
         delay: 700; y: parent ? parent.height + 6 : 0
         padding: 7; leftPadding: 11; rightPadding: 11
-        contentItem: Text { text: tp.text; font.family: P.ui; font.pixelSize: 12; font.weight: Font.DemiBold; color: "white" }
-        background: Rectangle { radius: 11; color: P.dark ? "#2C3345" : "#16213D" }
+        contentItem: Text { text: tp.text; font.family: P.ui; font.pixelSize: P.tNota; font.weight: Font.DemiBold; color: "white" }
+        background: Rectangle { radius: P.rS; color: P.dark ? "#2C3345" : "#16213D" }
     }
     component RoundBtn: Rectangle {
         id: rb
@@ -1208,7 +1221,7 @@ ApplicationWindow {
         radius: size / 2
         opacity: enabled ? 1 : 0.35
         color: rbma.pressed ? P.alpha(P.accent, 0.16) : rbma.containsMouse ? P.hover : "transparent"
-        Behavior on color { ColorAnimation { duration: 110 } }
+        Behavior on color { ColorAnimation { duration: P.rapido } }
         Ic { anchors.centerIn: parent; d: rb.icon; size: rb.size * 0.5; stroke: rb.stroke; color: P.ink }
         MouseArea { id: rbma; anchors.fill: parent; hoverEnabled: true; onClicked: rb.clicked() }
         Tip { visible: rb.tip !== "" && rbma.containsMouse && !menuPop.opened && !dlPop.opened; text: rb.tip }
@@ -1225,11 +1238,11 @@ ApplicationWindow {
         MouseArea { id: pma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: pl.clicked() }
     }
     component Card: Rectangle {
-        radius: 22
+        radius: P.rXl
         color: P.card
         border.width: 1
         border.color: P.line
-        Rectangle { z: -1; anchors.fill: parent; anchors.topMargin: 12; anchors.margins: -6; radius: 28; color: Qt.rgba(0.05, 0.12, 0.25, P.dark ? 0.35 : 0.12) }
+        Rectangle { z: -1; anchors.fill: parent; anchors.topMargin: 12; anchors.margins: -6; radius: P.rFinestra; color: Qt.rgba(0.05, 0.12, 0.25, P.dark ? 0.35 : 0.12) }
     }
     component Toggle: Rectangle {
         id: tg
@@ -1239,12 +1252,12 @@ ApplicationWindow {
         width: 44; height: 26; radius: height / 2
         opacity: enabled ? 1 : 0.4
         color: light ? Qt.rgba(1, 1, 1, checked ? 0.32 : 0.2) : checked ? P.accent : P.alpha(P.ink, 0.16)
-        Behavior on color { ColorAnimation { duration: 140 } }
+        Behavior on color { ColorAnimation { duration: P.breve } }
         Rectangle {
             width: tg.height - 6; height: width; radius: width / 2; y: 3
             x: tg.checked ? tg.width - width - 3 : 3
             color: "white"
-            Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+            Behavior on x { NumberAnimation { duration: P.breve; easing.type: Easing.OutCubic } }
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: tg.toggled(!tg.checked) }
     }
@@ -1253,9 +1266,9 @@ ApplicationWindow {
         property string label
         property bool checked
         signal toggled(bool v)
-        width: parent ? parent.width : 300; height: 40; radius: 13
+        width: parent ? parent.width : 300; height: 40; radius: P.rM
         color: srma.containsMouse ? P.hover : "transparent"
-        Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: sr.label; font.family: P.ui; font.pixelSize: 14; font.weight: Font.Medium; color: P.ink }
+        Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: sr.label; font.family: P.ui; font.pixelSize: P.tTesto; font.weight: Font.Medium; color: P.ink }
         MouseArea { id: srma; anchors.fill: parent; hoverEnabled: true; onClicked: sr.toggled(!sr.checked) }
         Toggle { anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; checked: sr.checked; onToggled: v => sr.toggled(v) }
     }
@@ -1265,11 +1278,11 @@ ApplicationWindow {
         property string label
         property string keys: ""
         signal clicked
-        width: parent ? parent.width : 300; height: 40; radius: 13
+        width: parent ? parent.width : 300; height: 40; radius: P.rM
         color: mrma.containsMouse ? P.hover : "transparent"
         Ic { x: 12; anchors.verticalCenter: parent.verticalCenter; d: mr.icon; size: 17; color: P.muted }
-        Text { x: 42; anchors.verticalCenter: parent.verticalCenter; text: mr.label; font.family: P.ui; font.pixelSize: 14; color: P.ink }
-        Text { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; text: mr.keys; font.family: P.ui; font.pixelSize: 12; color: P.subtle }
+        Text { x: 42; anchors.verticalCenter: parent.verticalCenter; text: mr.label; font.family: P.ui; font.pixelSize: P.tTesto; color: P.ink }
+        Text { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; text: mr.keys; font.family: P.ui; font.pixelSize: P.tNota; color: P.subtle }
         MouseArea { id: mrma; anchors.fill: parent; hoverEnabled: true; onClicked: mr.clicked() }
     }
     component InfoRow: Row {
@@ -1281,13 +1294,13 @@ ApplicationWindow {
         property string detail
         spacing: 12
         Rectangle {
-            width: 34; height: 34; radius: 12; color: P.alpha(ir.tone, 0.12)
+            width: 34; height: 34; radius: P.rS; color: P.alpha(ir.tone, 0.12)
             Ic { anchors.centerIn: parent; d: ir.icon; size: 17; color: ir.tone }
         }
         Column {
             anchors.verticalCenter: parent.verticalCenter
-            Text { text: ir.label; font.family: P.ui; font.pixelSize: 14; font.weight: Font.DemiBold; color: P.ink }
-            Text { text: ir.detail; font.family: P.ui; font.pixelSize: 13; color: P.muted }
+            Text { text: ir.label; font.family: P.ui; font.pixelSize: P.tTesto; font.weight: Font.DemiBold; color: P.ink }
+            Text { text: ir.detail; font.family: P.ui; font.pixelSize: P.tVoce; color: P.muted }
         }
     }
 }

@@ -662,6 +662,15 @@ class Ufficio(QObject):
         s.m.fai(go)
     esportato = Signal(str)
 
+    @Slot()
+    def stampa(s):
+        """il documento com'è adesso, in un PDF di passaggio in memoria: la finestra di stampa lo butta quando si chiude"""
+        d = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "orbita-stampa"); os.makedirs(d, mode=0o700, exist_ok=True)
+        q = _libero(os.path.join(d, (os.path.splitext(os.path.basename(s._perc))[0] if s._perc else s._tit or "Documento").replace("/", "-") + ".pdf"))
+        def go(): ok = s.m.salva(q, "pdf", ""); s._poi.emit(lambda: s.daStampare.emit(q if ok and os.path.exists(q) else ""))
+        s.m.fai(go)
+    daStampare = Signal(str)
+
     def chiudi(s):
         """alla chiusura: aspetta che l'ultimo salvataggio sia finito"""
         e = threading.Event(); s.m.fai(e.set); e.wait(20); time.sleep(.05); QGuiApplication.processEvents()      # le modifiche fatte un attimo fa

@@ -48,6 +48,7 @@ class Veste(QSyntaxHighlighter):
 
 class Mente(QObject):
     cambiate = Signal()
+    progettiLetti = Signal()                         # la lista dei progetti è cambiata: il Cervello la rilegge
     risposto = Signal(str, "QVariantList", str)      # chi l'ha chiesto, blocchi scritti da Astro, oppure cosa non va
     _poi = Signal(object)
 
@@ -94,7 +95,8 @@ class Mente(QObject):
         if not r: return {}
         p, d, bb, testo = r; tit = p["titolo"].lower(); s.scritti[i] = testo; s.aperta = p["path"]; s._guarda()
         return {**{k: v for k, v in p.items() if k not in ("testo", "punti")}, "blocchi": bb or [P.blocco()], "scrive": os.access(p["path"], os.W_OK),
-                "arrivi": [{"id": q["id"], "titolo": q["titolo"], "icona": q["icona"]} for q in s._casa().elenco() if q["id"] != i and any(x.strip().lower() == tit for x in q["legami"])]}
+                "arrivi": [{"id": q["id"], "titolo": q["titolo"], "icona": q["icona"]} for q in s._casa().elenco() if q["id"] != i and any(x.strip().lower() == tit for x in q["legami"])],
+                "simili": [{"id": q["id"], "titolo": q["titolo"], "icona": q["icona"]} for q in s._casa().simili(i)]}
 
     @Slot(str, "QVariantList", result=str)
     def salva(s, i, blocchi):
@@ -233,7 +235,53 @@ class Mente(QObject):
         if os.path.exists(RICORDI):
             try: m = _porta("ricordi", os.path.join(QUI, "..", "astro", "ricordi.py")).Memoria(RICORDI); f = m.fatti()[:80]; m.d.close()
             except Exception as x: print("mente:", repr(x), flush=True)      # noqa: senza ricordi il cervello si vede lo stesso
-        return P.mappa(s._casa().elenco()[:600], f)
+        try: G = s._prog(); pp = s.progetti if s.progetti is not None else G.ricordati(); s.progetti = pp; s._leggi_progetti(G)
+        except Exception as x: print("progetti:", repr(x), flush=True); pp = []      # noqa: senza progetti resta tutto il resto
+        return P.mappa(s._casa().elenco()[:600], f, pp)
+
+    progetti = None; _pro = None; _cerca = False
+    def _prog(s):
+        if not s._pro: s._pro = _porta("progetti", os.path.join(QUI, "..", "astro", "progetti.py"))
+        return s._pro
+
+    def _leggi_progetti(s, G):
+        """in sottofondo: la prima volta può volerci qualche secondo, intanto si vedono quelli dell'altra volta"""
+        if s._cerca: return
+        s._cerca = True; segni = lambda l: [(p["id"], p["ultimo"], p["ramo"], p["parla"]) for p in l]
+        def va():
+            try: l = G.leggi()
+            except (Exception, SystemExit) as x: print("progetti:", repr(x), flush=True); l = None      # noqa
+            def fine():
+                s._cerca = False
+                if l is not None and segni(l) != segni(s.progetti or []): s.progetti = l; s.progettiLetti.emit()
+            try: s._poi.emit(fine)
+            except RuntimeError: pass      # finestra già chiusa
+        threading.Thread(target=va, daemon=True).start()
+
+    @Slot(str)
+    def apri_progetto(s, i):
+        p = next((p for p in s.progetti or [] if p["id"] == i), None)
+        if p: s._prog().apri(p["cartella"])
+
+    @Slot(str, result=str)
+    def pagina_progetto(s, i):
+        """la pagina del progetto: se non c'è nasce già collegata"""
+        p = next((p for p in s.progetti or [] if p["id"] == i), None)
+        if not p: return ""
+        q = s._casa().per_titolo(p["nome"])
+        if q: return q["id"]
+        return s.crea(p["nome"], "", [P.blocco("testo", p["parla"])] if p["parla"] else [], "razzo", "blu")
+
+    @Slot(str, result="QVariantList")
+    def scorda(s, i):
+        """toglie un ricordo di Astro → la riga, per rimetterla con riporta()"""
+        try: m = _porta("ricordi", os.path.join(QUI, "..", "astro", "ricordi.py")).Memoria(RICORDI); r = m.togli(int(i.lstrip("r"))); m.d.close(); return r or []
+        except Exception as x: print("mente:", repr(x), flush=True); return []      # noqa
+
+    @Slot("QVariantList")
+    def riporta(s, r):
+        try: m = _porta("ricordi", os.path.join(QUI, "..", "astro", "ricordi.py")).Memoria(RICORDI); m.rimetti([int(r[0]), r[1], r[2], int(r[3])]); m.d.close()
+        except Exception as x: print("mente:", repr(x), flush=True)      # noqa
 
     # ── Astro ──
     legge = Property(bool, lambda s: os.path.exists(LEGGE), notify=cambiate)

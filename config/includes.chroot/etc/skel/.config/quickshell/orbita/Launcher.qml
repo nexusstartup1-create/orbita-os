@@ -4,26 +4,35 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
-// Launcher (docs/design-system.md, Figma "02 Launcher"): pannello di vetro chiaro al centro.
-// Campo di ricerca · griglia di app · suggerimenti · piede con i tasti.
-//   testo      cerca tra le app
-//   > comando  lo esegue nel terminale
-//   / o ~      apre la cartella in File
+// Quello che si apre dalla barra di ricerca del dock: il pannello sale da lì, col campo in fondo, sempre fermo nello stesso punto.
+//   campo vuoto  tutte le app, in ordine alfabetico
+//   testo        una sola lista: app, impostazioni, file, calcoli; la riga accesa è quella che parte con Invio
+//   > comando    lo esegue nel terminale
+//   / o ~        apre la cartella in File
+// La finestra è grande quanto può servire e non cambia misura mentre si scrive: cambia solo il pannello, il resto lascia passare i clic.
 PanelWindow {
     id: win
     required property var shell
 
     visible: shell.launcherOpen
     exclusionMode: ExclusionMode.Ignore
+    anchors.bottom: true
+    margins.bottom: Theme.screenMargin * 2 + Theme.barHeight
+    readonly property real spazioH: (screen ? screen.height : 900) - margins.bottom - 24
+    readonly property real spazioW: (screen ? screen.width : 1440) - 48
+    readonly property int sopra: 68          // titolo e Negozio
+    readonly property int sotto: 88          // il campo
     // le app si vedono tutte insieme: più sono, più colonne ci sono e più si stringono, finché ci stanno senza scorrere
-    readonly property real spazioH: (screen ? screen.height : 900) - 130
-    readonly property real spazioW: (screen ? screen.width : 1440) - 80
-    readonly property var taglia: {        // [colonne, altezza della cella, icona]
-        const T = [[8, 118, 56], [9, 114, 56], [10, 108, 52], [11, 102, 48], [12, 96, 44], [13, 90, 42], [14, 84, 38], [16, 80, 36]].filter(t => t[0] * 90 + 40 <= spazioW);
-        return T.find(t => 194 + Math.ceil(allApps.length / t[0]) * t[1] <= spazioH) || T[T.length - 1] || [8, 84, 38];
+    readonly property var taglia: {        // [colonne, larghezza e altezza della cella, icona]
+        const T = [[7, 108, 120, 60], [8, 106, 118, 58], [9, 104, 112, 54], [10, 100, 104, 50], [11, 98, 98, 46], [12, 96, 94, 44], [13, 90, 80, 36], [14, 92, 86, 40], [16, 90, 82, 36], [18, 90, 80, 36]].filter(t => t[0] * t[1] + 48 <= spazioW), su = sopra + sotto;
+        const sta = (t, h) => su + Math.ceil(allApps.length / t[0]) * t[2] <= h;
+        return T.find(t => sta(t, spazioH * 0.8)) || T.find(t => sta(t, spazioH)) || T[T.length - 1] || [6, 96, 86, 40];
     }
-    implicitWidth: taglia[0] * 90 + 40
-    implicitHeight: Math.min(spazioH, Math.max(620, 194 + Math.ceil(allApps.length / taglia[0]) * taglia[1]))
+    readonly property int colonne: taglia[0]
+    readonly property real largo: Math.min(spazioW, 804)      // il campo e la lista restano sempre di questa misura
+    implicitWidth: Math.max(largo, colonne * taglia[1] + 48)
+    implicitHeight: spazioH
+    mask: Region { item: panel }
     color: "transparent"
     WlrLayershell.namespace: "orbita-launcher"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -55,18 +64,17 @@ PanelWindow {
             return [];
         }
     }
-    readonly property var apps: {
-        const q = mode === "app" ? query.toLowerCase() : "";
-        const hit = q === "" ? allApps
-            : allApps.filter(a => (title(a) + " " + a.name + " " + (a.genericName || "") + " " + (a.keywords || []).join(" ")).toLowerCase().includes(q));
-        return hit.slice().sort((a, b) => {
-            if (q !== "") {
-                const sa = title(a).toLowerCase().startsWith(q) ? 0 : 1, sb = title(b).toLowerCase().startsWith(q) ? 0 : 1;
-                if (sa !== sb) return sa - sb;
-            }
-            return title(a).localeCompare(title(b));
-        });
+    // Quanto un'app risponde alla ricerca: 0 il nome comincia così · 1 una parola del nome · 2 dentro il nome · 3 a che cosa serve · 9 no
+    function piano(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+    function quanto(a, q) {
+        const n = piano(title(a)), o = piano(a.name), w = q.split(/\s+/), inizia = (t, x) => t.split(/[\s\-_.,;]+/).some(p => p.startsWith(x));
+        if (n.startsWith(q)) return 0;
+        if (w.every(x => inizia(n, x) || inizia(o, x))) return 1;
+        if (n.includes(q) || (q.length > 2 && o.includes(q))) return 2;
+        return q.length > 2 && w.every(x => inizia(n + " " + piano(a.genericName) + " " + piano((a.keywords || []).join(" ")), x)) ? 3 : 9;
     }
+    readonly property var tutte: allApps.slice().sort((a, b) => title(a).localeCompare(title(b)))
+    readonly property var trovate: { const q = piano(query); return mode !== "app" || q === "" ? [] : tutte.map((a, i) => [quanto(a, q), a, i]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[2] - b[2]); }
 
     // ── calcoli ── un piccolo interprete: numeri, + - * / ^ %, parentesi, "20% di 150". Niente eval.
     function calc(t) {
@@ -130,6 +138,9 @@ PanelWindow {
             { k: "registra video schermo filma", text: s.recording ? Tr.t("Ferma la registrazione") : Tr.t("Registra lo schermo"), go: () => { if (s.recording) Quickshell.execDetached(["orbita-screenshot", "ferma"]); else s.toggle("capture"); } },
             { k: "appunti copiati incolla cronologia", text: Tr.t("Appunti copiati"), go: () => s.toggle("clip") },
             { k: "schermo risoluzione monitor grandezza", text: Tr.t("Impostazioni dello schermo"), go: sh(["orbita-impostazioni", "schermo"]) },
+        { k: "schermata blocco bloccare accesso orario orologio sfondo", text: Tr.t("Schermata di blocco"), go: sh(["orbita-impostazioni", "blocco"]) },
+            { k: "stampa stampante stampanti stampare", text: Tr.t("Stampanti"), go: sh(["orbita-impostazioni", "stampa"]) },
+            { k: "aiuto problema guasto ripara non funziona internet audio lento errore disco pieno", text: Tr.t("Qualcosa non va"), go: sh(["orbita-impostazioni", "cura"]) },
             { k: "tastiera mouse lingua velocità", text: Tr.t("Tastiera e mouse"), go: sh(["orbita-impostazioni", "tastiera"]) },
             { k: "password cambia utente", text: Tr.t("Cambia la password"), go: sh(["orbita-impostazioni", "utente"]) },
             { k: "astro assistente voce parla comandi vocali microfono", text: Tr.t("Parla ad Astro"), go: () => s.parla() },
@@ -146,45 +157,77 @@ PanelWindow {
         }
         if (q.length < 2) return out;
         for (const e of settings) {
-            const words = (e.k + " " + e.text).toLowerCase().split(/[\s,]+/);
+            const words = ((q.length > 2 ? e.k + " " : "") + e.text).toLowerCase().split(/[\s,]+/);
             if (w.every(x => words.some(y => y.startsWith(x)))) out.push({ glyph: Icons.gear, text: e.text, hint: Tr.t("Impostazione"), go: e.go });
         }
         return out.slice(0, 3);
     }
 
-    // ── file ── li cerca orbita-cerca, mentre scrivi
+    // ── chi arriva da Windows o da Mac ── cerca il programma che usava e trova quello che c'è qui (al-posto-di.json)
+    property var noti: []
+    FileView { path: "/usr/share/orbita/al-posto-di.json"; printErrors: false; onLoaded: { try { win.noti = JSON.parse(text()); } catch (e) { win.noti = []; } } }
+    function alPosto(q) {
+        const t = q.toLowerCase().trim();
+        if (t.length < 4) return [];
+        const v = noti.find(x => x.n.some(n => n.toLowerCase() === t)) || noti.find(x => x.n.some(n => n.toLowerCase().startsWith(t)));
+        if (!v) return [];
+        const nome = v.n.find(n => n.toLowerCase().startsWith(t));
+        if (v.no) return [{ glyph: Icons.close, text: Tr.t("%1 non funziona su Orbita", nome), hint: v.no === "gioco" ? Tr.t("Il suo anti-cheat accetta solo Windows") : Tr.t("Esiste solo per altri sistemi"), sure: true, go: () => webSearch(nome + " Linux") }];
+        const usa = v.cmd ? Tr.t(v.usa) : v.usa;
+        return [{ glyph: v.id ? Icons.download : Icons.sparkle, text: Tr.t("%1 al posto di %2", usa, nome), hint: v.id ? Tr.t("Vedi nel Negozio") : v.web ? "Cometa" : Tr.t("È già qui"), sure: true,
+                  go: () => Quickshell.execDetached(v.id ? ["orbita-negozio", "cerca", v.usa] : v.web ? ["cometa", v.web] : v.cmd) }];
+    }
+
+    // ── file ── li cerca orbita-cerca, qui sul computer, mentre scrivi
     property var files: []
-    Process { id: seeker; stdout: StdioCollector { onStreamFinished: { try { win.files = JSON.parse(this.text); } catch (e) { win.files = []; } } } }
+    property bool cercando: false             // i file non sono ancora arrivati
+    property bool inAttesa: false             // Invio premuto prima che arrivassero
+    Process {
+        id: seeker
+        property string per: ""
+        stdout: StdioCollector { onStreamFinished: {
+            if (seeker.per !== win.query) return;          // risposta di una ricerca già cambiata
+            try { win.files = JSON.parse(this.text); } catch (e) { win.files = []; }
+            win.arrivati();
+        } }
+    }
     Timer {
         id: seekLater
-        interval: 180
-        onTriggered: { seeker.running = false; if (win.mode === "app" && win.query.length >= 2 && win.visible) { seeker.command = ["orbita-cerca", win.query]; seeker.running = true; } }
+        interval: 160
+        onTriggered: { seeker.running = false; if (win.cercando && win.visible) { seeker.per = win.query; seeker.command = ["orbita-cerca", win.query]; seeker.running = true; seekMax.restart(); } }
     }
-    onQueryChanged: { files = []; rowSel = -1; seekLater.restart(); }
+    Timer { id: seekMax; interval: 2500; onTriggered: win.arrivati() }
+    function arrivati() { cercando = false; seekMax.stop(); if (inAttesa) { inAttesa = false; accept(); } }
+    onQueryChanged: { files = []; sel = query === "" ? -1 : 0; inAttesa = false; cercando = mode === "app" && query.length >= 2; seekLater.restart(); }
     function webSearch(t) { Quickshell.execDetached(["cometa", "--cerca", t]); }
 
-    // righe sotto le app: esempi a campo vuoto, altrimenti risultati e azioni
-    readonly property int maxRows: 5
-    readonly property var hints: {
-        if (query === "") return [];                 // a campo vuoto il posto è tutto per le app
+    // ── le righe ── quello che si è trovato, poi (fuori: true) quello che si può fare altrove
+    readonly property var righe: {
+        if (query === "") return [];
         const r = rest === "" ? "…" : rest;
-        const cmd = { sym: ">", text: "> " + r, hint: Tr.t("Esegui nel terminale"), run: "cmd" };
+        const cmd = { glyph: Icons.terminal, text: r, mono: true, hint: Tr.t("Esegui nel terminale"), run: "cmd" };
         if (mode === "cmd") return [cmd];
-        if (mode === "path") return [{ sym: "/", text: r, hint: Tr.t("Cartella in File"), run: "path" }, cmd];
-        const out = [], n = calc(query);
-        if (n !== null) out.push({ sym: "=", text: show(n), hint: Tr.t("Invio per copiare"), sure: true, big: true, go: () => Quickshell.execDetached(["wl-copy", "--", String(n).replace(".", ",")]) });
-        for (const e of findSettings(query)) out.push(e);
-        const web = { glyph: Icons.globe, text: Tr.t("Cerca «%1» sul web", r), hint: "Cometa", go: () => webSearch(r) };
-        const store = { sym: "+", text: Tr.t("Installa «%1»", r), hint: Tr.t("Cerca nello store"), run: "store" };
-        const room = maxRows - out.length - (n !== null ? 1 : 2);
-        for (const f of files.slice(0, Math.max(1, room)))
-            out.push({ glyph: f.dir ? Icons.folder : Icons.doc, text: f.nome, hint: f.dove, go: () => Quickshell.execDetached(f.dir ? ["orbita-file", f.percorso] : ["xdg-open", f.percorso]) });
-        const astro = { glyph: Icons.sparkle, text: Tr.t("Chiedi ad Astro: %1", r), hint: "Astro", go: () => shell.chiediAstro(r) };
-        if (r.split(/\s+/).length >= 3) out.splice(Math.min(out.length, n !== null ? 1 : 0), 0, astro);         // una frase intera: di solito è per lui
-        out.push(web);
-        if (n === null) out.push(store);
-        return out.slice(0, maxRows);
+        if (mode === "path") return [{ glyph: Icons.folder, text: r, mono: true, hint: Tr.t("Cartella in File"), run: "path" }, cmd];
+        const n = calc(query), imp = findSettings(query), app = x => ({ app: x[1], text: title(x[1]), hint: "App", go: () => x[1].execute() });
+        const vere = trovate.filter(x => x[0] < 3), forse = trovate.filter(x => x[0] === 3);
+        const astro = { glyph: Icons.sparkle, text: Tr.t("Chiedi ad Astro: %1", r), hint: "Astro", fuori: true, go: () => shell.chiediAstro(r) };
+        const out = [];
+        if (n !== null) out.push({ sym: "=", text: show(n), hint: Tr.t("Invio per copiare"), big: true, go: () => Quickshell.execDetached(["wl-copy", "--", String(n).replace(".", ",")]) });
+        const frase = r.split(/\s+/).length >= 3;
+        if (frase) out.push(astro);                // una frase intera: di solito è per lui
+        const max = Math.max(4, Math.min(8, Math.floor((spazioH - sotto - 40) / alta) - 2));      // quante righe ci stanno, tolte le ultime due
+        const file = files.slice(0, 3).map(f => ({ glyph: f.dir ? Icons.folder : Icons.doc, text: f.nome, hint: f.dove, go: () => Quickshell.execDetached(f.dir ? ["orbita-file", f.percorso] : ["xdg-open", f.percorso]) }));
+        const posto = Math.max(2, max - out.length - imp.length - file.length), a1 = vere.slice(0, posto).map(app);
+        if (!vere.length) out.push(...alPosto(r));
+        if (imp.length && imp[0].sure) out.push(...imp, ...a1); else out.push(...a1, ...imp); out.push(...forse.slice(0, posto - a1.length).map(app), ...file);
+        const trovati = out.slice(0, max);
+        trovati.push({ glyph: Icons.globe, text: Tr.t("Cerca «%1» sul web", r), hint: "Cometa", fuori: true, go: () => webSearch(r) });
+        if (n === null) trovati.push({ glyph: Icons.download, text: Tr.t("Installa «%1»", r), hint: Tr.t("Cerca nello store"), fuori: true, run: "store" });
+        if (n === null && !frase && !trovati.some(x => !x.fuori)) trovati.splice(1, 0, astro);
+        return trovati;
     }
+    readonly property bool niente: mode === "app" && query !== "" && !cercando && righe.length > 0 && !righe.some(x => !x.fuori) && query.split(/\s+/).length < 3      // una frase va ad Astro: non è un errore
+    readonly property int alta: 50            // una riga
 
     function close() { shell.launcherOpen = false; }
     function launch(entry) { entry.execute(); close(); }
@@ -200,273 +243,272 @@ PanelWindow {
         else if (kind === "path") Quickshell.execDetached(["orbita-file", t.startsWith("~") ? Quickshell.env("HOME") + t.substring(1) : t]);
         close();
     }
-    function pickHint(h) {
-        if (h.fill !== undefined) { search.text = h.fill; search.forceActiveFocus(); }
-        else if (h.go) { close(); h.go(); }      // prima si chiude: l'azione può aprire un altro pannello
-        else run(h.run);
+    function pick(h) { if (h.go) { close(); h.go(); } else run(h.run); }      // prima si chiude: l'azione può aprire un altro pannello
+    function menuDi(a, item) {
+        const e = shell.dockEntry(shell.dockKey(a.id)), p = item.mapToItem(null, 0, 0);
+        if (e) shell.dockMenu = Object.assign({ open: false, x: (screen.width - win.width) / 2 + p.x + 28, y: screen.height - margins.bottom - win.height + p.y + 40 }, e);
     }
-    // la riga che Invio userebbe adesso: un calcolo o "volume 40" vincono sulle app; senza app vince la prima
-    property int rowSel: -1
-    readonly property int lead: rowSel >= 0 ? rowSel : query === "" || grid.activeFocus ? -1 : mode !== "app" || (hints.length > 0 && hints[0].sure) || apps.length === 0 ? 0 : -1
+
+    // ── la scelta ── un numero solo: l'app della griglia a campo vuoto (-1 = nessuna), la riga quando si cerca
+    property int sel: -1
     function accept() {
-        if (lead >= 0 && lead < hints.length) pickHint(hints[lead]);
-        else if (grid.currentIndex >= 0 && grid.currentIndex < apps.length) launch(apps[grid.currentIndex]);
+        if (query === "") { if (sel >= 0 && sel < tutte.length) launch(tutte[sel]); return; }
+        const h = righe[Math.max(0, Math.min(sel, righe.length - 1))];
+        if (!h) return;
+        if (cercando && h.fuori && sel <= 0) { inAttesa = true; return; }      // non si va sul web se un file sta per arrivare
+        pick(h);
     }
-    function rowDown() { if (rowSel < hints.length - 1) rowSel++; }
+    function muovi(dx, dy) {
+        if (query !== "") { if (dy && righe.length) sel = (sel + dy + righe.length) % righe.length; return; }
+        const n = tutte.length, c = colonne; if (!n) return;
+        if (sel < 0) { sel = dy < 0 ? Math.floor((n - 1) / c) * c : 0; return; }
+        if (dx) sel = Math.max(0, Math.min(n - 1, sel + dx));
+        else if (dy > 0) sel = sel + c < n ? sel + c : Math.floor(sel / c) < Math.floor((n - 1) / c) ? n - 1 : -1;      // sotto l'ultima riga c'è il campo
+        else sel = sel >= c ? sel - c : sel;
+    }
 
-    onVisibleChanged: if (visible) { search.text = shell.daCercare; shell.daCercare = ""; rowSel = -1; files = []; grid.currentIndex = 0; search.forceActiveFocus(); }
+    onVisibleChanged: {
+        if (!visible) { inAttesa = false; seekLater.stop(); return; }
+        search.text = shell.daCercare; shell.daCercare = ""; sel = query === "" ? -1 : 0; grid.positionViewAtBeginning(); search.forceActiveFocus(); sale.restart();
+    }
 
-    Glass {
+    Rectangle {
         id: panel
-        anchors.fill: parent
-        radius: 32
-        amount: 1.0
+        readonly property real voluta: win.query === "" ? win.sopra + win.sotto + Math.ceil(win.tutte.length / win.colonne) * win.taglia[2] : win.sotto + 16 + (win.niente ? 84 : 0) + lista.implicitHeight
+        width: win.query === "" ? win.width : win.largo
+        height: Math.min(win.spazioH, voluta)
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        radius: Theme.rFinestra
+        clip: true
+        color: Theme.dark ? Theme.surface900 : Theme.space950
+        border.width: 1
+        border.color: Theme.dark ? Theme.surface700 : Theme.line
+        Behavior on width { enabled: win.visible && !sale.running; NumberAnimation { duration: Theme.breve; easing.type: Easing.OutCubic } }
+        Behavior on height { enabled: win.visible && !sale.running; NumberAnimation { duration: Theme.breve; easing.type: Easing.OutCubic } }
+        // si apre salendo dalla barra
+        transform: Translate { id: salita }
+        ParallelAnimation {
+            id: sale
+            NumberAnimation { target: salita; property: "y"; from: 28; to: 0; duration: Theme.medio; easing.type: Easing.OutCubic }
+            NumberAnimation { target: panel; property: "opacity"; from: 0; to: 1; duration: Theme.breve }
+        }
 
-        // ── campo di ricerca ──
-        Rectangle {
-            id: field
-            x: 24; y: 24
-            width: parent.width - 48
-            height: 56
-            radius: 28
-            color: Theme.alpha(Theme.space950, 0.75)
-            border.width: 1
-            border.color: Theme.alpha(Theme.line, 0.9)
-
-            Glyph { x: 18; anchors.verticalCenter: parent.verticalCenter; path: Icons.search; size: 22; stroke: 2.2; color: Theme.inkSubtle }
-            TextField {
-                id: search
-                x: 58
-                width: parent.width - 58 - keyCap.width - 28
-                anchors.verticalCenter: parent.verticalCenter
-                placeholderText: Tr.t("Cerca app, file, impostazioni o fai un calcolo")
-                placeholderTextColor: Theme.inkSubtle
-                color: Theme.ink
-                font.family: Theme.fontDisplay
-                font.pixelSize: 19
-                font.weight: Font.Medium
-                background: null
-                Accessible.role: Accessible.EditableText; Accessible.name: placeholderText
-                onTextChanged: { grid.currentIndex = 0; dillo.restart(); }
-                // al lettore di schermo si dice cosa partirebbe con Invio
-                readonly property string scelto: win.rowSel >= 0 ? String((win.hints[win.rowSel] || {}).text || "") : grid.currentIndex >= 0 && win.apps[grid.currentIndex] ? win.title(win.apps[grid.currentIndex]) : ""
-                onSceltoChanged: dillo.restart()
-                Timer { id: dillo; interval: 350; onTriggered: if (win.visible && search.scelto !== "") search.Accessible.announce(search.scelto) }
-                Keys.onEscapePressed: win.close()
-                Keys.onReturnPressed: win.accept()
-                Keys.onEnterPressed: win.accept()
-                Keys.onDownPressed: { if (win.rowSel >= 0 || grid.count === 0) win.rowDown(); else grid.forceActiveFocus(); }
-                Keys.onUpPressed: { if (win.rowSel > 0) win.rowSel--; else if (win.rowSel === 0) { win.rowSel = -1; if (grid.count > 0) grid.forceActiveFocus(); } }
-            }
+        // ── tutte le app ──
+        Item {
+            id: casa
+            width: win.width; height: parent.height - win.sotto
+            anchors.horizontalCenter: parent.horizontalCenter
+            opacity: win.query === "" ? 1 : 0; visible: opacity > 0
+            Behavior on opacity { enabled: !sale.running; NumberAnimation { duration: Theme.rapido } }
+            Text { x: 32; y: 22; text: "App"; color: Theme.ink; font.family: Theme.fontDisplay; font.pixelSize: Theme.tPagina; font.weight: Font.Bold }
             Rectangle {
-                id: keyCap
-                anchors.right: parent.right
-                anchors.rightMargin: 12
-                anchors.verticalCenter: parent.verticalCenter
-                width: keyText.implicitWidth + 20
-                height: 28
-                radius: 14
-                color: Theme.surface800
-                Text { id: keyText; anchors.centerIn: parent; text: Tr.t("Super+Spazio").replace("Super", Theme.tasto); color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 12; font.weight: Font.Medium }
+                id: negozio
+                anchors { right: parent.right; rightMargin: 24; top: parent.top; topMargin: 18 }
+                width: negozioT.implicitWidth + 50; height: 36; radius: height / 2; color: negozioM.containsMouse ? Theme.accent : Theme.pc
+                Behavior on color { ColorAnimation { duration: Theme.breve } }
+                Glyph { x: 14; anchors.verticalCenter: parent.verticalCenter; path: Icons.plus; size: 15; stroke: 2.6; color: negozioT.color }
+                Text { id: negozioT; x: 36; anchors.verticalCenter: parent.verticalCenter; text: Tr.t("Installa nuove app"); color: negozioM.containsMouse ? "white" : Theme.onpc; font.family: Theme.fontUi; font.pixelSize: Theme.tVoce; font.weight: Font.DemiBold }
+                MouseArea { id: negozioM; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.run("store") }
             }
-        }
-
-        // ── app ──
-        Text {
-            id: appsLabel
-            x: 28
-            anchors.top: field.bottom
-            anchors.topMargin: 24
-            text: win.mode !== "app" ? "App" : "App · " + win.apps.length
-            color: Theme.inkMuted
-            font.family: Theme.fontUi
-            font.pixelSize: 13
-            font.weight: Font.DemiBold
-        }
-
-        GridView {
-            id: grid
-            x: 20
-            anchors.top: appsLabel.bottom
-            anchors.topMargin: 8
-            width: parent.width - 40
-            // cercando basta una riga di app: il posto va ai file e alle impostazioni
-            height: win.query === "" ? panel.height - y - 60 : count === 0 ? 40 : cellHeight
-            clip: true
-            cellWidth: width / win.taglia[0]
-            cellHeight: win.taglia[1]
-            ScrollBar.vertical: ScrollBar { policy: grid.contentHeight > grid.height + 1 && win.query === "" ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff }
-            model: win.mode === "app" ? win.apps : []
-            keyNavigationWraps: false
-            highlightFollowsCurrentItem: true
-            highlightMoveDuration: 120
-            boundsBehavior: Flickable.StopAtBounds
-            highlight: Rectangle {
-                radius: 18
-                color: Theme.pc
-                border.width: 1
-                border.color: Theme.alpha(Theme.accent, 0.18)
-            }
-            Keys.onReturnPressed: win.accept()
-            Keys.onEnterPressed: win.accept()
-            Keys.onEscapePressed: win.close()
-            Keys.onUpPressed: event => { if (currentIndex < win.taglia[0]) search.forceActiveFocus(); else event.accepted = false; }
-            Keys.onDownPressed: event => {
-                if (Math.floor(currentIndex / win.taglia[0]) < Math.floor((count - 1) / win.taglia[0])) event.accepted = false;
-                else if (win.hints.length) { win.rowSel = 0; search.forceActiveFocus(); }      // dall'ultima riga si scende ai risultati
-            }
-            Keys.onPressed: event => {
-                // una lettera torna al campo di ricerca
-                if (event.text.length === 1 && event.text.trim() !== "" && !(event.modifiers & Qt.ControlModifier)) {
-                    search.text += event.text; search.forceActiveFocus(); event.accepted = true;
-                }
-            }
-            delegate: Item {
-                id: cell
-                required property var modelData
-                required property int index
-                width: grid.cellWidth
-                height: grid.cellHeight
-                Column {
-                    anchors.centerIn: parent
-                    spacing: win.taglia[1] > 100 ? 8 : 5
+            GridView {
+                id: grid
+                x: 24; y: win.sopra
+                width: win.width - 48; height: parent.height - y
+                clip: true
+                cellWidth: Math.floor(width / win.colonne); cellHeight: win.taglia[2]
+                interactive: contentHeight > height + 1
+                ScrollBar.vertical: ScrollBar { parent: casa; x: casa.width - 16; y: grid.y; height: grid.height; policy: grid.interactive ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff }
+                model: win.tutte
+                // la scelta la tiene win.sel: currentIndex si rimetterebbe da solo sulla prima app
+                readonly property int scelta: win.query === "" ? win.sel : -1
+                onSceltaChanged: if (scelta >= 0) positionViewAtIndex(scelta, GridView.Contain)
+                boundsBehavior: Flickable.StopAtBounds
+                delegate: Item {
+                    id: cell
+                    required property var modelData
+                    required property int index
+                    readonly property bool larga: win.taglia[2] > 95
+                    width: grid.cellWidth; height: grid.cellHeight
+                    HoverHandler { id: sopraCella }
+                    readonly property bool scelta: grid.scelta === index
+                    Rectangle { anchors.fill: parent; anchors.margins: 3; radius: Theme.rL; visible: cell.scelta || sopraCella.hovered; color: cell.scelta ? Theme.pc : Theme.surface800; border.width: cell.scelta ? 2 : 0; border.color: Theme.accent }
+                    MouseArea {      // si preme tutta la casella, non solo l'icona
+                        anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; cursorShape: Qt.PointingHandCursor
+                        onClicked: m => m.button === Qt.RightButton ? win.menuDi(cell.modelData, ico) : win.launch(cell.modelData)
+                    }
                     AppIcon {
+                        id: ico
                         anchors.horizontalCenter: parent.horizontalCenter
-                        size: win.taglia[2]
+                        y: cell.larga ? 12 : 9
+                        size: win.taglia[3]
                         iconName: cell.modelData.icon || "application-x-executable"
                         onClicked: win.launch(cell.modelData)
-                        onMenu: { const e = win.shell.dockEntry(win.shell.dockKey(cell.modelData.id)), p = mapToItem(null, 0, 0); if (e) win.shell.dockMenu = Object.assign({ open: false, x: (win.screen.width - win.width) / 2 + p.x + 28, y: (win.screen.height - win.height) / 2 + p.y + 40 }, e); }
+                        onMenu: win.menuDi(cell.modelData, ico)
                     }
                     Text {
-                        width: grid.cellWidth - 8
-                        height: win.taglia[1] > 100 ? 36 : 30
-                        lineHeight: 0.95
+                        anchors.top: ico.bottom; anchors.topMargin: cell.larga ? 6 : 4
+                        x: cell.larga ? 5 : 1; width: parent.width - 2 * x; height: parent.height - y - 4
+                        lineHeight: 0.92
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.WordWrap
                         maximumLineCount: 2
                         elide: Text.ElideRight
                         fontSizeMode: Text.Fit; minimumPixelSize: 10      // un nome lungo si stringe, non si spezza a metà parola
                         text: win.title(cell.modelData)
-                        color: grid.currentIndex === cell.index ? Theme.onpc : Theme.ink
-                        font.family: Theme.fontUi
-                        font.pixelSize: 12
-                        font.weight: Font.Medium
-                    }
-                }
-            }
-
-            Text {
-                anchors.centerIn: parent
-                visible: grid.count === 0
-                text: win.mode === "app" ? Tr.t("Nessuna app con questo nome") : win.hints.length ? "⏎  " + win.hints[0].hint : ""
-                color: Theme.inkSubtle
-                font.family: Theme.fontUi
-                font.pixelSize: 14
-            }
-        }
-
-        // ── suggerimenti ──
-        Text {
-            id: hintsLabel
-            x: 28
-            anchors.top: grid.bottom
-            anchors.topMargin: 16
-            visible: win.query !== ""
-            text: Tr.t("File, impostazioni e altro")
-            color: Theme.inkMuted
-            font.family: Theme.fontUi
-            font.pixelSize: 13
-            font.weight: Font.DemiBold
-        }
-        Column {
-            x: 20
-            anchors.top: hintsLabel.bottom
-            anchors.topMargin: 10
-            width: parent.width - 40
-            spacing: 6
-            Repeater {
-                id: rows
-                model: win.hints
-                Rectangle {
-                    id: hintRow
-                    required property var modelData
-                    required property int index
-                    width: parent.width
-                    height: 46
-                    radius: 14
-                    readonly property bool lead: index === win.lead
-                    color: lead ? Theme.pc : hintMa.containsMouse ? Theme.alpha(Theme.space950, 0.8) : "transparent"
-                    Behavior on color { ColorAnimation { duration: 140 } }
-                    Rectangle {
-                        x: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 30; height: 30; radius: 9
-                        color: Theme.pc
-                        Text { anchors.centerIn: parent; text: hintRow.modelData.sym || ""; color: Theme.dark ? Theme.accentSoft : Theme.accent; font.family: Theme.fontMono; font.pixelSize: 14; font.weight: Font.Bold }
-                        Glyph { visible: hintRow.modelData.glyph !== undefined; anchors.centerIn: parent; path: hintRow.modelData.glyph || ""; size: 17; stroke: 2.1; color: Theme.dark ? Theme.accentSoft : Theme.accent }
-                    }
-                    Text { horizontalAlignment: Text.AlignLeft;
-                        x: 56
-                        width: parent.width - 56 - hintText.width - 32
-                        anchors.verticalCenter: parent.verticalCenter
-                        elide: Text.ElideRight
-                        text: hintRow.modelData.text
-                        color: hintRow.lead ? Theme.onpc : Theme.ink
-                        font.family: hintRow.modelData.big ? Theme.fontDisplay : hintRow.modelData.sym === ">" || hintRow.modelData.sym === "/" ? Theme.fontMono : Theme.fontUi
-                        font.weight: hintRow.modelData.big ? Font.Bold : Font.Medium
-                        font.pixelSize: hintRow.modelData.big ? 21 : 14
                         textFormat: Text.PlainText
-                    }
-                    Text { horizontalAlignment: Text.AlignLeft;
-                        id: hintText
-                        anchors.right: parent.right
-                        anchors.rightMargin: 16
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: Math.min(implicitWidth, 260); elide: Text.ElideMiddle
-                        text: hintRow.modelData.hint
-                        color: Theme.inkMuted
+                        color: cell.scelta ? Theme.onpc : Theme.ink
                         font.family: Theme.fontUi
-                        font.pixelSize: 12
+                        font.pixelSize: cell.larga ? 13 : 12
+                        font.weight: Font.DemiBold
                     }
-                    MouseArea { id: hintMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.pickHint(hintRow.modelData) }
                 }
             }
         }
 
-        // ── piede ──
-        Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-            anchors.leftMargin: 1
-            anchors.rightMargin: 1
-            anchors.bottomMargin: 1
-            height: 48
-            radius: 31
-            color: Theme.alpha(Theme.space950, 0.55)
-            // angoli alti dritti: il piede è una fascia, non una pillola
-            Rectangle { width: parent.width; height: parent.radius; color: parent.color }
-            Rectangle { width: parent.width; height: 1; color: Theme.alpha(Theme.line, 0.9) }
-            Rectangle {
-                id: negozio
-                anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-                width: negozioT.implicitWidth + 28; height: 30; radius: 15; color: negozioM.containsMouse ? Theme.accent : Theme.pc
-                Text { id: negozioT; anchors.centerIn: parent; text: "+  " + Tr.t("Installa nuove app"); color: negozioM.containsMouse ? "white" : Theme.onpc; font.family: Theme.fontUi; font.pixelSize: 12; font.weight: Font.DemiBold }
-                MouseArea { id: negozioM; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.run("store") }
+        // ── quello che si è trovato ──
+        Item {
+            id: esito
+            width: win.largo; height: parent.height - win.sotto
+            anchors.horizontalCenter: parent.horizontalCenter
+            opacity: win.query === "" ? 0 : 1; visible: opacity > 0
+            Behavior on opacity { enabled: !sale.running; NumberAnimation { duration: Theme.rapido } }
+            Column {
+                visible: win.niente
+                x: 32; width: parent.width - 64
+                anchors.bottom: lista.top; anchors.bottomMargin: 14
+                spacing: 3
+                Text { text: Tr.t("Nessun risultato"); color: Theme.ink; font.family: Theme.fontDisplay; font.pixelSize: Theme.tPagina; font.weight: Font.Bold }
+                Text { width: parent.width; elide: Text.ElideRight; text: Tr.t("Controlla come è scritto, oppure prova così"); color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tTesto; font.weight: Font.Medium }
             }
-            Row {
-                x: 27
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 20
+            Column {
+                id: lista
+                x: 16; width: parent.width - 32
+                anchors.bottom: parent.bottom
                 Repeater {
-                    model: [["↑↓", Tr.t("per scegliere")], [Tr.t("Invio"), Tr.t("per aprire")], ["Esc", Tr.t("per chiudere")]]
-                    Row {
+                    model: win.righe
+                    Item {
+                        id: riga
                         required property var modelData
-                        spacing: 6
-                        Text { text: modelData[0]; color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: 12; font.weight: Font.DemiBold }
-                        Text { text: modelData[1]; color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 12 }
+                        required property int index
+                        readonly property bool scelta: index === win.sel
+                        readonly property bool stacco: modelData.fuori === true && index > 0 && win.righe[index - 1].fuori !== true      // qui finisce quello che c'è sul computer
+                        width: parent.width
+                        height: (modelData.big ? 64 : win.alta) + (stacco ? 13 : 0)
+                        Rectangle { visible: riga.stacco; x: 16; y: 6; width: parent.width - 32; height: 1; color: Theme.line }
+                        Rectangle {
+                            anchors.fill: parent; anchors.topMargin: riga.stacco ? 14 : 1; anchors.bottomMargin: 1
+                            radius: Theme.rM
+                            color: riga.scelta ? Theme.pc : rigaMa.containsMouse ? Theme.surface800 : "transparent"
+                            MouseArea { id: rigaMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                onClicked: m => { if (m.button === Qt.LeftButton) win.pick(riga.modelData); else if (riga.modelData.app) win.menuDi(riga.modelData.app, riga); } }
+                            Loader {
+                                active: riga.modelData.app !== undefined
+                                x: 14; width: 36; height: 36; anchors.verticalCenter: parent.verticalCenter
+                                sourceComponent: AppIcon { size: 36; iconName: riga.modelData.app.icon || "application-x-executable"; onClicked: win.pick(riga.modelData); onMenu: win.menuDi(riga.modelData.app, riga) }
+                            }
+                            Rectangle {
+                                visible: riga.modelData.app === undefined
+                                x: 15; anchors.verticalCenter: parent.verticalCenter
+                                width: 34; height: 34; radius: Theme.rS
+                                color: riga.scelta ? Theme.accent : Theme.surface800
+                                readonly property color tinta: riga.scelta ? "white" : Theme.dark ? Theme.accentSoft : Theme.accent
+                                Text { visible: riga.modelData.sym !== undefined; anchors.centerIn: parent; text: riga.modelData.sym || ""; color: parent.tinta; font.family: Theme.fontDisplay; font.pixelSize: Theme.tPagina; font.weight: Font.Bold }
+                                Glyph { visible: riga.modelData.sym === undefined; anchors.centerIn: parent; path: riga.modelData.glyph || ""; size: 18; stroke: 2.3; color: parent.tinta }
+                            }
+                            Text {
+                                horizontalAlignment: Text.AlignLeft
+                                x: 64; width: coda.x - x - 14
+                                anchors.verticalCenter: parent.verticalCenter
+                                elide: Text.ElideRight
+                                text: riga.modelData.text
+                                textFormat: Text.PlainText
+                                color: riga.scelta ? Theme.onpc : Theme.ink
+                                font.family: riga.modelData.big ? Theme.fontDisplay : riga.modelData.mono ? Theme.fontMono : Theme.fontUi
+                                font.weight: riga.modelData.big ? Font.Bold : Font.DemiBold
+                                font.pixelSize: riga.modelData.big ? 28 : 15
+                            }
+                            Row {
+                                id: coda
+                                anchors.right: parent.right; anchors.rightMargin: 14
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 12
+                                Text {
+                                    width: Math.min(implicitWidth, 240); elide: Text.ElideMiddle
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: riga.modelData.hint
+                                    textFormat: Text.PlainText
+                                    color: riga.scelta ? Theme.onpc : Theme.inkMuted
+                                    font.family: Theme.fontUi; font.pixelSize: Theme.tVoce; font.weight: Font.Medium
+                                }
+                                Rectangle {
+                                    visible: riga.scelta && !riga.modelData.big
+                                    width: invioT.implicitWidth + 20; height: 26; radius: Theme.rS; color: Theme.accent
+                                    Text { id: invioT; anchors.centerIn: parent; text: Tr.t("Invio"); color: "white"; font.family: Theme.fontUi; font.pixelSize: Theme.tNota; font.weight: Font.Bold }
+                                }
+                            }
+                        }
                     }
                 }
+            }
+        }
+
+        // ── il campo ── sopra la barra del dock da cui nasce
+        Rectangle {
+            id: field
+            width: win.largo - 32; height: 56; radius: height / 2
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom; anchors.bottomMargin: 16
+            color: Theme.dark ? Theme.space950 : Theme.surface900
+            border.width: 2
+            border.color: Theme.accent
+            MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onClicked: search.forceActiveFocus() }
+            Glyph { x: 20; anchors.verticalCenter: parent.verticalCenter; path: Icons.search; size: 22; stroke: 2.5; color: Theme.dark ? Theme.accentSoft : Theme.accent }
+            TextField {
+                id: search
+                x: 52
+                width: parent.width - x - (cancella.visible ? 58 : keyCap.width + 28)
+                height: parent.height
+                verticalAlignment: TextInput.AlignVCenter
+                placeholderText: Tr.t("Cerca app, file, impostazioni o fai un calcolo")
+                placeholderTextColor: Theme.inkSubtle
+                color: Theme.ink
+                selectionColor: Theme.accent; selectedTextColor: "white"
+                font.family: Theme.fontDisplay
+                font.pixelSize: Theme.tPagina
+                font.weight: Font.Medium
+                background: null
+                Accessible.role: Accessible.EditableText; Accessible.name: placeholderText
+                // al lettore di schermo si dice cosa partirebbe con Invio
+                readonly property string scelto: win.sel < 0 ? "" : win.query === "" ? win.title(win.tutte[win.sel]) : String((win.righe[win.sel] || {}).text || "")
+                onSceltoChanged: dillo.restart()
+                Timer { id: dillo; interval: 350; onTriggered: if (win.visible && search.scelto !== "") search.Accessible.announce(search.scelto) }
+                Keys.onEscapePressed: win.close()
+                Keys.onReturnPressed: win.accept()
+                Keys.onEnterPressed: win.accept()
+                Keys.onDownPressed: win.muovi(0, 1)
+                Keys.onUpPressed: win.muovi(0, -1)
+                Keys.onTabPressed: win.muovi(1, win.query === "" ? 0 : 1)
+                Keys.onBacktabPressed: win.muovi(-1, win.query === "" ? 0 : -1)
+                Keys.onLeftPressed: e => { if (text === "" && win.sel >= 0) win.muovi(-1, 0); else e.accepted = false; }
+                Keys.onRightPressed: e => { if (text === "" && win.sel >= 0) win.muovi(1, 0); else e.accepted = false; }
+            }
+            Rectangle {
+                id: keyCap
+                visible: search.text === ""
+                anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
+                width: keyText.implicitWidth + 20; height: 28; radius: Theme.rS
+                color: Theme.surface800
+                Text { id: keyText; anchors.centerIn: parent; text: Tr.t("Super+Spazio").replace("Super", Theme.tasto); color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tNota; font.weight: Font.DemiBold }
+            }
+            Rectangle {
+                id: cancella
+                visible: search.text !== ""
+                anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
+                width: 36; height: 36; radius: height / 2
+                color: cancellaM.containsMouse ? Theme.surface700 : Theme.surface800
+                Glyph { anchors.centerIn: parent; path: Icons.close; size: 15; stroke: 2.6; color: Theme.ink }
+                MouseArea { id: cancellaM; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { search.text = ""; search.forceActiveFocus(); } }
             }
         }
     }

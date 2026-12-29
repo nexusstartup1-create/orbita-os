@@ -109,8 +109,8 @@ PanelWindow {
         focus: true
         Keys.onEscapePressed: up.shell.closeAll()
         opacity: up.visible ? 1 : 0; scale: up.visible ? 1 : 0.94
-        Behavior on opacity { NumberAnimation { duration: 180 } }
-        Behavior on scale { NumberAnimation { duration: 320; easing.type: Easing.OutBack; easing.overshoot: 1.1 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.breve } }
+        Behavior on scale { NumberAnimation { duration: Theme.medio; easing.type: Easing.OutBack; easing.overshoot: 1.1 } }
 
         Volo {
             id: scena
@@ -125,7 +125,7 @@ PanelWindow {
 
         // chiudi
         Rectangle {
-            anchors.right: parent.right; anchors.rightMargin: 18; y: 18; width: 36; height: 36; radius: 18; z: 3
+            anchors.right: parent.right; anchors.rightMargin: 18; y: 18; width: 36; height: 36; radius: height / 2; z: 3
             color: Qt.rgba(1, 1, 1, chMa.containsMouse ? 0.28 : 0.14)
             Glyph { anchors.centerIn: parent; path: Icons.close; size: 14; stroke: 2.6; color: "white" }
             MouseArea { id: chMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: up.shell.closeAll() }
@@ -134,17 +134,17 @@ PanelWindow {
         // in alto: dove siamo
         Text {
             x: 50; y: 40; text: up.available || up.working || up.arrivo ? Tr.t("Aggiornamenti") : "Orbita"
-            color: Qt.rgba(1, 1, 1, 0.75); font.family: Theme.fontUi; font.pixelSize: 17; font.weight: Font.DemiBold
+            color: Qt.rgba(1, 1, 1, 0.75); font.family: Theme.fontUi; font.pixelSize: Theme.tCapo; font.weight: Font.DemiBold
         }
 
         // ── le novità ──
         Rectangle {
             id: novita
             readonly property bool si: up.available && !up.working && !up.arrivo && (up.info.novita || []).length > 0
-            visible: opacity > 0; opacity: si ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 260 } }
+            visible: opacity > 0; opacity: si ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.medio } }
             width: Math.min(352, parent.width * 0.37); anchors.right: parent.right; anchors.rightMargin: si ? 18 : -40; y: 66
-            Behavior on anchors.rightMargin { NumberAnimation { duration: 420; easing.type: Easing.OutCubic } }
-            height: Math.min(parent.height - y - 18, news.implicitHeight + 20); radius: 24
+            Behavior on anchors.rightMargin { NumberAnimation { duration: Theme.lungo; easing.type: Easing.OutCubic } }
+            height: Math.min(parent.height - y - 18, news.implicitHeight + 20); radius: Theme.rXl
             color: Qt.rgba(0.03, 0.07, 0.22, 0.72); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.14)
             Flickable {
                 id: fl
@@ -162,20 +162,20 @@ PanelWindow {
                             readonly property int due: String(modelData).indexOf(": ")
                             readonly property bool conTitolo: due > 0 && due < 48
                             width: news.width; height: Math.max(62, vCol.implicitHeight + 22)
-                            Rectangle { anchors.fill: parent; radius: 16; color: Qt.rgba(1, 1, 1, vHo.hovered ? 0.08 : 0) }
+                            Rectangle { anchors.fill: parent; radius: Theme.rM; color: Qt.rgba(1, 1, 1, vHo.hovered ? 0.08 : 0) }
                             HoverHandler { id: vHo }
-                            Cosa { x: 8; y: 10; size: 42; nome: up.cosa(voce.it.indexOf(": ") > 0 && voce.it.indexOf(": ") < 48 ? voce.it.slice(0, voce.it.indexOf(": ")) : voce.it); scale: vHo.hovered ? 1.12 : 1; Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutBack } } }
+                            Cosa { x: 8; y: 10; size: 42; nome: up.cosa(voce.it.indexOf(": ") > 0 && voce.it.indexOf(": ") < 48 ? voce.it.slice(0, voce.it.indexOf(": ")) : voce.it); scale: vHo.hovered ? 1.12 : 1; Behavior on scale { NumberAnimation { duration: Theme.breve; easing.type: Easing.OutBack } } }
                             Column {
                                 id: vCol
                                 x: 62; width: parent.width - 74; anchors.verticalCenter: parent.verticalCenter; spacing: 2
-                                Text { visible: voce.conTitolo; horizontalAlignment: Text.AlignLeft; width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: voce.conTitolo ? String(voce.modelData).slice(0, voce.due) : ""; color: "white"; font.family: Theme.fontUi; font.pixelSize: 14; font.weight: Font.Bold }
-                                Text { horizontalAlignment: Text.AlignLeft; width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText; readonly property string r: voce.conTitolo ? String(voce.modelData).slice(voce.due + 2) : String(voce.modelData); text: r.charAt(0).toUpperCase() + r.slice(1); color: "#C3D2F2"; font.family: Theme.fontUi; font.pixelSize: 13; lineHeight: 1.1 }
+                                Text { visible: voce.conTitolo; horizontalAlignment: Text.AlignLeft; width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: voce.conTitolo ? String(voce.modelData).slice(0, voce.due) : ""; color: "white"; font.family: Theme.fontUi; font.pixelSize: Theme.tTesto; font.weight: Font.Bold }
+                                Text { horizontalAlignment: Text.AlignLeft; width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText; readonly property string r: voce.conTitolo ? String(voce.modelData).slice(voce.due + 2) : String(voce.modelData); text: r.charAt(0).toUpperCase() + r.slice(1); color: "#C3D2F2"; font.family: Theme.fontUi; font.pixelSize: Theme.tVoce; lineHeight: 1.1 }
                             }
                         }
                     }
                 }
             }
-            Rectangle { visible: fl.contentHeight > fl.height + 2; x: parent.width - 7; width: 3; radius: 1.5; color: Qt.rgba(1, 1, 1, 0.35); y: 12 + (parent.height - 24 - height) * (fl.contentY / Math.max(1, fl.contentHeight - fl.height)); height: Math.max(26, (parent.height - 24) * fl.height / Math.max(1, fl.contentHeight)) }
+            Rectangle { visible: fl.contentHeight > fl.height + 2; x: parent.width - 7; width: 3; radius: width / 2; color: Qt.rgba(1, 1, 1, 0.35); y: 12 + (parent.height - 24 - height) * (fl.contentY / Math.max(1, fl.contentHeight - fl.height)); height: Math.max(26, (parent.height - 24) * fl.height / Math.max(1, fl.contentHeight)) }
         }
 
         // ── in basso a sinistra: come va, e cosa si può fare ──
@@ -195,13 +195,13 @@ PanelWindow {
                 color: "white"; font.family: Theme.fontUi; font.pixelSize: up.working || up.arrivo ? 22 : 17; font.weight: Font.DemiBold; lineHeight: 1.08
                 style: Text.Raised; styleColor: Qt.rgba(0.02, 0.06, 0.22, 0.35)
             }
-            Text { visible: up.inviaggio; topPadding: -10; text: Tr.t("Non spegnere il computer"); color: "#C3D2F2"; font.family: Theme.fontUi; font.pixelSize: 14 }
+            Text { visible: up.inviaggio; topPadding: -10; text: Tr.t("Non spegnere il computer"); color: "#C3D2F2"; font.family: Theme.fontUi; font.pixelSize: Theme.tTesto }
             Rectangle {
                 id: goBtn
                 visible: up.available && !up.working && !up.arrivo
-                width: goT.implicitWidth + 56; height: 54; radius: 27; color: goMa.containsMouse ? "#FFFFFF" : "#F1F6FF"
-                scale: goMa.pressed ? 0.96 : 1; Behavior on scale { NumberAnimation { duration: 120 } }
-                Text { id: goT; anchors.centerIn: parent; text: Tr.t("Aggiorna adesso"); color: "#0B2A7A"; font.family: Theme.fontUi; font.pixelSize: 16; font.weight: Font.Bold }
+                width: goT.implicitWidth + 56; height: 54; radius: height / 2; color: goMa.containsMouse ? "#FFFFFF" : "#F1F6FF"
+                scale: goMa.pressed ? Theme.premuto : 1; Behavior on scale { NumberAnimation { duration: Theme.breve } }
+                Text { id: goT; anchors.centerIn: parent; text: Tr.t("Aggiorna adesso"); color: "#0B2A7A"; font.family: Theme.fontUi; font.pixelSize: Theme.tCapo; font.weight: Font.Bold }
                 MouseArea { id: goMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: up.go("installa") }
             }
             Row {
@@ -217,9 +217,9 @@ PanelWindow {
         property string text
         property bool pericolo: false
         signal clicked()
-        width: veT.implicitWidth + 28; height: 36; radius: 18; opacity: enabled ? 1 : 0.5
+        width: veT.implicitWidth + 28; height: 36; radius: height / 2; opacity: enabled ? 1 : 0.5
         color: pericolo ? "#E0463A" : Qt.rgba(0.03, 0.07, 0.25, veMa.containsMouse ? 0.62 : 0.42); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.22)
-        Text { id: veT; anchors.centerIn: parent; text: ve.text; color: "white"; font.family: Theme.fontUi; font.pixelSize: 13; font.weight: Font.DemiBold }
+        Text { id: veT; anchors.centerIn: parent; text: ve.text; color: "white"; font.family: Theme.fontUi; font.pixelSize: Theme.tVoce; font.weight: Font.DemiBold }
         MouseArea { id: veMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ve.clicked() }
     }
 }

@@ -67,11 +67,11 @@ PanelWindow {
                 id: sp
                 required property int index
                 readonly property int ws: index + 1
-                width: 148; height: 84; radius: 20
+                width: 148; height: 84; radius: Theme.rXl
                 color: win.hotSpace === ws ? Theme.alpha(Theme.accent, 0.35) : ws === win.current ? Theme.alpha(Theme.accent, 0.22) : Theme.alpha(Theme.space950, spMa.containsMouse ? 0.85 : 0.6)
                 border.width: ws === win.current || win.hotSpace === ws ? 2 : 1
                 border.color: ws === win.current || win.hotSpace === ws ? Theme.accent : Theme.alpha(Theme.line, 0.8)
-                Behavior on color { ColorAnimation { duration: 140 } }
+                Behavior on color { ColorAnimation { duration: Theme.breve } }
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 14; spacing: 4
@@ -81,7 +81,7 @@ PanelWindow {
                     }
                 }
                 Text { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 12
-                       text: win.count(sp.ws) === 0 && sp.ws === win.spaces ? Tr.t("Nuova scrivania") : Tr.t("Scrivania %1", sp.ws); color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: 13; font.weight: Font.DemiBold }
+                       text: win.count(sp.ws) === 0 && sp.ws === win.spaces ? Tr.t("Nuova scrivania") : Tr.t("Scrivania %1", sp.ws); color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.tVoce; font.weight: Font.DemiBold }
                 MouseArea { id: spMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.goTo(sp.ws) }
             }
         }
@@ -121,8 +121,8 @@ PanelWindow {
                 z: ma.drag.active ? 10 : 0
                 scale: 0.94; opacity: 0
                 Component.onCompleted: { scale = 1; opacity = 1; }
-                Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
-                Behavior on opacity { NumberAnimation { duration: 180 } }
+                Behavior on scale { NumberAnimation { duration: Theme.medio; easing.type: Easing.OutCubic } }
+                Behavior on opacity { NumberAnimation { duration: Theme.breve } }
 
                 Item {
                     id: card
@@ -130,10 +130,10 @@ PanelWindow {
                     x: (cell.width - width) / 2; y: (cell.height - 44 - height) / 2
                     scale: ma.drag.active ? 0.45 : ma.containsMouse ? 1.015 : 1
                     opacity: ma.drag.active ? 0.85 : 1
-                    Behavior on scale { NumberAnimation { duration: 140 } }
+                    Behavior on scale { NumberAnimation { duration: Theme.breve } }
                     Rectangle {
                         anchors.fill: parent; anchors.margins: -5
-                        radius: 20; color: Theme.alpha(Theme.space950, 0.5)
+                        radius: Theme.rXl; color: Theme.alpha(Theme.space950, 0.5)
                         border.width: win.sel === cell.index || ma.containsMouse ? 3 : 1
                         border.color: win.sel === cell.index || ma.containsMouse ? Theme.accent : Theme.alpha(Theme.line, 0.8)
                     }
@@ -169,10 +169,10 @@ PanelWindow {
                     y: (cell.height - 44 + card.height) / 2 + 14
                     spacing: 8
                     Image { width: 22; height: 22; sourceSize.width: 66; sourceSize.height: 66; source: Quickshell.iconPath(win.icon(cell.modelData), "application-x-executable"); mipmap: true }
-                    Text { textFormat: Text.PlainText; horizontalAlignment: Text.AlignLeft; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, cell.width - 90); elide: Text.ElideRight; text: cell.modelData.title || win.appOf(cell.modelData); color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: 13; font.weight: Font.DemiBold }
+                    Text { textFormat: Text.PlainText; horizontalAlignment: Text.AlignLeft; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, cell.width - 90); elide: Text.ElideRight; text: cell.modelData.title || win.appOf(cell.modelData); color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.tVoce; font.weight: Font.DemiBold }
                 }
             }
         }
-        Text { visible: grid.n === 0; anchors.centerIn: parent; text: Tr.t("Nessuna finestra aperta"); color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 17; font.weight: Font.DemiBold }
+        Text { visible: grid.n === 0; anchors.centerIn: parent; text: Tr.t("Nessuna finestra aperta"); color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tCapo; font.weight: Font.DemiBold }
     }
 }

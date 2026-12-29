@@ -99,9 +99,9 @@ Window {
     Item {
         anchors.fill: parent
         visible: !win.big
-        Foglio { id: fo; anchors.fill: parent; anchors.margins: 8 }
-        Text { id: h; x: 32; y: 28; text: win.dir === Sys.picturesDir() ? Ui.t("Immagini") : win.dir.split("/").pop(); textFormat: Text.PlainText; color: Ui.ink; font.family: Ui.display; font.pixelSize: 30; font.weight: Font.Bold }
-        Text { anchors.left: h.right; anchors.leftMargin: 12; anchors.baseline: h.baseline; text: win.pics.length === 1 ? Ui.t("1 foto") : Ui.t("%1 foto", win.pics.length); visible: win.pics.length > 0; color: Ui.subtle; font.family: Ui.font; font.pixelSize: 14 }
+        Foglio { id: fo; anchors.fill: parent; anchors.margins: Ui.margine }
+        Text { id: h; x: 32; y: 28; text: win.dir === Sys.picturesDir() ? Ui.t("Immagini") : win.dir.split("/").pop(); textFormat: Text.PlainText; color: Ui.ink; font.family: Ui.display; font.pixelSize: Ui.tTestata; font.weight: Font.Bold }
+        Text { anchors.left: h.right; anchors.leftMargin: 12; anchors.baseline: h.baseline; text: win.pics.length === 1 ? Ui.t("1 foto") : Ui.t("%1 foto", win.pics.length); visible: win.pics.length > 0; color: Ui.subtle; font.family: Ui.font; font.pixelSize: Ui.tTesto }
         Row { anchors.right: parent.right; anchors.rightMargin: 26; y: 27; spacing: 12
             Ic { visible: win.pics.length > 0 && win.width > 640; anchors.verticalCenter: parent.verticalCenter; name: "img"; size: 16; color: Ui.subtle }
             Bar { visible: win.pics.length > 0 && win.width > 640; anchors.verticalCenter: parent.verticalCenter; width: 120; from: 130; to: 380; value: win.larga; onMoved: v => win.larga = v; onReleased: v => Sys.remember("immagini-larga", String(Math.round(v))) }
@@ -110,12 +110,12 @@ Window {
             id: g
             anchors.fill: parent; anchors.topMargin: 84; anchors.leftMargin: 26; anchors.rightMargin: 22; anchors.bottomMargin: 10; clip: true
             model: win.visible ? win.righe : []; cacheBuffer: 900; bottomMargin: 14; reuseItems: false
-            C.ScrollBar.vertical: C.ScrollBar { visible: size < 1; contentItem: Rectangle { implicitWidth: 7; radius: 4; color: Ui.alpha(Ui.ink, 0.25) } }
+            C.ScrollBar.vertical: Scorri { }
             delegate: Item {
                 id: riga
                 required property var modelData
                 width: g.width - 12; height: modelData.h
-                Text { visible: !!riga.modelData.giorno; x: 6; anchors.bottom: parent.bottom; anchors.bottomMargin: 9; text: riga.modelData.giorno || ""; color: Ui.ink; font.family: Ui.display; font.pixelSize: 19; font.weight: Font.Bold }
+                Text { visible: !!riga.modelData.giorno; x: 6; anchors.bottom: parent.bottom; anchors.bottomMargin: 9; text: riga.modelData.giorno || ""; color: Ui.ink; font.family: Ui.display; font.pixelSize: Ui.tTitolo; font.weight: Font.Bold }
                 Row {
                     Repeater {
                         model: riga.modelData.foto || []
@@ -125,11 +125,11 @@ Window {
                             width: modelData.w; height: riga.height
                             Item {
                                 anchors.fill: parent; anchors.margins: 5; clip: true
-                                Rectangle { anchors.fill: parent; radius: 18; color: Ui.hover }
-                                Image { anchors.fill: parent; source: Sys.url(t.modelData.p); sourceSize.height: Math.ceil(riga.height / 120) * 160; fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false; autoTransform: true; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 220 } }
-                                    scale: tm.containsMouse ? 1.04 : 1; Behavior on scale { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } } }
-                                Tondo { raggio: 18 }
-                                Rectangle { anchors.fill: parent; radius: 18; color: "transparent"; border.width: 1; border.color: Ui.alpha(Ui.ink, 0.07) }
+                                Rectangle { anchors.fill: parent; radius: Ui.rL; color: Ui.hover }
+                                Image { anchors.fill: parent; source: Sys.url(t.modelData.p); sourceSize.height: Math.ceil(riga.height / 120) * 160; fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false; autoTransform: true; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Ui.medio } }
+                                    scale: tm.containsMouse ? 1.04 : 1; Behavior on scale { NumberAnimation { duration: Ui.medio; easing.type: Easing.OutCubic } } }
+                                Tondo { raggio: Ui.rL }
+                                Rectangle { anchors.fill: parent; radius: Ui.rL; color: "transparent"; border.width: 1; border.color: Ui.alpha(Ui.ink, 0.07) }
                                 MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.show(t.modelData.i) }
                             }
                         }
@@ -137,11 +137,7 @@ Window {
                 }
             }
         }
-        Column {
-            visible: win.pics.length === 0; anchors.centerIn: parent; spacing: 12
-            Og { anchors.horizontalCenter: parent.horizontalCenter; nome: "macchina"; width: 190; height: 190 }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: Ui.t("Qui non ci sono ancora foto"); color: Ui.ink; font.family: Ui.display; font.pixelSize: 22; font.weight: Font.Bold }
-        }
+        Vuoto { visible: win.pics.length === 0; anchors.centerIn: parent; oggetto: "macchina"; titolo: Ui.t("Qui non ci sono ancora foto") }
     }
 
     // ── foto grande ──
@@ -159,11 +155,11 @@ Window {
                 anchors.centerIn: parent
                 width: win.wide ? stage.height : stage.width; height: win.wide ? stage.width : stage.height
                 rotation: win.turn; scale: win.zoom
-                Behavior on rotation { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                Behavior on rotation { NumberAnimation { duration: Ui.medio; easing.type: Easing.OutCubic } }
                 AnimatedImage { id: ph; anchors.fill: parent; anchors.margins: win.zoom > 1 || win.visibility === Window.FullScreen ? 0 : 26; anchors.bottomMargin: win.zoom > 1 || win.wide || win.visibility === Window.FullScreen ? anchors.margins : 150; source: win.path !== "" ? Sys.url(win.path) : ""; fillMode: Image.PreserveAspectFit; asynchronous: true; cache: false; mipmap: true; autoTransform: true }
             }
         }
-        Text { visible: ph.status === Image.Error; anchors.centerIn: parent; text: Ui.t("Questa immagine non si apre"); color: "#AEB9CB"; font.family: Ui.font; font.pixelSize: 15 }
+        Text { visible: ph.status === Image.Error; anchors.centerIn: parent; text: Ui.t("Questa immagine non si apre"); color: "#AEB9CB"; font.family: Ui.font; font.pixelSize: Ui.tTesto }
         MouseArea {
             anchors.fill: parent; hoverEnabled: true
             property point last
@@ -175,8 +171,8 @@ Window {
         Timer { id: idle; interval: 2600; running: win.big }
         HoverHandler { id: hov; target: pill }
         component Dark: IconBtn { ink: "white"; over: Qt.rgba(1, 1, 1, 0.16) }
-        Dark { visible: win.pics.length > 1 && idle.running; x: 14; anchors.verticalCenter: parent.verticalCenter; width: 44; height: 44; radius: 22; color: Qt.rgba(0, 0, 0, 0.4); icon: "left"; onClicked: win.show(win.at - 1) }
-        Dark { visible: win.pics.length > 1 && idle.running; anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; width: 44; height: 44; radius: 22; color: Qt.rgba(0, 0, 0, 0.4); icon: "right"; onClicked: win.show(win.at + 1) }
+        Dark { visible: win.pics.length > 1 && idle.running; x: 14; anchors.verticalCenter: parent.verticalCenter; width: 44; height: 44; radius: height / 2; color: Qt.rgba(0, 0, 0, 0.4); icon: "left"; onClicked: win.show(win.at - 1) }
+        Dark { visible: win.pics.length > 1 && idle.running; anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; width: 44; height: 44; radius: height / 2; color: Qt.rgba(0, 0, 0, 0.4); icon: "right"; onClicked: win.show(win.at + 1) }
         ListView {
             id: striscia
             visible: win.pics.length > 1; opacity: pill.opacity; orientation: ListView.Horizontal; spacing: 6; clip: true
@@ -186,28 +182,29 @@ Window {
                 id: mi
                 required property string modelData
                 required property int index
-                width: 58; height: 58; opacity: index === win.at ? 1 : mm.containsMouse ? 0.85 : 0.5; Behavior on opacity { NumberAnimation { duration: 160 } }
+                width: 58; height: 58; opacity: index === win.at ? 1 : mm.containsMouse ? 0.85 : 0.5; Behavior on opacity { NumberAnimation { duration: Ui.breve } }
                 Image { anchors.fill: parent; anchors.margins: 3; source: Sys.url(mi.modelData); sourceSize.height: 110; fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false; autoTransform: true }
-                Rectangle { visible: mi.index === win.at; anchors.fill: parent; color: "transparent"; radius: 5; border.width: 2; border.color: "white" }
+                Rectangle { visible: mi.index === win.at; anchors.fill: parent; color: "transparent"; radius: Ui.rXs; border.width: 2; border.color: "white" }
                 MouseArea { id: mm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onEntered: idle.restart(); onClicked: { idle.restart(); win.show(mi.index); } }
             }
         }
         Rectangle {
             id: pill
             opacity: idle.running || ph2.hovered ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 250 } }
+            Behavior on opacity { NumberAnimation { duration: Ui.medio } }
             HoverHandler { id: ph2 }
             anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 18
-            width: r.implicitWidth + 16; height: 50; radius: 25; color: Qt.rgba(0.09, 0.12, 0.18, 0.92); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.14)
+            width: r.implicitWidth + 16; height: 50; radius: height / 2; color: Qt.rgba(0.09, 0.12, 0.18, 0.92); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.14)
             Row {
                 id: r
                 anchors.centerIn: parent; spacing: 2
                 Dark { icon: "grid"; tip: ""; onClicked: win.at = -1 }
-                Text { anchors.verticalCenter: parent.verticalCenter; leftPadding: 10; rightPadding: 12; text: Ui.t("%1 di %2", win.at + 1, win.pics.length) + "  ·  " + Sys.about(win.path); color: "#C9D3E2"; font.family: Ui.font; font.pixelSize: 13 }
+                Text { anchors.verticalCenter: parent.verticalCenter; leftPadding: 10; rightPadding: 12; text: Ui.t("%1 di %2", win.at + 1, win.pics.length) + "  ·  " + Sys.about(win.path); color: "#C9D3E2"; font.family: Ui.font; font.pixelSize: Ui.tVoce }
                 Dark { icon: "minus"; enabled: win.zoom > 1; onClicked: win.scaleBy(1 / 1.4, stage.width / 2, stage.height / 2) }
                 Dark { icon: "plus"; onClicked: win.scaleBy(1.4, stage.width / 2, stage.height / 2) }
                 Dark { icon: "rotate"; onClicked: win.turn += 90 }
                 Dark { id: full; icon: "fit"; onClicked: win.visibility === Window.FullScreen ? win.showNormal() : win.showFullScreen() }
+                Dark { icon: "print"; tip: Ui.t("Stampa…"); onClicked: Sys.openWith("orbita-stampa", win.path) }
                 Dark { icon: "trash"; onClicked: win.trash() }
             }
         }

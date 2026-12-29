@@ -86,6 +86,7 @@ debsecan
 systemd-zram-generator
 bind9-dnsutils
 qt6-svg-plugins
+qt6-image-formats-plugins
 qml6-module-qtquick-window
 qml6-module-qtquick-templates
 qml6-module-qtquick-controls
@@ -142,3 +143,19 @@ hunspell-pt-br
 fonts-crosextra-carlito
 fonts-crosextra-caladea
 fonts-liberation
+
+# stampa: le stampanti di oggi si trovano da sole, senza driver (cups-browsed resta fuori apposta)
+cups
+cups-client
+cups-filters
+cups-ipp-utils
+ipp-usb
+
+# Leggio, i PDF: poppler disegna le pagine e ne legge il testo, pikepdf li riscrive
+poppler-utils
+python3-pikepdf
+
+# Onda (audio) e Monta (video): ffmpeg legge, ripulisce e scrive, QtMultimedia fa sentire e registra
+ffmpeg
+python3-pyside6.qtmultimedia
+qml6-module-qtmultimedia

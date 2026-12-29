@@ -7,7 +7,7 @@ import Quickshell.Services.Pipewire
 
 // Barra delle applicazioni (docs/design-system.md, sezione 7).
 // Una sola barra in vetro scuro, larga tutto lo schermo:
-// meteo · app fissate · barra di ricerca al centro · stato · data e ora.
+// meteo · app fissate · barra di ricerca al centro · vassoio (modalità, stato, ora) · finestre ridotte, dischi e cestino.
 PanelWindow {
     id: win
     required property var shell
@@ -47,9 +47,12 @@ PanelWindow {
         }
         return out;
     }
-    // tante app: le icone si stringono, il dock non si accavalla mai allo stato
-    readonly property real slotW: Math.max(26, Math.min(44, (bar.width - rightRow.width - 28 - 32 - cerca.minimo - 13 - meteo.width - 20) / Math.max(1, pinned.length + guests.length) - 6))
-    readonly property real step: slotW + 6
+    // tante app: prima si stringono le icone, poi la barra di ricerca resta solo una lente; il dock non si accavalla mai allo stato
+    function passoCon(ricerca) { return (bar.width - rightRow.width - 28 - 32 - ricerca - 13 - meteo.width - 20) / Math.max(1, pinned.length + guests.length); }
+    readonly property bool pieno: passoCon(120) < 32
+    readonly property real step: Math.max(20, Math.min(50, passoCon(cerca.minimo)))
+    readonly property int gap: step < 32 ? 3 : 6
+    readonly property real slotW: step - gap
 
     // trascinare un'icona: le altre le fanno posto; molto in alto = fuori dal dock
     property int dragI: -1
@@ -103,6 +106,8 @@ PanelWindow {
         try { const e = DesktopEntries.heuristicLookup(app); if (e && e.icon) return e.icon; } catch (err) {}
         return app;
     }
+    // tante finestre ridotte si stringono anche loro, invece di spingere via il resto
+    readonly property real ridottaW: Math.max(26, Math.min(48, bar.width * 0.16 / Math.max(1, minimized.length) - 6))
     // riquadro di un elemento del dock in coordinate dello schermo
     function onScreen(item) {
         const p = item.mapToItem(null, 0, 0);
@@ -118,7 +123,8 @@ PanelWindow {
         for (let i = 0; i < apps.count; i++) if (apps.itemAt(i)) m[apps.itemAt(i).modelData.label] = onScreen(apps.itemAt(i));
         const j = {}; for (const k in m) j[k] = [Math.round(m[k].x + m[k].width / 2), Math.round(m[k].y + m[k].height / 2)];
         win.shell.dockMap = j;
-        win.shell.minTarget = Qt.point(r.x - 6 - 48, r.y);
+        let dischi = 0; for (let i = 0; i < driveSlots.count; i++) if (driveSlots.itemAt(i)) dischi += driveSlots.itemAt(i).width + fine.spacing;
+        win.shell.minTarget = Qt.point(r.x - dischi - fine.spacing - 48, r.y);      // l'ultima ridotta sta prima dei dischi
     }
     Timer { interval: 1500; running: win.shown; repeat: true; triggeredOnStart: true; onTriggered: win.publish() }
     function isActive(keys) { return activeClass !== "" && keys.some(k => activeClass.includes(k)); }
@@ -146,6 +152,14 @@ PanelWindow {
         NumberAnimation { target: win; property: "rise"; from: 0; to: 1; duration: 700; easing.type: Easing.OutBack; easing.overshoot: 1.2 }
     }
 
+    // il nome che compare sopra quando ci si passa col mouse
+    component Nome: Rectangle {
+        property alias text: nomeT.text
+        width: nomeT.implicitWidth + 20; height: 26; radius: height / 2
+        color: Qt.rgba(0.08, 0.1, 0.16, 0.9)
+        Text { id: nomeT; anchors.centerIn: parent; textFormat: Text.PlainText; color: "white"; font.family: Theme.fontUi; font.pixelSize: Theme.tNota; font.weight: Font.DemiBold }
+    }
+
     component Slot: Item {
         id: slot
         required property var modelData
@@ -156,12 +170,12 @@ PanelWindow {
         z: held ? 2 : 0
         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
         property real shift: pinned ? win.shiftOf(place) : win.dragOut ? -win.step : 0
-        Behavior on shift { enabled: win.dragI >= 0; NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+        Behavior on shift { enabled: win.dragI >= 0; NumberAnimation { duration: Theme.breve; easing.type: Easing.OutCubic } }
         transform: Translate { x: slot.held ? win.dragDX : slot.shift; y: slot.held ? Math.max(-34, Math.min(0, win.dragDY)) : 0 }
         opacity: held && win.dragOut ? 0.45 : 1
         // riquadro di vetro dietro l'app in primo piano
         Rectangle {
-            anchors.fill: parent; radius: 12
+            anchors.fill: parent; radius: Theme.rS
             visible: win.isActive(slot.modelData.keys) && !slot.held
             color: Qt.rgba(1, 1, 1, 0.16); border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.3)
         }
@@ -185,8 +199,8 @@ PanelWindow {
         Rectangle {
             visible: slot.held && win.dragOut
             anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.top; anchors.bottomMargin: -14
-            width: 58; height: 24; radius: 12; color: Theme.danger
-            Text { anchors.centerIn: parent; text: Tr.t("Togli"); color: "white"; font.family: Theme.fontUi; font.pixelSize: 12; font.weight: Font.Bold }
+            width: 58; height: 24; radius: height / 2; color: Theme.danger
+            Text { anchors.centerIn: parent; text: Tr.t("Togli"); color: "white"; font.family: Theme.fontUi; font.pixelSize: Theme.tNota; font.weight: Font.Bold }
         }
     }
 
@@ -206,10 +220,10 @@ PanelWindow {
             id: meteo
             readonly property var m: win.shell.meteoOra
             readonly property bool stretto: (win.pinned.length + win.guests.length) * 38 > bar.width - rightRow.width - 320      // tante app: resta solo l'icona
-            x: 8; width: stretto ? 48 : mRow.implicitWidth + 16; height: 48; radius: 16
+            x: 8; width: stretto ? 48 : mRow.implicitWidth + 16; height: 48; radius: Theme.rM
             anchors.verticalCenter: parent.verticalCenter
             color: win.shell.sheet === "meteo" ? Qt.rgba(1, 1, 1, 0.2) : meteoMa.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
-            Behavior on color { ColorAnimation { duration: 160 } }
+            Behavior on color { ColorAnimation { duration: Theme.breve } }
             Timer { id: mossa; interval: 8000 }
             Connections { target: meteo.m; function onTipoChanged() { mossa.restart(); } }
             Row {
@@ -219,7 +233,7 @@ PanelWindow {
                 Column {
                     visible: !meteo.stretto; anchors.verticalCenter: parent.verticalCenter
                     Text { text: meteo.m.testo; color: Theme.inkOnShell; font.family: Theme.fontUi; font.pixelSize: meteo.m.ok ? 17 : 14; font.weight: Font.Bold; horizontalAlignment: Text.AlignLeft }
-                    Text { visible: meteo.m.ok; width: Math.min(implicitWidth, 92); elide: Text.ElideRight; text: meteo.m.dati.citta || ""; color: Theme.inkOnShellMuted; font.family: Theme.fontUi; font.pixelSize: 12; font.weight: Font.DemiBold; horizontalAlignment: Text.AlignLeft }
+                    Text { visible: meteo.m.ok; width: Math.min(implicitWidth, 92); elide: Text.ElideRight; text: meteo.m.dati.citta || ""; color: Theme.inkOnShellMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tNota; font.weight: Font.DemiBold; horizontalAlignment: Text.AlignLeft }
                 }
             }
             MouseArea { id: meteoMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (win.shell.sheet === "meteo") win.shell.closeAll(); else win.shell.openSheet("meteo") }
@@ -232,7 +246,7 @@ PanelWindow {
             anchors.left: meteoRiga.right
             anchors.leftMargin: 8
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 6
+            spacing: win.gap
 
             Repeater {
                 id: apps
@@ -264,144 +278,156 @@ PanelWindow {
         // sta in mezzo allo schermo: se le app si avvicinano prima si stringe, e solo alla fine si sposta
         Rectangle {
             id: cerca
-            readonly property int minimo: 120
+            readonly property int minimo: win.pieno ? 44 : 120
+            readonly property bool aperta: win.shell.launcherOpen
             readonly property real da: left.x + left.width + 16
             readonly property real a: rightRow.x - 16
             readonly property real centrata: 2 * Math.min(bar.width / 2 - da, a - bar.width / 2)      // quanto può essere larga restando in mezzo
             width: Math.max(minimo, Math.min(280, centrata >= minimo ? centrata : a - da))
             x: Math.max(da, Math.min(a - width, (bar.width - width) / 2))
-            height: 40; radius: 20
+            height: 40; radius: height / 2
             anchors.verticalCenter: parent.verticalCenter
-            color: Qt.rgba(1, 1, 1, win.shell.launcherOpen ? 0.24 : cercaMa.containsMouse ? 0.18 : 0.1)
-            border.width: 1; border.color: Qt.rgba(1, 1, 1, cercaMa.containsMouse ? 0.4 : 0.24)
-            Behavior on color { ColorAnimation { duration: 160 } }
-            Behavior on x { enabled: win.rise === 1; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-            Glyph { x: 14; anchors.verticalCenter: parent.verticalCenter; path: Icons.search; size: 18; stroke: 2.4; color: Theme.inkOnShell }
+            color: aperta ? Theme.accent : Qt.rgba(1, 1, 1, cercaMa.containsMouse ? 0.2 : 0.12)
+            border.width: 1; border.color: Qt.rgba(1, 1, 1, cercaMa.containsMouse || aperta ? 0.45 : 0.26)
+            Behavior on color { ColorAnimation { duration: Theme.breve } }
+            Behavior on x { enabled: win.rise === 1; NumberAnimation { duration: Theme.medio; easing.type: Easing.OutCubic } }
+            Glyph { x: cerca.width < 90 ? (cerca.width - 18) / 2 : 14; anchors.verticalCenter: parent.verticalCenter; path: cerca.aperta ? Icons.close : Icons.search; size: 18; stroke: 2.4; color: Theme.inkOnShell }
             Text {
+                visible: cerca.width >= 90
                 x: 42; width: parent.width - x - 14; anchors.verticalCenter: parent.verticalCenter
-                text: Tr.t("Cerca"); elide: Text.ElideRight; horizontalAlignment: Text.AlignLeft
-                color: Theme.inkOnShellMuted; font.family: Theme.fontUi; font.pixelSize: 15; font.weight: Font.DemiBold
+                text: cerca.aperta ? Tr.t("Chiudi") : Tr.t("Cerca"); elide: Text.ElideRight; horizontalAlignment: Text.AlignLeft
+                color: cerca.aperta ? Theme.inkOnShell : Theme.inkOnShellMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tTesto; font.weight: Font.DemiBold
             }
             MouseArea { id: cercaMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.shell.toggle("launcher") }
         }
 
-        // ── destra: stato e ora ──
+        // ── destra ── un vassoio solo con registrazione, modalità, stato e ora; poi finestre ridotte, dischi e cestino
         Row {
             id: rightRow
             anchors.right: parent.right
-            anchors.rightMargin: 14
+            anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 14
+            spacing: 12
 
-            // modalità: accesa mostra il suo oggetto e quanto manca (la pillola si svuota); spenta è solo una luna.
-            // si sta registrando lo schermo: un clic ferma
             Rectangle {
-                id: recBtn
-                visible: win.shell.recording
-                property int secs: 0
-                onVisibleChanged: secs = 0
-                width: recRow.implicitWidth + 26; height: 36; radius: 18; anchors.verticalCenter: parent.verticalCenter
-                color: recMa.containsMouse ? Qt.darker(Theme.danger, 1.1) : Theme.danger
-                Timer { interval: 1000; repeat: true; running: recBtn.visible; onTriggered: recBtn.secs += 1 }
-                Row { id: recRow; anchors.centerIn: parent; spacing: 8
-                    Rectangle { width: 11; height: 11; radius: 3; color: "white"; anchors.verticalCenter: parent.verticalCenter }
-                    Text { text: Tr.t("Ferma") + "  " + Math.floor(recBtn.secs / 60) + ":" + String(recBtn.secs % 60).padStart(2, "0"); color: "white"; font.family: Theme.fontUi; font.pixelSize: 13; font.weight: Font.Bold; font.features: { "tnum": 1 } anchors.verticalCenter: parent.verticalCenter } }
-                MouseArea { id: recMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Quickshell.execDetached(["orbita-screenshot", "ferma"]) }
-            }
-            // Clic: scegli dal pannello (Modes.qml). Tasto destro: accende e spegne al volo l'ultima usata.
-            Rectangle {
-                id: modeBtn
-                readonly property bool on: win.shell.mode !== ""
-                readonly property bool pause: !on && win.shell.pauseLeft > 0
-                readonly property bool lit: on || pause || win.shell.nightNow
-                readonly property color tint: Theme.accent
-                height: 40
-                width: modeRow.implicitWidth + (on ? 20 : lit ? 26 : 17)
-                radius: 20
+                id: vassoio
+                width: vRow.width + 8; height: 48; radius: Theme.rM
                 anchors.verticalCenter: parent.verticalCenter
-                color: lit ? Theme.alpha(tint, 0.5) : win.shell.modesOpen ? Qt.rgba(1, 1, 1, 0.22) : modeMa.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
-                border.width: 1
-                border.color: Qt.rgba(1, 1, 1, lit ? 0.4 : 0.22)
-                Behavior on color { ColorAnimation { duration: 200 } }
-                Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-                clip: true
-                Rectangle {
-                    visible: modeBtn.lit
-                    x: 1; y: 1; height: 38; radius: 19
-                    width: Math.max(34, (parent.width - 2) * (modeBtn.on ? win.shell.modeFrac : modeBtn.pause ? win.shell.pauseLeft / 300 : 1))
-                    opacity: modeMa.containsMouse ? 0.88 : 1
-                    gradient: Gradient { orientation: Gradient.Horizontal
-                        GradientStop { position: 0; color: modeBtn.tint }
-                        GradientStop { position: 1; color: Theme.accentSoft }
+                color: Qt.rgba(0.03, 0.08, 0.2, 0.36)
+                Row {
+                    id: vRow
+                    x: 4; anchors.verticalCenter: parent.verticalCenter
+                    spacing: 2
+
+                    // si sta registrando lo schermo: un clic ferma
+                    Rectangle {
+                        id: recBtn
+                        visible: win.shell.recording
+                        property int secs: 0
+                        onVisibleChanged: secs = 0
+                        width: recRow.implicitWidth + 24; height: 40; radius: Theme.rS; anchors.verticalCenter: parent.verticalCenter
+                        color: recMa.containsMouse ? Qt.darker(Theme.danger, 1.1) : Theme.danger
+                        Timer { interval: 1000; repeat: true; running: recBtn.visible; onTriggered: recBtn.secs += 1 }
+                        Row { id: recRow; anchors.centerIn: parent; spacing: 8
+                            Rectangle { width: 11; height: 11; radius: 3; color: "white"; anchors.verticalCenter: parent.verticalCenter }
+                            Text { text: Tr.t("Ferma") + "  " + Math.floor(recBtn.secs / 60) + ":" + String(recBtn.secs % 60).padStart(2, "0"); color: "white"; font.family: Theme.fontUi; font.pixelSize: Theme.tVoce; font.weight: Font.Bold; font.features: { "tnum": 1 } anchors.verticalCenter: parent.verticalCenter } }
+                        MouseArea { id: recMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Quickshell.execDetached(["orbita-screenshot", "ferma"]) }
                     }
-                }
-                Row {
-                    id: modeRow
-                    x: modeBtn.on ? 5 : (modeBtn.width - width) / 2
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 6
-                    Image { visible: modeBtn.on; width: 32; height: 32; sourceSize: Qt.size(64, 64); source: modeBtn.on ? "img/modi/" + win.shell.mode + ".png" : ""; anchors.verticalCenter: parent.verticalCenter }
-                    Cosa { visible: !modeBtn.on; nome: "b-luna"; size: 23; anchors.verticalCenter: parent.verticalCenter }
-                    Text { visible: modeBtn.lit; text: modeBtn.pause ? Tr.t("Pausa") + " " + Tr.t("%1 min", Math.ceil(win.shell.pauseLeft / 60)) : !modeBtn.on ? Tr.t("Notte") : win.shell.mode === "lavoro" || win.shell.modeUntil > 0 ? win.shell.modeLeftText : win.shell.modeInfo.short; color: Theme.inkOnShell; font.family: Theme.fontUi; font.pixelSize: 13; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
-                }
-                MouseArea { id: modeMa; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton; cursorShape: Qt.PointingHandCursor
-                    onClicked: m => { if (m.button === Qt.RightButton) win.shell.setMode(win.shell.mode !== "" ? "" : win.shell.lastMode); else { win.publish(); win.shell.toggle("modes"); } } }
-            }
-
-            // capsula di stato: apre le impostazioni rapide (Super+N)
-            Rectangle {
-                id: status
-                height: 40
-                width: statusRow.implicitWidth + 28
-                radius: 20
-                anchors.verticalCenter: parent.verticalCenter
-                color: win.shell.quickOpen ? Qt.rgba(1, 1, 1, 0.22) : statusMa.containsMouse ? Qt.rgba(1, 1, 1, 0.12) : "transparent"
-                border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.22)
-                Behavior on color { ColorAnimation { duration: 160 } }
-                Row {
-                    id: statusRow
-                    anchors.centerIn: parent
-                    spacing: 12
-                    Cosa { visible: win.shell.cavo; nome: "b-cavo"; size: 25; anchors.verticalCenter: parent.verticalCenter }
-                    Cosa { visible: !win.shell.cavo; nome: "b-wifi-" + (!win.shell.wifiOn ? "no" : win.shell.wifiLivello > 0.66 ? 3 : win.shell.wifiLivello > 0.33 ? 2 : win.shell.wifiLivello > 0.05 ? 1 : 0); size: 25; anchors.verticalCenter: parent.verticalCenter }
-                    Cosa { readonly property real vol: Pipewire.defaultAudioSink && Pipewire.defaultAudioSink.audio ? Pipewire.defaultAudioSink.audio.volume : 0; nome: "b-vol-" + (win.muted ? "no" : vol > 0.5 ? 2 : vol > 0.02 ? 1 : 0); size: 25; anchors.verticalCenter: parent.verticalCenter }
-                    Text {
-                        visible: win.hasBat
-                        text: win.hasBat ? Math.round(win.bat.percentage <= 1 ? win.bat.percentage * 100 : win.bat.percentage) + "%" : ""
-                        color: Theme.inkOnShell; font.family: Theme.fontUi; font.pixelSize: 13; font.weight: Font.DemiBold
+                    // modalità: accesa mostra il suo oggetto e quanto manca (la pillola si svuota); spenta è solo una luna.
+                    // Clic: scegli dal pannello (Modes.qml). Tasto destro: accende e spegne al volo l'ultima usata.
+                    Rectangle {
+                        id: modeBtn
+                        readonly property bool on: win.shell.mode !== ""
+                        readonly property bool pause: !on && win.shell.pauseLeft > 0
+                        readonly property bool lit: on || pause || win.shell.nightNow
+                        readonly property color tint: Theme.accent
+                        height: 40
+                        width: lit ? modeRow.implicitWidth + (on ? 20 : 26) : 40
+                        radius: Theme.rS
                         anchors.verticalCenter: parent.verticalCenter
+                        color: lit ? Theme.alpha(tint, 0.5) : win.shell.modesOpen ? Qt.rgba(1, 1, 1, 0.22) : modeMa.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : "transparent"
+                        border.width: lit ? 1 : 0
+                        border.color: Qt.rgba(1, 1, 1, 0.4)
+                        Behavior on color { ColorAnimation { duration: Theme.breve } }
+                        Behavior on width { NumberAnimation { duration: Theme.medio; easing.type: Easing.OutCubic } }
+                        clip: true
+                        Rectangle {
+                            visible: modeBtn.lit
+                            x: 1; y: 1; height: 38; radius: Theme.rS
+                            width: Math.max(34, (parent.width - 2) * (modeBtn.on ? win.shell.modeFrac : modeBtn.pause ? win.shell.pauseLeft / 300 : 1))
+                            opacity: modeMa.containsMouse ? 0.88 : 1
+                            gradient: Gradient { orientation: Gradient.Horizontal
+                                GradientStop { position: 0; color: modeBtn.tint }
+                                GradientStop { position: 1; color: Theme.accentSoft }
+                            }
+                        }
+                        Row {
+                            id: modeRow
+                            x: modeBtn.on ? 5 : (modeBtn.width - width) / 2
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 6
+                            Image { visible: modeBtn.on; width: 32; height: 32; sourceSize: Qt.size(64, 64); source: modeBtn.on ? "img/modi/" + win.shell.mode + ".png" : ""; anchors.verticalCenter: parent.verticalCenter }
+                            Cosa { visible: !modeBtn.on; nome: "b-luna"; size: 23; anchors.verticalCenter: parent.verticalCenter }
+                            Text { visible: modeBtn.lit; text: modeBtn.pause ? Tr.t("Pausa") + " " + Tr.t("%1 min", Math.ceil(win.shell.pauseLeft / 60)) : !modeBtn.on ? Tr.t("Notte") : win.shell.mode === "lavoro" || win.shell.modeUntil > 0 ? win.shell.modeLeftText : win.shell.modeInfo.short; color: Theme.inkOnShell; font.family: Theme.fontUi; font.pixelSize: Theme.tVoce; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
+                        }
+                        MouseArea { id: modeMa; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton; cursorShape: Qt.PointingHandCursor
+                            onClicked: m => { if (m.button === Qt.RightButton) win.shell.setMode(win.shell.mode !== "" ? "" : win.shell.lastMode); else { win.publish(); win.shell.toggle("modes"); } } }
                     }
-                    Stato { visible: win.hasBat; tipo: "batteria"; livello: win.hasBat ? (win.bat.percentage <= 1 ? win.bat.percentage : win.bat.percentage / 100) : 0; carica: win.hasBat && !UPower.onBattery; color: Theme.inkOnShell; size: 18; anchors.verticalCenter: parent.verticalCenter }
-                    Item {      // campanella: compare solo se c'è qualcosa da leggere, e dondola quando arriva
-                        id: camp
-                        readonly property int quante: win.shell.notifCount
-                        visible: quante > 0 || win.shell.updateReady
-                        width: quante > 0 ? 31 : 25; height: 25; anchors.verticalCenter: parent.verticalCenter
-                        property int prima: 0
-                        onQuanteChanged: { if (quante > prima) dondola.restart(); prima = quante; }
-                        Cosa { id: campIco; nome: camp.quante > 0 ? "b-campana" : "b-nuovo"; size: 25; transformOrigin: Item.Top }
-                        SequentialAnimation { id: dondola
-                            NumberAnimation { target: campIco; property: "rotation"; to: 22; duration: 110 } NumberAnimation { target: campIco; property: "rotation"; to: -18; duration: 170 } NumberAnimation { target: campIco; property: "rotation"; to: 12; duration: 160 } NumberAnimation { target: campIco; property: "rotation"; to: -6; duration: 150 } NumberAnimation { target: campIco; property: "rotation"; to: 0; duration: 140 } }
-                        Rectangle { visible: camp.quante > 0; x: 14; y: -4; height: 16; width: Math.max(16, nCamp.implicitWidth + 8); radius: 8; color: "#FF8A1E"
-                            Text { id: nCamp; anchors.centerIn: parent; text: camp.quante > 99 ? "99+" : camp.quante; color: "white"; font.family: Theme.fontUi; font.pixelSize: 10; font.weight: Font.ExtraBold } }
+
+                    // stato e ora: un pulsante solo, apre le impostazioni rapide con le notifiche (Super+N)
+                    Rectangle {
+                        id: status
+                        height: 40
+                        width: statusRow.implicitWidth + 20
+                        radius: Theme.rS
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: win.shell.quickOpen ? Qt.rgba(1, 1, 1, 0.22) : statusMa.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : "transparent"
+                        Behavior on color { ColorAnimation { duration: Theme.breve } }
+                        Row {
+                            id: statusRow
+                            anchors.centerIn: parent
+                            spacing: 12
+                            Cosa { visible: win.shell.cavo; nome: "b-cavo"; size: 25; anchors.verticalCenter: parent.verticalCenter }
+                            Cosa { visible: !win.shell.cavo; nome: "b-wifi-" + (!win.shell.wifiOn ? "no" : win.shell.wifiLivello > 0.66 ? 3 : win.shell.wifiLivello > 0.33 ? 2 : win.shell.wifiLivello > 0.05 ? 1 : 0); size: 25; anchors.verticalCenter: parent.verticalCenter }
+                            Cosa { readonly property real vol: Pipewire.defaultAudioSink && Pipewire.defaultAudioSink.audio ? Pipewire.defaultAudioSink.audio.volume : 0; nome: "b-vol-" + (win.muted ? "no" : vol > 0.5 ? 2 : vol > 0.02 ? 1 : 0); size: 25; anchors.verticalCenter: parent.verticalCenter }
+                            Text {
+                                visible: win.hasBat
+                                text: win.hasBat ? Math.round(win.bat.percentage <= 1 ? win.bat.percentage * 100 : win.bat.percentage) + "%" : ""
+                                color: Theme.inkOnShell; font.family: Theme.fontUi; font.pixelSize: Theme.tVoce; font.weight: Font.DemiBold
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            Stato { visible: win.hasBat; tipo: "batteria"; livello: win.hasBat ? (win.bat.percentage <= 1 ? win.bat.percentage : win.bat.percentage / 100) : 0; carica: win.hasBat && !UPower.onBattery; color: Theme.inkOnShell; size: 18; anchors.verticalCenter: parent.verticalCenter }
+                            Item {      // campanella: compare solo se c'è qualcosa da leggere, e dondola quando arriva
+                                id: camp
+                                readonly property int quante: win.shell.notifCount
+                                visible: quante > 0 || win.shell.updateReady
+                                width: quante > 0 ? 31 : 25; height: 25; anchors.verticalCenter: parent.verticalCenter
+                                property int prima: 0
+                                onQuanteChanged: { if (quante > prima) dondola.restart(); prima = quante; }
+                                Cosa { id: campIco; nome: camp.quante > 0 ? "b-campana" : "b-nuovo"; size: 25; transformOrigin: Item.Top }
+                                SequentialAnimation { id: dondola
+                                    NumberAnimation { target: campIco; property: "rotation"; to: 22; duration: Theme.rapido } NumberAnimation { target: campIco; property: "rotation"; to: -18; duration: Theme.breve } NumberAnimation { target: campIco; property: "rotation"; to: 12; duration: Theme.breve } NumberAnimation { target: campIco; property: "rotation"; to: -6; duration: Theme.breve } NumberAnimation { target: campIco; property: "rotation"; to: 0; duration: Theme.breve } }
+                                Rectangle { visible: camp.quante > 0; x: 13; y: -5; height: 18; width: Math.max(18, nCamp.implicitWidth + 9); radius: height / 2; color: Theme.danger; border.width: 1.5; border.color: "white"
+                                    Text { id: nCamp; anchors.centerIn: parent; text: camp.quante > 99 ? "99+" : camp.quante; color: "white"; font.family: Theme.fontUi; font.pixelSize: Theme.tMini; font.weight: Font.Bold } }
+                            }
+                            Column {
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: -2
+                                Text { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDateTime(clock.date, "HH:mm"); color: Theme.inkOnShell; font.family: Theme.fontDisplay; font.pixelSize: Theme.tTitolo; font.weight: Font.Bold; font.features: { "tnum": 1 } }
+                                Text { anchors.horizontalCenter: parent.horizontalCenter; text: Tr.data(clock.date, "ddd d MMM"); color: Qt.rgba(1, 1, 1, 0.88); font.family: Theme.fontUi; font.pixelSize: Theme.tNota; font.weight: Font.DemiBold }
+                            }
+                        }
+                        MouseArea { id: statusMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.shell.toggle("quick")
+                            onWheel: w => { const s = Pipewire.defaultAudioSink; if (s && s.audio) { s.audio.muted = false; s.audio.volume = Math.max(0, Math.min(1, s.audio.volume + (w.angleDelta.y > 0 ? 0.05 : -0.05))); } } }
                     }
                 }
-                MouseArea { id: statusMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.shell.toggle("quick")
-                    onWheel: w => { const s = Pipewire.defaultAudioSink; if (s && s.audio) { s.audio.muted = false; s.audio.volume = Math.max(0, Math.min(1, s.audio.volume + (w.angleDelta.y > 0 ? 0.05 : -0.05))); } } }
+                Nome { visible: modeMa.containsMouse && !win.shell.modesOpen; text: Tr.t("Modalità"); x: vRow.x + modeBtn.x + (modeBtn.width - width) / 2; y: -10 - height }
+                Nome { visible: statusMa.containsMouse && !win.shell.quickOpen; text: Tr.data(clock.date, "dddd d MMMM"); x: vRow.x + status.x + (status.width - width) / 2; y: -10 - height }
             }
-
-            Column {
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: -1
-                Text { anchors.right: parent.right; text: Qt.formatDateTime(clock.date, "HH:mm"); color: Theme.inkOnShell; font.family: Theme.fontDisplay; font.pixelSize: 18; font.weight: Font.Bold; font.features: { "tnum": 1 } }
-                Text { anchors.right: parent.right; text: Tr.data(clock.date, "ddd d MMM"); color: Theme.inkOnShellMuted; font.family: Theme.fontUi; font.pixelSize: 12; font.weight: Font.DemiBold }
-            }
-
-            Rectangle { width: 1; height: 24; color: Qt.rgba(1, 1, 1, 0.3); anchors.verticalCenter: parent.verticalCenter }
 
             // ── finestre ridotte e cestino, all'estrema destra ──
             Row {
+                id: fine
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 6
 
@@ -412,25 +438,26 @@ PanelWindow {
                         required property var modelData
                         readonly property string key: String(modelData.address).replace(/^0x/, "")
                         readonly property var pic: win.shell.minShots[key]
-                        width: 48; height: 44
+                        width: win.ridottaW; height: 44
                         // entra con un piccolo rimbalzo quando la finestra arriva
                         scale: 0.3
                         Component.onCompleted: scale = 1
-                        Behavior on scale { SpringAnimation { spring: 5; damping: 0.35; epsilon: 0.005 } }
+                        Behavior on scale { enabled: !Theme.fermo; SpringAnimation { spring: Theme.mollaViva; damping: Theme.frenoVivo; epsilon: 0.005 } }
 
                         Rectangle {
                             id: thumb
                             visible: mslot.pic !== undefined
                             anchors.centerIn: parent
                             readonly property real ratio: mslot.pic ? Math.max(0.6, Math.min(1.6, pimg.implicitWidth / Math.max(1, pimg.implicitHeight))) : 1.4
-                            width: ratio >= 1 ? 44 : 40 * ratio
-                            height: ratio >= 1 ? 44 / ratio : 40
-                            radius: 5
+                            readonly property real lato: mslot.width - 4
+                            width: ratio >= 1 ? lato : Math.min(40, lato) * ratio
+                            height: ratio >= 1 ? lato / ratio : Math.min(40, lato)
+                            radius: Theme.rXs
                             color: "white"
                             border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.55)
                             transformOrigin: Item.Bottom
                             scale: mma.containsMouse ? 1.12 : 1
-                            Behavior on scale { NumberAnimation { duration: 140 } }
+                            Behavior on scale { NumberAnimation { duration: Theme.breve } }
                             Image {
                                 id: pimg
                                 anchors.fill: parent; anchors.margins: 1
@@ -440,11 +467,11 @@ PanelWindow {
                         }
                         // l'icona dell'app: piccola sulla miniatura, grande se la miniatura non c'è
                         AppIcon {
-                            size: thumb.visible ? 20 : 38
-                            anchors.right: thumb.visible ? parent.right : undefined
-                            anchors.bottom: thumb.visible ? parent.bottom : undefined
+                            size: thumb.visible ? Math.min(20, mslot.width * 0.5) : Math.min(38, mslot.width - 4)
+                            anchors.right: thumb.visible ? thumb.right : undefined
+                            anchors.bottom: thumb.visible ? thumb.bottom : undefined
                             anchors.centerIn: thumb.visible ? undefined : parent
-                            anchors.rightMargin: -2; anchors.bottomMargin: -2
+                            anchors.rightMargin: -3; anchors.bottomMargin: -4
                             onDark: true
                             iconName: win.appIcon(mslot.modelData)
                         }
@@ -455,18 +482,13 @@ PanelWindow {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: win.shell.restore(mslot.key, win.onScreen(thumb.visible ? thumb : mslot))
                         }
-                        Rectangle {
+                        Nome {
                             visible: mma.containsMouse
-                            anchors.horizontalCenter: parent.horizontalCenter
+                            // le ridotte stanno vicino al bordo: un titolo lungo non esce dallo schermo
+                            readonly property real aDestra: mma.containsMouse ? win.width - mslot.mapToItem(null, 0, 0).x - width : 0
+                            x: Math.min((parent.width - width) / 2, aDestra)
                             anchors.bottom: parent.top; anchors.bottomMargin: 10
-                            width: tip.implicitWidth + 20; height: 26; radius: 13
-                            color: Qt.rgba(0.08, 0.1, 0.16, 0.9)
-                            Text {
-                                id: tip
-                                anchors.centerIn: parent
-                                text: { const o = mslot.modelData.lastIpcObject; const t = (o && o.title) || mslot.modelData.title || ""; return t.length > 40 ? t.substring(0, 39) + "…" : t; }
-                                color: "white"; font.family: Theme.fontUi; font.pixelSize: 12; font.weight: Font.DemiBold
-                            }
+                            text: { const o = mslot.modelData.lastIpcObject; const t = (o && o.title) || mslot.modelData.title || ""; return t.length > 40 ? t.substring(0, 39) + "…" : t; }
                         }
                     }
                 }
@@ -479,22 +501,22 @@ PanelWindow {
                         id: ds
                         required property var modelData
                         readonly property bool on: win.shell.driveOpen && win.shell.driveSel === modelData.id
-                        width: 48; height: 44
+                        width: modelData.tipo === "chiavetta" ? 48 : 62; height: 44      // disco e scheda col cavo sono larghi
                         Image {
                             id: di
                             anchors.centerIn: parent; anchors.verticalCenterOffset: -1; width: 66; height: 41; source: "img/dischi/" + ds.modelData.tipo + ".png"; sourceSize.width: 264; smooth: true; mipmap: true
                             rotation: ds.modelData.tipo === "chiavetta" ? -38 : 0; opacity: ds.modelData.stato === "espulsa" || ds.modelData.stato === "lettore" ? 0.5 : 1
                             scale: 0
                             Component.onCompleted: scale = Qt.binding(() => (dma.containsMouse ? 1.12 : 1) * (dma.pressed ? 0.92 : 1))
-                            Behavior on scale { SpringAnimation { spring: 5; damping: 0.4; epsilon: 0.005 } }
+                            Behavior on scale { enabled: !Theme.fermo; SpringAnimation { spring: Theme.mollaViva; damping: Theme.frenoVivo; epsilon: 0.005 } }
                         }
-                        Rectangle { visible: ds.on; width: 10; height: 3; radius: 1.5; color: Theme.inkOnShell; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: -5 }
+                        Rectangle { visible: ds.on; width: 10; height: 3; radius: height / 2; color: Theme.inkOnShell; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: -5 }
                         MouseArea { id: dma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.shell.showDrive(ds.modelData.id) }
                         Rectangle {
                             visible: dma.containsMouse && !ds.on
                             anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.top; anchors.bottomMargin: 10
-                            width: dtip.width + 20; height: 26; radius: 13; color: Qt.rgba(0.08, 0.1, 0.16, 0.9)
-                            Text { horizontalAlignment: Text.AlignLeft; id: dtip; anchors.centerIn: parent; width: Math.min(implicitWidth, 90); elide: Text.ElideRight; text: ds.modelData.nome; textFormat: Text.PlainText; color: "white"; font.family: Theme.fontUi; font.pixelSize: 12; font.weight: Font.DemiBold }
+                            width: dtip.width + 20; height: 26; radius: height / 2; color: Qt.rgba(0.08, 0.1, 0.16, 0.9)
+                            Text { horizontalAlignment: Text.AlignLeft; id: dtip; anchors.centerIn: parent; width: Math.min(implicitWidth, 90); elide: Text.ElideRight; text: ds.modelData.nome; textFormat: Text.PlainText; color: "white"; font.family: Theme.fontUi; font.pixelSize: Theme.tNota; font.weight: Font.DemiBold }
                         }
                     }
                 }
@@ -511,11 +533,11 @@ PanelWindow {
 
                     Rectangle {   // alone quando ci si trascina sopra qualcosa
                         anchors.centerIn: parent
-                        width: 52; height: 52; radius: 16
+                        width: 52; height: 52; radius: Theme.rM
                         color: Qt.rgba(1, 1, 1, trashSlot.hot ? 0.2 : win.shell.trashOpen ? 0.14 : 0)
                         border.width: trashSlot.hot ? 1 : 0
                         border.color: Qt.rgba(1, 1, 1, 0.45)
-                        Behavior on color { ColorAnimation { duration: 140 } }
+                        Behavior on color { ColorAnimation { duration: Theme.breve } }
                     }
                     Image {
                         id: bin
@@ -529,7 +551,7 @@ PanelWindow {
                         smooth: true; mipmap: true
                         transformOrigin: Item.Bottom
                         scale: (trashSlot.hot ? 1.24 : tma.containsMouse ? 1.1 : 1) * (tma.pressed ? 0.92 : 1)
-                        Behavior on scale { SpringAnimation { spring: 5; damping: 0.4; epsilon: 0.005 } }
+                        Behavior on scale { enabled: !Theme.fermo; SpringAnimation { spring: Theme.mollaViva; damping: Theme.frenoVivo; epsilon: 0.005 } }
                     }
                     // il camion sta arrivando: il cassonetto trema
                     SequentialAnimation {
@@ -546,20 +568,20 @@ PanelWindow {
                     Connections { target: win.shell; function onBinHeldChanged() { if (!win.shell.binHeld) hop.restart(); } }
                     SequentialAnimation {
                         id: hop
-                        NumberAnimation { target: bin; property: "anchors.bottomMargin"; to: 0; duration: 110; easing.type: Easing.OutQuad }
-                        NumberAnimation { target: bin; property: "anchors.bottomMargin"; to: -8; duration: 320; easing.type: Easing.OutBounce }
+                        NumberAnimation { target: bin; property: "anchors.bottomMargin"; to: 0; duration: Theme.rapido; easing.type: Easing.OutCubic }
+                        NumberAnimation { target: bin; property: "anchors.bottomMargin"; to: -8; duration: Theme.medio; easing.type: Easing.OutBounce }
                     }
                     // quando ci finisce dentro qualcosa il cestino oscilla un attimo
                     SequentialAnimation {
                         id: wobble
-                        NumberAnimation { target: bin; property: "rotation"; to: -7; duration: 90; easing.type: Easing.OutQuad }
-                        NumberAnimation { target: bin; property: "rotation"; to: 5; duration: 120; easing.type: Easing.InOutQuad }
-                        NumberAnimation { target: bin; property: "rotation"; to: -2; duration: 110; easing.type: Easing.InOutQuad }
-                        NumberAnimation { target: bin; property: "rotation"; to: 0; duration: 100; easing.type: Easing.OutQuad }
+                        NumberAnimation { target: bin; property: "rotation"; to: -7; duration: Theme.rapido; easing.type: Easing.OutCubic }
+                        NumberAnimation { target: bin; property: "rotation"; to: 5; duration: Theme.breve; easing.type: Easing.InOutCubic }
+                        NumberAnimation { target: bin; property: "rotation"; to: -2; duration: Theme.rapido; easing.type: Easing.InOutCubic }
+                        NumberAnimation { target: bin; property: "rotation"; to: 0; duration: Theme.rapido; easing.type: Easing.OutCubic }
                     }
                     Rectangle {
                         visible: win.shell.trashOpen
-                        width: 10; height: 3; radius: 1.5
+                        width: 10; height: 3; radius: height / 2
                         color: Theme.inkOnShell
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.bottom: parent.bottom
@@ -588,13 +610,13 @@ PanelWindow {
                         // il cestino è l'ultimo a destra: l'etichetta si allinea al suo bordo, così non esce dallo schermo
                         x: Math.min((parent.width - width) / 2, parent.width + 6 - width)
                         anchors.bottom: parent.top; anchors.bottomMargin: 10
-                        width: ttip.implicitWidth + 20; height: 26; radius: 13
+                        width: ttip.implicitWidth + 20; height: 26; radius: height / 2
                         color: Qt.rgba(0.08, 0.1, 0.16, 0.9)
                         Text {
                             id: ttip
                             anchors.centerIn: parent
                             text: Tr.t("Cestino") + (win.shell.trashCount === 0 ? "" : " · " + (win.shell.trashCount === 1 ? Tr.t("1 elemento") : Tr.t("%1 elementi", win.shell.trashCount)))
-                            color: "white"; font.family: Theme.fontUi; font.pixelSize: 12; font.weight: Font.DemiBold
+                            color: "white"; font.family: Theme.fontUi; font.pixelSize: Theme.tNota; font.weight: Font.DemiBold
                         }
                     }
                 }

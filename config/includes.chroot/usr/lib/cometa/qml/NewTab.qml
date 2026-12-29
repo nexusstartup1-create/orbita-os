@@ -115,10 +115,10 @@ Item {
                 x: nt.width * (1.05 - 1.25 * sk.t); y: sk.y0 + nt.height * 0.2 * sk.t
                 rotation: -Math.atan2(nt.height * 0.2, nt.width * 1.25) * 180 / Math.PI
                 opacity: Math.min(1, 6 * sk.t, 6 * (1 - sk.t))
-                Rectangle { y: -1.5; width: 230; height: 3; radius: 1.5; gradient: Gradient { orientation: Gradient.Horizontal
+                Rectangle { y: -1.5; width: 230; height: 3; radius: height / 2; gradient: Gradient { orientation: Gradient.Horizontal
                     GradientStop { position: 0; color: "#FFFFFF" } GradientStop { position: 0.2; color: Qt.rgba(1, 0.72, 0.36, 0.85) } GradientStop { position: 1; color: Qt.rgba(0.35, 0.65, 1, 0) } } }
-                Rectangle { x: -9; y: -9; width: 18; height: 18; radius: 9; color: Qt.rgba(1, 1, 1, 0.18) }
-                Rectangle { x: -4; y: -4; width: 8; height: 8; radius: 4; color: "white" }
+                Rectangle { x: -9; y: -9; width: 18; height: 18; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.18) }
+                Rectangle { x: -4; y: -4; width: 8; height: 8; radius: height / 2; color: "white" }
             }
         }
     }
@@ -138,7 +138,7 @@ Item {
             width: parent.width
             spacing: 12
             Rectangle {
-                width: 76; height: 76; radius: 26
+                width: 76; height: 76; radius: P.rFinestra
                 anchors.horizontalCenter: parent.horizontalCenter
                 color: Qt.rgba(0.46, 0.32, 0.94, 0.22)
                 border.width: 1; border.color: Qt.rgba(0.72, 0.62, 1, 0.3)
@@ -147,7 +147,7 @@ Item {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: "Finestra privata"
-                font.family: P.display; font.pixelSize: 34; font.weight: Font.DemiBold
+                font.family: P.display; font.pixelSize: P.tTestata; font.weight: Font.DemiBold
                 color: "white"
             }
             Text {
@@ -156,7 +156,7 @@ Item {
                 wrapMode: Text.WordWrap
                 lineHeight: 1.3
                 text: "Cometa non salva cronologia, cookie né dati dei moduli. Tutto sparisce quando chiudi le schede private. Il tuo fornitore di internet vede comunque i siti che visiti."
-                font.family: P.ui; font.pixelSize: 14
+                font.family: P.ui; font.pixelSize: P.tTesto
                 color: Qt.rgba(1, 1, 1, 0.66)
             }
         }
@@ -174,7 +174,7 @@ Item {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: nt.hello + "  ·  " + nt.now.toLocaleDateString(Qt.locale("it_IT"), "dddd d MMMM")
-                font.family: P.ui; font.pixelSize: 15; font.weight: Font.DemiBold
+                font.family: P.ui; font.pixelSize: P.tTesto; font.weight: Font.DemiBold
                 color: Qt.rgba(1, 1, 1, 0.86)
             }
         }
@@ -182,7 +182,7 @@ Item {
         // ricerca
         Item {
             width: parent.width; height: 56
-            Glass { anchors.fill: parent; radius: 28; tint: field.activeFocus ? 0.18 : sma.containsMouse ? 0.14 : 0.11 }
+            Glass { anchors.fill: parent; radius: P.rFinestra; tint: field.activeFocus ? 0.18 : sma.containsMouse ? 0.14 : 0.11 }
             MouseArea { id: sma; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton }
             Ic { x: 22; anchors.verticalCenter: parent.verticalCenter; d: P.search; size: 19; color: "white" }
             TextField {
@@ -190,7 +190,7 @@ Item {
                 anchors.fill: parent
                 leftPadding: 54; rightPadding: 22
                 background: null
-                font.family: P.ui; font.pixelSize: 16
+                font.family: P.ui; font.pixelSize: P.tCapo
                 color: "white"
                 placeholderText: "Cerca con " + ({ duckduckgo: "DuckDuckGo", startpage: "Startpage", google: "Google", brave: "Brave" }[cometa.searchEngine] || "DuckDuckGo") + " o scrivi un indirizzo"
                 placeholderTextColor: Qt.rgba(1, 1, 1, 0.72)
@@ -204,7 +204,7 @@ Item {
             visible: !nt.privat && nt.cfg.siti !== false && cometa.favorites.length > 0
             anchors.horizontalCenter: parent.horizontalCenter
             width: sites.cols * 96 + (sites.cols - 1) * 8 + 32; height: sites.height + 30
-            Glass { anchors.fill: parent; radius: 30; tint: 0.10 }
+            Glass { anchors.fill: parent; radius: P.rFinestra; tint: 0.10 }
         Flow {
             id: sites
             x: 16; y: 18
@@ -222,17 +222,17 @@ Item {
                         width: 60; height: 60
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: tma.containsMouse ? -2 : 1
-                        Behavior on y { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                        Behavior on y { NumberAnimation { duration: P.breve; easing.type: Easing.OutCubic } }
                         readonly property var ic: siteIcons.get(tile.modelData.url, siteIcons.rev)
                         // ombra morbida sotto il riquadro
                         Rectangle {
                             anchors.fill: parent; anchors.topMargin: 3; anchors.bottomMargin: -3
-                            radius: 17; color: Qt.rgba(0, 0, 0, tma.containsMouse ? 0.32 : 0.22)
+                            radius: P.rL; color: Qt.rgba(0, 0, 0, tma.containsMouse ? 0.32 : 0.22)
                         }
                         Rectangle {
                             id: plate
                             anchors.fill: parent
-                            radius: 16
+                            radius: P.rM
                             color: "white"
                             // icona piccola (favicon) al centro del riquadro bianco
                             Image {
@@ -248,7 +248,7 @@ Item {
                                 anchors.centerIn: parent
                                 visible: !sq.ic.src
                                 text: (tile.modelData.title || "?").charAt(0).toUpperCase()
-                                font.family: P.display; font.pixelSize: 28; font.weight: Font.Bold
+                                font.family: P.display; font.pixelSize: P.tTestata; font.weight: Font.Bold
                                 color: nt.colorFor(tile.modelData.url)
                             }
                         }
@@ -261,7 +261,7 @@ Item {
                             sourceSize: Qt.size(136, 136)
                             smooth: true; mipmap: true
                         }
-                        Rectangle { id: icMask; anchors.fill: parent; radius: 16; visible: false; layer.enabled: true; layer.smooth: true }
+                        Rectangle { id: icMask; anchors.fill: parent; radius: P.rM; visible: false; layer.enabled: true; layer.smooth: true }
                         MultiEffect {
                             anchors.fill: parent
                             visible: !!sq.ic.full
@@ -279,7 +279,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
                         text: tile.modelData.title
-                        font.family: P.ui; font.pixelSize: 12; font.weight: Font.DemiBold
+                        font.family: P.ui; font.pixelSize: P.tNota; font.weight: Font.DemiBold
                         color: "white"
                     }
                     MouseArea {
@@ -298,7 +298,7 @@ Item {
         Column {
             visible: !nt.privat && nt.cfg.recenti !== false && nt.recent.length > 0 && nt.height > 580
             width: parent.width; spacing: 10
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Riprendi"; font.family: P.ui; font.pixelSize: 12; font.weight: Font.Bold; color: Qt.rgba(1, 1, 1, 0.7) }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Riprendi"; font.family: P.ui; font.pixelSize: P.tNota; font.weight: Font.Bold; color: Qt.rgba(1, 1, 1, 0.7) }
             Row {
                 id: rr
                 anchors.horizontalCenter: parent.horizontalCenter; spacing: 10
@@ -308,19 +308,19 @@ Item {
                         id: rc
                         required property var modelData
                         readonly property var ic: siteIcons.get(modelData.url, siteIcons.rev)
-                        width: Math.min(200, (col.width - 30) / nt.recent.length); height: 48; radius: 16
+                        width: Math.min(200, (col.width - 30) / nt.recent.length); height: 48; radius: P.rM
                         color: Qt.rgba(0.03, 0.07, 0.17, rma.containsMouse ? 0.62 : 0.42)
                         border.width: 1; border.color: Qt.rgba(1, 1, 1, rma.containsMouse ? 0.3 : 0.14)
-                        Behavior on color { ColorAnimation { duration: 140 } }
+                        Behavior on color { ColorAnimation { duration: P.breve } }
                         Rectangle {
-                            x: 10; anchors.verticalCenter: parent.verticalCenter; width: 28; height: 28; radius: 9; color: "white"
+                            x: 10; anchors.verticalCenter: parent.verticalCenter; width: 28; height: 28; radius: P.rS; color: "white"
                             Image { id: rim; anchors.centerIn: parent; width: 18; height: 18; sourceSize: Qt.size(36, 36); source: rc.ic.src || ""; smooth: true; mipmap: true; visible: status === Image.Ready }
-                            Text { anchors.centerIn: parent; visible: !rim.visible; text: rc.modelData.host.charAt(0).toUpperCase(); font.family: P.display; font.pixelSize: 15; font.weight: Font.Bold; color: nt.colorFor(rc.modelData.host) }
+                            Text { anchors.centerIn: parent; visible: !rim.visible; text: rc.modelData.host.charAt(0).toUpperCase(); font.family: P.display; font.pixelSize: P.tCapo; font.weight: Font.Bold; color: nt.colorFor(rc.modelData.host) }
                         }
                         Column {
                             x: 48; width: parent.width - 58; anchors.verticalCenter: parent.verticalCenter
-                            Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: rc.modelData.title; font.family: P.ui; font.pixelSize: 12; font.weight: Font.Bold; color: "white" }
-                            Text { width: parent.width; elide: Text.ElideRight; text: rc.modelData.host; font.family: P.ui; font.pixelSize: 11; font.weight: Font.Medium; color: Qt.rgba(1, 1, 1, 0.7) }
+                            Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: rc.modelData.title; font.family: P.ui; font.pixelSize: P.tNota; font.weight: Font.Bold; color: "white" }
+                            Text { width: parent.width; elide: Text.ElideRight; text: rc.modelData.host; font.family: P.ui; font.pixelSize: P.tMini; font.weight: Font.Medium; color: Qt.rgba(1, 1, 1, 0.7) }
                         }
                         MouseArea { id: rma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: nt.open(rc.modelData.url) }
                     }
@@ -337,12 +337,12 @@ Item {
         spacing: 2
         Text {
             text: nt.photo ? nt.photo.titolo : ""
-            font.family: P.ui; font.pixelSize: 14; font.weight: Font.Bold
+            font.family: P.ui; font.pixelSize: P.tTesto; font.weight: Font.Bold
             color: "white"
         }
         Text {
             text: nt.photo ? "Foto: " + nt.photo.crediti : ""
-            font.family: P.ui; font.pixelSize: 12; font.weight: Font.Medium
+            font.family: P.ui; font.pixelSize: P.tNota; font.weight: Font.Medium
             color: Qt.rgba(1, 1, 1, 0.7)
         }
     }
@@ -359,7 +359,7 @@ Item {
             readonly property var b: nt.bytes(cometa.blockedTotal)
             readonly property var t: nt.timeSaved(cometa.blockedTotal)
             text: (cometa.blockTrackers ? "Protezione attiva" : "Protezione spenta") + (nt.cfg.statistiche !== false && cometa.blockedTotal > 0 ? "  ·  " + cometa.blockedTotal.toLocaleString(Qt.locale("it_IT"), "f", 0) + " tracker fermati  ·  " + b[0] + " " + b[1] + (Number(t[0]) === 0 ? "" : " e " + t[0] + " " + t[1]) + " risparmiati" : "")
-            font.family: P.ui; font.pixelSize: 12; font.weight: Font.DemiBold
+            font.family: P.ui; font.pixelSize: P.tNota; font.weight: Font.DemiBold
             color: Qt.rgba(1, 1, 1, 0.78)
         }
     }
@@ -370,7 +370,7 @@ Item {
         visible: !nt.privat
         anchors.right: parent.right; anchors.rightMargin: 28
         anchors.bottom: parent.bottom; anchors.bottomMargin: 20
-        height: 36; radius: 18
+        height: 36; radius: height / 2
         width: custRow.implicitWidth + 28
         color: Qt.rgba(0, 0, 0, cbma.containsMouse || cust.opened ? 0.45 : 0.3)
         Row {
@@ -378,7 +378,7 @@ Item {
             anchors.centerIn: parent
             spacing: 8
             Ic { anchors.verticalCenter: parent.verticalCenter; d: P.sliders; size: 16; color: "white" }
-            Text { anchors.verticalCenter: parent.verticalCenter; text: "Personalizza"; font.family: P.ui; font.pixelSize: 13; font.weight: Font.Bold; color: "white" }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: "Personalizza"; font.family: P.ui; font.pixelSize: P.tVoce; font.weight: Font.Bold; color: "white" }
         }
         MouseArea { id: cbma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: cust.open() }
     }
@@ -391,13 +391,13 @@ Item {
         width: 380
         padding: 20
         background: Rectangle {
-            radius: 22; color: P.card; border.width: 1; border.color: P.line
-            Rectangle { z: -1; anchors.fill: parent; anchors.topMargin: 10; anchors.margins: -4; radius: 26; color: Qt.rgba(0.02, 0.05, 0.12, 0.22) }
+            radius: P.rXl; color: P.card; border.width: 1; border.color: P.line
+            Rectangle { z: -1; anchors.fill: parent; anchors.topMargin: 10; anchors.margins: -4; radius: P.rFinestra; color: Qt.rgba(0.02, 0.05, 0.12, 0.22) }
         }
         contentItem: Column {
             spacing: 14
-            Text { text: "Personalizza la nuova scheda"; font.family: P.display; font.pixelSize: 19; font.weight: Font.DemiBold; color: P.ink }
-            Text { text: "Sfondo"; font.family: P.ui; font.pixelSize: 12; font.weight: Font.Bold; color: P.subtle }
+            Text { text: "Personalizza la nuova scheda"; font.family: P.display; font.pixelSize: P.tTitolo; font.weight: Font.DemiBold; color: P.ink }
+            Text { text: "Sfondo"; font.family: P.ui; font.pixelSize: P.tNota; font.weight: Font.Bold; color: P.subtle }
             Grid {
                 columns: 4
                 spacing: 8
@@ -409,7 +409,7 @@ Item {
                         width: 80; height: 76
                         Rectangle {
                             id: thumb
-                            width: parent.width; height: 54; radius: 12
+                            width: parent.width; height: 54; radius: P.rS
                             clip: true
                             border.width: parent.sel ? 2.5 : 1
                             border.color: parent.sel ? P.accent : P.line
@@ -440,7 +440,7 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: 58
                             text: parent.modelData[1]
-                            font.family: P.ui; font.pixelSize: 12; font.weight: parent.sel ? Font.Bold : Font.Medium
+                            font.family: P.ui; font.pixelSize: P.tNota; font.weight: parent.sel ? Font.Bold : Font.Medium
                             color: parent.sel ? P.accent : P.muted
                         }
                         MouseArea {
@@ -457,19 +457,19 @@ Item {
                 Item {
                     required property var modelData
                     width: cust.availableWidth; height: 38
-                    Text { anchors.verticalCenter: parent.verticalCenter; text: parent.modelData[1]; font.family: P.ui; font.pixelSize: 14; font.weight: Font.Medium; color: P.ink }
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: parent.modelData[1]; font.family: P.ui; font.pixelSize: P.tTesto; font.weight: Font.Medium; color: P.ink }
                     Rectangle {
                         id: sw
                         readonly property bool on: nt.cfg[parent.modelData[0]] !== false
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                        width: 44; height: 26; radius: 13
+                        width: 44; height: 26; radius: height / 2
                         color: on ? P.accent : P.alpha(P.ink, 0.16)
-                        Behavior on color { ColorAnimation { duration: 140 } }
+                        Behavior on color { ColorAnimation { duration: P.breve } }
                         Rectangle {
-                            width: 20; height: 20; radius: 10; y: 3
+                            width: 20; height: 20; radius: height / 2; y: 3
                             x: sw.on ? sw.width - 23 : 3
                             color: "white"
-                            Behavior on x { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                            Behavior on x { NumberAnimation { duration: P.breve; easing.type: Easing.OutCubic } }
                         }
                     }
                     MouseArea {
@@ -491,7 +491,7 @@ Item {
     // vetro liquido: lo sfondo dietro si piega verso i bordi come in una lente (shaders/vetro.frag)
     component Glass: Item {
         id: gl
-        property real radius: 28
+        property real radius: P.rFinestra
         property real tint: 0.08
         readonly property real pad: 28
         Rectangle {   // ombra appena sotto il vetro
@@ -523,7 +523,7 @@ Item {
             property real tint: gl.tint
             property real pad: gl.pad
             fragmentShader: Qt.resolvedUrl("../shaders/vetro.frag.qsb")
-            Behavior on tint { NumberAnimation { duration: 160 } }
+            Behavior on tint { NumberAnimation { duration: P.breve } }
         }
         Rectangle {   // se lo shader non parte: vetro semplice
             anchors.fill: parent; radius: gl.radius

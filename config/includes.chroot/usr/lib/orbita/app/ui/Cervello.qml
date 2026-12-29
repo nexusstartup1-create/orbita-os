@@ -1,6 +1,6 @@
 import QtQuick
 
-// Il cervello: ogni pagina (e ogni ricordo di Astro) è una stella in orbita attorno all'anello di luce.
+// Il cervello: ogni pagina, ogni progetto e ogni ricordo di Astro è una stella in orbita attorno all'anello di luce.
 //   mostra(id)   segnali: chiudi(), apriPagina(id)      le stelle le dà Men.stelle()
 // Trascina per girarci intorno, rotella per avvicinarti, un tocco apre la scheda, due la pagina
 Rectangle {
@@ -29,6 +29,7 @@ Rectangle {
     readonly property var trovate: { const w = filtro.trim().toLowerCase().split(/\s+/).filter(x => x); return w.length ? stelle.map(s => w.every(x => s.testo.indexOf(x) >= 0)) : null; }
     readonly property int quante: trovate ? trovate.filter(x => x).length : stelle.length
     readonly property int pagine: stelle.filter(s => s.tipo === "pagina").length
+    readonly property int progetti: stelle.filter(s => s.tipo === "progetto").length
     color: "#04050A"; visible: false; clip: true
     gradient: Gradient { GradientStop { position: 0; color: "#0D0F18" } GradientStop { position: 0.55; color: "#050609" } GradientStop { position: 1; color: "#020203" } }
 
@@ -36,6 +37,12 @@ Rectangle {
         stelle = prepara(Men.stelle()); scelta = -1; filtro = ""; cerca.text = ""; visible = true; vicino = 0.45; vicinoV = 1; forceActiveFocus(); disponi(0);
         if (id) { const i = stelle.findIndex(s => s.id === id); if (i >= 0) scegli(i); }
     }
+    property var tolto: null                 // il ricordo appena dimenticato, finché si può rimettere
+    function scorda() { const r = Men.scorda(stelle[scelta].id); if (!r.length) return; const g = giro, v = vicinoV; mostra(""); giro = g; vicino = vicinoV = v; tolto = r; via.restart(); }
+    Timer { id: via; interval: 8000; onTriggered: c.tolto = null }
+    Connections { target: Men; ignoreUnknownSignals: true; function onProgettiLetti() { if (c.visible) c.rileggi(); } }
+    function rileggi() { const id = scelta >= 0 ? stelle[scelta].id : ""; sopra = -1; scelta = -1; stelle = prepara(Men.stelle()); scelta = id ? stelle.findIndex(s => s.id === id) : -1; disponi(0.001); }      // chi sta guardando non si sposta
+    function apriStella(s) { if (s.tipo === "pagina") apriPagina(s.id); else if (s.tipo === "progetto") Men.apri_progetto(s.id); }
     // posto fisso di ogni stella: chi ha più collegamenti gira più vicino all'anello; ogni volta la stessa
     function prepara(n) {
         const caso = (t, k) => { let h = 2166136261 ^ k; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return ((h ^ (h >>> 13)) >>> 0) % 10007 / 10007; };
@@ -78,7 +85,7 @@ Rectangle {
     onWidthChanged: if (visible) disponi(0)
     onHeightChanged: if (visible) disponi(0)
     Keys.onEscapePressed: scelta >= 0 ? scegli(-1) : chiudi()
-    Keys.onPressed: e => { if (e.key === Qt.Key_F && e.modifiers & Qt.ControlModifier) { cerca.input.forceActiveFocus(); e.accepted = true; } else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter) && scelta >= 0 && stelle[scelta].tipo === "pagina") { apriPagina(stelle[scelta].id); e.accepted = true; } }
+    Keys.onPressed: e => { if (e.key === Qt.Key_F && e.modifiers & Qt.ControlModifier) { cerca.input.forceActiveFocus(); e.accepted = true; } else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter) && scelta >= 0) { apriStella(stelle[scelta]); e.accepted = true; } }
 
     MouseArea {
         id: mano
@@ -92,7 +99,7 @@ Rectangle {
         }
         onExited: c.sopra = -1
         onClicked: e => { if (!mosso) c.scegli(c.tocco(e.x, e.y)); }
-        onDoubleClicked: e => { const i = c.tocco(e.x, e.y); if (i >= 0 && c.stelle[i].tipo === "pagina") c.apriPagina(c.stelle[i].id); }
+        onDoubleClicked: e => { const i = c.tocco(e.x, e.y); if (i >= 0) c.apriStella(c.stelle[i]); }
         onWheel: e => c.vicinoV = Math.max(0.5, Math.min(3.2, c.vicinoV * Math.pow(1.0014, e.angleDelta.y || e.pixelDelta.y * 2)))
     }
     // le orbite: cerchi visti in prospettiva. Si ridisegnano solo quando cambia la vista
@@ -136,17 +143,17 @@ Rectangle {
         } }
 
     // in alto: torna, titolo e ricerca
-    Rectangle { x: 18; y: 18; z: 8; width: 40; height: 40; radius: 20; color: tm.containsMouse ? "#2B2A36" : "#1B1A24"; border.width: 1; border.color: "#3A3946"; Ic { anchors.centerIn: parent; name: "left"; size: 18; color: "white" } MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: c.chiudi() } }
+    Rectangle { x: 18; y: 18; z: 8; width: 40; height: 40; radius: height / 2; color: tm.containsMouse ? "#2B2A36" : "#1B1A24"; border.width: 1; border.color: "#3A3946"; Ic { anchors.centerIn: parent; name: "left"; size: 18; color: "white" } MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: c.chiudi() } }
     Column { x: 72; y: 17; z: 8; visible: c.width > 760
         Text { text: Ui.t("Il tuo cervello"); color: "white"; font.family: Ui.display; font.pixelSize: 19; font.weight: Font.Bold }
-        Text { text: Ui.t("Pagine: %1", c.pagine) + (c.stelle.length > c.pagine ? " · " + Ui.t("Ricordi di Astro: %1", c.stelle.length - c.pagine) : ""); color: "#B9B4AA"; font.family: Ui.font; font.pixelSize: 12; font.weight: Font.DemiBold } }
+        Text { text: Ui.t("Pagine: %1", c.pagine) + (c.progetti ? " · " + Ui.t("Progetti: %1", c.progetti) : "") + (c.stelle.length > c.pagine + c.progetti ? " · " + Ui.t("Ricordi di Astro: %1", c.stelle.length - c.pagine - c.progetti) : ""); color: "#B9B4AA"; font.family: Ui.font; font.pixelSize: Ui.tNota; font.weight: Font.DemiBold } }
     Rectangle {
         id: cerca
         property alias text: ci.text
         property alias input: ci
-        z: 8; y: 18; anchors.right: parent.right; anchors.rightMargin: 18; width: Math.min(300, parent.width - 90); height: 40; radius: 20; color: "#1B1A24"; border.width: ci.activeFocus ? 1.6 : 1; border.color: ci.activeFocus ? "#FFD9A0" : "#3A3946"
+        z: 8; y: 18; anchors.right: parent.right; anchors.rightMargin: 18; width: Math.min(300, parent.width - 90); height: 40; radius: height / 2; color: "#1B1A24"; border.width: ci.activeFocus ? 1.6 : 1; border.color: ci.activeFocus ? "#FFD9A0" : "#3A3946"
         Ic { x: 14; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 16; color: "#B9B4AA" }
-        TextInput { id: ci; anchors.fill: parent; anchors.leftMargin: 40; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter; clip: true; selectByMouse: true; color: "white"; selectionColor: "#FFD9A0"; selectedTextColor: "#1B1A24"; font.family: Ui.font; font.pixelSize: 14
+        TextInput { id: ci; anchors.fill: parent; anchors.leftMargin: 40; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter; clip: true; selectByMouse: true; color: "white"; selectionColor: "#FFD9A0"; selectedTextColor: "#1B1A24"; font.family: Ui.font; font.pixelSize: Ui.tTesto
             onTextChanged: { c.filtro = text; if (c.scelta >= 0) c.scegli(-1); if (text !== "") c.vicinoV = 0.8; }
             Keys.onEscapePressed: { if (text !== "") text = ""; else c.forceActiveFocus(); }
             onAccepted: { const i = c.trovate ? c.trovate.indexOf(true) : -1; if (i >= 0) { c.scegli(i); c.forceActiveFocus(); } }
@@ -155,33 +162,44 @@ Rectangle {
     Text { visible: c.stelle.length === 0; z: 8; anchors.horizontalCenter: parent.horizontalCenter; y: parent.height * 0.76; text: Ui.t("Ancora nessuna stella: scrivi la prima pagina."); color: "#CFCAC0"; font.family: Ui.font; font.pixelSize: 15; font.weight: Font.DemiBold }
     Text { visible: c.trovate !== null && c.quante === 0; z: 8; anchors.horizontalCenter: parent.horizontalCenter; y: parent.height * 0.8; text: Ui.t("Non trovo niente"); color: "#CFCAC0"; font.family: Ui.font; font.pixelSize: 15; font.weight: Font.DemiBold }
 
+    Rectangle {
+        id: annulla
+        visible: c.tolto !== null; z: 10; anchors.horizontalCenter: parent.horizontalCenter; y: parent.height - 66; width: ta.width + tb.width + 54; height: 42; radius: height / 2; color: "#1B1A24"; border.width: 1; border.color: "#3A3946"
+        Text { id: ta; x: 20; anchors.verticalCenter: parent.verticalCenter; text: Ui.t("Ricordo dimenticato"); color: "white"; font.family: Ui.font; font.pixelSize: Ui.tTesto; font.weight: Font.DemiBold }
+        Text { id: tb; anchors.right: parent.right; anchors.rightMargin: 20; anchors.verticalCenter: parent.verticalCenter; text: Ui.t("Annulla"); color: "#FFB45C"; font.family: Ui.font; font.pixelSize: Ui.tTesto; font.weight: Font.Bold }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { const r = c.tolto; Men.riporta(r); c.tolto = null; c.mostra("r" + r[0]); } }
+    }
+
     // la scheda della stella scelta
     Rectangle {
         id: sch
         property var s: null
         readonly property var ora: c.scelta >= 0 ? c.stelle[c.scelta] || null : null
         onOraChanged: if (ora) s = ora
-        z: 9; anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(560, parent.width - 36); height: corpo.height + 44; radius: 22
+        z: 9; anchors.horizontalCenter: parent.horizontalCenter; width: Math.min(560, parent.width - 36); height: corpo.height + 44; radius: Ui.rXl
         y: c.height - (ora ? height + 26 : -20); opacity: ora ? 1 : 0; visible: opacity > 0.01
-        Behavior on y { NumberAnimation { duration: 380; easing.type: Easing.OutCubic } }
-        Behavior on opacity { NumberAnimation { duration: 220 } }
+        Behavior on y { NumberAnimation { duration: Ui.lungo; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Ui.medio } }
         color: "#0F0E17"; border.width: 1; border.color: "#34323F"
         MouseArea { anchors.fill: parent; hoverEnabled: true; onWheel: {} }
         Column {
             id: corpo
             x: 24; y: 22; width: parent.width - 48; spacing: 9
             Row { spacing: 9
-                Rectangle { width: 9; height: 9; radius: 5; anchors.verticalCenter: parent.verticalCenter; color: sch.s && sch.s.tipo === "ricordo" ? "#FFA53D" : "white" }
-                Text { width: Math.min(implicitWidth, corpo.width - 60); elide: Text.ElideRight; textFormat: Text.PlainText; text: !sch.s ? "" : (sch.s.tipo === "ricordo" ? Ui.t("Ricordo di Astro") : sch.s.gruppo || Ui.t("Pagina")).toUpperCase(); color: "#A9A5B8"; font.family: Ui.font; font.pixelSize: 11; font.weight: Font.Bold; font.letterSpacing: 0.8 } }
+                Rectangle { width: 9; height: 9; radius: height / 2; anchors.verticalCenter: parent.verticalCenter; color: sch.s && sch.s.tipo === "ricordo" ? "#FFA53D" : sch.s && sch.s.tipo === "progetto" ? "#FF7FB0" : "white" }
+                Text { width: Math.min(implicitWidth, corpo.width - 60); elide: Text.ElideRight; textFormat: Text.PlainText; text: !sch.s ? "" : (sch.s.tipo === "ricordo" ? Ui.t("Ricordo di Astro") : sch.s.tipo === "progetto" ? Ui.t("Progetto") : sch.s.gruppo || Ui.t("Pagina")).toUpperCase(); color: "#A9A5B8"; font.family: Ui.font; font.pixelSize: Ui.tMini; font.weight: Font.Bold; font.letterSpacing: 0.8 } }
             Text { width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; textFormat: Text.PlainText; text: sch.s ? sch.s.titolo : ""; color: "white"; font.family: Ui.display; font.pixelSize: 23; font.weight: Font.Bold }
             Repeater { model: sch.s ? sch.s.punti : []
-                Text { required property string modelData; width: corpo.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: "•  " + modelData; color: "#DEDBE6"; font.family: Ui.font; font.pixelSize: 14; font.weight: Font.Medium } }
+                Text { required property string modelData; width: corpo.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: "•  " + modelData; color: "#DEDBE6"; font.family: Ui.font; font.pixelSize: Ui.tTesto; font.weight: Font.Medium } }
             Flow { width: parent.width; spacing: 7; topPadding: 4
                 Repeater { model: sch.s ? sch.s.legami.slice(0, 6) : []
-                    Rectangle { id: pil; required property var modelData; readonly property var d: c.stelle[modelData[0]] || null; width: pt.width + 26; height: 30; radius: 15; color: pm.containsMouse ? "#302E3D" : "#1D1B28"; border.width: 1; border.color: "#4A4757"
-                        Text { id: pt; anchors.centerIn: parent; width: Math.min(implicitWidth, 200); elide: Text.ElideRight; textFormat: Text.PlainText; text: "→ " + (pil.d ? pil.d.titolo : ""); color: "white"; font.family: Ui.font; font.pixelSize: 12; font.weight: Font.Bold }
+                    Rectangle { id: pil; required property var modelData; readonly property var d: c.stelle[modelData[0]] || null; width: pt.width + 26; height: 30; radius: height / 2; color: pm.containsMouse ? "#302E3D" : "#1D1B28"; border.width: 1; border.color: "#4A4757"
+                        Text { id: pt; anchors.centerIn: parent; width: Math.min(implicitWidth, 200); elide: Text.ElideRight; textFormat: Text.PlainText; text: "→ " + (pil.d ? pil.d.titolo : ""); color: "white"; font.family: Ui.font; font.pixelSize: Ui.tNota; font.weight: Font.Bold }
                         MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: c.scegli(pil.modelData[0]) } } }
-                Rectangle { visible: !!sch.s && sch.s.tipo === "pagina"; width: ap.width + 30; height: 30; radius: 15; color: am.containsMouse ? "#FFFFFF" : "#F3EDE2"; Text { id: ap; anchors.centerIn: parent; text: Ui.t("Apri la pagina"); color: "#15131C"; font.family: Ui.font; font.pixelSize: 12; font.weight: Font.ExtraBold } MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: c.apriPagina(sch.s.id) } } }
+                Rectangle { visible: !!sch.s && sch.s.tipo === "pagina"; width: ap.width + 30; height: 30; radius: height / 2; color: am.containsMouse ? "#FFFFFF" : "#F3EDE2"; Text { id: ap; anchors.centerIn: parent; text: Ui.t("Apri la pagina"); color: "#15131C"; font.family: Ui.font; font.pixelSize: Ui.tNota; font.weight: Font.Bold } MouseArea { id: am; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: c.apriPagina(sch.s.id) } }
+                Rectangle { visible: !!sch.s && sch.s.tipo === "progetto"; width: pj.width + 30; height: 30; radius: height / 2; color: pjm.containsMouse ? "#FFFFFF" : "#F3EDE2"; Text { id: pj; anchors.centerIn: parent; text: Ui.t("Apri il progetto"); color: "#15131C"; font.family: Ui.font; font.pixelSize: Ui.tNota; font.weight: Font.Bold } MouseArea { id: pjm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: c.apriStella(sch.s) } }
+                Rectangle { visible: !!sch.s && sch.s.tipo === "progetto"; width: pg.width + 30; height: 30; radius: height / 2; color: pgm.containsMouse ? "#FFFFFF" : "#F3EDE2"; Text { id: pg; anchors.centerIn: parent; text: Ui.t("Pagina del progetto"); color: "#15131C"; font.family: Ui.font; font.pixelSize: Ui.tNota; font.weight: Font.Bold } MouseArea { id: pgm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { const p = Men.pagina_progetto(sch.s.id); if (p) c.apriPagina(p); } } }
+                Rectangle { visible: !!sch.s && sch.s.tipo === "ricordo"; width: dm.width + 30; height: 30; radius: height / 2; color: dmm.containsMouse ? "#FFFFFF" : "#F3EDE2"; Text { id: dm; anchors.centerIn: parent; text: Ui.t("Dimentica"); color: "#15131C"; font.family: Ui.font; font.pixelSize: Ui.tNota; font.weight: Font.Bold } MouseArea { id: dmm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: c.scorda() } } }
         }
     }
 }

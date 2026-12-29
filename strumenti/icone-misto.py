@@ -171,6 +171,6 @@ def render(n, out):
 if __name__ == "__main__":
     out = os.path.abspath(sys.argv[1]); os.makedirs(out, exist_ok=True)
     # queste sono oggetti 3D opachi: le disegna icone3d.py, scelti dall'utente
-    for n in ("terminale", "cattura", "calcolatrice", "cometa"):
+    for n in ("terminale", "cattura", "calcolatrice", "cometa", "leggio"):
         if not sys.argv[2:]: shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "icone-fisse", n + ".png"), out)
     with ThreadPoolExecutor(5) as p: list(p.map(lambda n: render(n, out), sys.argv[2:] or list(ALL)))

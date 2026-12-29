@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Impagina
+Comment=Volantini, locandine, riviste, menu e biglietti da stampare
+Exec=orbita-impagina %f
+Icon=orbita-impagina
+StartupWMClass=orbita-impagina
+Categories=Graphics;Publishing;
+Keywords=impaginare;volantino;locandina;rivista;menu;libretto;biglietto;manifesto;opuscolo;stampa;flyer;poster;magazine;brochure;layout;
+MimeType=application/x-orbita-impagina;

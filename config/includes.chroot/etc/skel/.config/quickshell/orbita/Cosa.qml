@@ -14,7 +14,7 @@ Item {
         source: c.nome === "" ? "" : "file:///usr/lib/orbita/app/ui/3d/" + c.nome + ".png"
         smooth: true; mipmap: true
         opacity: c.spento ? 0.62 : 1
-        Behavior on opacity { NumberAnimation { duration: 200 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.breve } }
         layer.enabled: c.spento; layer.smooth: true
         layer.effect: MultiEffect { saturation: -0.92; brightness: 0.04 }
     }

@@ -5,7 +5,7 @@ import Quickshell.Wayland
 
 // Cestino: si apre cliccando il cestino nel dock (in basso a destra).
 // Elenca quello che è stato buttato, dal più recente; Tr.t("Ripristina") rimette ogni cosa nella cartella
-// da cui era stata buttata. Tr.t("Svuota cestino") chiede conferma e poi elimina tutto per sempre.
+// da cui era stata buttata. «Svuota il cestino» chiede conferma e poi elimina tutto per sempre.
 // I dati vengono da orbita-cestino (standard freedesktop, lo stesso cestino di File).
 PanelWindow {
     id: win
@@ -87,7 +87,7 @@ PanelWindow {
         anchors.bottom: parent.bottom
         width: parent.width
         height: col.implicitHeight + 32
-        radius: 28
+        radius: Theme.rFinestra
         amount: 0.9
         focus: true
         Keys.onEscapePressed: win.shell.trashOpen = false
@@ -113,10 +113,10 @@ PanelWindow {
                 Column {
                     anchors.left: head.right; anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    Text { text: Tr.t("Cestino"); color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: 17; font.weight: Font.Bold }
+                    Text { text: Tr.t("Cestino"); color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.tCapo; font.weight: Font.Bold }
                     Text {
                         text: win.items.length === 0 ? Tr.t("Vuoto") : win.items.length === 1 ? Tr.t("1 elemento") : Tr.t("%1 elementi", win.items.length)
-                        color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 12
+                        color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tNota
                     }
                 }
                 Btn {
@@ -137,12 +137,12 @@ PanelWindow {
                 Text {
                     width: parent.width; horizontalAlignment: Text.AlignHCenter
                     text: Tr.t("Il cestino è vuoto")
-                    color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: 15; font.weight: Font.DemiBold
+                    color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.tTesto; font.weight: Font.DemiBold
                 }
                 Text {
                     width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap
                     text: Tr.t("Trascina qui file e cartelle per buttarli. Potrai sempre recuperarli finché non svuoti il cestino.")
-                    color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 12; lineHeight: 1.15
+                    color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tNota; lineHeight: 1.15
                 }
             }
 
@@ -151,7 +151,7 @@ PanelWindow {
                 visible: win.items.length > 0
                 width: parent.width
                 height: Math.min(list.contentHeight, 56 * 6)
-                radius: 18
+                radius: Theme.rL
                 color: Theme.alpha(Theme.scnt, 0.85)
                 border.width: 1; border.color: Theme.alpha(Theme.space950, 0.9)
                 clip: true
@@ -169,7 +169,7 @@ PanelWindow {
                         height: 56
                         Rectangle {
                             anchors.fill: parent; anchors.margins: 4
-                            radius: 14
+                            radius: Theme.rM
                             color: rowMa.containsMouse ? Theme.surface700 : "transparent"
                         }
                         Image {
@@ -185,11 +185,11 @@ PanelWindow {
                             anchors.left: ic.right; anchors.leftMargin: 10
                             anchors.right: restoreBtn.left; anchors.rightMargin: 8
                             anchors.verticalCenter: parent.verticalCenter
-                            Text { horizontalAlignment: Text.AlignLeft; width: parent.width; elide: Text.ElideMiddle; text: row.modelData.mostra; color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: 14; font.weight: Font.DemiBold }
+                            Text { horizontalAlignment: Text.AlignLeft; width: parent.width; elide: Text.ElideMiddle; text: row.modelData.mostra; color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.tTesto; font.weight: Font.DemiBold }
                             Text { horizontalAlignment: Text.AlignLeft;
                                 width: parent.width; elide: Text.ElideRight
                                 text: [win.from(row.modelData.cartella), win.when(row.modelData.data)].filter(s => s !== "").join(" · ")
-                                color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 12
+                                color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tNota
                             }
                         }
                         MouseArea { id: rowMa; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton }
@@ -210,11 +210,11 @@ PanelWindow {
             Item {
                 visible: win.items.length > 0
                 width: parent.width
-                height: 40
+                height: Theme.hGrande
                 Btn {
                     visible: !win.confirming
                     anchors.fill: parent
-                    text: Tr.t("Svuota cestino")
+                    text: Tr.t("Svuota il cestino")
                     danger: true
                     onClicked: win.confirming = true
                 }
@@ -222,9 +222,9 @@ PanelWindow {
                     visible: win.confirming
                     anchors.fill: parent
                     spacing: 8
-                    Btn { width: (parent.width - 8) * 0.38; height: 40; text: Tr.t("Annulla"); onClicked: win.confirming = false }
+                    Btn { width: (parent.width - 8) * 0.38; height: Theme.hGrande; text: Tr.t("Annulla"); onClicked: win.confirming = false }
                     Btn {
-                        width: (parent.width - 8) * 0.62; height: 40
+                        width: (parent.width - 8) * 0.62; height: Theme.hGrande
                         text: win.items.length === 1 ? Tr.t("Elimina per sempre 1 elemento") : Tr.t("Elimina per sempre %1 elementi", win.items.length)
                         danger: true
                         onClicked: win.empty()
@@ -236,7 +236,7 @@ PanelWindow {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: Tr.t("Non si potranno più recuperare.")
-                color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 12
+                color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tNota
             }
         }
     }
@@ -255,14 +255,14 @@ PanelWindow {
              : (bMa.containsMouse ? Theme.surface700 : Theme.space950)
         border.width: danger || accent ? 0 : 1
         border.color: Theme.line
-        scale: bMa.pressed ? 0.96 : 1
-        Behavior on scale { NumberAnimation { duration: 110 } }
+        scale: bMa.pressed ? Theme.premuto : 1
+        Behavior on scale { NumberAnimation { duration: Theme.rapido } }
         Text {
             id: label
             anchors.centerIn: parent
             text: b.text
             color: b.danger ? "white" : b.accent ? Theme.accent : Theme.ink
-            font.family: Theme.fontUi; font.pixelSize: 13; font.weight: Font.DemiBold
+            font.family: Theme.fontUi; font.pixelSize: Theme.tVoce; font.weight: Font.DemiBold
         }
         MouseArea { id: bMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked() }
     }

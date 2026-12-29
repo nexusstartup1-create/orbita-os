@@ -428,6 +428,20 @@ def u_presenta():
     q = [(0, 0)] + [(.29 * math.cos(math.radians(a)), .29 * math.sin(math.radians(a))) for a in range(0, 91, 6)]; plate([(x - .325, y + .115) for x, y in q], .1, .16, ARANCIO(), .03)
     for i, (h, m) in enumerate(((.24, CIELO), (.4, BLU), (.58, ARANCIO))): lastra(.1 + i * .2, -.22, .1 + i * .2 + .14, -.22 + h, .04, .08, .16, m(), .03)
 
+def leggio():            # i PDF: un foglio aperto sul leggio, col segno arancione
+    lastra(-.42, T, .42, T + .1, .05, -.3, .6, NOTTE(), .045)
+    lastra(-.07, T + .08, .07, .1, .05, -.1, .14, NOTTE(), .04)
+    with gira(-16, 0, 0, 1, (0, .14, .04)):
+        lastra(-.74, -.5, .74, .56, .1, -.1, .1, BLU(), .045)
+        lastra(-.66, -.42, -.015, .5, .05, .0, .07, BIANCO(), .025); lastra(.015, -.42, .66, .5, .05, .0, .07, BIANCO(), .025)
+        lastra(-.56, .3, -.22, .39, .04, .068, .03, BLU(), .01)
+        for i, w in enumerate((-.13, -.13, -.13, -.3)): lastra(-.56, .13 - i * .13, w, .18 - i * .13, .025, .068, .02, CIELO(), .007)
+        lastra(.12, .02, .56, .39, .05, .068, .03, CIELO(), .01); tondo(.44, .28, .06, .095, .03, ARANCIO(), .01)
+        for i, w in enumerate((.56, .4)): lastra(.12, -.13 - i * .13, w, -.08 - i * .13, .025, .068, .02, CIELO(), .007)
+        lastra(-.78, -.6, .78, -.47, .055, -.06, .26, CIELO(), .05)
+        plate([(.3, .62), (.44, .62), (.44, .02), (.37, .1), (.3, .02)][::-1], .1, .04, ARANCIO(), .012)
+
+
 def telefono():
     lastra(-.42, T, .42, .84, .15, -.09, .18, BLU(), .05); lastra(-.35, T + .07, .35, .77, .1, .085, .025, SCHERMO(), .008)
     plate([(-.35, T + .17), (.35, T + .17)] + [(.35 - .7 * i / 30, -.2 + .16 * math.sin(math.pi * i / 30)) for i in range(31)], .105, .03, CIELO(), .008)
@@ -435,13 +449,22 @@ def telefono():
     lastra(.41, .2, .45, .5, .02, -.05, .09, NOTTE(), .012)
 
 
-NUOVI = {"campana": campana, "scudo": scudo, "microfono": microfono, "cipolla": cipolla, "bluetooth": bluetooth, "chiave": chiave, "sole": sole, "finestre": finestre, "ingranaggio": ingranaggio, "lucchetto": lucchetto, "accensione": accensione, "bandiera": bandiera, "razzo-dritto": razzo_dritto, "meta": meta, "nuvola": nuvola, "pedana": pedana,
+def monta():
+    """la linea del tempo come un gioco di blocchi, con la testina che la attraversa"""
+    lastra(-.86, T, .86, .56, .17, -.2, .36, NOTTE(), .06)
+    for y, L in ((.2, ((-.74, -.14, CIELO), (-.08, .74, BLU))), (-.2, ((-.74, .3, BLU), (.36, .74, CIELO))), (-.6, ((-.74, .02, VERDE), (.08, .74, VERDE)))):
+        for a, b, c in L: lastra(a, y, b, y + .28, .07, .13, .22, c(), .05)
+    plate([(-.33, -.15), (-.33, .03), (-.17, -.06)], .345, .04, BIANCO(), .012)
+    lastra(.17, T + .04, .235, .72, .03, .36, .07, ARANCIO(), .02); ball((.2, .76, .39), .135, ARANCIO())
+
+
+NUOVI = {"monta": monta, "campana": campana, "scudo": scudo, "microfono": microfono, "cipolla": cipolla, "bluetooth": bluetooth, "chiave": chiave, "sole": sole, "finestre": finestre, "ingranaggio": ingranaggio, "lucchetto": lucchetto, "accensione": accensione, "bandiera": bandiera, "razzo-dritto": razzo_dritto, "meta": meta, "nuvola": nuvola, "pedana": pedana,
          "b-wifi-0": b_wifi(0), "b-wifi-1": b_wifi(1), "b-wifi-2": b_wifi(2), "b-wifi-3": b_wifi(3), "b-wifi-no": b_wifi_no, "b-vol-0": b_vol(0), "b-vol-1": b_vol(1), "b-vol-2": b_vol(2), "b-vol-no": b_vol_no, "b-campana": b_campana, "b-luna": b_luna, "b-cavo": b_cavo, "b-nuovo": b_nuovo}
 TUTTI = {"officina": officina, "razzo": razzo, "presa": presa, "casa": casa, "monitor": monitor, "fogli": fogli, "scarica": scarica, "foto": foto, "musica": musica, "ciak": ciak, "cestino": cestino, "cestino-pieno": cestino_pieno, "disco": disco, "chiavetta": chiavetta,
          "wifi": wifi, "cuffie": cuffie, "cassa": cassa, "rullo": rullo, "luna": luna, "tastiera": tastiera, "globo": globo, "persona": persona, "orologio": orologio, "chip": chip, "taccuino": taccuino, "scatola": lambda: gruppo(scatola, .84, (0, -.12, 0)), "lente": lente, "macchina": macchina,
          "cartella": cartella, "cartella-home": C(casa, .6, .36), "cartella-desk": C(monitor, .66, .4), "cartella-doc": C(fogli, .7, .3), "cartella-down": C(scarica, .72, .34), "cartella-img": C(foto, .68, .36), "cartella-music": C(lambda: musica(BIANCO), .66, .42), "cartella-video": C(ciak, .6, .3), "cartella-pencil": C(taccuino, .66, .32),
          "f-testo": f_testo, "f-pdf": f_pdf, "f-scritto": f_scritto, "f-tabella": f_tabella, "f-slide": f_slide, "f-audio": f_audio, "f-video": f_video, "f-immagine": f_immagine, "f-archivio": f_archivio, "f-codice": f_codice, "f-programma": f_programma, "f-disco": f_disco, "f-altro": f_altro}
-NUOVI.update({"telefono": telefono, "cartuccia": cartuccia, "fumetto": fumetto, "borsa": borsa, "tavolozza": tavolozza, "u-scrivi": u_scrivi, "u-fogli": u_fogli, "u-presenta": u_presenta})
+NUOVI.update({"telefono": telefono, "leggio": leggio, "cartuccia": cartuccia, "fumetto": fumetto, "borsa": borsa, "tavolozza": tavolozza, "u-scrivi": u_scrivi, "u-fogli": u_fogli, "u-presenta": u_presenta})
 TUTTI.update(NUOVI)
 for n in ONLY or TUTTI:
     barra = n.startswith("b-"); camera(ombra=not barra and n not in ("razzo-dritto", "meta", "nuvola", "u-scrivi", "u-fogli", "u-presenta"), alto=9 if barra else 17); giro = -18 if n.startswith("cartella") else -12 if barra else 0 if n in ("razzo-dritto", "nuvola", "pedana") else -22

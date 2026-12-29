@@ -9,7 +9,7 @@ Item {
     property bool running: false
     property real t: 0
     readonly property real k: width / 320
-    NumberAnimation on t { running: sc.running; from: 0; to: 1; duration: 24000; loops: Animation.Infinite }
+    NumberAnimation on t { running: sc.running && !Theme.fermo; from: 0; to: 1; duration: 24000; loops: Animation.Infinite }
     function wave(n, f) { return Math.sin((t * n + (f || 0)) * Math.PI * 2); }
     function rnd(i, k) { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }
 

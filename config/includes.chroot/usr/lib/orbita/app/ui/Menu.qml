@@ -16,7 +16,7 @@ Item {
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: m.chiudi(); onWheel: m.chiudi() }
     Rectangle {
         id: box
-        width: 230; height: col.implicitHeight + 12; radius: 15
+        width: 230; height: col.implicitHeight + 12; radius: Ui.rM
         color: Ui.card; border.width: 1; border.color: Ui.line
         Column {
             id: col
@@ -37,12 +37,12 @@ Item {
                     required property var modelData
                     required property int index
                     Accessible.role: Accessible.MenuItem; Accessible.name: modelData ? modelData[0] : ""; Accessible.focused: m.qui === index; Accessible.ignored: !modelData; Accessible.onPressAction: m.fai(index)
-                    width: col.width; height: modelData ? 33 : 9; radius: 10
+                    width: col.width; height: modelData ? 33 : 9; radius: Ui.rS
                     color: modelData && (ma.containsMouse || m.qui === index) ? Ui.hover : "transparent"
                     Rectangle { visible: !it.modelData; anchors.centerIn: parent; width: parent.width - 16; height: 1; color: Ui.line }
                     Ic { visible: !!it.modelData; x: 10; anchors.verticalCenter: parent.verticalCenter; size: 16; name: it.modelData ? it.modelData[1] : ""; color: it.modelData && it.modelData[3] ? Ui.danger : Ui.muted }
-                    Text { horizontalAlignment: Text.AlignLeft; visible: !!it.modelData; x: 36; width: parent.width - 44; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: it.modelData ? it.modelData[0] : ""; color: it.modelData && it.modelData[3] ? Ui.danger : Ui.ink; font.family: Ui.font; font.pixelSize: 13; font.weight: Font.Medium }
-                    MouseArea { id: ma; anchors.fill: parent; enabled: !!it.modelData; hoverEnabled: true; onClicked: m.fai(it.index) }
+                    Text { horizontalAlignment: Text.AlignLeft; visible: !!it.modelData; x: 36; width: parent.width - 44; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: it.modelData ? it.modelData[0] : ""; color: it.modelData && it.modelData[3] ? Ui.danger : Ui.ink; font.family: Ui.font; font.pixelSize: Ui.tVoce; font.weight: Font.Medium }
+                    MouseArea { id: ma; anchors.fill: parent; enabled: !!it.modelData; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: m.fai(it.index) }
                 }
             }
         }

@@ -57,7 +57,7 @@ Window {
     onClosing: e => { save(); if (dirty) e.accepted = false; }
     Component.onCompleted: { if (single) open(Sys.arg); else { refresh(); if (notes.length) { const last = Sys.recall("note"); open(notes.some(n => n.path === last) ? last : notes[0].path); } } }
     Timer { id: late; interval: 700; onTriggered: { win.save(); if (!win.single) win.refresh(); } }
-    Connections { target: Sys; function onFinished(t) { if (t !== "") ask.show(Ui.t("Attenzione"), Ui.t(t), Ui.t("Va bene"), null, () => {}); } }
+    Connections { target: Sys; function onFinished(t) { if (t !== "") avviso.mostra(Ui.t(t)); } }
     Shortcut { sequence: "Ctrl+N"; onActivated: if (!win.single) win.create() }
     Shortcut { sequence: "Ctrl+S"; onActivated: win.save() }
     Shortcut { sequences: ["Ctrl+Q", "Ctrl+W"]; onActivated: win.close() }
@@ -65,10 +65,10 @@ Window {
     Rectangle {
         id: side
         visible: !win.single; width: win.single ? 0 : 316; height: parent.height; color: "transparent"
-        Cielo { x: 10; y: 10; width: parent.width - 20; height: parent.height - 20; radius: 22; sdraiato: false; pianeta: false }
+        Cielo { x: 10; y: 10; width: parent.width - 20; height: parent.height - 20; radius: Ui.rXl; sdraiato: false; pianeta: false }
         Og { x: 24; y: 21; width: 46; height: 46; nome: "taccuino" }
-        Text { x: 78; y: 28; text: Ui.t("Note"); color: "white"; font.family: Ui.display; font.pixelSize: 25; font.weight: Font.Bold }
-        IconBtn { anchors.right: parent.right; anchors.rightMargin: 26; y: 27; radius: 18; color: "white"; icon: "plus"; tip: Ui.t("Nuova nota"); ink: Ui.dark ? Ui.t1 : Ui.accent; onClicked: win.create() }
+        Text { x: 78; y: 28; text: Ui.t("Note"); color: "white"; font.family: Ui.display; font.pixelSize: Ui.tPagina; font.weight: Font.Bold }
+        IconBtn { anchors.right: parent.right; anchors.rightMargin: 26; y: 27; radius: Ui.rL; color: "white"; icon: "plus"; tip: Ui.t("Nuova nota"); ink: Ui.dark ? Ui.t1 : Ui.accent; onClicked: win.create() }
         Field { id: q; x: 22; y: 80; width: parent.width - 44; icon: "search"; hint: Ui.t("Cerca nelle note"); onEscaped: text = "" }
         ListView {
             id: lv
@@ -76,7 +76,7 @@ Window {
             model: { const w = q.text.trim().toLowerCase(); return w === "" ? win.notes : win.notes.filter(n => n.text.indexOf(w) >= 0); }
             // il giorno compare sopra la prima nota di ogni gruppo
             function capo(i) { const m = model; return i === 0 || win.giorno(m[i].time) !== win.giorno(m[i - 1].time); }
-            C.ScrollBar.vertical: C.ScrollBar { visible: size < 1; contentItem: Rectangle { implicitWidth: 5; radius: 3; color: Qt.rgba(1, 1, 1, 0.4) } }
+            C.ScrollBar.vertical: Scorri { tinta: "white" }
             delegate: Item {
                 id: n
                 required property var modelData
@@ -84,26 +84,26 @@ Window {
                 readonly property bool on: modelData.path === win.path
                 readonly property bool capo: lv.capo(index)
                 width: lv.width; height: corpo.height + corpo.y
-                Text { visible: n.capo; x: 8; y: n.index ? 14 : 6; text: win.giorno(n.modelData.time); color: Qt.rgba(1, 1, 1, 0.88); font.family: Ui.font; font.pixelSize: 12; font.weight: Font.Bold }
+                Text { visible: n.capo; x: 8; y: n.index ? 14 : 6; text: win.giorno(n.modelData.time); color: Qt.rgba(1, 1, 1, 0.88); font.family: Ui.font; font.pixelSize: Ui.tNota; font.weight: Font.Bold }
                 Rectangle {
                     id: corpo
-                    y: n.capo ? (n.index ? 38 : 30) : 0; width: parent.width - 8; height: sotto.y + sotto.height + 16; radius: 20
+                    y: n.capo ? (n.index ? 38 : 30) : 0; width: parent.width - 8; height: sotto.y + sotto.height + 16; radius: Ui.rXl
                     color: n.on ? "white" : Qt.rgba(1, 1, 1, nm.containsMouse ? 0.24 : 0.14)
-                    Behavior on color { ColorAnimation { duration: 140 } }
-                    Text { horizontalAlignment: Text.AlignLeft; x: 18; y: 14; width: parent.width - 88; elide: Text.ElideRight; textFormat: Text.PlainText; text: n.modelData.title; color: n.on ? "#131A26" : "white"; font.family: Ui.font; font.pixelSize: 15; font.weight: Font.Bold }
-                    Text { anchors.right: parent.right; anchors.rightMargin: 18; y: 17; text: win.when(n.modelData.time); color: n.on ? "#5A6579" : Qt.rgba(1, 1, 1, 0.8); font.family: Ui.font; font.pixelSize: 11; font.weight: Font.DemiBold }
-                    Text { id: sotto; horizontalAlignment: Text.AlignLeft; x: 18; y: 40; width: parent.width - 36; elide: Text.ElideRight; wrapMode: Text.Wrap; maximumLineCount: 2; lineHeight: 1.1; textFormat: Text.PlainText; text: n.modelData.body || Ui.t("Ancora vuota"); color: n.on ? "#4B5668" : Qt.rgba(1, 1, 1, 0.88); font.family: Ui.font; font.pixelSize: 13 }
-                    MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; onClicked: if (!n.on) win.open(n.modelData.path) }
+                    Behavior on color { ColorAnimation { duration: Ui.breve } }
+                    Text { horizontalAlignment: Text.AlignLeft; x: 18; y: 14; width: parent.width - 88; elide: Text.ElideRight; textFormat: Text.PlainText; text: n.modelData.title; color: n.on ? "#131A26" : "white"; font.family: Ui.font; font.pixelSize: Ui.tCapo; font.weight: Font.Bold }
+                    Text { anchors.right: parent.right; anchors.rightMargin: 18; y: 17; text: win.when(n.modelData.time); color: n.on ? "#5A6579" : Qt.rgba(1, 1, 1, 0.8); font.family: Ui.font; font.pixelSize: Ui.tMini; font.weight: Font.DemiBold }
+                    Text { id: sotto; horizontalAlignment: Text.AlignLeft; x: 18; y: 40; width: parent.width - 36; elide: Text.ElideRight; wrapMode: Text.Wrap; maximumLineCount: 2; lineHeight: 1.1; textFormat: Text.PlainText; text: n.modelData.body || Ui.t("Ancora vuota"); color: n.on ? "#4B5668" : Qt.rgba(1, 1, 1, 0.88); font.family: Ui.font; font.pixelSize: Ui.tVoce }
+                    MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (!n.on) win.open(n.modelData.path) }
                 }
             }
         }
     }
     // il foglio: carta con il filo del quaderno, appoggiata sullo sfondo
-    Rectangle { visible: carta.visible; anchors.fill: carta; anchors.topMargin: 6; anchors.bottomMargin: -4; anchors.leftMargin: 5; anchors.rightMargin: 5; radius: 26; color: Ui.alpha("#12245A", Ui.dark ? 0.35 : 0.07) }
+    Rectangle { visible: carta.visible; anchors.fill: carta; anchors.topMargin: 6; anchors.bottomMargin: -4; anchors.leftMargin: 5; anchors.rightMargin: 5; radius: Ui.rFinestra; color: Ui.ombra }
     Rectangle {
         id: carta
         visible: win.path !== ""; anchors.left: side.right; anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.margins: 10; anchors.leftMargin: win.single ? 10 : 0
-        radius: 22; color: Ui.card; border.width: 1; border.color: Ui.line
+        radius: Ui.rXl; color: Ui.card; border.width: 1; border.color: Ui.line
     }
     Item {
         anchors.left: side.right; anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.margins: 13
@@ -128,29 +128,29 @@ Window {
                 Destro { campo: ed }
                 // la prima riga di una nota è il suo titolo (grande): lo fa Sys, il file resta testo semplice
                 Component.onCompleted: if (!win.single) Sys.titolo(ed.textDocument)
-                Text { visible: !win.single && win.nota !== null; x: ed.leftPadding; y: 42; text: win.nota ? Ui.data(new Date(win.nota.time * 1000), "d MMMM") + ", " + Qt.formatTime(new Date(win.nota.time * 1000), "HH:mm") : ""; color: Ui.subtle; font.family: Ui.font; font.pixelSize: 13; font.weight: Font.DemiBold }
+                Text { visible: !win.single && win.nota !== null; x: ed.leftPadding; y: 42; text: win.nota ? Ui.data(new Date(win.nota.time * 1000), "d MMMM") + ", " + Qt.formatTime(new Date(win.nota.time * 1000), "HH:mm") : ""; color: Ui.subtle; font.family: Ui.font; font.pixelSize: Ui.tVoce; font.weight: Font.DemiBold }
                 onTextChanged: if (!win.filling) { win.dirty = true; late.restart(); }
             }
         }
-        Text { visible: win.why !== ""; anchors.centerIn: parent; text: win.why; color: Ui.muted; font.family: Ui.font; font.pixelSize: 15 }
+        Text { visible: win.why !== ""; anchors.centerIn: parent; text: win.why; color: Ui.muted; font.family: Ui.font; font.pixelSize: Ui.tTesto }
         Rectangle {
-            anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 18; width: strum.implicitWidth + 18; height: 48; radius: 24
+            anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 18; width: strum.implicitWidth + 18; height: 48; radius: height / 2
             color: Ui.dark ? "#2A3446" : "#FFFFFF"; border.width: 1; border.color: Ui.line
-            Rectangle { z: -1; x: 3; y: 6; width: parent.width - 6; height: parent.height; radius: 24; color: Ui.alpha("#12245A", Ui.dark ? 0.4 : 0.1) }
+            Rectangle { z: -1; x: 3; y: 6; width: parent.width - 6; height: parent.height; radius: Ui.rXl; color: Ui.ombra }
             MouseArea { anchors.fill: parent; hoverEnabled: true }
             Row { id: strum; anchors.centerIn: parent; spacing: 4
-                Text { anchors.verticalCenter: parent.verticalCenter; leftPadding: 12; rightPadding: 10; color: Ui.muted; font.family: Ui.font; font.pixelSize: 13; font.weight: Font.DemiBold
+                Text { anchors.verticalCenter: parent.verticalCenter; leftPadding: 12; rightPadding: 10; color: Ui.muted; font.family: Ui.font; font.pixelSize: Ui.tVoce; font.weight: Font.DemiBold
             text: { const w = ed.text.trim(); const k = w === "" ? 0 : w.split(/\s+/).length; return (k === 1 ? Ui.t("1 parola") : Ui.t("%1 parole", k)) + (" · " + (win.locked ? Ui.t("solo lettura") : win.dirty ? Ui.t("salvo…") : Ui.t("salvata"))); } }
-                IconBtn { visible: !win.locked && !win.single; radius: 18; icon: "list"; onClicked: win.elenco() }
-                IconBtn { visible: !win.locked; radius: 18; icon: "undo"; onClicked: { win.save(); vers.list = Sys.versions(win.path); vers.at = 0; vers.visible = true; vers.forceActiveFocus(); } }
-                IconBtn { visible: !win.single; radius: 18; icon: "trash"; onClicked: win.drop() } }
+                IconBtn { visible: !win.locked && !win.single; radius: Ui.rL; icon: "list"; onClicked: win.elenco() }
+                IconBtn { visible: !win.locked; radius: Ui.rL; icon: "undo"; onClicked: { win.save(); vers.list = Sys.versions(win.path); vers.at = 0; vers.visible = true; vers.forceActiveFocus(); } }
+                IconBtn { visible: !win.single; radius: Ui.rL; icon: "trash"; onClicked: win.drop() } }
         }
     }
     Column {
         visible: win.path === ""; spacing: 14
         x: side.width + (win.width - side.width - width) / 2; anchors.verticalCenter: parent.verticalCenter
         Og { anchors.horizontalCenter: parent.horizontalCenter; nome: "taccuino"; width: 210; height: 210 }
-        Btn { anchors.horizontalCenter: parent.horizontalCenter; implicitHeight: 44; text: Ui.t("Scrivi la prima nota"); main: true; onClicked: win.create() }
+        Btn { anchors.horizontalCenter: parent.horizontalCenter; implicitHeight: Ui.hGrande; text: Ui.t("Scrivi la prima nota"); main: true; onClicked: win.create() }
     }
     // ── versioni di prima: a sinistra quando, a destra com'era ──
     Rectangle {
@@ -162,11 +162,11 @@ Window {
         function day(t) { const d = new Date(t * 1000), n = new Date(), y = new Date(n.getTime() - 864e5); return (d.toDateString() === n.toDateString() ? Ui.t("Oggi") : d.toDateString() === y.toDateString() ? Ui.t("Ieri") : Ui.data(d, "d MMMM")) + ", " + Qt.formatTime(d, "HH:mm"); }
         Keys.onEscapePressed: visible = false
         MouseArea { anchors.fill: parent }
-        Text { x: 24; y: 20; text: Ui.t("Versioni di prima"); color: Ui.ink; font.family: Ui.display; font.pixelSize: 22; font.weight: Font.Bold }
+        Text { x: 24; y: 20; text: Ui.t("Versioni di prima"); color: Ui.ink; font.family: Ui.display; font.pixelSize: Ui.tPagina; font.weight: Font.Bold }
         Row { anchors.right: parent.right; anchors.rightMargin: 20; y: 16; spacing: 8
             Btn { text: Ui.t("Chiudi"); onClicked: vers.visible = false }
             Btn { text: Ui.t("Rimetti questa"); main: true; enabled: vers.cur !== null; onClicked: { ed.text = vers.cur.text; win.dirty = true; win.save(); vers.visible = false; ed.forceActiveFocus(); } } }
-        Text { visible: vers.list.length === 0; anchors.centerIn: parent; width: 360; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; text: Ui.t("Ancora nessuna. Mentre scrivi, ogni tanto metto da parte com'era il testo: lo ritrovi qui per 90 giorni."); color: Ui.muted; font.family: Ui.font; font.pixelSize: 14 }
+        Text { visible: vers.list.length === 0; anchors.centerIn: parent; width: 360; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; text: Ui.t("Ancora nessuna. Mentre scrivi, ogni tanto metto da parte com'era il testo: lo ritrovi qui per 90 giorni."); color: Ui.muted; font.family: Ui.font; font.pixelSize: Ui.tTesto }
         ListView {
             id: vl
             visible: vers.list.length > 0; x: 14; y: 72; width: 260; height: parent.height - 86; clip: true; spacing: 3; model: vers.list
@@ -174,16 +174,17 @@ Window {
                 id: vv
                 required property var modelData
                 required property int index
-                width: vl.width; height: 58; radius: 14; color: vers.at === index ? Ui.card : vm.containsMouse ? Ui.hover : "transparent"; border.width: vers.at === index ? 1 : 0; border.color: Ui.line
-                Text { x: 14; y: 10; text: vers.day(vv.modelData.id); color: Ui.ink; font.family: Ui.font; font.pixelSize: 14; font.weight: Font.Bold }
-                Text { horizontalAlignment: Text.AlignLeft; x: 14; y: 31; width: parent.width - 28; elide: Text.ElideRight; textFormat: Text.PlainText; text: vv.modelData.line; color: Ui.muted; font.family: Ui.font; font.pixelSize: 12 }
-                MouseArea { id: vm; anchors.fill: parent; hoverEnabled: true; onClicked: vers.at = vv.index }
+                width: vl.width; height: 58; radius: Ui.rM; color: vers.at === index ? Ui.card : vm.containsMouse ? Ui.hover : "transparent"; border.width: vers.at === index ? 1 : 0; border.color: Ui.line
+                Text { x: 14; y: 10; text: vers.day(vv.modelData.id); color: Ui.ink; font.family: Ui.font; font.pixelSize: Ui.tTesto; font.weight: Font.Bold }
+                Text { horizontalAlignment: Text.AlignLeft; x: 14; y: 31; width: parent.width - 28; elide: Text.ElideRight; textFormat: Text.PlainText; text: vv.modelData.line; color: Ui.muted; font.family: Ui.font; font.pixelSize: Ui.tNota }
+                MouseArea { id: vm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: vers.at = vv.index }
             }
         }
         C.ScrollView {
             visible: vers.list.length > 0; x: 290; y: 72; width: parent.width - 306; height: parent.height - 86; contentWidth: availableWidth; clip: true
-            C.TextArea { readOnly: true; wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText; text: vers.cur ? vers.cur.text : ""; color: Ui.ink; font.family: Ui.font; font.pixelSize: 15; padding: 20; background: Rectangle { radius: 18; color: Ui.card; border.width: 1; border.color: Ui.line } }
+            C.TextArea { readOnly: true; wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText; text: vers.cur ? vers.cur.text : ""; color: Ui.ink; font.family: Ui.font; font.pixelSize: Ui.tTesto; padding: 20; background: Rectangle { radius: Ui.rL; color: Ui.card; border.width: 1; border.color: Ui.line } }
         }
     }
     Ask { id: ask }
+    Avviso { id: avviso; anchors.bottomMargin: 78 }
 }

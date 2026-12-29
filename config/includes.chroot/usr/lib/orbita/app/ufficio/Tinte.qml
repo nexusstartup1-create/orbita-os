@@ -19,9 +19,9 @@ Row {
             required property string modelData
             readonly property bool on: modelData === "" ? r.ora === -1 : r.num(modelData) === r.ora
             width: 23; height: 26
-            Rectangle { anchors.centerIn: parent; width: 26; height: 26; radius: 13; color: "transparent"; border.width: 2; border.color: Ui.accent; visible: c.on }
-            Rectangle { anchors.centerIn: parent; width: 19; height: 19; radius: 9.5; color: c.modelData === "" ? Ui.card : c.modelData; border.width: 1; border.color: Ui.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0.05, 0.15, 0.3, 0.16); scale: ma.containsMouse ? 1.14 : 1; Behavior on scale { NumberAnimation { duration: 110 } }
-                Rectangle { visible: c.modelData === ""; anchors.centerIn: parent; width: 17; height: 2; rotation: -45; color: Ui.danger; radius: 1 } }
+            Rectangle { anchors.centerIn: parent; width: 26; height: 26; radius: height / 2; color: "transparent"; border.width: 2; border.color: Ui.accent; visible: c.on }
+            Rectangle { anchors.centerIn: parent; width: 19; height: 19; radius: height / 2; color: c.modelData === "" ? Ui.card : c.modelData; border.width: 1; border.color: Ui.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0.05, 0.15, 0.3, 0.16); scale: ma.containsMouse ? 1.14 : 1; Behavior on scale { NumberAnimation { duration: Ui.rapido } }
+                Rectangle { visible: c.modelData === ""; anchors.centerIn: parent; width: 17; height: 2; rotation: -45; color: Ui.danger; radius: height / 2 } }
             MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: r.scelto(c.modelData) }
         }
     }

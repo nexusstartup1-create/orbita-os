@@ -54,7 +54,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-    component Scritta: Text { color: "white"; font.family: Theme.fontUi; font.pixelSize: 14; horizontalAlignment: Text.AlignLeft }
+    component Scritta: Text { color: "white"; font.family: Theme.fontUi; font.pixelSize: Theme.tTesto; horizontalAlignment: Text.AlignLeft }
 
     // il pannello è il cielo di adesso, tinta piena: le nuvole bianche si staccano sia col tema chiaro sia con lo scuro
     readonly property bool notte: ok && !dati.giorno
@@ -67,7 +67,7 @@ PanelWindow {
         }
         border.width: 1; border.color: Qt.rgba(1, 1, 1, 0.22)
         anchors.bottom: parent.bottom
-        width: parent.width; height: col.implicitHeight + 40; radius: 28
+        width: parent.width; height: col.implicitHeight + 40; radius: Theme.rFinestra
         focus: true
         Keys.onEscapePressed: win.shell.closeAll()
         Column {
@@ -80,13 +80,13 @@ PanelWindow {
                 MeteoIcona { id: grande; size: 116; tipo: win.tipo; viva: win.visible }
                 Column {
                     anchors { left: grande.right; leftMargin: 18; right: parent.right; verticalCenter: parent.verticalCenter }
-                    Scritta { width: parent.width - 38; elide: Text.ElideRight; text: win.dati.citta || ""; font.pixelSize: 16; font.weight: Font.Bold }
+                    Scritta { width: parent.width - 38; elide: Text.ElideRight; text: win.dati.citta || ""; font.pixelSize: Theme.tCapo; font.weight: Font.Bold }
                     Scritta { text: win.ok ? win.gradi(win.dati.gradi) : ""; font.family: Theme.fontDisplay; font.pixelSize: 50; font.weight: Font.Bold; lineHeight: 0.95 }
                     Scritta { width: parent.width; elide: Text.ElideRight; text: win.ok ? (win.arco ? Tr.t("Cerca l'arcobaleno") : win.ventoso ? Tr.t("Vento forte") : win.parole(win.dati.codice)) + " · " + Tr.t("percepiti %1", win.gradi(win.dati.percepiti)) : ""; color: Qt.rgba(1, 1, 1, 0.85) }
                 }
                 Rectangle {
                     id: matita
-                    anchors.right: parent.right; width: 34; height: 34; radius: 17; color: mm.containsMouse ? Qt.rgba(1, 1, 1, 0.216) : Qt.rgba(1, 1, 1, 0.108)
+                    anchors.right: parent.right; width: 34; height: 34; radius: height / 2; color: mm.containsMouse ? Qt.rgba(1, 1, 1, 0.216) : Qt.rgba(1, 1, 1, 0.108)
                     Glyph { anchors.centerIn: parent; path: Icons.pencil; size: 16; color: Qt.rgba(1, 1, 1, 0.85) }
                     MouseArea { id: mm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.scegli = true }
                 }
@@ -102,7 +102,7 @@ PanelWindow {
                         required property var modelData
                         required property int index
                         width: col.width / 6; spacing: 5
-                        Scritta { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: ora.index === 0 ? Tr.t("Ora") : ora.modelData.ora; color: Qt.rgba(1, 1, 1, 0.85); font.pixelSize: 12; font.weight: Font.DemiBold }
+                        Scritta { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: ora.index === 0 ? Tr.t("Ora") : ora.modelData.ora; color: Qt.rgba(1, 1, 1, 0.85); font.pixelSize: Theme.tNota; font.weight: Font.DemiBold }
                         MeteoIcona { anchors.horizontalCenter: parent.horizontalCenter; size: 44; tipo: win.tipoDi(ora.modelData.codice, ora.modelData.giorno) }
                         Scritta { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: win.gradi(ora.modelData.gradi); font.weight: Font.Bold }
                     }
@@ -127,19 +127,19 @@ PanelWindow {
                         width: giorni.width; height: 36
                         Scritta { width: 84; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: gg.index === 0 ? Tr.t("Oggi") : new Date(gg.modelData.data + "T12:00:00").toLocaleString(Tr.loc, "dddd").replace(/^./, c => c.toUpperCase()); font.weight: gg.index === 0 ? Font.Bold : Font.DemiBold }
                         MeteoIcona { x: 88; anchors.verticalCenter: parent.verticalCenter; size: 36; tipo: win.tipoDi(gg.modelData.codice, true) }
-                        Scritta { x: 128; width: 38; anchors.verticalCenter: parent.verticalCenter; visible: gg.modelData.pioggia >= 20; text: gg.modelData.pioggia + "%"; color: "#CDE9FF"; font.pixelSize: 12; font.weight: Font.Bold }
+                        Scritta { x: 128; width: 38; anchors.verticalCenter: parent.verticalCenter; visible: gg.modelData.pioggia >= 20; text: gg.modelData.pioggia + "%"; color: "#CDE9FF"; font.pixelSize: Theme.tNota; font.weight: Font.Bold }
                         Scritta { x: 168; width: 34; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: win.gradi(gg.modelData.min); color: Qt.rgba(1, 1, 1, 0.85) }
                         Rectangle {
                             id: asta
-                            x: 212; width: parent.width - x - 44; height: 6; radius: 3; anchors.verticalCenter: parent.verticalCenter; color: Qt.rgba(1, 1, 1, 0.18)
-                            Rectangle { x: parent.width * (gg.modelData.min - giorni.lo) / gg.am; width: Math.max(6, parent.width * (gg.modelData.max - gg.modelData.min) / gg.am); height: 6; radius: 3
+                            x: 212; width: parent.width - x - 44; height: 6; radius: height / 2; anchors.verticalCenter: parent.verticalCenter; color: Qt.rgba(1, 1, 1, 0.18)
+                            Rectangle { x: parent.width * (gg.modelData.min - giorni.lo) / gg.am; width: Math.max(6, parent.width * (gg.modelData.max - gg.modelData.min) / gg.am); height: 6; radius: height / 2
                                 gradient: Gradient { orientation: Gradient.Horizontal; GradientStop { position: 0; color: "#A9DBFF" } GradientStop { position: 1; color: "#FFB43D" } } }
                         }
                         Scritta { anchors.right: parent.right; width: 36; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: win.gradi(gg.modelData.max); font.weight: Font.Bold }
                     }
                 }
             }
-            Scritta { visible: !win.cerco && win.ok; width: parent.width; elide: Text.ElideRight; font.pixelSize: 12; color: Qt.rgba(1, 1, 1, 0.75)
+            Scritta { visible: !win.cerco && win.ok; width: parent.width; elide: Text.ElideRight; font.pixelSize: Theme.tNota; color: Qt.rgba(1, 1, 1, 0.75)
                 text: win.ok ? Tr.t("Umidità %1", win.dati.umido + "%") + "  ·  " + Tr.t("Vento %1", win.americani ? Math.round(win.dati.vento / 1.609) + " mph" : Math.round(win.dati.vento) + " km/h") + "  ·  " + Tr.t("dati di %1", "Open-Meteo") : "" }
 
             // ── senza rete ──
@@ -147,7 +147,7 @@ PanelWindow {
                 visible: !win.cerco && win.dati.stato === "rete"; spacing: 16
                 MeteoIcona { size: 64; tipo: "nebbia" }
                 Column { anchors.verticalCenter: parent.verticalCenter; spacing: 2
-                    Scritta { text: win.dati.citta || ""; font.pixelSize: 16; font.weight: Font.Bold }
+                    Scritta { text: win.dati.citta || ""; font.pixelSize: Theme.tCapo; font.weight: Font.Bold }
                     Scritta { width: col.width - 80; wrapMode: Text.Wrap; text: Tr.t("Non riesco a collegarmi a internet"); color: Qt.rgba(1, 1, 1, 0.85) } }
             }
 
@@ -156,16 +156,16 @@ PanelWindow {
                 visible: win.cerco; spacing: 16
                 MeteoIcona { size: 64; tipo: "poco_nuvoloso"; viva: win.visible && win.cerco }
                 Column { anchors.verticalCenter: parent.verticalCenter; spacing: 2
-                    Scritta { text: Tr.t("Dove ti trovi?"); font.pixelSize: 18; font.weight: Font.Bold }
-                    Scritta { width: col.width - 80; wrapMode: Text.Wrap; font.pixelSize: 13; color: Qt.rgba(1, 1, 1, 0.85); text: Tr.t("Scrivi la città: Orbita non cerca la tua posizione da sola.") } }
+                    Scritta { text: Tr.t("Dove ti trovi?"); font.pixelSize: Theme.tTitolo; font.weight: Font.Bold }
+                    Scritta { width: col.width - 80; wrapMode: Text.Wrap; font.pixelSize: Theme.tVoce; color: Qt.rgba(1, 1, 1, 0.85); text: Tr.t("Scrivi la città: Orbita non cerca la tua posizione da sola.") } }
             }
             Rectangle {
-                visible: win.cerco; width: parent.width; height: 44; radius: 22; color: Qt.rgba(1, 1, 1, 0.108); border.width: campo.activeFocus ? 2 : 1; border.color: campo.activeFocus ? "white" : Qt.rgba(1, 1, 1, 0.252)
+                visible: win.cerco; width: parent.width; height: 44; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.108); border.width: campo.activeFocus ? 2 : 1; border.color: campo.activeFocus ? "white" : Qt.rgba(1, 1, 1, 0.252)
                 Glyph { x: 15; anchors.verticalCenter: parent.verticalCenter; path: Icons.search; size: 17; color: Qt.rgba(1, 1, 1, 0.75) }
                 TextInput {
                     id: campo
                     anchors.fill: parent; anchors.leftMargin: 42; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter; clip: true
-                    color: "white"; selectionColor: "#14286A"; font.family: Theme.fontUi; font.pixelSize: 15
+                    color: "white"; selectionColor: "#14286A"; font.family: Theme.fontUi; font.pixelSize: Theme.tTesto
                     onTextChanged: attesa.restart()
                     onAccepted: if (win.trovate.length && ricerca.di === text.trim() && !ricerca.running) win.prendi(win.trovate[0])
                     Keys.onEscapePressed: if (win.scegli) win.scegli = false; else win.shell.closeAll()
@@ -179,10 +179,10 @@ PanelWindow {
                     Rectangle {
                         id: tr
                         required property var modelData
-                        width: col.width; height: 48; radius: 14; color: tm.containsMouse ? Qt.rgba(1, 1, 1, 0.2) : "transparent"
+                        width: col.width; height: 48; radius: Theme.rM; color: tm.containsMouse ? Qt.rgba(1, 1, 1, 0.2) : "transparent"
                         Column { x: 14; anchors.verticalCenter: parent.verticalCenter
                             Scritta { width: tr.width - 28; elide: Text.ElideRight; text: tr.modelData.nome; font.weight: Font.Bold; color: "white" }
-                            Scritta { width: tr.width - 28; elide: Text.ElideRight; text: tr.modelData.dove; font.pixelSize: 12; color: Qt.rgba(1, 1, 1, 0.8) } }
+                            Scritta { width: tr.width - 28; elide: Text.ElideRight; text: tr.modelData.dove; font.pixelSize: Theme.tNota; color: Qt.rgba(1, 1, 1, 0.8) } }
                         MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.prendi(tr.modelData) }
                     }
                 }

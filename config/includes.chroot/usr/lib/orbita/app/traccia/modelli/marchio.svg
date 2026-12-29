@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:orbita="https://orbita.os/traccia" width="1080" height="1080" viewBox="0 0 1080 1080">
+<metadata><orbita:disegno unita="px" griglia="10" verticali="" orizzontali=""><orbita:tavola nome="" x="0" y="0" w="1080" h="1080" sfondo="#FFFFFF"/></orbita:disegno></metadata>
+
+<g orbita:nome="Simbolo">
+<circle orbita:nome="Mare" cx="540" cy="400" r="230" fill="#1F55E0"/>
+<circle orbita:nome="Sole" cx="640" cy="318" r="86" fill="#FF8A1E"/>
+<path orbita:nome="Onda alta" fill="#FFFFFF" d="M306 424C366 372 426 372 486 416S606 460 666 416C702 390 736 380 770 390L768 440C738 432 706 440 676 462C616 506 546 506 486 462S366 418 312 470Z"/>
+<path orbita:nome="Onda bassa" fill="#9CCBFF" d="M330 524C380 490 432 494 486 534S606 578 666 534C690 516 714 506 740 504C730 530 716 554 698 574C688 572 678 578 666 584C606 626 546 620 486 582C440 552 398 546 356 572C344 556 336 540 330 524Z"/>
+</g>
+<text orbita:nome="Nome" x="540" y="826" font-family="Space Grotesk" font-size="190" font-weight="700" letter-spacing="-5" text-anchor="middle" fill="#14286A">marea</text>
+<text orbita:nome="Sotto" x="540" y="908" font-family="Manrope" font-size="40" font-weight="600" letter-spacing="4" text-anchor="middle" fill="#4B5668">scuola di vela</text>
+</svg>

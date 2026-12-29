@@ -153,8 +153,8 @@ PanelWindow {
         height: (nato || win.liquida ? win.alta : win.su && !win.tacca ? 34 : 0) + win.nh
         opacity: win.su || coda.running && !win.liquida ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: win.su ? 100 : win.liquida ? 50 : 160 } }
-        Behavior on width { enabled: !win.liquida; SpringAnimation { spring: 3.4; damping: 0.5; epsilon: 0.3 } }
-        Behavior on height { enabled: !win.liquida; SpringAnimation { spring: 3.4; damping: 0.5; epsilon: 0.3 } }
+        Behavior on width { enabled: !win.liquida && !Theme.fermo; SpringAnimation { spring: 3.4; damping: 0.5; epsilon: 0.3 } }
+        Behavior on height { enabled: !win.liquida && !Theme.fermo; SpringAnimation { spring: 3.4; damping: 0.5; epsilon: 0.3 } }
 
         // senza il vetro del compositore: la stessa forma, con una sfumatura al suo posto
         Shape {
@@ -162,7 +162,7 @@ PanelWindow {
             readonly property real r: Math.min(height / 2, 38)
             readonly property real g: Math.min(11, height * 0.4)            // le spalle
             property real vivo: Math.min(1, win.livello)
-            Behavior on vivo { NumberAnimation { duration: 120 } }
+            Behavior on vivo { NumberAnimation { duration: Theme.breve } }
             readonly property real v: Math.min(0.8, win.fascia / Math.max(1, height) * (1 + 0.35 * vivo))
             ShapePath {
                 strokeWidth: -1
@@ -187,8 +187,8 @@ PanelWindow {
         // mentre ascolta e pensa: due parole, il resto lo dice il vetro
         Text {
             anchors.horizontalCenter: parent.horizontalCenter; y: win.nh + 19; opacity: win.piccola && goccia.nato ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 160 } }
-            text: win.stato === "penso" ? Tr.t("Ci penso") : win.modo === "detta" ? Tr.t("Scrivo quello che dici") : Tr.t("Ti ascolto"); color: "#F4F7FC"; font.family: Theme.fontUi; font.pixelSize: 16; font.weight: Font.DemiBold
+            Behavior on opacity { NumberAnimation { duration: Theme.breve } }
+            text: win.stato === "penso" ? Tr.t("Ci penso") : win.modo === "detta" ? Tr.t("Scrivo quello che dici") : Tr.t("Ti ascolto"); color: "#F4F7FC"; font.family: Theme.fontUi; font.pixelSize: Theme.tCapo; font.weight: Font.DemiBold
         }
         // mentre ascolta un clic annulla
         MouseArea { anchors.fill: parent; enabled: win.piccola; cursorShape: Qt.PointingHandCursor; onClicked: win.chiudi() }
@@ -199,16 +199,16 @@ PanelWindow {
             opacity: win.su && !win.piccola && !win.parla ? 1 : 0; enabled: opacity > 0.5
             Behavior on opacity { SequentialAnimation { PauseAnimation { duration: win.piccola || !win.su ? 0 : 130 } NumberAnimation { duration: win.piccola || !win.su ? 60 : 200 } } }
             Rectangle {
-                x: 20; anchors.verticalCenter: parent.verticalCenter; width: 40; height: 40; radius: 20
-                color: win.stato === "errore" ? "#E5484D" : win.stato === "nonso" || win.stato === "niente" ? "#3A4254" : Theme.accent
-                Text { visible: win.stato === "lavora"; anchors.centerIn: parent; text: Math.round(win.fatta * 100) + "%"; color: "white"; font.family: Theme.fontUi; font.pixelSize: 12; font.weight: Font.Bold }
+                x: 20; anchors.verticalCenter: parent.verticalCenter; width: 40; height: 40; radius: height / 2
+                color: win.stato === "errore" ? Theme.danger : win.stato === "nonso" || win.stato === "niente" ? "#3A4254" : Theme.accent
+                Text { visible: win.stato === "lavora"; anchors.centerIn: parent; text: Math.round(win.fatta * 100) + "%"; color: "white"; font.family: Theme.fontUi; font.pixelSize: Theme.tNota; font.weight: Font.Bold }
                 Glyph { anchors.centerIn: parent; size: 20; stroke: 2.1; color: "white"; visible: win.stato !== "lavora"; path: win.bene ? Icons.check : win.agente && win.stato === "conferma" ? (win.perche === "password" ? Icons.lock : win.perche === "cancella" ? Icons.trash : win.perche === "manda" ? Icons.plane : win.perche === "paga" ? Icons.cassa : Icons.terminal) : win.stato === "errore" ? Icons.micOff : win.stato === "conferma" ? (win.comando ? Icons.terminal : Icons.power) : Icons.mic }
             }
             Column {
                 x: 76; anchors.verticalCenter: parent.verticalCenter; spacing: 2
                 width: parent.width - x - 28 - (azioni.visible ? azioni.width + 18 : 0)
-                Text { id: tt; width: parent.width; elide: win.stato === "scritto" ? Text.ElideLeft : Text.ElideRight; textFormat: Text.PlainText; text: win.titolo; color: "#F4F7FC"; font.family: Theme.fontUi; font.pixelSize: 16; font.weight: Font.Bold }
-                Text { id: st; visible: text !== ""; width: parent.width; elide: win.permesso ? Text.ElideNone : Text.ElideRight; wrapMode: win.permesso ? Text.Wrap : Text.NoWrap; textFormat: Text.PlainText; text: win.sotto; color: "#AEBBD0"; font.family: Theme.fontUi; font.pixelSize: 13 }
+                Text { id: tt; width: parent.width; elide: win.stato === "scritto" ? Text.ElideLeft : Text.ElideRight; textFormat: Text.PlainText; text: win.titolo; color: "#F4F7FC"; font.family: Theme.fontUi; font.pixelSize: Theme.tCapo; font.weight: Font.Bold }
+                Text { id: st; visible: text !== ""; width: parent.width; elide: win.permesso ? Text.ElideNone : Text.ElideRight; wrapMode: win.permesso ? Text.Wrap : Text.NoWrap; textFormat: Text.PlainText; text: win.sotto; color: "#AEBBD0"; font.family: Theme.fontUi; font.pixelSize: Theme.tVoce }
             }
             Row {
                 id: azioni
@@ -217,7 +217,7 @@ PanelWindow {
                 Tasto { visible: win.stato === "conferma"; testo: Tr.t("Annulla"); onPremuto: win.chiudi() }
                 Tasto { visible: win.stato === "lavora"; testo: Tr.t("Annulla"); onPremuto: { motore.write("smetti\n"); win.nascosto = true; win.stato = ""; } }
                 Tasto { visible: win.stato === "lavora"; testo: Tr.t("Nascondi"); onPremuto: { win.nascosto = true; win.stato = ""; } }
-                Tasto { visible: win.stato === "conferma"; testo: Tr.t("Sì"); tinta: win.comando || win.agente ? Theme.accent : "#E5484D"; onPremuto: { via.stop(); motore.write("si\n"); if (win.agente) win.stato = ""; } }
+                Tasto { visible: win.stato === "conferma"; testo: Tr.t("Sì"); tinta: win.comando || win.agente ? Theme.accent : Theme.danger; onPremuto: { via.stop(); motore.write("si\n"); if (win.agente) win.stato = ""; } }
                 Tasto { visible: win.stato === "manca"; testo: Tr.t("Installa"); tinta: Theme.accent; onPremuto: { win.chiudi(); Quickshell.execDetached(["orbita-impostazioni", "voce"]); } }
                 Tasto { visible: win.stato === "nonso"; testo: Tr.t("Cosa posso dire"); onPremuto: { win.chiudi(); Quickshell.execDetached(["orbita-impostazioni", "voce"]); } }
             }
@@ -227,13 +227,13 @@ PanelWindow {
         Item {
             anchors.fill: parent; anchors.topMargin: win.nh; clip: true
             opacity: win.su && win.parla ? 1 : 0; enabled: opacity > 0.5; visible: opacity > 0
-            Behavior on opacity { NumberAnimation { duration: 180 } }
+            Behavior on opacity { NumberAnimation { duration: Theme.breve } }
             HoverHandler { id: sopra; onHoveredChanged: if (win.parla && win.finita) { if (hovered) via.stop(); else via.restart(); } }
-            Text { x: 28; y: 20; width: parent.width - 220; elide: Text.ElideRight; textFormat: Text.PlainText; text: win.sotto; color: "#AEBBD0"; font.family: Theme.fontUi; font.pixelSize: 13 }
+            Text { x: 28; y: 20; width: parent.width - 220; elide: Text.ElideRight; textFormat: Text.PlainText; text: win.sotto; color: "#AEBBD0"; font.family: Theme.fontUi; font.pixelSize: Theme.tVoce }
             Flickable {
                 id: scorre; x: 28; y: 54; width: parent.width - 56; height: parent.height - y - 48; contentHeight: rt.height; clip: true; boundsBehavior: Flickable.StopAtBounds
                 onContentHeightChanged: if (contentHeight > height && !win.finita) contentY = contentHeight - height
-                Text { id: rt; width: 544; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: win.risposta; color: "#F4F7FC"; font.family: Theme.fontUi; font.pixelSize: 16; font.weight: Font.DemiBold; lineHeight: 1.18 }
+                Text { id: rt; width: 544; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: win.risposta; color: "#F4F7FC"; font.family: Theme.fontUi; font.pixelSize: Theme.tCapo; font.weight: Font.DemiBold; lineHeight: 1.18 }
             }
             Row {
                 anchors.right: parent.right; anchors.rightMargin: 24; y: 15; spacing: 6
@@ -247,10 +247,10 @@ PanelWindow {
         property string testo: ""
         property color tinta: "#2C3547"
         signal premuto()
-        width: scritta.implicitWidth + 30; height: 36; radius: 18
+        width: scritta.implicitWidth + 30; height: 36; radius: height / 2
         color: bm.pressed ? Qt.darker(tinta, 1.15) : bm.containsMouse ? Qt.lighter(tinta, 1.18) : tinta
-        Behavior on color { ColorAnimation { duration: 120 } }
-        Text { id: scritta; anchors.centerIn: parent; text: b.testo; color: "white"; font.family: Theme.fontUi; font.pixelSize: 14; font.weight: Font.DemiBold }
+        Behavior on color { ColorAnimation { duration: Theme.breve } }
+        Text { id: scritta; anchors.centerIn: parent; text: b.testo; color: "white"; font.family: Theme.fontUi; font.pixelSize: Theme.tTesto; font.weight: Font.DemiBold }
         MouseArea { id: bm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.premuto() }
     }
 }

@@ -37,14 +37,14 @@ PanelWindow {
             spacing: 12
             Glyph { path: win.shell.wifiOn ? Icons.wifi : Icons.wifiOff; size: 17; stroke: 2.2; anchors.verticalCenter: parent.verticalCenter }
             Glyph { path: win.muted ? Icons.volOff : Icons.vol; size: 17; stroke: 2.2; anchors.verticalCenter: parent.verticalCenter }
-            Text { visible: win.hasBat; text: win.hasBat ? Math.round(win.bat.percentage <= 1 ? win.bat.percentage * 100 : win.bat.percentage) + "%" : ""; color: Theme.onsurf; font.family: Theme.font; font.pixelSize: 14; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
+            Text { visible: win.hasBat; text: win.hasBat ? Math.round(win.bat.percentage <= 1 ? win.bat.percentage * 100 : win.bat.percentage) + "%" : ""; color: Theme.onsurf; font.family: Theme.font; font.pixelSize: Theme.tTesto; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
             Rectangle {
                 visible: win.shell.notifCount > 0
-                width: 8; height: 8; radius: 4
+                width: 8; height: 8; radius: height / 2
                 color: Theme.p
                 anchors.verticalCenter: parent.verticalCenter
             }
-            Text { text: Qt.formatDateTime(clock.date, "HH:mm"); color: Theme.onsurf; font.family: Theme.mono; font.pixelSize: 14; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
+            Text { text: Qt.formatDateTime(clock.date, "HH:mm"); color: Theme.onsurf; font.family: Theme.mono; font.pixelSize: Theme.tTesto; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
         }
 
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.shell.toggle("quick") }

@@ -1,40 +1,48 @@
 <div align="center">
 
-<img src="docs/img/apertura.webp" alt="Orbita OS: una stella che ribolle in ASCII mentre un pianeta le passa davanti" width="100%">
+<img src="docs/img/desktop.webp" alt="La scrivania di Orbita: orologio e calendario in metallo, un post-it, le cose da fare e la barra, sopra due orizzonti di vetro blu" width="100%">
 
-<br>
+# Orbita OS
 
-**Un desktop Linux che sembra un posto.**<br>
-Sotto c'è Debian, le finestre sono di Hyprland, e sopra una shell disegnata da zero.
+**Un sistema Linux che sembra un posto.**<br>
+Sotto c'è Debian, le finestre sono di Hyprland. La scrivania e le sue app sono disegnate da zero.
 
-[**Sito**](https://orbita-os-lac.vercel.app/) &nbsp;·&nbsp; [**Scarica**](../../releases/latest) &nbsp;·&nbsp; [Guida all'installazione](docs/INSTALL.it.md) &nbsp;·&nbsp; [Contribuisci](CONTRIBUTING.md) &nbsp;·&nbsp; [English](README.md)
+[**Sito**](https://orbita-os-lac.vercel.app/) &nbsp;·&nbsp; [**Scarica**](../../releases/latest) &nbsp;·&nbsp; [**Guarda il film**](site/media/orbita-os.mp4) &nbsp;·&nbsp; [Come si installa](docs/INSTALL.it.md) &nbsp;·&nbsp; [Contribuisci](CONTRIBUTING.md) &nbsp;·&nbsp; [English](README.md)
 
 </div>
 
-<br>
+- **Un disegno solo, dalla schermata di blocco all'ultima app.** Barra, widget, pannelli e app nascono insieme, non sono temi messi sopra ad altro.
+- **Un assistente che fa il lavoro.** Tu parli, Astro apre le app, scrive documenti e prepara presentazioni. Gira sul tuo computer, senza account.
+- **Uno studio compreso.** Disegno, impaginazione, foto, audio, video e PDF, accanto a un ufficio che apre file di Word, Excel e PowerPoint.
+- **Difficile da rompere.** Aggiornamenti firmati che si annullano da soli se la scrivania non parte, e punti di ripristino per tutto il sistema.
 
-**[▶ Guarda il film](site/media/orbita-os.mp4)**: tutto il sistema in cento secondi, con l'audio.
-
-Quella stella la disegna davvero il terminale. È il comando `pianeta`: una stella, un pianeta e la sua ombra, calcolati in 3D una volta sola e trasformati in caratteri a ogni fotogramma.
-
-<img src="docs/img/scene.webp" alt="Le quattro scene del comando pianeta" width="100%">
-
-Apri il terminale e ti saluta. Scrivi `pianeta` per vederla a tutto schermo, poi viaggia con le frecce e avvicinati con `+` e `-`.
+È software libero, con licenza GPL-3.0. Puoi provarlo da una chiavetta senza toccare il disco.
 
 ## La scrivania
 
-<img src="docs/img/desktop.webp" alt="La scrivania di Orbita con il terminale aperto" width="100%">
-
-Barra, launcher, widget, notifiche, schermata di blocco e prima configurazione sono un pezzo solo, in QML. Niente è un tema messo sopra a qualcos'altro.
+Orologio, calendario e cose da fare sono ricavati dallo stesso metallo grafite. I post-it restano di carta, con la puntina. Il calendario ha anche un insulto per te, ogni giorno.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/lock.webp" alt="Schermata di blocco"><br><b>Blocco schermo.</b> Un piccolo mondo continua a girare mentre non ci sei.</td>
-<td width="50%"><img src="docs/img/hello.webp" alt="Prima configurazione"><br><b>Primo avvio.</b> Lingua, tastiera, Wi-Fi, il tuo nome. Poi è tuo.</td>
+<td width="50%"><img src="docs/img/lock.webp" alt="Schermata di blocco: un grande orologio sopra un piccolo mondo con razzo, alberi e camion"><br><b>Schermata di blocco.</b> Un piccolo mondo ti aspetta mentre non ci sei. Cambi lo stile e la grandezza dell'ora.</td>
+<td width="50%"><img src="docs/img/globe.webp" alt="Primo avvio: il mappamondo ingrandito sul Giappone, con il segnaposto su Tokyo"><br><b>Primo avvio.</b> Dici dove abiti e il mappamondo ci vola sopra. Poi lingua, tastiera, Wi-Fi, ed è tuo.</td>
 </tr>
 <tr>
-<td><img src="docs/img/quick.webp" alt="Impostazioni rapide"><br><b>Impostazioni rapide.</b> Wi-Fi, Bluetooth, firewall, VPN, luce e suoni.</td>
-<td><img src="docs/img/modes.webp" alt="Modalità"><br><b>Modalità.</b> Silenzio, lavoro, riposo, cinema, gioco. Ognuna cambia tutta la scrivania.</td>
+<td><img src="docs/img/quick.webp" alt="Pannello delle impostazioni rapide, scuro"><br><b>Impostazioni rapide.</b> Audio, chiaro e scuro, Wi-Fi, Bluetooth, firewall, VPN e Tor in un posto solo.</td>
+<td><img src="docs/img/mente.webp" alt="Mente: le pagine come stelle attorno a un anello di luce"><br><b>Mente.</b> Note e progetti come stelle attorno a un anello di luce, calcolato con la fisica vera dei buchi neri.</td>
+</tr>
+</table>
+
+## Uno studio, compreso
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/traccia.webp" alt="Traccia con il volantino di una festa di quartiere"><br><b>Traccia.</b> Disegno vettoriale, per loghi e volantini.</td>
+<td width="50%"><img src="docs/img/impagina.webp" alt="Impagina con i modelli: menu, locandina, volantino, rivista, biglietto da visita"><br><b>Impagina.</b> Riviste, menu e locandine, pronti da stampare.</td>
+</tr>
+<tr>
+<td><img src="docs/img/onda.webp" alt="Onda con tre tracce audio"><br><b>Onda.</b> Registra, pulisci e mescola l'audio su più tracce.</td>
+<td valign="top"><br><b>Ritocca.</b> Foto, con livelli, maschere e ritocco.<br><br><b>Monta.</b> Video su più tracce, con titoli, colore e musica che si abbassa da sola quando qualcuno parla.<br><br><b>Leggio.</b> Leggi, firma, compila e riordina i PDF.<br><br>Sono app giovani, pensate per il lavoro di ogni giorno.</td>
 </tr>
 </table>
 
@@ -70,16 +78,23 @@ Ogni passo dell'installazione è una tappa della rotta. Dietro al razzo:
 | **Cometa** | Un browser basato su Chromium che apre ogni pagina come una carta, blocca i tracker e ha una finestra a parte sulla rete Tor |
 | **Astro** | Tieni premuto Super+D e di' cosa fare, anche dentro le app e più cose insieme («apri la calcolatrice e fammi due per tre», «lancia un comando a caso sul terminale», «cerca su Cometa ricette veloci»), o Super+Maiusc+D per dettare in qualsiasi app. In italiano e in inglese. Il riconoscimento gira sul computer e si scarica una volta sola, 510 MB |
 | **Sicurezza** | Una pagina in Impostazioni dice in parole semplici che cosa non va e lo sistema con un clic. Astro esegue i comandi in una stanza chiusa, senza rete e senza vedere password e chiavi. |
-| **Sfondi in vetro liquido** | Orizzonti, Incontro e Lama di luce: due mondi che si sfiorano, in 4K, di giorno e di notte. |
 | **Astro, il segretario** | Gli dici che lavoro fai e si adatta. Segna appuntamenti e promemoria, cerca e legge i tuoi file, prepara tabelle e documenti. Per i compiti lunghi fa un piano e ricontrolla il risultato: riescono meglio con un cervello online, che accendi tu. Prima di pagare, inviare, cancellare o lanciare un comando delicato chiede sempre |
 | **Ufficio** | Scrivi, Fogli e Presenta: documenti, conti e presentazioni con l'interfaccia di Orbita e il motore di LibreOffice. Pagine già composte, quattro stili completi, animazioni, foto dentro le forme, quadri d'insieme in un clic. Aprono e salvano file di Word, Excel e PowerPoint, e si salvano da soli |
 | **Mente** | Pagine, liste, tabelle e bacheche collegate fra loro, in file `.md` leggibili. E un cervello da esplorare: ogni pagina è una stella attorno a un anello di luce calcolato con la fisica vera dei buchi neri |
 | **Punti di ripristino** | Tutto il sistema com'era: programmi, kernel e impostazioni. Tre secondi per crearne uno, nessuno spazio raddoppiato, e si torna indietro anche se la scrivania non parte più |
 | **Accessibilità** | Contrasto alto, lente, meno movimento, lettore di schermo (Orca) e app che si usano solo con la tastiera |
-| **App di Orbita** | File, Note, Immagini, Calcolatrice, Impostazioni, Progetti, schermate da ritoccare, cronologia degli appunti, backup |
 | **App per tutti** | Flathub nella barra, oppure `installa gimp` nel terminale. I programmi Windows si aprono con Wine |
 | **Per chi programma** | Docker che parte solo quando serve, git, ripgrep, fzf, zoxide, lazygit, direnv. VS Code è a un clic |
 | **Lingue** | 7 complete, altre 44 con quello che si vede ogni giorno, tastiere e date per quasi 300 |
+| **E poi** | File, Note, Immagini, Calcolatrice, Impostazioni, Progetti, stampa, schermate da ritoccare, cronologia degli appunti, backup, il telefono collegato con un codice QR, tre sfondi di vetro in 4K |
+
+## La stella nel terminale
+
+<img src="docs/img/apertura.webp" alt="Una stella che ribolle in ASCII mentre un pianeta le passa davanti" width="100%">
+
+È quello che il terminale disegna davvero. È il comando `pianeta`: una stella, un pianeta e la sua ombra, calcolati in 3D una volta sola e trasformati in caratteri a ogni fotogramma. Apri il terminale e ti saluta. Scrivi `pianeta` per averla a tutto schermo, viaggia con le frecce e avvicinati con `+` e `-`.
+
+<img src="docs/img/scene.webp" alt="Le quattro scene del comando pianeta: il transito, l'alba dall'orbita, il gigante con gli anelli, vicino alla stella" width="100%">
 
 ### Comandi da provare
 
@@ -106,6 +121,8 @@ Servono un PC a 64 bit o un Mac Intel, 4 GB di memoria e una scheda grafica con 
 1. Prendi l'immagine dall'[ultima versione](../../releases/latest) e [rimettila insieme](docs/INSTALL.it.md#1-prendi-limmagine).
 2. Scrivila su una chiavetta, oppure [aprila in una macchina virtuale](docs/INSTALL.it.md#in-una-macchina-virtuale).
 3. Avvia da lì. Orbita gira dalla chiavetta e **non tocca niente sul disco** finché non scegli *Installa Orbita*.
+
+I sorgenti corrono più dei file da scaricare. La [pagina delle versioni](../../releases/latest) dice quale versione prendi; per avere subito tutto quello che vedi qui, [costruiscilo da te](#costruiscilo-da-te).
 
 | Tasti | |
 |---|---|

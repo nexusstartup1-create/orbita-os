@@ -1,5 +1,6 @@
 # Appunti, cattura, miniatura e impostazioni (li carica prova-clic.sh con SOLO=nuovi)
 echo "— appunti —"
+orbita-appunti svuota; sleep 0.3
 lista() { orbita-appunti lista; }
 printf 'prima cosa copiata' | wl-copy; sleep 0.7; printf '#1F7CF0' | wl-copy; sleep 0.7; seq 1 30 | wl-copy; sleep 0.7
 grim -g "0,0 400x260" /tmp/pezzo.png; wl-copy -t image/png < /tmp/pezzo.png; sleep 0.9

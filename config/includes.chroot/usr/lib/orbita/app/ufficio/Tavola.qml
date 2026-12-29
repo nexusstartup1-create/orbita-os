@@ -31,13 +31,13 @@ Rectangle {
         filo: [[9, 34, 82, 2, 5], [9, 49, 82, 1, 6], [9, 63, 82, 2, 5]] })[quale] || []
     readonly property var scritte: ({ capitolo: alta ? [[9, 6, "01", 0.2, 6]] : [[70, -2, "01", 0.42, "v"]], numero: alta ? [[9, 32, "72%", 0.18, 6]] : [[8, 26, "72%", 0.4, 6]], citazione: alta ? [] : [[7, 2, "“", 0.5, 6]], capolettera: [[8, 22, "A", 0.24, 6]] })[quale] || []
     function tinta(x) { return x === "w" ? "#FFFFFF" : x === "v" ? Qt.rgba(1, 1, 1, 0.55) : x === "n" ? Qt.rgba(0.02, 0.04, 0.08, 0.62) : c(x); }
-    radius: 9; color: c(2); border.width: ma.containsMouse ? 2 : 1; border.color: ma.containsMouse ? Ui.accent : Ui.line
+    radius: Ui.rS; color: c(2); border.width: ma.containsMouse ? 2 : 1; border.color: ma.containsMouse ? Ui.accent : Ui.line
     Item {
         anchors.fill: parent; anchors.margins: t.border.width; clip: true
         Repeater { model: t.pezzi; Rectangle { required property var modelData; x: modelData[0] / 100 * parent.width; y: modelData[1] / 100 * parent.height; width: modelData[2] / 100 * parent.width; height: Math.max(1, modelData[3] / 100 * parent.height); color: t.tinta(modelData[4]) } }
         Repeater { model: t.scritte; Text { required property var modelData; x: modelData[0] / 100 * parent.width; y: modelData[1] / 100 * parent.height; text: modelData[2]; font.family: t.st[0] || Ui.display; font.pixelSize: Math.max(8, modelData[3] * parent.height); font.weight: Font.Bold; color: t.tinta(modelData[4]) } }
     }
-    scale: ma.pressed ? 0.97 : 1; Behavior on scale { NumberAnimation { duration: 90 } }
+    scale: ma.pressed ? Ui.premuto : 1; Behavior on scale { NumberAnimation { duration: Ui.rapido } }
     Accessible.role: Accessible.Button; Accessible.name: t.nome; Accessible.onPressAction: t.clicked()
     MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: t.clicked() }
 }

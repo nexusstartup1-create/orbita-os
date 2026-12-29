@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Traccia
+Comment=Disegna marchi, icone e volantini
+Exec=orbita-traccia %f
+Icon=orbita-traccia
+StartupWMClass=orbita-traccia
+Categories=Graphics;VectorGraphics;
+Keywords=disegno;vettoriale;logo;icona;volantino;svg;
+MimeType=image/svg+xml;

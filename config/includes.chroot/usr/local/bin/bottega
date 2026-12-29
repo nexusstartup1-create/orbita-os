@@ -74,6 +74,9 @@ def vscode_pronto():
     if os.path.exists(f): return
     os.makedirs(os.path.dirname(f), exist_ok=True)
     with open(f, "w") as h: json.dump({"git.defaultCloneDirectory": os.path.join(CASA, DIR), "files.dialog.defaultPath": os.path.join(CASA, DIR), "telemetry.telemetryLevel": "off"}, h, indent=2)
+def con_file(d):
+    try: return any(e.is_file() and not e.name.startswith(".") for e in os.scandir(d))
+    except OSError: return False
 def trova():
     visti, res = set(), []; T = time.monotonic()
     def giu(d, k):
@@ -85,8 +88,9 @@ def trova():
             r = os.path.realpath(e.path)
             if r in visti: continue
             visti.add(r)
-            if progetto(e.path): res.append(e.path)
-            elif k > 1: giu(e.path, k - 1)
+            if progetto(e.path): res.append(e.path); continue
+            if d == os.path.join(CASA, DIR) and con_file(e.path): res.append(e.path)      # chi sta in ~/Progetti è un progetto anche senza git né codice; dentro ce ne possono essere altri
+            if k > 1: giu(e.path, k - 1)
     for d, k in radici():
         if os.path.isdir(d): giu(d, k)
     for d in recenti():

@@ -280,7 +280,7 @@ Window {
     function rinomina() {
         if (!pag || fermo) return; const t = tit.text.trim().replace(/\s+/g, " ") || senza; if (t === pag.titolo || (t === senza && pag.titolo.startsWith(senza))) return;
         if (sporca) { const r = Men.salva(cur, blocchi()); if (r === "" || r === "cambiata") sporca = false; }
-        const n = Men.rinomina(cur, t); if (n !== "") { const q = Object.assign({}, pag); q.titolo = n; pag = q; const d = Men.apri(cur); if (d.path) { q.path = d.path; q.arrivi = d.arrivi; } if (tit.text !== n && !tit.activeFocus) { fermo = true; tit.text = n; fermo = false; } rinfresca(); }
+        const n = Men.rinomina(cur, t); if (n !== "") { const q = Object.assign({}, pag); q.titolo = n; pag = q; const d = Men.apri(cur); if (d.path) { q.path = d.path; q.arrivi = d.arrivi; q.simili = d.simili; } if (tit.text !== n && !tit.activeFocus) { fermo = true; tit.text = n; fermo = false; } rinfresca(); }
     }
     Timer { id: tardi; interval: 700; onTriggered: win.salva() }
     Timer { id: tardiTitolo; interval: 1500; onTriggered: win.rinomina() }
@@ -415,10 +415,10 @@ Window {
     Item {
         id: lato
         width: Math.round(Math.min(286, win.width * 0.34)); height: parent.height
-        Cielo { x: 10; y: 10; width: parent.width - 20; height: parent.height - 20; radius: 22; sdraiato: false; pianeta: false }
+        Cielo { x: 10; y: 10; width: parent.width - 20; height: parent.height - 20; radius: Ui.rXl; sdraiato: false; pianeta: false }
         Og { x: 22; y: 21; width: 42; height: 42; nome: "mente" }
-        Text { x: 76; y: 27; text: "Mente"; color: "white"; font.family: Ui.display; font.pixelSize: 25; font.weight: Font.Bold }
-        IconBtn { anchors.right: parent.right; anchors.rightMargin: 24; y: 26; radius: 18; color: "white"; icon: "plus"; tip: Ui.t("Pagina nuova"); ink: Ui.dark ? Ui.t1 : Ui.accent; onClicked: win.nuova("") }
+        Text { x: 76; y: 27; text: "Mente"; color: "white"; font.family: Ui.display; font.pixelSize: Ui.tPagina; font.weight: Font.Bold }
+        IconBtn { anchors.right: parent.right; anchors.rightMargin: 24; y: 26; radius: Ui.rL; color: "white"; icon: "plus"; tip: Ui.t("Pagina nuova"); ink: Ui.dark ? Ui.t1 : Ui.accent; onClicked: win.nuova("") }
         Field { id: q; x: 22; y: 78; width: parent.width - 44; icon: "search"; hint: Ui.t("Cerca nelle pagine"); onEscaped: { text = ""; forma.forceActiveFocus(); } onAccepted: { const r = Men.cerca(text); if (r.length) { win.apri(r[0].id); text = ""; } } }
         VoceLato { id: vc; x: 18; y: 124; width: parent.width - 36; oggetto: "mente"; testo: Ui.t("Cervello"); conto: String(win.pagine.length); onClicked: win.mostraCervello() }
         ListView {
@@ -434,8 +434,8 @@ Window {
             onVociChanged: { const y = contentY; model = voci; forceLayout(); contentY = Math.max(originY, Math.min(y, originY + contentHeight + bottomMargin - height)); }
             x: 18; y: 172; width: parent.width - 36; height: parent.height - y - 20; clip: true; spacing: 2; bottomMargin: 10; interactive: !tiro; boundsBehavior: Flickable.StopAtBounds
             reuseItems: false
-            C.ScrollBar.vertical: C.ScrollBar { visible: size < 1; contentItem: Rectangle { implicitWidth: 5; radius: 3; color: Qt.rgba(1, 1, 1, 0.4) } }
-            Text { visible: lv.cerca && lv.count === 0; x: 8; y: 10; width: parent.width - 16; wrapMode: Text.Wrap; text: Ui.t("Nessuna pagina con queste parole"); color: Qt.rgba(1, 1, 1, 0.85); font.family: Ui.font; font.pixelSize: 13 }
+            C.ScrollBar.vertical: Scorri { tinta: "white" }
+            Text { visible: lv.cerca && lv.count === 0; x: 8; y: 10; width: parent.width - 16; wrapMode: Text.Wrap; text: Ui.t("Nessuna pagina con queste parole"); color: Qt.rgba(1, 1, 1, 0.85); font.family: Ui.font; font.pixelSize: Ui.tVoce }
             delegate: Item {
                 id: vo
                 required property var modelData
@@ -445,10 +445,10 @@ Window {
                 readonly property bool on: p.id === win.cur && !stella
                 readonly property bool sotto: lv.tiro !== null && lv.tiro.riga === index
                 width: lv.width; height: (modelData.capo ? 30 : 0) + (modelData.riga ? 52 : 36)
-                Text { visible: vo.modelData.capo !== ""; x: 8; y: 9; text: vo.modelData.capo || ""; color: Qt.rgba(1, 1, 1, 0.85); font.family: Ui.font; font.pixelSize: 12; font.weight: Font.Bold }
+                Text { visible: vo.modelData.capo !== ""; x: 8; y: 9; text: vo.modelData.capo || ""; color: Qt.rgba(1, 1, 1, 0.85); font.family: Ui.font; font.pixelSize: Ui.tNota; font.weight: Font.Bold }
                 Rectangle {
                     id: ri
-                    y: vo.modelData.capo ? 30 : 0; width: parent.width; height: parent.height - y; radius: 12
+                    y: vo.modelData.capo ? 30 : 0; width: parent.width; height: parent.height - y; radius: Ui.rS
                     color: vo.on ? "white" : vo.stella && vo.p.id === win.cur ? Qt.rgba(1, 1, 1, 0.22) : vo.sotto && lv.tiro.zona === 0 ? Qt.rgba(1, 1, 1, 0.36) : vm.containsMouse || piu.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
                     MouseArea {
                         id: vm
@@ -472,36 +472,36 @@ Window {
                         Ic { anchors.centerIn: parent; name: "right"; size: 13; color: vo.on ? Ui.accent : "white"; rotation: vo.modelData.aperta ? 90 : 0 }
                         MouseArea { anchors.fill: parent; anchors.margins: -3; cursorShape: Qt.PointingHandCursor; onClicked: { const a = Object.assign({}, win.aperte); if (a[vo.p.id]) delete a[vo.p.id]; else a[vo.p.id] = true; win.aperte = a; win.ricorda(); } } }
                     Og { x: 26 + vo.modelData.liv * 14; y: 6; width: 24; height: 24; nome: vo.p.icona }
-                    Text { id: nt; x: 57 + vo.modelData.liv * 14; y: vo.modelData.riga ? 8 : (36 - height) / 2; width: parent.width - x - (piu.visible ? 32 : 10); elide: Text.ElideRight; textFormat: Text.PlainText; text: vo.on && win.pag ? win.pag.titolo : vo.p.titolo; color: vo.on ? (Ui.dark ? Ui.t1 : Ui.accent) : "white"; font.family: Ui.font; font.pixelSize: 14; font.weight: vo.on ? Font.ExtraBold : Font.DemiBold }
-                    Text { visible: !!vo.modelData.riga; x: 57; y: 29; width: parent.width - 67; elide: Text.ElideRight; textFormat: Text.PlainText; text: vo.modelData.riga || ""; color: vo.on ? "#5A6579" : Qt.rgba(1, 1, 1, 0.8); font.family: Ui.font; font.pixelSize: 12 }
-                    Rectangle { visible: !lv.cerca && !vo.modelData.stella && (vm.containsMouse || piu.containsMouse) && !lv.tiro; anchors.right: parent.right; anchors.rightMargin: 5; y: 5; width: 26; height: 26; radius: 9; color: piu.containsMouse ? (vo.on ? Ui.hover : Qt.rgba(1, 1, 1, 0.24)) : "transparent"; Ic { anchors.centerIn: parent; name: "plus"; size: 14; color: vo.on ? Ui.accent : "white" }
+                    Text { id: nt; x: 57 + vo.modelData.liv * 14; y: vo.modelData.riga ? 8 : (36 - height) / 2; width: parent.width - x - (piu.visible ? 32 : 10); elide: Text.ElideRight; textFormat: Text.PlainText; text: vo.on && win.pag ? win.pag.titolo : vo.p.titolo; color: vo.on ? (Ui.dark ? Ui.t1 : Ui.accent) : "white"; font.family: Ui.font; font.pixelSize: Ui.tTesto; font.weight: vo.on ? Font.Bold : Font.DemiBold }
+                    Text { visible: !!vo.modelData.riga; x: 57; y: 29; width: parent.width - 67; elide: Text.ElideRight; textFormat: Text.PlainText; text: vo.modelData.riga || ""; color: vo.on ? "#5A6579" : Qt.rgba(1, 1, 1, 0.8); font.family: Ui.font; font.pixelSize: Ui.tNota }
+                    Rectangle { visible: !lv.cerca && !vo.modelData.stella && (vm.containsMouse || piu.containsMouse) && !lv.tiro; anchors.right: parent.right; anchors.rightMargin: 5; y: 5; width: 26; height: 26; radius: Ui.rS; color: piu.containsMouse ? (vo.on ? Ui.hover : Qt.rgba(1, 1, 1, 0.24)) : "transparent"; Ic { anchors.centerIn: parent; name: "plus"; size: 14; color: vo.on ? Ui.accent : "white" }
                         MouseArea { id: piu; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.nuova(vo.p.id) } }
-                    Rectangle { visible: vo.sotto && lv.tiro.zona !== 0; x: 10; y: lv.tiro && lv.tiro.zona < 0 ? -2 : parent.height - 1; width: parent.width - 20; height: 3; radius: 2; color: "#FFA53D" }
+                    Rectangle { visible: vo.sotto && lv.tiro.zona !== 0; x: 10; y: lv.tiro && lv.tiro.zona < 0 ? -2 : parent.height - 1; width: parent.width - 20; height: 3; radius: height / 2; color: Ui.soleChiaro }
                 }
             }
         }
-        Rectangle { visible: lv.tiro !== null; z: 5; x: 40; y: lv.tiro ? lv.tiro.y - 16 : 0; width: tt.implicitWidth + 28; height: 32; radius: 11; color: "white"; Text { id: tt; anchors.centerIn: parent; text: lv.tiro ? lv.tiro.nome : ""; color: "#131A26"; font.family: Ui.font; font.pixelSize: 13; font.weight: Font.Bold } }
+        Rectangle { visible: lv.tiro !== null; z: 5; x: 40; y: lv.tiro ? lv.tiro.y - 16 : 0; width: tt.implicitWidth + 28; height: 32; radius: Ui.rS; color: "white"; Text { id: tt; anchors.centerIn: parent; text: lv.tiro ? lv.tiro.nome : ""; color: "#131A26"; font.family: Ui.font; font.pixelSize: Ui.tVoce; font.weight: Font.Bold } }
     }
 
     // ── il foglio ──
-    Rectangle { visible: foglio.visible; anchors.fill: foglio; anchors.topMargin: 6; anchors.bottomMargin: -4; anchors.leftMargin: 5; anchors.rightMargin: 5; radius: 26; color: Ui.alpha("#12245A", Ui.dark ? 0.35 : 0.07) }
+    Rectangle { visible: foglio.visible; anchors.fill: foglio; anchors.topMargin: 6; anchors.bottomMargin: -4; anchors.leftMargin: 5; anchors.rightMargin: 5; radius: Ui.rFinestra; color: Ui.ombra }
     Rectangle {
         id: foglio
         visible: win.pag !== null; anchors.left: lato.right; anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.margins: 10; anchors.leftMargin: 0
-        radius: 22; color: Ui.card; border.width: 1; border.color: Ui.line
+        radius: Ui.rXl; color: Ui.card; border.width: 1; border.color: Ui.line
         Flickable {
             id: fo
             anchors.fill: parent; anchors.margins: 1; clip: true; contentHeight: corpo.height; boundsBehavior: Flickable.StopAtBounds; interactive: win.tira < 0
-            C.ScrollBar.vertical: C.ScrollBar { z: 9; visible: size < 1; contentItem: Rectangle { implicitWidth: 6; radius: 3; color: Ui.alpha(Ui.muted, 0.4) } }
+            C.ScrollBar.vertical: Scorri { z: 9; }
             Item {
                 id: corpo
                 width: fo.width; height: Math.max(fo.height, colonna.y + colonna.height + coda.height + 120)
-                Cielo { id: testata; width: parent.width; height: 172; radius: 21; sdraiato: true; c1: win.tinta[0]; c2: win.tinta[1] }
+                Cielo { id: testata; width: parent.width; height: 172; radius: Ui.rXl; sdraiato: true; c1: win.tinta[0]; c2: win.tinta[1] }
                 Rectangle { y: 148; width: parent.width; height: 26; color: Ui.card }
                 // sotto l'ultimo blocco: un clic e si scrive
                 MouseArea { y: colonna.y + colonna.height; width: parent.width; height: parent.height - y; onClicked: { const u = bl.count - 1; if (win.chiusa) return; if (u >= 0 && bl.get(u).tipo === "testo" && bl.get(u).testo === "") win.vai(u, 0); else { win.prima(); bl.append(win.dentro({})); win.dopo(); win.vai(bl.count - 1, 0); } } }
-                Rectangle { x: colonna.x - 7; y: 95; width: 102; height: 102; radius: 30; color: Ui.card
-                    Rectangle { visible: im.containsMouse; anchors.fill: parent; anchors.margins: 6; radius: 25; color: Ui.hover }
+                Rectangle { x: colonna.x - 7; y: 95; width: 102; height: 102; radius: Ui.rFinestra; color: Ui.card
+                    Rectangle { visible: im.containsMouse; anchors.fill: parent; anchors.margins: 6; radius: Ui.rXl; color: Ui.hover }
                     Og { anchors.centerIn: parent; width: 84; height: 84; nome: win.pag ? win.pag.icona : ""; su: im.containsMouse }
                     MouseArea { id: im; anchors.fill: parent; hoverEnabled: true; enabled: !win.chiusa; cursorShape: Qt.PointingHandCursor; onClicked: vestito.visible = true } }
                 TextEdit {
@@ -523,7 +523,7 @@ Window {
                     x: Math.max(66, (corpo.width - larga) / 2); y: tit.y + tit.height + 16; width: larga
                     Repeater { id: rep; model: bl; delegate: Blocco { casa: win } }
                 }
-                Rectangle { visible: win.tira >= 0 && win.mira >= 0; x: colonna.x - 8; width: colonna.width + 16; height: 4; radius: 2; color: Ui.accent; y: { if (win.mira < 0) return 0; let k = win.mira, e; if (k < bl.count) { e = win.el(k); return colonna.y + (e ? e.y : 0) - 1; } return colonna.y + colonna.height; } }
+                Rectangle { visible: win.tira >= 0 && win.mira >= 0; x: colonna.x - 8; width: colonna.width + 16; height: 4; radius: height / 2; color: Ui.accent; y: { if (win.mira < 0) return 0; let k = win.mira, e; if (k < bl.count) { e = win.el(k); return colonna.y + (e ? e.y : 0) - 1; } return colonna.y + colonna.height; } }
                 // selezionare trascinando da un blocco all'altro
                 Item { anchors.fill: parent; z: 3
                 PointHandler {
@@ -543,11 +543,12 @@ Window {
                         Titoletto { text: Ui.t("Oppure parti da un modello") }
                         Flow { width: parent.width; spacing: 10
                             Repeater { model: [[Ui.t("Diario"), "orologio"], [Ui.t("Progetto"), "razzo"], [Ui.t("Riunione"), "fumetto"], [Ui.t("Lista della spesa"), "borsa"]]
-                                Rectangle { id: mo; required property var modelData; required property int index; width: Math.max(150, mt.implicitWidth + 76); height: 60; radius: 16; color: mm.containsMouse ? Ui.hover : Ui.side
-                                    Og { x: 12; width: 40; height: 40; anchors.verticalCenter: parent.verticalCenter; nome: mo.modelData[1]; su: mm.containsMouse } Text { id: mt; x: 60; anchors.verticalCenter: parent.verticalCenter; text: mo.modelData[0]; color: Ui.ink; font.family: Ui.font; font.pixelSize: 14; font.weight: Font.Bold }
+                                Rectangle { id: mo; required property var modelData; required property int index; width: Math.max(150, mt.implicitWidth + 76); height: 60; radius: Ui.rM; color: mm.containsMouse ? Ui.hover : Ui.side
+                                    Og { x: 12; width: 40; height: 40; anchors.verticalCenter: parent.verticalCenter; nome: mo.modelData[1]; su: mm.containsMouse } Text { id: mt; x: 60; anchors.verticalCenter: parent.verticalCenter; text: mo.modelData[0]; color: Ui.ink; font.family: Ui.font; font.pixelSize: Ui.tTesto; font.weight: Font.Bold }
                                     MouseArea { id: mm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.usaModello(mo.index) } } } } }
                     Pillole { titolo: Ui.t("Pagine qui dentro"); voci: win.figlie }
                     Pillole { titolo: Ui.t("Portano qui"); voci: win.pag ? win.pag.arrivi : [] }
+                    Pillole { titolo: Ui.t("Parlano della stessa cosa"); voci: win.pag && win.pag.simili || [] }
                 }
             }
         }
@@ -557,22 +558,22 @@ Window {
             readonly property bool piena: fo.contentY > 100
             readonly property color ink: piena ? Ui.ink : "white"
             x: 1; y: 1; width: parent.width - 2; height: 54; color: "transparent"
-            Item { visible: striscia.piena; anchors.fill: parent; clip: true; Rectangle { width: parent.width; height: 90; radius: 21; color: Ui.card } }
+            Item { visible: striscia.piena; anchors.fill: parent; clip: true; Rectangle { width: parent.width; height: 90; radius: Ui.rXl; color: Ui.card } }
             Rectangle { visible: striscia.piena; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Ui.line }
             Row {
                 x: 16; anchors.verticalCenter: parent.verticalCenter; spacing: 4
                 IconBtn { visible: win.giro.length > 0; icon: "left"; tip: Ui.t("Indietro"); ink: striscia.ink; over: striscia.piena ? Ui.hover : Qt.rgba(1, 1, 1, 0.18); onClicked: win.indietro() }
                 Repeater { model: win.sopraDi(win.pag).slice(-2)
                     Row { id: br; required property var modelData; anchors.verticalCenter: parent.verticalCenter; spacing: 4
-                        Text { leftPadding: 6; text: br.modelData.titolo; width: Math.min(implicitWidth, 150); elide: Text.ElideRight; textFormat: Text.PlainText; color: striscia.ink; opacity: bm.containsMouse ? 1 : 0.85; font.family: Ui.font; font.pixelSize: 13; font.weight: Font.Bold; font.underline: bm.containsMouse; MouseArea { id: bm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.apri(br.modelData.id) } }
+                        Text { leftPadding: 6; text: br.modelData.titolo; width: Math.min(implicitWidth, 150); elide: Text.ElideRight; textFormat: Text.PlainText; color: striscia.ink; opacity: bm.containsMouse ? 1 : 0.85; font.family: Ui.font; font.pixelSize: Ui.tVoce; font.weight: Font.Bold; font.underline: bm.containsMouse; MouseArea { id: bm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.apri(br.modelData.id) } }
                         Ic { anchors.verticalCenter: parent.verticalCenter; name: "right"; size: 11; color: striscia.ink } } }
-                Text { visible: striscia.piena || (win.pag && win.pag.padre !== ""); anchors.verticalCenter: parent.verticalCenter; leftPadding: 6; width: Math.min(implicitWidth, 240); elide: Text.ElideRight; textFormat: Text.PlainText; text: win.titoloVisto; color: striscia.ink; font.family: Ui.font; font.pixelSize: 13; font.weight: Font.Bold }
+                Text { visible: striscia.piena || (win.pag && win.pag.padre !== ""); anchors.verticalCenter: parent.verticalCenter; leftPadding: 6; width: Math.min(implicitWidth, 240); elide: Text.ElideRight; textFormat: Text.PlainText; text: win.titoloVisto; color: striscia.ink; font.family: Ui.font; font.pixelSize: Ui.tVoce; font.weight: Font.Bold }
             }
             Row {
                 anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 2
-                Text { anchors.verticalCenter: parent.verticalCenter; rightPadding: 8; text: win.chiusa ? Ui.t("solo lettura") : win.sporca ? Ui.t("salvo…") : ""; color: striscia.ink; opacity: 0.85; font.family: Ui.font; font.pixelSize: 12; font.weight: Font.DemiBold }
+                Text { anchors.verticalCenter: parent.verticalCenter; rightPadding: 8; text: win.chiusa ? Ui.t("solo lettura") : win.sporca ? Ui.t("salvo…") : ""; color: striscia.ink; opacity: 0.85; font.family: Ui.font; font.pixelSize: Ui.tNota; font.weight: Font.DemiBold }
                 IconBtn { icon: "sparkle"; tip: Ui.t("Chiedi ad Astro"); visible: !win.chiusa; ink: striscia.ink; over: striscia.piena ? Ui.hover : Qt.rgba(1, 1, 1, 0.18); onClicked: win.apriAstro(win.fuoco >= 0 ? win.fuoco : bl.count - 1) }
-                IconBtn { icon: "stella"; tip: win.pag && win.pag.preferita ? Ui.t("Togli dai preferiti") : Ui.t("Metti nei preferiti"); ink: win.pag && win.pag.preferita ? "#FFA53D" : striscia.ink; over: striscia.piena ? Ui.hover : Qt.rgba(1, 1, 1, 0.18); onClicked: win.preferisci(win.pag) }
+                IconBtn { icon: "stella"; tip: win.pag && win.pag.preferita ? Ui.t("Togli dai preferiti") : Ui.t("Metti nei preferiti"); ink: win.pag && win.pag.preferita ? Ui.soleChiaro : striscia.ink; over: striscia.piena ? Ui.hover : Qt.rgba(1, 1, 1, 0.18); onClicked: win.preferisci(win.pag) }
                 IconBtn { id: altro; icon: "gear"; tip: Ui.t("Altro"); ink: striscia.ink; over: striscia.piena ? Ui.hover : Qt.rgba(1, 1, 1, 0.18); onClicked: { const p = mapToItem(null, width - 230, height + 4); win.menuPagina(win.pag, p.x, p.y); } }
             }
         }
@@ -588,13 +589,13 @@ Window {
             onServeChanged: posto()
             Connections { target: barra.ed; function onSelectedTextChanged() { barra.posto(); } }
             Connections { target: fo; function onContentYChanged() { barra.posto(); } }
-            visible: serve; z: 6; width: bb.width + 12; height: 44; radius: 14; color: Ui.dark ? "#2A3446" : "#101A33"
+            visible: serve; z: 6; width: bb.width + 12; height: 44; radius: Ui.rM; color: Ui.galleggia
             HoverHandler { onHoveredChanged: win.barraTocca = hovered }
             Row { id: bb; anchors.centerIn: parent; spacing: 2
                 Repeater { model: [["B", "**"], ["I", "*"], ["S", "~~"]]
-                    Rectangle { id: fb; required property var modelData; width: 34; height: 34; radius: 10; color: fm.containsMouse ? "#2B3D66" : "transparent"; Text { anchors.centerIn: parent; text: fb.modelData[0]; color: "white"; font.family: Ui.font; font.pixelSize: 16; font.weight: fb.modelData[0] === "B" ? Font.ExtraBold : Font.DemiBold; font.italic: fb.modelData[0] === "I"; font.strikeout: fb.modelData[0] === "S" } MouseArea { id: fm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.avvolgi(win.fuoco, barra.ed, fb.modelData[1]) } } }
-                IconBtn { implicitWidth: 34; implicitHeight: 34; icon: "code"; ink: "white"; over: "#2B3D66"; onClicked: win.avvolgi(win.fuoco, barra.ed, "`") }
-                Rectangle { width: tl.implicitWidth + 20; height: 34; radius: 10; color: tm.containsMouse ? "#2B3D66" : "transparent"; Text { id: tl; anchors.centerIn: parent; text: Ui.t("Collega"); color: "white"; font.family: Ui.font; font.pixelSize: 13; font.weight: Font.Bold } MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.avvolgi(win.fuoco, barra.ed, "[[", "]]") } } }
+                    Rectangle { id: fb; required property var modelData; width: 34; height: 34; radius: Ui.rS; color: fm.containsMouse ? "#2B3D66" : "transparent"; Text { anchors.centerIn: parent; text: fb.modelData[0]; color: "white"; font.family: Ui.font; font.pixelSize: Ui.tCapo; font.weight: fb.modelData[0] === "B" ? Font.Bold : Font.DemiBold; font.italic: fb.modelData[0] === "I"; font.strikeout: fb.modelData[0] === "S" } MouseArea { id: fm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.avvolgi(win.fuoco, barra.ed, fb.modelData[1]) } } }
+                IconBtn { implicitWidth: Ui.hPiccolo; implicitHeight: Ui.hPiccolo; icon: "code"; ink: "white"; over: "#2B3D66"; onClicked: win.avvolgi(win.fuoco, barra.ed, "`") }
+                Rectangle { width: tl.implicitWidth + 20; height: 34; radius: Ui.rS; color: tm.containsMouse ? "#2B3D66" : "transparent"; Text { id: tl; anchors.centerIn: parent; text: Ui.t("Collega"); color: "white"; font.family: Ui.font; font.pixelSize: Ui.tVoce; font.weight: Font.Bold } MouseArea { id: tm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.avvolgi(win.fuoco, barra.ed, "[[", "]]") } } }
         }
         // ── «/» e «[[» ──
         Rectangle {
@@ -629,9 +630,9 @@ Window {
                 else if (v.tipo === "pagina") { const id = Men.crea(win.senza, win.cur, [], "f-scritto", win.pag.colore); win.prendiPagine(); const n = win.pagine.find(x => x.id === id); if (n) { ed.insert(da - 1, "[[" + n.titolo + "]]"); win.dopo(); win.apri(id); tit.forceActiveFocus(); } }
                 else win.trasforma(i, v.tipo);
             }
-            visible: per >= 0; z: 7; width: 290; height: Math.min(sl.contentHeight + 14, 340); radius: 18; color: Ui.card; border.width: 1; border.color: Ui.line
-            Rectangle { z: -1; x: 4; y: 8; width: parent.width - 8; height: parent.height; radius: 18; color: Ui.alpha("#12245A", Ui.dark ? 0.45 : 0.13) }
-            Rectangle { anchors.fill: parent; radius: 18; color: Ui.card; border.width: 1; border.color: Ui.line }
+            visible: per >= 0; z: 7; width: 290; height: Math.min(sl.contentHeight + 14, 340); radius: Ui.rL; color: Ui.card; border.width: 1; border.color: Ui.line
+            Rectangle { z: -1; x: 4; y: 8; width: parent.width - 8; height: parent.height; radius: Ui.rL; color: Ui.ombra }
+            Rectangle { anchors.fill: parent; radius: Ui.rL; color: Ui.card; border.width: 1; border.color: Ui.line }
             ListView {
                 id: sl
                 anchors.fill: parent; anchors.margins: 7; clip: true; model: scelta.voci; boundsBehavior: Flickable.StopAtBounds
@@ -639,13 +640,13 @@ Window {
                     id: sv
                     required property var modelData
                     required property int index
-                    width: sl.width; height: 42; radius: 12; color: scelta.qui === index ? Ui.hover : "transparent"
-                    Rectangle { visible: !sv.modelData.og; x: 7; width: 30; height: 30; radius: 9; anchors.verticalCenter: parent.verticalCenter; color: sv.modelData.tipo === "astro" ? "#F08A1D" : Ui.accent; readonly property int titolo: ["h1", "h2", "h3"].indexOf(sv.modelData.tipo) + 1
+                    width: sl.width; height: 42; radius: Ui.rS; color: scelta.qui === index ? Ui.hover : "transparent"
+                    Rectangle { visible: !sv.modelData.og; x: 7; width: 30; height: 30; radius: Ui.rS; anchors.verticalCenter: parent.verticalCenter; color: sv.modelData.tipo === "astro" ? Ui.sole : Ui.accent; readonly property int titolo: ["h1", "h2", "h3"].indexOf(sv.modelData.tipo) + 1
                         Ic { visible: !parent.titolo; anchors.centerIn: parent; name: sv.modelData.ic || ""; size: 16; color: "white" }
-                        Text { visible: parent.titolo > 0; anchors.centerIn: parent; text: "T" + parent.titolo; color: "white"; font.family: Ui.display; font.pixelSize: 14; font.weight: Font.Bold } }
+                        Text { visible: parent.titolo > 0; anchors.centerIn: parent; text: "T" + parent.titolo; color: "white"; font.family: Ui.display; font.pixelSize: Ui.tTesto; font.weight: Font.Bold } }
                     Og { visible: !!sv.modelData.og; x: 8; width: 28; height: 28; anchors.verticalCenter: parent.verticalCenter; nome: sv.modelData.og || "" }
-                    Text { x: 48; width: parent.width - x - sg.width - 20; elide: Text.ElideRight; textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; text: sv.modelData.nome; color: Ui.ink; font.family: Ui.font; font.pixelSize: 14; font.weight: Font.DemiBold }
-                    Text { id: sg; anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; textFormat: Text.PlainText; text: sv.modelData.segno; color: Ui.subtle; font.family: Ui.mono; font.pixelSize: 12 }
+                    Text { x: 48; width: parent.width - x - sg.width - 20; elide: Text.ElideRight; textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; text: sv.modelData.nome; color: Ui.ink; font.family: Ui.font; font.pixelSize: Ui.tTesto; font.weight: Font.DemiBold }
+                    Text { id: sg; anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; textFormat: Text.PlainText; text: sv.modelData.segno; color: Ui.subtle; font.family: Ui.mono; font.pixelSize: Ui.tNota }
                     MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onPositionChanged: scelta.qui = sv.index; onClicked: { scelta.qui = sv.index; const x = win.el(scelta.per); if (x) scelta.prendi(x.campo); } }
                 }
             }
@@ -656,35 +657,27 @@ Window {
             function apri() { visible = true; qa.text = ""; qa.input.forceActiveFocus(); }
             function via() { visible = false; }
             function chiedi(t) { t = t.trim(); if (t === "" || win.astroVa) return; win.astroVa = true; Men.chiedi(win.cur, t, win.titoloVisto, Men.markdown(win.blocchi())); }
-            visible: false; z: 5; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 18; width: Math.min(680, parent.width - 40); height: ac.height + 28; radius: 22; color: Ui.card; border.width: 1; border.color: Ui.line
-            Rectangle { z: -1; x: 4; y: 8; width: parent.width - 8; height: parent.height; radius: 22; color: Ui.alpha("#12245A", Ui.dark ? 0.45 : 0.13) }
-            Rectangle { anchors.fill: parent; radius: 22; color: Ui.card; border.width: 1; border.color: Ui.line }
+            visible: false; z: 5; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 18; width: Math.min(680, parent.width - 40); height: ac.height + 28; radius: Ui.rXl; color: Ui.card; border.width: 1; border.color: Ui.line
+            Rectangle { z: -1; x: 4; y: 8; width: parent.width - 8; height: parent.height; radius: Ui.rXl; color: Ui.ombra }
+            Rectangle { anchors.fill: parent; radius: Ui.rXl; color: Ui.card; border.width: 1; border.color: Ui.line }
             MouseArea { anchors.fill: parent }
             Column { id: ac; x: 16; y: 14; width: parent.width - 32; spacing: 10
                 Item { width: parent.width; height: 40
                     Og { width: 38; height: 38; nome: "satellite" }
-                    Field { id: qa; visible: !win.astroVa; x: 48; width: parent.width - 48 - 88; height: 40; hint: Ui.t("Cosa scrivo?"); onAccepted: astro.chiedi(text); onEscaped: astro.via() }
-                    Text { visible: win.astroVa; x: 52; anchors.verticalCenter: parent.verticalCenter; text: Ui.t("Astro scrive…"); color: Ui.ink; font.family: Ui.font; font.pixelSize: 15; font.weight: Font.Bold; SequentialAnimation on opacity { running: win.astroVa; loops: Animation.Infinite; NumberAnimation { to: 0.45; duration: 700 } NumberAnimation { to: 1; duration: 700 } } }
-                    IconBtn { visible: !win.astroVa; anchors.right: parent.right; anchors.rightMargin: 42; anchors.verticalCenter: parent.verticalCenter; radius: 18; color: Ui.accent; ink: "white"; icon: "arrow"; onClicked: astro.chiedi(qa.text) }
-                    IconBtn { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; radius: 18; icon: "close"; onClicked: astro.via() } }
+                    Field { id: qa; visible: !win.astroVa; x: 48; width: parent.width - 48 - 88; height: Ui.hGrande; hint: Ui.t("Cosa scrivo?"); onAccepted: astro.chiedi(text); onEscaped: astro.via() }
+                    Text { visible: win.astroVa; x: 52; anchors.verticalCenter: parent.verticalCenter; text: Ui.t("Astro scrive…"); color: Ui.ink; font.family: Ui.font; font.pixelSize: Ui.tCapo; font.weight: Font.Bold; SequentialAnimation on opacity { running: win.astroVa && !Ui.fermo; loops: Animation.Infinite; NumberAnimation { to: 0.45; duration: 700 } NumberAnimation { to: 1; duration: 700 } } }
+                    IconBtn { visible: !win.astroVa; anchors.right: parent.right; anchors.rightMargin: 42; anchors.verticalCenter: parent.verticalCenter; radius: Ui.rL; color: Ui.accent; ink: "white"; icon: "arrow"; onClicked: astro.chiedi(qa.text) }
+                    IconBtn { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; radius: Ui.rL; icon: "close"; onClicked: astro.via() } }
                 Flow { visible: !win.astroVa; width: parent.width; spacing: 8
                     Repeater { model: [Ui.t("Continua il testo"), Ui.t("Riassumi la pagina"), Ui.t("Ricava le cose da fare"), Ui.t("Riscrivi più chiaro")]
-                        Btn { required property string modelData; implicitHeight: 32; text: modelData; onClicked: astro.chiedi(modelData) } } }
-                Text { width: parent.width; wrapMode: Text.Wrap; text: Ui.t("Legge questa pagina per rispondere. Può sbagliare: controlla le cose importanti."); color: Ui.subtle; font.family: Ui.font; font.pixelSize: 12 }
+                        Btn { required property string modelData; implicitHeight: Ui.hPiccolo; text: modelData; onClicked: astro.chiedi(modelData) } } }
+                Text { width: parent.width; wrapMode: Text.Wrap; text: Ui.t("Legge questa pagina per rispondere. Può sbagliare: controlla le cose importanti."); color: Ui.subtle; font.family: Ui.font; font.pixelSize: Ui.tNota }
             }
         }
         // ── messaggio in basso ──
-        Rectangle {
-            id: avviso
-            property var fai: null
-            function mostra(t, b, f) { at.text = t; ab.text = b || ""; fai = f || null; visible = true; tempo.restart(); }
-            visible: false; z: 8; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 22; width: Math.min(parent.width - 40, at.implicitWidth + 40 + (ab.text ? ab.width + 14 : 0)); height: Math.max(46, at.height + 24); radius: 23; color: Ui.dark ? "#2A3446" : "#101A33"
-            Text { id: at; x: 20; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, avviso.parent.width - 80 - (ab.text ? ab.width + 14 : 0)); wrapMode: Text.Wrap; textFormat: Text.PlainText; color: "white"; font.family: Ui.font; font.pixelSize: 14; font.weight: Font.DemiBold }
-            Text { id: ab; visible: text !== ""; anchors.right: parent.right; anchors.rightMargin: 20; anchors.verticalCenter: parent.verticalCenter; color: "#FFB45C"; font.family: Ui.font; font.pixelSize: 14; font.weight: Font.ExtraBold; MouseArea { anchors.fill: parent; anchors.margins: -10; cursorShape: Qt.PointingHandCursor; onClicked: { avviso.visible = false; avviso.fai(); } } }
-            Timer { id: tempo; interval: 7000; onTriggered: avviso.visible = false }
-        }
+        Avviso { id: avviso; z: 8 }
     }
-    component Titoletto: Text { color: Ui.muted; font.family: Ui.font; font.pixelSize: 13; font.weight: Font.Bold }
+    component Titoletto: Text { color: Ui.muted; font.family: Ui.font; font.pixelSize: Ui.tVoce; font.weight: Font.Bold }
     component Pillole: Column {
         id: pl
         property string titolo
@@ -693,15 +686,15 @@ Window {
         Titoletto { text: pl.titolo }
         Flow { width: parent.width; spacing: 8
             Repeater { model: pl.voci
-                Rectangle { id: pi; required property var modelData; width: Math.min(pt.implicitWidth + 56, 300); height: 40; radius: 13; color: pm.containsMouse ? Ui.hover : Ui.side
-                    Og { x: 9; width: 26; height: 26; anchors.verticalCenter: parent.verticalCenter; nome: pi.modelData.icona } Text { id: pt; x: 43; width: Math.min(implicitWidth, 245); elide: Text.ElideRight; textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; text: pi.modelData.titolo; color: Ui.ink; font.family: Ui.font; font.pixelSize: 14; font.weight: Font.DemiBold }
+                Rectangle { id: pi; required property var modelData; width: Math.min(pt.implicitWidth + 56, 300); height: 40; radius: Ui.rM; color: pm.containsMouse ? Ui.hover : Ui.side
+                    Og { x: 9; width: 26; height: 26; anchors.verticalCenter: parent.verticalCenter; nome: pi.modelData.icona } Text { id: pt; x: 43; width: Math.min(implicitWidth, 245); elide: Text.ElideRight; textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; text: pi.modelData.titolo; color: Ui.ink; font.family: Ui.font; font.pixelSize: Ui.tTesto; font.weight: Font.DemiBold }
                     MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.apri(pi.modelData.id) } } } }
     }
     Column {
         visible: win.pag === null; spacing: 14
         x: lato.width + (win.width - lato.width - width) / 2; anchors.verticalCenter: parent.verticalCenter
         Og { anchors.horizontalCenter: parent.horizontalCenter; nome: "anello"; width: 200; height: 200 }
-        Btn { anchors.horizontalCenter: parent.horizontalCenter; implicitHeight: 44; text: Ui.t("Scrivi la prima pagina"); main: true; onClicked: win.nuova("") }
+        Btn { anchors.horizontalCenter: parent.horizontalCenter; implicitHeight: Ui.hGrande; text: Ui.t("Scrivi la prima pagina"); main: true; onClicked: win.nuova("") }
     }
     // ── icona e colore della pagina ──
     Item {
@@ -710,16 +703,16 @@ Window {
         visible: false; anchors.fill: parent; z: 80
         MouseArea { anchors.fill: parent; hoverEnabled: true; onPressed: vestito.visible = false; onWheel: {} }
         Rectangle {
-            x: Math.min(foglio.x + colonna.x, win.width - width - 14); y: Math.min(206 - Math.min(fo.contentY, 120), win.height - height - 14); width: 424; height: vcol.height + 32; radius: 22; color: Ui.card; border.width: 1; border.color: Ui.line
+            x: Math.min(foglio.x + colonna.x, win.width - width - 14); y: Math.min(206 - Math.min(fo.contentY, 120), win.height - height - 14); width: 424; height: vcol.height + 32; radius: Ui.rXl; color: Ui.card; border.width: 1; border.color: Ui.line
             MouseArea { anchors.fill: parent }
             Column { id: vcol; x: 16; y: 16; width: parent.width - 32; spacing: 14
                 Row { spacing: 10
                     Repeater { model: Object.keys(win.tinte)
-                        Rectangle { id: tc; required property string modelData; readonly property bool on: win.pag !== null && win.pag.colore === modelData; width: 38; height: 38; radius: 19; color: win.tinte[modelData][1]; Rectangle { visible: tc.on; anchors.fill: parent; anchors.margins: -4; radius: 23; color: "transparent"; border.width: 2.5; border.color: Ui.accent } Ic { visible: tc.on; anchors.centerIn: parent; name: "check"; size: 18; color: "white"; stroke: 3 }
+                        Rectangle { id: tc; required property string modelData; readonly property bool on: win.pag !== null && win.pag.colore === modelData; width: 38; height: 38; radius: height / 2; color: win.tinte[modelData][1]; Rectangle { visible: tc.on; anchors.fill: parent; anchors.margins: -4; radius: Ui.rXl; color: "transparent"; border.width: 2.5; border.color: Ui.accent } Ic { visible: tc.on; anchors.centerIn: parent; name: "check"; size: 18; color: "white"; stroke: 3 }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.cambia({ colore: tc.modelData }) } } } }
                 Grid { columns: 8; spacing: 2
                     Repeater { model: vestito.oggetti
-                        Rectangle { id: og; required property string modelData; width: 47; height: 47; radius: 13; color: win.pag && win.pag.icona === modelData ? Ui.alpha(Ui.accent, 0.18) : oma.containsMouse ? Ui.hover : "transparent"; Og { anchors.centerIn: parent; width: 38; height: 38; nome: og.modelData; su: oma.containsMouse } MouseArea { id: oma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { win.cambia({ icona: og.modelData }); vestito.visible = false; } } } } }
+                        Rectangle { id: og; required property string modelData; width: 47; height: 47; radius: Ui.rM; color: win.pag && win.pag.icona === modelData ? Ui.alpha(Ui.accent, 0.18) : oma.containsMouse ? Ui.hover : "transparent"; Og { anchors.centerIn: parent; width: 38; height: 38; nome: og.modelData; su: oma.containsMouse } MouseArea { id: oma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { win.cambia({ icona: og.modelData }); vestito.visible = false; } } } } }
             }
         }
     }
@@ -734,19 +727,19 @@ Window {
         visible: false; anchors.fill: parent; color: Ui.bg; z: 60
         Keys.onEscapePressed: visible = false
         MouseArea { anchors.fill: parent; onWheel: {} }
-        Text { x: 24; y: 20; text: Ui.t("Versioni di prima"); color: Ui.ink; font.family: Ui.display; font.pixelSize: 22; font.weight: Font.Bold }
+        Text { x: 24; y: 20; text: Ui.t("Versioni di prima"); color: Ui.ink; font.family: Ui.display; font.pixelSize: Ui.tPagina; font.weight: Font.Bold }
         Row { anchors.right: parent.right; anchors.rightMargin: 20; y: 16; spacing: 8
             Btn { text: Ui.t("Chiudi"); onClicked: vers.visible = false }
             Btn { text: Ui.t("Rimetti questa"); main: true; enabled: vers.ora !== null && !win.chiusa; onClicked: { win.prima(); win.sostituisci(Men.leggi_pagina(vers.ora.text)); win.dopo(); win.salva(); vers.visible = false; } } }
-        Text { visible: vers.lista.length === 0; anchors.centerIn: parent; width: 360; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; text: Ui.t("Ancora nessuna. Mentre scrivi, ogni tanto metto da parte com'era il testo: lo ritrovi qui per 90 giorni."); color: Ui.muted; font.family: Ui.font; font.pixelSize: 14 }
+        Text { visible: vers.lista.length === 0; anchors.centerIn: parent; width: 360; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; text: Ui.t("Ancora nessuna. Mentre scrivi, ogni tanto metto da parte com'era il testo: lo ritrovi qui per 90 giorni."); color: Ui.muted; font.family: Ui.font; font.pixelSize: Ui.tTesto }
         ListView {
             id: vl
             visible: vers.lista.length > 0; x: 14; y: 72; width: 220; height: parent.height - 86; clip: true; spacing: 3; model: vers.lista
-            delegate: Rectangle { id: vv; required property var modelData; required property int index; width: vl.width; height: 44; radius: 14; color: vers.at === index ? Ui.card : va.containsMouse ? Ui.hover : "transparent"; border.width: vers.at === index ? 1 : 0; border.color: Ui.line
-                Text { x: 14; anchors.verticalCenter: parent.verticalCenter; text: vers.giorno(vv.modelData.id); color: Ui.ink; font.family: Ui.font; font.pixelSize: 14; font.weight: Font.Bold } MouseArea { id: va; anchors.fill: parent; hoverEnabled: true; onClicked: vers.at = vv.index } }
+            delegate: Rectangle { id: vv; required property var modelData; required property int index; width: vl.width; height: 44; radius: Ui.rM; color: vers.at === index ? Ui.card : va.containsMouse ? Ui.hover : "transparent"; border.width: vers.at === index ? 1 : 0; border.color: Ui.line
+                Text { x: 14; anchors.verticalCenter: parent.verticalCenter; text: vers.giorno(vv.modelData.id); color: Ui.ink; font.family: Ui.font; font.pixelSize: Ui.tTesto; font.weight: Font.Bold } MouseArea { id: va; anchors.fill: parent; hoverEnabled: true; onClicked: vers.at = vv.index } }
         }
         C.ScrollView { visible: vers.lista.length > 0; x: 250; y: 72; width: parent.width - 266; height: parent.height - 86; contentWidth: availableWidth; clip: true
-            C.TextArea { readOnly: true; wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText; text: vers.ora ? Men.markdown(Men.leggi_pagina(vers.ora.text)) : ""; color: Ui.ink; font.family: Ui.font; font.pixelSize: 15; padding: 20; background: Rectangle { radius: 18; color: Ui.card; border.width: 1; border.color: Ui.line } } }
+            C.TextArea { readOnly: true; wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText; text: vers.ora ? Men.markdown(Men.leggi_pagina(vers.ora.text)) : ""; color: Ui.ink; font.family: Ui.font; font.pixelSize: Ui.tTesto; padding: 20; background: Rectangle { radius: Ui.rL; color: Ui.card; border.width: 1; border.color: Ui.line } } }
     }
     // ── il cervello: si carica solo quando serve ──
     Loader { id: cer; anchors.fill: parent; z: 70; active: false; source: "ui/Cervello.qml" }

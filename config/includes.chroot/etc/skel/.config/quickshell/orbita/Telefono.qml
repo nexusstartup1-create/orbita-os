@@ -75,7 +75,7 @@ Sheet {
         }
     }
 
-    component Testo: Text { horizontalAlignment: Text.AlignLeft; width: parent.width; wrapMode: Text.Wrap; lineHeight: 1.15; color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: 14 }
+    component Testo: Text { horizontalAlignment: Text.AlignLeft; width: parent.width; wrapMode: Text.Wrap; lineHeight: 1.15; color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.tTesto }
 
     // ── spento ──
     Column {
@@ -83,7 +83,7 @@ Sheet {
         width: parent.width; spacing: 14
         Cosa { anchors.horizontalCenter: parent.horizontalCenter; nome: "telefono"; size: 150 }
         Testo { text: Tr.t("Inquadri un codice e il telefono apre una pagina di questo computer: niente app da installare. Funziona con iPhone e Android, quando sono sulla stessa rete.") }
-        Testo { color: Theme.inkMuted; font.pixelSize: 13; text: Tr.t("La prima volta serve la password, per lasciar passare il telefono nel firewall.") }
+        Testo { color: Theme.inkMuted; font.pixelSize: Theme.tVoce; text: Tr.t("La prima volta serve la password, per lasciar passare il telefono nel firewall.") }
         Btn { text: Tr.t("Accendi"); main: true; enabled: !porta.running; onClicked: tel.accendi() }
     }
     // ── codice da inquadrare ──
@@ -92,7 +92,7 @@ Sheet {
         width: parent.width; spacing: 12
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 232; height: 232; radius: 24; color: "white"; border.width: 1; border.color: Theme.line
+            width: 232; height: 232; radius: Theme.rXl; color: "white"; border.width: 1; border.color: Theme.line
             Canvas {
                 id: tela
                 readonly property var righe: tel.st.qr
@@ -107,7 +107,7 @@ Sheet {
                 }
             }
         }
-        Testo { horizontalAlignment: Text.AlignHCenter; color: Theme.inkMuted; font.pixelSize: 13; text: Tr.t("Il codice vale per un telefono solo, poi cambia.") }
+        Testo { horizontalAlignment: Text.AlignHCenter; color: Theme.inkMuted; font.pixelSize: Theme.tVoce; text: Tr.t("Il codice vale per un telefono solo, poi cambia.") }
     }
     // ── telefoni ──
     Column {
@@ -118,37 +118,37 @@ Sheet {
             Rectangle {
                 id: uno
                 required property var modelData
-                width: parent.width; height: 56; radius: 18; color: Theme.alpha(Theme.space950, 0.7); border.width: 1; border.color: Theme.line
+                width: parent.width; height: 56; radius: Theme.rL; color: Theme.alpha(Theme.space950, 0.7); border.width: 1; border.color: Theme.line
                 Cosa { x: 10; anchors.verticalCenter: parent.verticalCenter; nome: "telefono"; size: 38; spento: !uno.modelData.vicino }
                 Column {
                     x: 58; width: parent.width - 180; anchors.verticalCenter: parent.verticalCenter
-                    Text { width: parent.width; elide: Text.ElideRight; text: uno.modelData.nome; color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: 14; font.weight: Font.DemiBold }
-                    Text { text: (uno.modelData.vicino ? Tr.t("Collegato") : Tr.t("Pagina chiusa")) + (uno.modelData.avvisi ? " · " + Tr.t("Avvisi attivi") : ""); color: uno.modelData.vicino ? Theme.success : Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 12 }
+                    Text { width: parent.width; elide: Text.ElideRight; text: uno.modelData.nome; color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.tTesto; font.weight: Font.DemiBold }
+                    Text { text: (uno.modelData.vicino ? Tr.t("Collegato") : Tr.t("Pagina chiusa")) + (uno.modelData.avvisi ? " · " + Tr.t("Avvisi attivi") : ""); color: uno.modelData.vicino ? Theme.success : Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tNota }
                 }
                 Btn { anchors.right: parent.right; anchors.rightMargin: 11; anchors.verticalCenter: parent.verticalCenter; text: Tr.t("Dimentica"); onClicked: tel.di({ dimentica: uno.modelData.id }) }
             }
         }
         // ── manda ──
         Rectangle {
-            width: parent.width; height: 84; radius: 18
+            width: parent.width; height: 84; radius: Theme.rL
             color: cade.containsDrag ? Theme.alpha(Theme.accent, 0.16) : Theme.alpha(Theme.space950, 0.7)
             border.width: cade.containsDrag ? 2 : 1; border.color: cade.containsDrag ? Theme.accent : Theme.line
-            Text { anchors.centerIn: parent; width: parent.width - 36; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; text: Tr.t("Trascina qui i file da mandare. Oppure in File: tasto destro, Manda al telefono."); color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 13 }
+            Text { anchors.centerIn: parent; width: parent.width - 36; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; text: Tr.t("Trascina qui i file da mandare. Oppure in File: tasto destro, Manda al telefono."); color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tVoce }
             DropArea { id: cade; anchors.fill: parent; onDropped: d => { const p = (d.urls || []).map(u => decodeURIComponent(String(u).replace(/^file:\/\//, ""))).filter(u => u[0] === "/"); if (p.length) tel.di({ manda: p }); d.accept(Qt.CopyAction); } }
         }
         Rectangle {
-            width: parent.width; height: 42; radius: 21
+            width: parent.width; height: 42; radius: height / 2
             color: Theme.alpha(Theme.space950, 0.8); border.width: 1; border.color: scrivi.activeFocus ? Theme.accent : Theme.line
             TextField {
                 id: scrivi
                 x: 12; width: parent.width - 60; anchors.verticalCenter: parent.verticalCenter
                 placeholderText: Tr.t("Manda un testo o un link"); placeholderTextColor: Theme.inkSubtle
-                color: Theme.ink; background: null; font.family: Theme.fontUi; font.pixelSize: 14
+                color: Theme.ink; background: null; font.family: Theme.fontUi; font.pixelSize: Theme.tTesto
                 Keys.onEscapePressed: tel.shell.closeAll()
                 onAccepted: { if (text.trim()) tel.di({ testo: text }); text = ""; }
             }
             Rectangle {
-                anchors.right: parent.right; anchors.rightMargin: 5; anchors.verticalCenter: parent.verticalCenter; width: 32; height: 32; radius: 16
+                anchors.right: parent.right; anchors.rightMargin: 5; anchors.verticalCenter: parent.verticalCenter; width: 32; height: 32; radius: height / 2
                 color: scrivi.text.trim() ? Theme.accent : Theme.scnt
                 Glyph { anchors.centerIn: parent; path: Icons.arrow; size: 16; color: scrivi.text.trim() ? "white" : Theme.inkSubtle }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: scrivi.accepted() }
@@ -163,11 +163,11 @@ Sheet {
                 required property var modelData
                 width: ListView.view.width; height: 46
                 Glyph { x: 4; anchors.verticalCenter: parent.verticalCenter; path: cosa.modelData.preso ? Icons.check : cosa.modelData.nome ? Icons.doc : Icons.keys; size: 18; color: cosa.modelData.preso ? Theme.success : Theme.accent }
-                Text { x: 34; width: parent.width - 150; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideMiddle; maximumLineCount: 1; textFormat: Text.PlainText; text: (cosa.modelData.nome || cosa.modelData.testo).replace(/\n/g, " "); color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: 14 }
-                Text { anchors.right: via.left; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: cosa.modelData.preso ? Tr.t("Scaricato") : cosa.modelData.nome ? tel.peso(cosa.modelData.peso) : ""; color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: 12 }
+                Text { x: 34; width: parent.width - 150; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideMiddle; maximumLineCount: 1; textFormat: Text.PlainText; text: (cosa.modelData.nome || cosa.modelData.testo).replace(/\n/g, " "); color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.tTesto }
+                Text { anchors.right: via.left; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: cosa.modelData.preso ? Tr.t("Scaricato") : cosa.modelData.nome ? tel.peso(cosa.modelData.peso) : ""; color: Theme.inkMuted; font.family: Theme.fontUi; font.pixelSize: Theme.tNota }
                 Rectangle {
                     id: via
-                    anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; width: 30; height: 30; radius: 15; color: viaMa.containsMouse ? Theme.surface700 : "transparent"
+                    anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; width: 30; height: 30; radius: height / 2; color: viaMa.containsMouse ? Theme.surface700 : "transparent"
                     Glyph { anchors.centerIn: parent; path: Icons.close; size: 14; color: Theme.inkMuted }
                     MouseArea { id: viaMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: tel.di({ togli: cosa.modelData.id }) }
                 }

@@ -1,0 +1,11 @@
+Three new apps: Traccia for logos and flyers, Impagina for magazines, posters and menus, Leggio to read, mark up, fill in and reorder PDFs
+Ritocca is a real photo editor: light and colour with before and after, layers, selections, brushes and a healing patch. Arrows and crop are where you left them
+Printing works: Orbita finds network and USB printers by itself. Choose copies, pages, double-sided, black and white
+“Something's wrong” in Settings checks network, sound, printing, space and disk, and repairs what it can
+The lock screen can be personalised, including the size of the clock
+Redesigned quick panel: volume, brightness, theme and network close at hand
+When you choose where you live, the globe zooms in on your country
+Mente also shows all your projects, and Astro finds memories even when you ask in other words
+Coming from Windows? Search for the program you used and Orbita suggests the one to use here
+Buttons, text and margins match across all apps, and “Reduce motion” works everywhere
+WebP and TIFF photos open too

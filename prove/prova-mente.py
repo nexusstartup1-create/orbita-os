@@ -101,6 +101,33 @@ pulita("ciao"); p = js(P("pag"))["path"]; x = open(p).read(); gira(.5); open(p, 
 w.vai(0, -1); t("!"); x = open(p).read(); open(p, "w").write(x + "\naltro\n"); salva(); ok("cambiata qua e là: resta la mia, l'altra è fra le versioni", b()[0][1].endswith("!") and any("altro" in v["text"] for v in s.versions(p)), s.versions(p))
 # Astro
 pulita("ciao"); w.apriAstro(0); gira(.1); t("fai un piano"); k(K.Key_Return); gira(1); ok("Astro scrive sotto", b() == [("testo", "ciao"), ("h2", "Piano"), ("punto", "uno"), ("punto", "due")], b()); q = json.load(open(H + "/chiesto")); ok("e riceve la pagina", q["cosa"] == "fai un piano" and "ciao" in q["testo"], q); k(K.Key_Z, CT); ok("annulla lo toglie", b() == [("testo", "ciao")], b())
+# pagine che parlano della stessa cosa e ricordi di Astro da dimenticare
+R_ = porta("ricordi", A + "/../astro/ricordi.py"); os.makedirs(os.path.dirname(M.RICORDI), exist_ok=True); m_ = R_.Memoria(M.RICORDI); m_.fatto("Il volo per Lisbona parte la mattina presto"); m_.fatto("Sono allergico alle noci"); m_.d.close()
+z1 = men.crea("Viaggio a Lisbona", "", men.leggi("Volo ad aprile, albergo vicino al castello"), "", ""); z2 = men.crea("Vacanze", "", men.leggi("Lisbona o Porto? Albergo economico, volo e castello"), "", ""); w.apri(z1, False); gira(.6)
+ok("in fondo c'è la pagina che ne parla", [x["id"] for x in js(js(P("pag"))["simili"])][:1] == [z2], js(P("pag"))); FO = os.environ.get("FOTO"); FO and w.grabWindow().save(FO + "/mente-simili.png")
+w.mostraCervello(); gira(.8); cv = next(x for x in figli(w.contentItem()) if x.metaObject().className().startswith("Cervello")); st = js(cv.property("stelle")); k_ = next(i for i, x in enumerate(st) if x["tipo"] == "ricordo" and "noci" in x["titolo"]); cv.scegli(k_); gira(1.2); FO and w.grabWindow().save(FO + "/cervello-ricordo.png")
+nn = lambda: [x["titolo"] for x in js(cv.property("stelle")) if x["tipo"] == "ricordo"]; cv.scorda(); gira(.5); ok("il ricordo si dimentica", nn() == ["Il volo per Lisbona parte la mattina presto"], nn()); FO and w.grabWindow().save(FO + "/cervello-annulla.png")
+t_ = next(x for x in figli(w.contentItem()) if x.metaObject().className().startswith("QQuickText") and x.property("text") == "Annulla" and x.isVisible() and x.property("font").pixelSize() == 14); p_ = t_.mapToScene(QPointF(20, 8)); QTest.mouseClick(w, Qt.MouseButton.LeftButton, NO, QPoint(int(p_.x()), int(p_.y()))); gira(.5); ok("e con Annulla torna", len(nn()) == 2, nn()); cv.chiudi.emit(); gira(.2); os.unlink(M.RICORDI)
+# i progetti nel Cervello
+import subprocess
+def progetto_(n, leggimi, *file):
+    d = H + "/Progetti/" + n; os.makedirs(d + ("/.git" if n == "gioco-spazio" and not __import__("shutil").which("git") else "")); open(d + "/README.md", "w").write(leggimi); [open(d + "/" + x, "w").close() for x in file]; g = lambda *a: subprocess.run(["git", "-c", "user.name=P", "-c", "user.email=p@example.invalid", *a], cwd=d, capture_output=True)
+    if __import__("shutil").which("git") and g("init", "-b", "main").returncode == 0: g("add", "-A"); g("commit", "-m", "Primo passo"); return True
+gi = progetto_("sito-pizzeria", "# Sito\n\n![logo](x.png)\nIl sito della pizzeria con **menu** e prenotazioni.\n```\nnpm run x\n```", "index.html"); progetto_("gioco-spazio", "# Gioco\nUna navicella che schiva i meteoriti.", "main.py"); progetto_("CalcoloTasse", "", "main.py")
+zp = men.crea("Idee cliente", "", men.leggi("Rifare la home del sito pizzeria entro marzo"), "", ""); w.apri(zp, False); gira(.2); w.mostraCervello(); gira(.2)
+for _ in range(60):
+    if cv.property("progetti"): break
+    gira(.2)
+sl = lambda: js(cv.property("stelle")); pj = {x["titolo"]: (i, x) for i, x in enumerate(sl()) if x["tipo"] == "progetto"}
+ok("nel Cervello ci sono tutti i progetti", set(pj) == {"sito-pizzeria", "gioco-spazio", "CalcoloTasse"}, set(pj)); i_, x_ = pj["sito-pizzeria"]
+ok("con la descrizione, senza codice né immagini", x_["punti"][0] == "Il sito della pizzeria con menu e prenotazioni.", x_["punti"]); ok("l'ultimo passo", not gi or "Primo passo" in x_["punti"], x_["punti"]); ok("collegato alla pagina che lo nomina", zp in [sl()[int(l[0])]["id"] for l in x_["legami"]], x_["legami"])
+cv.scegli(i_); gira(1.4); FO and w.grabWindow().save(FO + "/cervello-progetto.png"); cv.rileggi(); gira(.2); ok("rileggendo resta scelta la stessa", sl()[cv.property("scelta")]["titolo"] == "sito-pizzeria")
+open(H + "/bin/orbita-app", "w").write('#!/bin/sh\necho "$*" > "$HOME/aperto"\n'); os.chmod(H + "/bin/orbita-app", 0o755)
+def premi(testo):
+    b_ = next(x for x in figli(w.contentItem()) if x.metaObject().className().startswith("QQuickText") and x.property("text") == testo and x.isVisible()); q_ = b_.mapToScene(QPointF(10, 6)); QTest.mouseClick(w, Qt.MouseButton.LeftButton, NO, QPoint(int(q_.x()), int(q_.y()))); gira(.6)
+premi("Apri il progetto"); ok("si apre il progetto", os.path.exists(H + "/aperto") and open(H + "/aperto").read().strip() == "file " + H + "/Progetti/sito-pizzeria")
+n_ = len(js(P("pagine"))); premi("Pagina del progetto"); ok("nasce la sua pagina, col testo", P("titoloVisto") == "sito-pizzeria" and "prenotazioni" in b()[0][1], (P("titoloVisto"), b()[:1])); k1 = P("cur")
+w.mostraCervello(); gira(.4); cv.scegli(next(i for i, x in enumerate(sl()) if x["tipo"] == "progetto" and x["titolo"] == "sito-pizzeria")); gira(1.2); premi("Pagina del progetto"); ok("la seconda volta si riapre quella", P("cur") == k1); ok("pagina e progetto collegati", any(x["tipo"] == "progetto" and k1 in [sl()[int(l[0])]["id"] for l in x["legami"]] for x in sl()))
 # cervello, versioni di prima, permesso ad Astro
 pulita("Vedi [[Idee]]"); salva(); u = P("cur"); w.mostraCervello(); gira(.6); ce = next((x for x in figli(w.contentItem()) if x.metaObject().className().startswith("Cervello")), None); ok("il Cervello si apre", bool(ce) and ce.isVisible())
 if ce:
@@ -114,5 +141,5 @@ for n in range(4): w.nuova("", [], "", "", ""); w.usaModello(n); gira(.1); salva
 ok("quattro modelli", P("titoloVisto") == "Lista della spesa" and len(b()) == 3, b()); w.voce("nota", "comprare il latte"); ok("a voce", P("titoloVisto") == "comprare il latte" and b()[0][1] == "Comprare il latte", b())
 w.nuova("", men.leggi("\n\n".join(["testo **uno** " * 12] * 300)), "Lunga", "", ""); a = time.time(); w.vai(150, -1); [t("abcdefghij") for _ in range(3)]; a = (time.time() - a) / 30; ok(f"300 blocchi: {a * 1000:.0f} ms a lettera", a < .06); a = time.time(); w.apri(men.per_titolo("Idee"), False); w.apri(men.per_titolo("Lunga"), False); ok(f"si aprono in {time.time() - a:.1f} s", time.time() - a < 6)
 u = P("cur"); w.close(); gira(.2); del e; s, men, e, w = apri(); ok("riaperta dov'era", P("cur") == u and P("titoloVisto") == "Lunga" and "abcdefghij" in b()[150][1])
-guai = [x for x in dict.fromkeys(guai) if "Cervello" not in x and "anello" not in x]; ok("nessun errore nel QML", not guai, "\n".join(guai[:12]))
+guai = [x for x in dict.fromkeys(guai) if "anello" not in x]; ok("nessun errore nel QML", not guai, "\n".join(guai[:12]))
 print("RISULTATO mente", "tutto bene" if not male else f"{male} da sistemare", flush=True); os._exit(bool(male))

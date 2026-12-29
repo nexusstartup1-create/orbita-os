@@ -93,7 +93,11 @@ Window {
             if (one) L.push([Ui.t("Apri"), "open", () => open(it)]);
             if (one) L.push([Ui.t("Anteprima"), "eye", () => occhio.apri(it)]);
             if (one && it.pic) L.push([Ui.t("Guarda con Immagini"), "img", () => Sys.openWith("orbita-immagini", it.path)]);
+            if (one && !it.dir && !inTrash && /\.pdf$/i.test(it.name)) L.push([Ui.t("Apri con Leggio"), "pencil", () => Sys.openWith("orbita-leggio", it.path)]);
+            if (one && !it.dir && !inTrash && /\.svg$/i.test(it.name)) L.push([Ui.t("Modifica con Traccia"), "pencil", () => Sys.openWith("orbita-traccia", it.path)]);
+            if (one && !it.dir && !inTrash && /\.(wav|mp3|flac|ogg|oga|opus|m4a|aac|aiff?)$/i.test(it.name)) L.push([Ui.t("Modifica con Onda"), "music", () => Sys.openWith("orbita-onda", it.path)]);
             if (one && !it.dir) L.push([Ui.t("Apri con Note"), "pencil", () => Sys.openWith("orbita-note", it.path)]);
+            if (one && !it.dir && !inTrash && /\.(pdf|png|jpe?g|webp|heic|gif|bmp|svg|tiff?|txt|md|od[tsp]|docx?|xlsx?|pptx?|rtf|csv)$/i.test(it.name)) L.push([Ui.t("Stampa…"), "print", () => Sys.openWith("orbita-stampa", it.path)]);
             if (zip && one) L.push([Ui.t("Estrai qui"), "folder", () => Sys.extract(it.path)]);
             L.push(null, [Ui.t("Copia"), "doc", () => Sys.copyFiles(sel, false)], [Ui.t("Taglia"), "minus", () => Sys.copyFiles(sel, true)]);
             if (!inTrash && !it.dir) L.push([Ui.t("Manda al telefono"), "up", () => sel.forEach(p => Sys.openWith("orbita-telefono", p))]);
@@ -113,7 +117,7 @@ Window {
         function onListed(l) { win.all = l; win.sort(); if (win.casa) { Sys.recent(); view.positionViewAtBeginning(); } }
         function onRecentReady(l) { win.recenti = l; }
         function onDirChanged() { win.reload(); }
-        function onFinished(t) { if (t !== "") { toast.text = Ui.t(t); hide.restart(); } win.disks = Sys.disks(); win.spazio = Sys.space(); }
+        function onFinished(t) { if (t !== "") { toast.mostra(Ui.t(t)); } win.disks = Sys.disks(); win.spazio = Sys.space(); }
     }
     Timer { interval: 4000; running: win.active; repeat: true; triggeredOnStart: true; onTriggered: win.disks = Sys.disks() }
     Component.onCompleted: go(Sys.arg !== "" ? (Sys.isDir(Sys.arg) ? Sys.arg : Sys.parent(Sys.arg)) : Sys.home, true)
@@ -152,43 +156,44 @@ Window {
     // ── posti ──
     Rectangle {
         id: side
-        width: 224; height: parent.height; color: "transparent"
+        width: 232; height: parent.height; color: "transparent"
         component Place: Rectangle {
             id: pl
             property var d
             readonly property bool here: d.path !== "" && win.cwd === d.path
-            width: side.width - 20; height: 42; radius: 14
-            color: here ? Ui.card : drop.containsDrag ? Ui.alpha(Ui.accent, 0.25) : pm.containsMouse ? Ui.hover : "transparent"
+            width: side.width - 24; height: 40; radius: Ui.rM
+            color: here ? Ui.scelta : drop.containsDrag ? Ui.alpha(Ui.accent, 0.28) : pm.containsMouse ? Ui.hover : "transparent"
             Og { x: 9; anchors.verticalCenter: parent.verticalCenter; nome: win.oggetti[pl.d.icon] || "disco"; width: 28; height: 28; su: pm.containsMouse || drop.containsDrag }
-            Text { horizontalAlignment: Text.AlignLeft; x: 46; width: parent.width - (pl.d.dev ? 79 : 55); elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: pl.d.dev ? pl.d.name : Ui.t(pl.d.name); textFormat: Text.PlainText; color: Ui.ink; font.family: Ui.font; font.pixelSize: 14; font.weight: pl.here ? Font.Bold : Font.Medium }
-            MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; onClicked: win.go(pl.d.path !== "" ? pl.d.path : Sys.mount(pl.d.dev)) }
-            IconBtn { visible: !!pl.d.dev && pl.d.path !== ""; width: 28; height: 28; anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter; icon: "up"; tip: Ui.t("Espelli"); ink: Ui.muted; onClicked: { if (win.cwd.startsWith(pl.d.path)) win.go(Sys.home); Sys.eject(pl.d.dev); } }
+            Text { horizontalAlignment: Text.AlignLeft; x: 46; width: parent.width - (pl.d.dev ? 79 : 55); elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: pl.d.dev ? pl.d.name : Ui.t(pl.d.name); textFormat: Text.PlainText; color: Ui.ink; font.family: Ui.font; font.pixelSize: Ui.tTesto; font.weight: pl.here ? Font.Bold : Font.Medium }
+            Tasto { ruolo: Accessible.PageTab; nome: pl.d.dev ? pl.d.name : Ui.t(pl.d.name); acceso: pl.here; onPremuto: win.go(pl.d.path !== "" ? pl.d.path : Sys.mount(pl.d.dev)) }
+            MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.go(pl.d.path !== "" ? pl.d.path : Sys.mount(pl.d.dev)) }
+            IconBtn { visible: !!pl.d.dev && pl.d.path !== ""; width: Ui.hMini; height: Ui.hMini; anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter; icon: "up"; tip: Ui.t("Espelli"); ink: Ui.muted; onClicked: { if (win.cwd.startsWith(pl.d.path)) win.go(Sys.home); Sys.eject(pl.d.dev); } }
             DropArea { id: drop; anchors.fill: parent; enabled: pl.d.path !== ""; onDropped: e => { const l = e.urls.map(String); if (pl.d.icon === "trash") Sys.trash(win.dragging.length ? win.dragging : l); else Sys.transfer(l, pl.d.path, !(e.modifiers & Qt.ControlModifier) && !pl.d.dev); e.accept(); } }
         }
         Column {
-            x: 10; y: 18; spacing: 3
+            x: 12; y: 16; spacing: 3
             Repeater { model: win.posti; Place { required property var modelData; d: modelData } }
-            Text { visible: win.disks.length > 0; text: Ui.t("Dischi"); topPadding: 16; bottomPadding: 6; leftPadding: 11; color: Ui.subtle; font.family: Ui.font; font.pixelSize: 12; font.weight: Font.Bold }
+            Text { visible: win.disks.length > 0; text: Ui.t("Dischi"); topPadding: 16; bottomPadding: 6; leftPadding: 11; color: Ui.subtle; font.family: Ui.font; font.pixelSize: Ui.tNota; font.weight: Font.Bold }
             Repeater { model: win.disks; Place { required property var modelData; d: modelData } }
         }
         // quanto spazio resta
         Rectangle {
-            visible: win.height > 560 + win.disks.length * 45; x: 10; width: parent.width - 20; height: 74; radius: 18; anchors.bottom: parent.bottom; anchors.bottomMargin: 10; color: Ui.alpha(Ui.card, Ui.dark ? 0.6 : 0.75)
+            visible: win.height > 560 + win.disks.length * 45; x: 12; width: parent.width - 24; height: 74; radius: Ui.rL; anchors.bottom: parent.bottom; anchors.bottomMargin: 10; color: Ui.alpha(Ui.card, Ui.dark ? 0.6 : 0.75)
             Og { nome: "disco"; width: 44; height: 44; x: 10; anchors.verticalCenter: parent.verticalCenter }
-            Text { horizontalAlignment: Text.AlignLeft; x: 62; y: 17; width: parent.width - 74; elide: Text.ElideRight; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9; text: Ui.t("%1 liberi su %2", win.bytes(win.spazio[0]), win.bytes(win.spazio[1])); color: Ui.ink; font.family: Ui.font; font.pixelSize: 12; font.weight: Font.Bold }
-            Rectangle { x: 62; y: 44; width: parent.width - 76; height: 8; radius: 4; color: Ui.line
-                Rectangle { height: 8; radius: 4; width: Math.max(8, parent.width * (1 - win.spazio[0] / Math.max(1, win.spazio[1]))); color: win.spazio[0] < win.spazio[1] * 0.08 ? Ui.danger : Ui.accent } }
+            Text { horizontalAlignment: Text.AlignLeft; x: 62; y: 17; width: parent.width - 74; elide: Text.ElideRight; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9; text: Ui.t("%1 liberi su %2", win.bytes(win.spazio[0]), win.bytes(win.spazio[1])); color: Ui.ink; font.family: Ui.font; font.pixelSize: Ui.tNota; font.weight: Font.Bold }
+            Rectangle { x: 62; y: 44; width: parent.width - 76; height: 8; radius: height / 2; color: Ui.line
+                Rectangle { height: 8; radius: height / 2; width: Math.max(8, parent.width * (1 - win.spazio[0] / Math.max(1, win.spazio[1]))); color: win.spazio[0] < win.spazio[1] * 0.08 ? Ui.danger : Ui.accent } }
         }
     }
 
     readonly property var posti: Sys.places()
     readonly property var segni: { const o = {}; for (const p of posti) o[p.path] = p.icon; return o; }
-    Foglio { anchors.left: side.right; anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.margins: 8; anchors.leftMargin: 0 }
+    Foglio { anchors.left: side.right; anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; anchors.margins: Ui.margine; anchors.leftMargin: 0 }
 
     // ── barra ──
     Item {
         id: bar
-        anchors.left: side.right; anchors.right: parent.right; anchors.rightMargin: 8; y: 8; height: 68
+        anchors.left: side.right; anchors.right: parent.right; anchors.rightMargin: Ui.margine; y: Ui.margine; height: 66
         Row {
             id: nav
             x: 12; anchors.verticalCenter: parent.verticalCenter
@@ -214,9 +219,9 @@ Window {
                     height: 34
                     Ic { visible: cr.index > 0; name: "right"; size: 13; color: Ui.subtle; anchors.verticalCenter: parent.verticalCenter }
                     Rectangle {
-                        width: Math.min(ct.implicitWidth, 200) + 16; height: 34; radius: 10; color: cm.containsMouse ? Ui.hover : "transparent"
+                        width: Math.min(ct.implicitWidth, 200) + 16; height: 34; radius: Ui.rS; color: cm.containsMouse ? Ui.hover : "transparent"
                         Text { horizontalAlignment: Text.AlignLeft; id: ct; x: 8; width: parent.width - 16; elide: Text.ElideMiddle; anchors.verticalCenter: parent.verticalCenter; text: cr.modelData.s && cr.modelData.s !== "home" ? Ui.t(cr.modelData.n) : cr.modelData.n; textFormat: Text.PlainText; color: cr.index === crumbs.parts.length - 1 ? Ui.ink : Ui.muted; font.family: cr.index === crumbs.parts.length - 1 ? Ui.display : Ui.font; font.pixelSize: cr.index === crumbs.parts.length - 1 ? 23 : 15; font.weight: cr.index === crumbs.parts.length - 1 ? Font.Bold : Font.Medium }
-                        MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; onClicked: win.go(cr.modelData.p) }
+                        MouseArea { id: cm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.go(cr.modelData.p) }
                     }
                 }
             }
@@ -248,18 +253,18 @@ Window {
                         required property var modelData
                         required property int index
                         readonly property int quanti: { win.all; return Sys.count(modelData.path); }
-                        width: (ini.width - 22 - (ini.col - 1) * 12) / ini.col; height: 124; radius: 22
-                        color: Ui.dark ? Ui.alpha(["#5AB0FF", "#6D8CFF", "#FF9A2E"][index % 3], 0.13) : ["#E3F0FF", "#E6EAFC", "#FFF0DE"][index % 3]
+                        width: (ini.width - 22 - (ini.col - 1) * 12) / ini.col; height: 124; radius: Ui.rXl
+                        color: Ui.tessera(index)
                         border.width: pod.containsDrag ? 2 : 0; border.color: Ui.accent
                         Og { nome: "cartella-" + po.modelData.icon; width: 128; height: 128; anchors.right: parent.right; anchors.rightMargin: 8; anchors.bottom: parent.bottom; anchors.bottomMargin: -2; su: pom.containsMouse || pod.containsDrag }
-                        Text { horizontalAlignment: Text.AlignLeft; x: 20; y: 22; width: parent.width - 146; elide: Text.ElideRight; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 13; text: Ui.t(po.modelData.name); color: Ui.ink; font.family: Ui.display; font.pixelSize: 19; font.weight: Font.Bold }
-                        Text { horizontalAlignment: Text.AlignLeft; x: 20; y: 50; width: parent.width - 150; elide: Text.ElideRight; text: po.quanti === 0 ? Ui.t("Vuoto") : po.quanti === 1 ? Ui.t("1 elemento") : Ui.t("%1 elementi", po.quanti); color: Ui.muted; font.family: Ui.font; font.pixelSize: 13; font.weight: Font.Medium }
+                        Text { horizontalAlignment: Text.AlignLeft; x: 20; y: 22; width: parent.width - 146; elide: Text.ElideRight; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 13; text: Ui.t(po.modelData.name); color: Ui.ink; font.family: Ui.display; font.pixelSize: Ui.tTitolo; font.weight: Font.Bold }
+                        Text { horizontalAlignment: Text.AlignLeft; x: 20; y: 50; width: parent.width - 150; elide: Text.ElideRight; text: po.quanti === 0 ? Ui.t("Vuoto") : po.quanti === 1 ? Ui.t("1 elemento") : Ui.t("%1 elementi", po.quanti); color: Ui.muted; font.family: Ui.font; font.pixelSize: Ui.tVoce; font.weight: Font.Medium }
                         MouseArea { id: pom; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.go(po.modelData.path) }
                         DropArea { id: pod; anchors.fill: parent; onDropped: e => { Sys.transfer(e.urls.map(String), po.modelData.path, !(e.modifiers & Qt.ControlModifier)); e.accept(); } }
                     }
                 }
             }
-            Text { visible: win.recenti.length > 0; x: 10; topPadding: 6; text: Ui.t("Di recente"); color: Ui.ink; font.family: Ui.display; font.pixelSize: 19; font.weight: Font.Bold }
+            Text { visible: win.recenti.length > 0; x: 10; topPadding: 6; text: Ui.t("Di recente"); color: Ui.ink; font.family: Ui.display; font.pixelSize: Ui.tTitolo; font.weight: Font.Bold }
             Grid {
                 x: 6; columns: ini.col; columnSpacing: 12; rowSpacing: 8; visible: win.recenti.length > 0
                 Repeater {
@@ -267,19 +272,19 @@ Window {
                     Rectangle {
                         id: re
                         required property var modelData
-                        width: (ini.width - 22 - (ini.col - 1) * 12) / ini.col; height: 68; radius: 18; color: rem.containsMouse ? Ui.hover : Ui.dark ? "#242D3D" : Ui.bg; border.width: 1; border.color: Ui.line
+                        width: (ini.width - 22 - (ini.col - 1) * 12) / ini.col; height: 68; radius: Ui.rL; color: rem.containsMouse ? Ui.hover : Ui.dark ? "#242D3D" : Ui.bg; border.width: 1; border.color: Ui.line
                         FileIcon { visible: !re.modelData.pic; x: 8; anchors.verticalCenter: parent.verticalCenter; width: 52; height: 52; nome: re.modelData.name; icona: re.modelData.icon }
                         Item { visible: re.modelData.pic; x: 12; width: 44; height: 44; anchors.verticalCenter: parent.verticalCenter; clip: true
                             Image { anchors.fill: parent; source: re.modelData.pic ? Sys.url(re.modelData.path) : ""; sourceSize.width: 140; fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false }
-                            Tondo { raggio: 12; sfondo: re.color } }
-                        Text { horizontalAlignment: Text.AlignLeft; x: 68; y: 15; width: parent.width - 82; elide: Text.ElideMiddle; textFormat: Text.PlainText; text: re.modelData.name; color: Ui.ink; font.family: Ui.font; font.pixelSize: 14; font.weight: Font.Bold }
-                        Text { horizontalAlignment: Text.AlignLeft; x: 68; y: 36; width: parent.width - 82; elide: Text.ElideRight; textFormat: Text.PlainText; text: win.when(re.modelData.time); color: Ui.subtle; font.family: Ui.font; font.pixelSize: 12 }
+                            Tondo { raggio: Ui.rS; sfondo: re.color } }
+                        Text { horizontalAlignment: Text.AlignLeft; x: 68; y: 15; width: parent.width - 82; elide: Text.ElideMiddle; textFormat: Text.PlainText; text: re.modelData.name; color: Ui.ink; font.family: Ui.font; font.pixelSize: Ui.tTesto; font.weight: Font.Bold }
+                        Text { horizontalAlignment: Text.AlignLeft; x: 68; y: 36; width: parent.width - 82; elide: Text.ElideRight; textFormat: Text.PlainText; text: win.when(re.modelData.time); color: Ui.subtle; font.family: Ui.font; font.pixelSize: Ui.tNota }
                         MouseArea { id: rem; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton
                             onClicked: m => { if (m.button === Qt.LeftButton) return Sys.open(re.modelData.path); const p = mapToItem(null, m.x, m.y); menu.show(p.x, p.y, [[Ui.t("Apri"), "open", () => Sys.open(re.modelData.path)], [Ui.t("Anteprima"), "eye", () => occhio.apri(re.modelData)], [Ui.t("Cartella in File"), "folder", () => win.go(Sys.parent(re.modelData.path))]]); } }
                     }
                 }
             }
-            Text { visible: win.items.length > 0; x: 10; topPadding: 6; text: Ui.t("Altro"); color: Ui.ink; font.family: Ui.display; font.pixelSize: 19; font.weight: Font.Bold }
+            Text { visible: win.items.length > 0; x: 10; topPadding: 6; text: Ui.t("Altro"); color: Ui.ink; font.family: Ui.display; font.pixelSize: Ui.tTitolo; font.weight: Font.Bold }
         }
     }
     Component {
@@ -287,9 +292,9 @@ Window {
         Item {
             width: view.width; height: 122
             Rectangle {
-                x: 6; width: parent.width - 12; height: 108; radius: 22; color: Ui.dark ? Ui.alpha("#6D8CFF", 0.13) : "#E6EEFC"
+                x: 6; width: parent.width - 12; height: 108; radius: Ui.rXl; color: Ui.dark ? Ui.alpha("#6D8CFF", 0.13) : "#E6EEFC"
                 Og { nome: "cestino-pieno"; width: 96; height: 96; x: 16; anchors.verticalCenter: parent.verticalCenter }
-                Text { horizontalAlignment: Text.AlignLeft; x: 128; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 300; elide: Text.ElideRight; text: win.all.length === 1 ? Ui.t("1 elemento") : Ui.t("%1 elementi", win.all.length); color: Ui.ink; font.family: Ui.display; font.pixelSize: 21; font.weight: Font.Bold }
+                Text { horizontalAlignment: Text.AlignLeft; x: 128; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 300; elide: Text.ElideRight; text: win.all.length === 1 ? Ui.t("1 elemento") : Ui.t("%1 elementi", win.all.length); color: Ui.ink; font.family: Ui.display; font.pixelSize: Ui.tPagina; font.weight: Font.Bold }
                 Btn { anchors.right: parent.right; anchors.rightMargin: 20; anchors.verticalCenter: parent.verticalCenter; danger: true; text: Ui.t("Svuota il cestino"); onClicked: win.svuota() }
             }
         }
@@ -310,7 +315,7 @@ Window {
             visible: !win.grid && !win.casa; x: 26; height: visible ? 30 : 0; width: parent.width - 52
             Repeater {
                 model: [[Ui.t("Nome"), "name", 0.46], [Ui.t("Tipo"), "kind", 0.22], [Ui.t("Dimensione"), "size", 0.12], [Ui.t("Modificato"), "time", 0.2]]
-                Text { required property var modelData; width: heads.width * modelData[2]; height: 30; leftPadding: modelData[1] === "name" ? 42 : 0; verticalAlignment: Text.AlignVCenter; text: modelData[0]; color: win.order === modelData[1] ? Ui.accent : Ui.subtle; font.family: Ui.font; font.pixelSize: 12; font.weight: Font.Bold; MouseArea { anchors.fill: parent; onClicked: win.order = parent.modelData[1] } }
+                Text { required property var modelData; width: heads.width * modelData[2]; height: 30; leftPadding: modelData[1] === "name" ? 42 : 0; verticalAlignment: Text.AlignVCenter; text: modelData[0]; color: win.order === modelData[1] ? Ui.accent : Ui.subtle; font.family: Ui.font; font.pixelSize: Ui.tNota; font.weight: Font.Bold; MouseArea { anchors.fill: parent; onClicked: win.order = parent.modelData[1] } }
             }
         }
         GridView {
@@ -322,7 +327,7 @@ Window {
             model: win.items
             boundsBehavior: Flickable.StopAtBounds
             interactive: false
-            C.ScrollBar.vertical: C.ScrollBar { id: sb; policy: view.contentHeight > view.height ? C.ScrollBar.AlwaysOn : C.ScrollBar.AlwaysOff; contentItem: Rectangle { implicitWidth: 7; radius: 4; color: Ui.alpha(Ui.ink, 0.25) } }
+            C.ScrollBar.vertical: Scorri { id: sb; }
             WheelHandler { onWheel: e => { win.scorsa = true; view.contentY = Math.max(view.originY, Math.min(view.originY + Math.max(0, view.contentHeight - view.height), view.contentY - (e.pixelDelta.y || e.angleDelta.y * 0.8))); } }
             header: win.casa ? inizio : win.inTrash && win.items.length ? sopraCestino : null
             delegate: Item {
@@ -341,7 +346,7 @@ Window {
                     id: pic
                     width: win.grid ? 98 : 34; height: width
                     x: win.grid ? (parent.width - width) / 2 : 12; y: win.grid ? 8 : 6
-                    scale: win.grid && cm2.containsMouse && !cm2.pressed ? 1.05 : 1; transformOrigin: Item.Bottom; Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                    scale: win.grid && cm2.containsMouse && !cm2.pressed ? 1.05 : 1; transformOrigin: Item.Bottom; Behavior on scale { NumberAnimation { duration: Ui.breve; easing.type: Easing.OutCubic } }
                     FileIcon { visible: !cell.modelData.pic; anchors.fill: parent; nome: cell.modelData.name; icona: cell.modelData.icon; cartella: cell.modelData.dir; segno: cell.modelData.dir && win.segni[cell.modelData.path] || "" }
                     Image {
                         id: im
@@ -350,17 +355,17 @@ Window {
                         sourceSize: Qt.size(200, 0); fillMode: Image.PreserveAspectFit; asynchronous: true; cache: false; smooth: true; mipmap: true
                     }
                     Rectangle { visible: cell.modelData.pic && im.status === Image.Ready; z: -1; anchors.centerIn: parent; width: im.paintedWidth + (win.grid ? 10 : 4); height: im.paintedHeight + (win.grid ? 10 : 4); radius: win.grid ? 7 : 4; color: Ui.dark ? "#E9EFF8" : "white"; border.width: 1; border.color: Ui.alpha("#12245A", 0.16)
-                        Rectangle { z: -1; x: 2; y: 4; width: parent.width - 4; height: parent.height; radius: 8; color: Ui.alpha("#12245A", 0.12) } }
+                        Rectangle { z: -1; x: 2; y: 4; width: parent.width - 4; height: parent.height; radius: Ui.rS; color: Ui.alpha("#12245A", 0.12) } }
                     Ic { visible: im.status === Image.Error; anchors.centerIn: parent; name: "img"; size: parent.width * 0.7; color: Ui.subtle }
                 }
                 Text {
                     visible: win.grid; x: 9; y: 111; width: parent.width - 18; height: 38
                     text: cell.nome; wrapMode: Text.Wrap; elide: Text.ElideRight; maximumLineCount: 2; horizontalAlignment: Text.AlignHCenter; textFormat: Text.PlainText
-                    color: Ui.ink; font.family: Ui.font; font.pixelSize: 13; font.weight: Font.Medium
+                    color: Ui.ink; font.family: Ui.font; font.pixelSize: Ui.tVoce; font.weight: Font.Medium
                 }
                 Row {
                     visible: !win.grid; x: 12; width: heads.width; height: parent.height
-                    component Cell: Text { horizontalAlignment: Text.AlignLeft; height: parent.height; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; textFormat: Text.PlainText; color: Ui.muted; font.family: Ui.font; font.pixelSize: 13; rightPadding: 12 }
+                    component Cell: Text { horizontalAlignment: Text.AlignLeft; height: parent.height; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; textFormat: Text.PlainText; color: Ui.muted; font.family: Ui.font; font.pixelSize: Ui.tVoce; rightPadding: 12 }
                     Cell { width: heads.width * 0.46; leftPadding: 42; text: cell.nome; color: Ui.ink; font.weight: Font.Medium }
                     Cell { width: heads.width * 0.22; text: cell.modelData.kind }
                     Cell { width: heads.width * 0.12; text: cell.modelData.dir ? "" : win.bytes(cell.modelData.size) }
@@ -390,17 +395,17 @@ Window {
                 }
             }
         }
-        Column {
-            visible: win.items.length === 0 && !win.casa; anchors.centerIn: parent; spacing: 14
-            Og { anchors.horizontalCenter: parent.horizontalCenter; width: 150; height: 150; nome: win.words !== "" ? "lente" : win.inTrash ? "cestino" : "cartella" + (win.segni[win.cwd] ? "-" + win.segni[win.cwd] : "") }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: win.words !== "" ? Ui.t("Nessun file con questo nome") : win.inTrash ? Ui.t("Il cestino è vuoto") : Ui.t("Cartella vuota"); color: Ui.ink; font.family: Ui.display; font.pixelSize: 21; font.weight: Font.Bold }
+        Vuoto {
+            visible: win.items.length === 0 && !win.casa; anchors.centerIn: parent
+            oggetto: win.words !== "" ? "lente" : win.inTrash ? "cestino" : "cartella" + (win.segni[win.cwd] ? "-" + win.segni[win.cwd] : "")
+            titolo: win.words !== "" ? Ui.t("Nessun file con questo nome") : win.inTrash ? Ui.t("Il cestino è vuoto") : Ui.t("Cartella vuota")
         }
     }
     Item {
         id: foot
         anchors.left: side.right; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.bottomMargin: 10; height: 32
         Text {
-            anchors.verticalCenter: parent.verticalCenter; x: 24; color: Ui.subtle; font.family: Ui.font; font.pixelSize: 12
+            anchors.verticalCenter: parent.verticalCenter; x: 24; color: Ui.subtle; font.family: Ui.font; font.pixelSize: Ui.tNota
             text: {
                 if (Sys.busy !== "") return Sys.busy;
                 const l = win.items.filter(i => win.sel.indexOf(i.path) >= 0), n = l.length;
@@ -410,14 +415,7 @@ Window {
             }
         }
     }
-    Rectangle {
-        id: toast
-        property alias text: tt.text
-        visible: hide.running; z: 80; anchors.horizontalCenter: area.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 42
-        width: tt.implicitWidth + 36; height: 40; radius: 20; color: "#1C2430"
-        Text { id: tt; anchors.centerIn: parent; color: "white"; font.family: Ui.font; font.pixelSize: 13 }
-        Timer { id: hide; interval: 3800 }
-    }
+    Avviso { id: toast; anchors.horizontalCenter: area.horizontalCenter; anchors.bottomMargin: 46 }
     // ── anteprima: barra spaziatrice, frecce per passare agli altri ──
     Rectangle {
         id: occhio
@@ -426,25 +424,25 @@ Window {
         readonly property bool scritto: f && !f.dir && !f.pic && f.size < 300000 && ["testo", "codice"].indexOf(oi.tipo) >= 0
         function apri(it) { f = it; testo = scritto ? (Sys.load(it.path).text || "").slice(0, 6000) : ""; visible = true; ok_.forceActiveFocus(); }
         function passa(d) { const i = win.items.findIndex(x => x.path === f.path), n = win.items[i + d]; if (i < 0 || !n) return; win.sel = [n.path]; win.anchor = i + d; apri(n); }
-        anchors.fill: parent; visible: false; z: 90; color: Qt.rgba(0.01, 0.03, 0.09, 0.5)
+        anchors.fill: parent; visible: false; z: 90; color: Ui.velo
         onVisibleChanged: if (!visible) keys.forceActiveFocus()
         MouseArea { anchors.fill: parent; hoverEnabled: true; onClicked: occhio.visible = false; onWheel: {} }
         Item { id: ok_
             Keys.onPressed: e => { e.accepted = true; if (e.key === Qt.Key_Space || e.key === Qt.Key_Escape) occhio.visible = false; else if (e.key === Qt.Key_Left || e.key === Qt.Key_Up) occhio.passa(-1); else if (e.key === Qt.Key_Right || e.key === Qt.Key_Down) occhio.passa(1); else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) apriBtn.clicked(); } }
         Rectangle {
-            anchors.centerIn: parent; width: Math.min(720, parent.width - 70); height: Math.min(560, parent.height - 60); radius: 28; color: Ui.card; border.width: 1; border.color: Ui.line
-            scale: occhio.visible ? 1 : 0.94; Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            anchors.centerIn: parent; width: Math.min(720, parent.width - 70); height: Math.min(560, parent.height - 60); radius: Ui.rFinestra; color: Ui.card; border.width: 1; border.color: Ui.line
+            scale: occhio.visible ? 1 : 0.94; Behavior on scale { NumberAnimation { duration: Ui.breve; easing.type: Easing.OutCubic } }
             MouseArea { anchors.fill: parent }
             Rectangle {
                 id: quadro
-                x: 14; y: 14; width: parent.width - 28; height: parent.height - 104; radius: 20; color: Ui.dark ? "#141B28" : "#EDF4FD"
+                x: 14; y: 14; width: parent.width - 28; height: parent.height - 104; radius: Ui.rXl; color: Ui.dark ? "#141B28" : "#EDF4FD"
                 Image { visible: !!occhio.f && occhio.f.pic; anchors.fill: parent; anchors.margins: 14; source: visible ? Sys.url(occhio.f.path) : ""; sourceSize.width: 1400; fillMode: Image.PreserveAspectFit; asynchronous: true; cache: false; mipmap: true; autoTransform: true }
                 FileIcon { id: oi; visible: !!occhio.f && !occhio.f.pic && !occhio.testo; anchors.centerIn: parent; width: 240; height: 240; nome: occhio.f ? occhio.f.name : ""; icona: occhio.f ? occhio.f.icon : ""; cartella: !!occhio.f && occhio.f.dir; segno: occhio.f && win.segni[occhio.f.path] || "" }
                 Text { horizontalAlignment: Text.AlignLeft; visible: occhio.testo !== ""; anchors.fill: parent; anchors.margins: 26; clip: true; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: occhio.testo; color: Ui.ink; font.family: oi.tipo === "codice" ? Ui.mono : Ui.font; font.pixelSize: oi.tipo === "codice" ? 13 : 15; lineHeight: 1.25 }
             }
-            Text { horizontalAlignment: Text.AlignLeft; x: 28; y: parent.height - 72; width: parent.width - 170; elide: Text.ElideMiddle; textFormat: Text.PlainText; text: occhio.f ? occhio.f.name : ""; color: Ui.ink; font.family: Ui.display; font.pixelSize: 20; font.weight: Font.Bold }
-            Text { horizontalAlignment: Text.AlignLeft; x: 28; y: parent.height - 42; width: parent.width - 170; elide: Text.ElideRight; textFormat: Text.PlainText; text: !occhio.f ? "" : occhio.f.kind + (occhio.f.dir ? "" : " · " + win.bytes(occhio.f.size)) + " · " + win.when(occhio.f.time); color: Ui.muted; font.family: Ui.font; font.pixelSize: 13 }
-            Btn { id: apriBtn; anchors.right: parent.right; anchors.rightMargin: 24; anchors.bottom: parent.bottom; anchors.bottomMargin: 26; implicitHeight: 42; main: true; text: Ui.t("Apri"); onClicked: { occhio.visible = false; win.open(occhio.f); } }
+            Text { horizontalAlignment: Text.AlignLeft; x: 28; y: parent.height - 72; width: parent.width - 170; elide: Text.ElideMiddle; textFormat: Text.PlainText; text: occhio.f ? occhio.f.name : ""; color: Ui.ink; font.family: Ui.display; font.pixelSize: Ui.tPagina; font.weight: Font.Bold }
+            Text { horizontalAlignment: Text.AlignLeft; x: 28; y: parent.height - 42; width: parent.width - 170; elide: Text.ElideRight; textFormat: Text.PlainText; text: !occhio.f ? "" : occhio.f.kind + (occhio.f.dir ? "" : " · " + win.bytes(occhio.f.size)) + " · " + win.when(occhio.f.time); color: Ui.muted; font.family: Ui.font; font.pixelSize: Ui.tVoce }
+            Btn { id: apriBtn; anchors.right: parent.right; anchors.rightMargin: 24; anchors.bottom: parent.bottom; anchors.bottomMargin: 26; implicitHeight: Ui.hGrande; main: true; text: Ui.t("Apri"); onClicked: { occhio.visible = false; win.open(occhio.f); } }
         }
     }
     Menu { id: menu }

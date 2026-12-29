@@ -33,7 +33,7 @@ Item {
     implicitWidth: size
     implicitHeight: size
     scale: ma.pressed ? 0.92 : 1
-    Behavior on scale { SpringAnimation { spring: 6; damping: 0.4; epsilon: 0.005 } }
+    Behavior on scale { enabled: !Theme.fermo; SpringAnimation { spring: Theme.mollaViva; damping: Theme.frenoVivo; epsilon: 0.005 } }
 
     readonly property bool real: iconName !== ""
     readonly property string src: real ? Quickshell.iconPath(iconName, "application-x-executable") : ""

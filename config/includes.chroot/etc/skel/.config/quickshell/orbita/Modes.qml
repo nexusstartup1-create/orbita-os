@@ -42,17 +42,17 @@ PanelWindow {
     }
     Component.onCompleted: shell.modesMap = where
 
-    component Label: Text { color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: 13; font.weight: Font.DemiBold }
+    component Label: Text { color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: Theme.tVoce; font.weight: Font.DemiBold }
     component Tap: MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor }
     component Durata: Rectangle {      // sul terreno blu: bianca quella scelta
         id: chip
         property string text
         property bool on: false
         signal clicked()
-        width: ct.implicitWidth + 26; height: 32; radius: 16
+        width: ct.implicitWidth + 26; height: 32; radius: height / 2
         color: on ? "#FFFFFF" : Qt.rgba(1, 1, 1, cm.containsMouse ? 0.3 : 0.17)
-        Behavior on color { ColorAnimation { duration: 140 } }
-        Label { id: ct; anchors.centerIn: parent; text: chip.text; color: chip.on ? "#12245A" : "white"; font.pixelSize: 12; font.weight: Font.Bold }
+        Behavior on color { ColorAnimation { duration: Theme.breve } }
+        Label { id: ct; anchors.centerIn: parent; text: chip.text; color: chip.on ? "#12245A" : "white"; font.pixelSize: Theme.tNota; font.weight: Font.Bold }
         Tap { id: cm; onClicked: chip.clicked() }
     }
     // ora modificabile: − e +, oppure la rotella, a passi di un quarto d'ora
@@ -63,14 +63,14 @@ PanelWindow {
         property alias more: plus
         signal moved(int v)
         function step(d) { moved((value + d * 15 + 1440) % 1440); }
-        width: 198; height: 40; radius: 14
+        width: 198; height: 40; radius: Theme.rM
         color: Theme.alpha(Theme.dark ? "#FFFFFF" : Theme.ink, 0.07)
         Label { x: 14; anchors.verticalCenter: parent.verticalCenter; text: ck.text; color: Theme.inkMuted; font.weight: Font.Medium }
         WheelHandler { onWheel: e => ck.step(e.angleDelta.y > 0 ? 1 : -1) }
         Row {
             anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter
             Step { path: "M6 12h12"; onStep: ck.step(-1) }
-            Label { width: 48; horizontalAlignment: Text.AlignHCenter; anchors.verticalCenter: parent.verticalCenter; text: win.shell.hm(ck.value); font.pixelSize: 14; font.weight: Font.Bold; font.features: { "tnum": 1 } }
+            Label { width: 48; horizontalAlignment: Text.AlignHCenter; anchors.verticalCenter: parent.verticalCenter; text: win.shell.hm(ck.value); font.pixelSize: Theme.tTesto; font.weight: Font.Bold; font.features: { "tnum": 1 } }
             Step { id: plus; path: Icons.plus; onStep: ck.step(1) }
         }
     }
@@ -78,7 +78,7 @@ PanelWindow {
         id: st
         property string path
         signal step()
-        width: 28; height: 28; radius: 14
+        width: 28; height: 28; radius: height / 2
         color: Theme.alpha(Theme.dark ? "#FFFFFF" : Theme.ink, sm.pressed ? 0.24 : sm.containsMouse ? 0.14 : 0)
         Glyph { anchors.centerIn: parent; path: st.path; size: 16; stroke: 2.4; color: Theme.ink }
         Tap { id: sm; onPressed: { st.step(); rep.interval = 420; rep.restart(); } onReleased: rep.stop(); onCanceled: rep.stop() }
@@ -88,10 +88,10 @@ PanelWindow {
         id: sw
         property bool on: false
         signal clicked()
-        width: 46; height: 28; radius: 14
+        width: 46; height: 28; radius: height / 2
         color: on ? Theme.accent : Theme.alpha(Theme.dark ? "#FFFFFF" : Theme.ink, 0.2)
-        Behavior on color { ColorAnimation { duration: 160 } }
-        Rectangle { y: 3; x: sw.on ? 21 : 3; width: 22; height: 22; radius: 11; color: "white"; Behavior on x { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } } }
+        Behavior on color { ColorAnimation { duration: Theme.breve } }
+        Rectangle { y: 3; x: sw.on ? 21 : 3; width: 22; height: 22; radius: height / 2; color: "white"; Behavior on x { NumberAnimation { duration: Theme.breve; easing.type: Easing.OutCubic } } }
         Tap { onClicked: sw.clicked() }
     }
 
@@ -101,7 +101,7 @@ PanelWindow {
         anchors.bottom: parent.bottom
         width: parent.width
         height: col.implicitHeight + 24
-        radius: 30
+        radius: Theme.rFinestra
         // schermi bassi: tutto il pannello un po' più piccolo, invece di tagliarlo
         readonly property real posto: (win.screen ? win.screen.height : 900) - win.margins.bottom - 12
         transformOrigin: Item.BottomRight
@@ -115,13 +115,13 @@ PanelWindow {
 
             Item {
                 width: parent.width; height: 32
-                Label { x: 8; anchors.verticalCenter: parent.verticalCenter; text: win.pause ? Tr.t("Pausa, ancora %1", win.shell.pauseText) : Tr.t("Modalità"); font.features: { "tnum": 1 }; font.pixelSize: 17; font.weight: Font.Bold }
+                Label { x: 8; anchors.verticalCenter: parent.verticalCenter; text: win.pause ? Tr.t("Pausa, ancora %1", win.shell.pauseText) : Tr.t("Modalità"); font.features: { "tnum": 1 }; font.pixelSize: Theme.tCapo; font.weight: Font.Bold }
                 Rectangle {
                     id: off
                     anchors.right: parent.right; anchors.rightMargin: 2; anchors.verticalCenter: parent.verticalCenter
                     opacity: win.on || win.pause ? 1 : 0; visible: opacity > 0
-                    Behavior on opacity { NumberAnimation { duration: 160 } }
-                    width: offText.implicitWidth + 26; height: 30; radius: 15
+                    Behavior on opacity { NumberAnimation { duration: Theme.breve } }
+                    width: offText.implicitWidth + 26; height: 30; radius: height / 2
                     color: Theme.alpha(Theme.dark ? "#FFFFFF" : Theme.ink, offMa.containsMouse ? 0.16 : 0.08)
                     Label { id: offText; anchors.centerIn: parent; text: win.pause ? Tr.t("Basta così") : Tr.t("Disattiva") }
                     Tap { id: offMa; onClicked: { win.shell.pauseLeft = 0; win.shell.setMode(""); } }
@@ -137,7 +137,7 @@ PanelWindow {
                 height: win.on ? 260 + 8 + 94 + (extra ? 48 : 0) : 0
                 visible: height > 0
                 clip: true
-                Behavior on height { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+                Behavior on height { NumberAnimation { duration: Theme.medio; easing.type: Easing.OutCubic } }
                 ModePlace {
                     id: land
                     shell: win.shell
@@ -152,7 +152,7 @@ PanelWindow {
                         onKindChanged: if (kind !== "") drive.restart()
                         NumberAnimation { id: drive; target: scene; property: "x"; from: -150; to: 26; duration: 620; easing.type: Easing.OutBack; easing.overshoot: 0.9 }
                     }
-                    Label { z: 4; x: 18; y: 13; text: win.shell.modeInfo.name; color: land.ink; font.pixelSize: 22; font.weight: Font.ExtraBold }
+                    Label { z: 4; x: 18; y: 13; text: win.shell.modeInfo.name; color: land.ink; font.pixelSize: Theme.tPagina; font.weight: Font.Bold }
                     Label { z: 4; x: 18; y: 41; width: 215; elide: Text.ElideRight; color: Theme.alpha(land.ink, 0.86); font.features: { "tnum": 1 }
                         text: win.shell.mode === "lavoro" ? Tr.t("Ancora %1", Math.floor(win.shell.focusLeft / 60) + ":" + String(win.shell.focusLeft % 60).padStart(2, "0"))
                             : win.shell.modeUntil > 0 ? Tr.t("Fino alle %1, ancora %2", Qt.formatTime(new Date(win.shell.modeUntil), "HH:mm"), win.shell.modeLeftText) : win.shell.autoOn === win.shell.mode && win.on ? Tr.t("Si spegne quando hai finito")
@@ -180,26 +180,26 @@ PanelWindow {
                             required property var modelData
                             readonly property bool dead: modelData.k === "urgenti" && !win.shell.modeOpt(win.shell.modeInfo.id, "zitte")
                             readonly property bool lit: !dead && win.shell.modeOpt(win.shell.modeInfo.id, modelData.k)
-                            width: (stage.width - 12) / 3; height: 44; radius: 15
+                            width: (stage.width - 12) / 3; height: 44; radius: Theme.rM
                             opacity: dead ? 0.4 : 1
                             color: lit ? Theme.alpha(win.tint, om.containsMouse ? 0.24 : Theme.dark ? 0.2 : 0.13) : Theme.alpha(Theme.dark ? "#FFFFFF" : Theme.ink, om.containsMouse ? 0.12 : 0.06)
-                            scale: om.pressed ? 0.96 : 1
-                            Behavior on scale { NumberAnimation { duration: 100 } }
-                            Behavior on color { ColorAnimation { duration: 150 } }
+                            scale: om.pressed ? Theme.premuto : 1
+                            Behavior on scale { NumberAnimation { duration: Theme.rapido } }
+                            Behavior on color { ColorAnimation { duration: Theme.breve } }
                             Rectangle {
-                                x: 7; anchors.verticalCenter: parent.verticalCenter; width: 30; height: 30; radius: 10
+                                x: 7; anchors.verticalCenter: parent.verticalCenter; width: 30; height: 30; radius: Theme.rS
                                 color: op.lit ? win.tint : Theme.alpha(Theme.dark ? "#FFFFFF" : Theme.ink, 0.1)
-                                Behavior on color { ColorAnimation { duration: 150 } }
+                                Behavior on color { ColorAnimation { duration: Theme.breve } }
                                 Glyph { anchors.centerIn: parent; path: op.modelData.glyph; size: 17; stroke: 2.2; color: op.lit ? "white" : Theme.inkMuted }
                             }
-                            Label { x: 44; width: parent.width - 48; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: op.modelData.name; font.pixelSize: 12; font.weight: op.lit ? Font.Bold : Font.DemiBold; color: op.lit ? Theme.ink : Theme.inkMuted }
+                            Label { x: 44; width: parent.width - 48; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: op.modelData.name; font.pixelSize: Theme.tNota; font.weight: op.lit ? Font.Bold : Font.DemiBold; color: op.lit ? Theme.ink : Theme.inkMuted }
                             Tap { id: om; enabled: !op.dead; onClicked: win.shell.setModeOpt(win.shell.mode, op.modelData.k, !win.shell.modeOpt(win.shell.mode, op.modelData.k)) }
                         }
                     }
                 }
                 Rectangle {
                     visible: stage.extra !== null
-                    y: 368; width: parent.width; height: 42; radius: 15
+                    y: 368; width: parent.width; height: 42; radius: Theme.rM
                     color: Theme.alpha(Theme.dark ? "#FFFFFF" : Theme.ink, 0.06)
                     Label { x: 14; anchors.verticalCenter: parent.verticalCenter; text: stage.extra ? stage.extra[1] : "" }
                     Switch { id: extraSwitch; anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter
@@ -218,16 +218,16 @@ PanelWindow {
                         required property var modelData
                         readonly property bool on: win.shell.mode === modelData.id
                         width: 78; height: 114
-                        Rectangle { anchors.fill: carta; anchors.margins: -4; radius: 22; color: "transparent"; border.width: 2.5; border.color: win.tint; opacity: ob.on ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 160 } } }
+                        Rectangle { anchors.fill: carta; anchors.margins: -4; radius: Theme.rXl; color: "transparent"; border.width: 2.5; border.color: win.tint; opacity: ob.on ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.breve } } }
                         Item {
                             id: carta
                             y: 3; width: 78; height: 108
                             scale: obm.pressed ? 0.95 : ob.on ? 0.96 : 1
-                            Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack } }
+                            Behavior on scale { NumberAnimation { duration: Theme.breve; easing.type: Easing.OutBack } }
                             Image { anchors.fill: parent; source: "img/modi/carta-" + ob.modelData.id + ".png"; smooth: true; mipmap: true }
                             Image { anchors.horizontalCenter: parent.horizontalCenter; y: obm.containsMouse && !ob.on ? 19 : 24; width: 64; height: 64; sourceSize: Qt.size(128, 128); source: "img/modi/" + ob.modelData.id + ".png"
-                                Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutBack } } }
-                            Label { anchors.horizontalCenter: parent.horizontalCenter; y: 87; text: ob.modelData.short; color: "white"; font.pixelSize: 12; font.weight: Font.ExtraBold }
+                                Behavior on y { NumberAnimation { duration: Theme.breve; easing.type: Easing.OutBack } } }
+                            Label { anchors.horizontalCenter: parent.horizontalCenter; y: 87; text: ob.modelData.short; color: "white"; font.pixelSize: Theme.tNota; font.weight: Font.Bold }
                         }
                         Tap { id: obm; onClicked: win.shell.setMode(ob.on ? "" : ob.modelData.id) }
                     }
@@ -240,7 +240,7 @@ PanelWindow {
             Item {
                 width: parent.width; height: 42
                 Label { x: 8; y: 3; text: Tr.t("Silenzio di notte") }
-                Label { x: 8; y: 21; font.pixelSize: 12; font.weight: Font.Medium; color: Theme.inkMuted; text: win.shell.nightOn ? (win.shell.nightNow ? Tr.t("Acceso adesso, fino alle %1", win.shell.hm(win.shell.nightTo)) : Tr.t("Si accende alle %1", win.shell.hm(win.shell.nightFrom))) : Tr.t("Si accende e si spegne da solo") }
+                Label { x: 8; y: 21; font.pixelSize: Theme.tNota; font.weight: Font.Medium; color: Theme.inkMuted; text: win.shell.nightOn ? (win.shell.nightNow ? Tr.t("Acceso adesso, fino alle %1", win.shell.hm(win.shell.nightTo)) : Tr.t("Si accende alle %1", win.shell.hm(win.shell.nightFrom))) : Tr.t("Si accende e si spegne da solo") }
                 Switch { id: nightSwitch; anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; on: win.shell.nightOn; onClicked: { win.shell.nightOn = !win.shell.nightOn; win.shell.saveNight(); } }
             }
             Item {
@@ -248,7 +248,7 @@ PanelWindow {
                 width: parent.width; height: win.shell.nightOn ? 92 : 0
                 visible: height > 0
                 clip: true
-                Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                Behavior on height { NumberAnimation { duration: Theme.medio; easing.type: Easing.OutCubic } }
                 Clock { id: fromTime; x: 6; text: Tr.t("Dalle"); value: win.shell.nightFrom; onMoved: v => { win.shell.nightFrom = v; win.shell.saveNight(); } }
                 Clock { x: 212; text: Tr.t("Alle"); value: win.shell.nightTo; onMoved: v => { win.shell.nightTo = v; win.shell.saveNight(); } }
                 Label { x: 8; y: 58; text: Tr.t("Anche la luce calda"); font.weight: Font.Medium }

@@ -5,14 +5,15 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Wayland
 
-// Widget della scrivania: oggetti in 3D (img/oggetti, disegnati da strumenti/oggetti3d.py) su una griglia di caselle.
+// Widget della scrivania: orologio, calendario, post-it (fino a sei) e cose da fare. Nient'altro, per scelta.
+// Sono oggetti in 3D (img/oggetti, disegnati da strumenti/oggetti3d.py) su una griglia di caselle.
 // Ogni widget ha una o più forme (1×1, 2×1, 2×2 caselle) e una grandezza dal 75% al 200%, a quarti di casella;
 // la griglia si compone da sola, in ordine di lettura, riempiendo i buchi. 4 colonne, 2 sugli schermi piccoli.
 // Ridimensionare: la maniglia nell'angolo, al passaggio del mouse. Tirando verso il quadrato cambia anche forma.
 //
 // Personalizzare: tieni premuto su un widget (o tasto destro sulla scrivania → "Modifica widget").
 // I widget tremano: trascinali per cambiare ordine, "−" li toglie;
-// sotto compaiono "Aggiungi widget", il lato (sinistra/destra), chiaro/scuro e Tr.t("Fine").
+// sotto compaiono "Aggiungi widget", il lato (sinistra/destra), chiaro/scuro e "Fine".
 // Tutto si salva in ~/.config/orbita/widget.json.
 PanelWindow {
     id: win
@@ -53,7 +54,7 @@ PanelWindow {
     }
 
     // ── misure della griglia ──
-    readonly property int pad: 26                       // margine per le ombre degli oggetti
+    readonly property int pad: 40                       // margine per le ombre degli oggetti (24 punti, 48 al 200%)
     readonly property int cell: 132
     readonly property int gap: 12
     readonly property int cols: (screen && screen.width < 1280) ? 2 : 4
@@ -63,7 +64,7 @@ PanelWindow {
     readonly property int gridH: lungo(Math.max(4, placed.rows))
     readonly property real gridX: side === "destra" ? width - pad - gridW : pad
     readonly property real gridY: pad
-    readonly property int tileRadius: 32              // angoli delle caselle, belli tondi come le icone dell'iPhone
+    function raggio(w, h) { return Math.max(32, Math.min(w, h) * 0.17); }      // angoli del quadrante: crescono con lui, così le tacche non si incrociano
 
     // la scrivania lascia libere le caselle sotto la griglia
     readonly property rect myRect: Qt.rect(side === "destra" ? (screen ? screen.width : 1920) - 40 - gridW : 40, 40, gridW, gridH)
@@ -80,15 +81,18 @@ PanelWindow {
     readonly property bool shown: shell === null || shell.desktopShown
     property bool galleryOpen: false
     onEditingChanged: if (!editing) galleryOpen = false
+    onGalleryOpenChanged: if (!galleryOpen) pieno = false
 
     // colori che seguono chiaro/scuro
     readonly property color ink: dark ? "#FFFFFF" : "#131A26"
     readonly property color muted: dark ? Qt.rgba(1, 1, 1, 0.72) : "#4B5668"
-    readonly property color subtle: dark ? Qt.rgba(1, 1, 1, 0.5) : "#7C8799"
     readonly property color carta: "#12245A"           // inchiostro sulla carta: gli oggetti hanno i loro colori, chiaro o scuro
 
-    readonly property color rosso: "#CF1420"           // il calendario: rosso, bianco e nero
-    readonly property color nero: "#17171A"
+    // i widget (tranne i post-it, di carta) sono blocchi di metallo grafite coi pannelli neri: scritte avorio, un rosso solo per le feste e oggi
+    readonly property color avorio: "#F5F1E6"
+    readonly property color cenere: "#A3A5AB"          // le scritte piccole
+    readonly property color rosso: "#FF6A58"
+    readonly property color acceso: "#34363D"          // sotto la mano, e le caselle dove si scrive
     function festa(d) {
         if (Tr.codice !== "it") return d.getDay() === 0 || (d.getDate() === 1 && d.getMonth() === 0) || (d.getDate() === 25 && d.getMonth() === 11);     // fuori dall'Italia: domeniche, Capodanno e Natale      // domeniche, feste nazionali, Pasqua e Pasquetta
         if (d.getDay() === 0 || ["1-1", "6-1", "25-4", "1-5", "2-6", "15-8", "1-11", "8-12", "25-12", "26-12"].indexOf(d.getDate() + "-" + (d.getMonth() + 1)) >= 0) return true;
@@ -98,41 +102,33 @@ PanelWindow {
         return d.getMonth() === p.getMonth() && d.getDate() === p.getDate();
     }
 
-    // catalogo: nome, icona, colore e misure possibili (la prima è quella di partenza)
+    // catalogo: nome, icona e misure possibili (la prima è quella di partenza)
     readonly property var defs: ({
-        ora:        { nome: Tr.t("Ora"),        o: "orologio",   sizes: [[2, 1], [1, 1], [2, 2]] },
-        calendario: { nome: Tr.t("Calendario"), o: "strappo_largo", sizes: [[2, 1], [1, 1], [2, 2]] },
-        luna:       { nome: Tr.t("Luna"),       o: "luna",       sizes: [[1, 1]] },
-        focus:      { nome: Tr.t("Timer"),      o: "timer",      sizes: [[1, 1]] },
-        nota:       { nome: Tr.t("Nota"),       o: "foglietto",  sizes: [[2, 1], [2, 2]] },
-        dafare:     { nome: Tr.t("Da fare"),    o: "cartella",   sizes: [[2, 1], [2, 2]] },
-        computer:   { nome: Tr.t("Computer"),   o: "monitor",    sizes: [[1, 1]] },
-        disco:      { nome: Tr.t("Disco"),      o: "dischetto",  sizes: [[1, 1]] },
-        sicurezza:  { nome: Tr.t("Sicurezza"),  o: "lucchetto",  sizes: [[1, 1]] },
-        rete:       { nome: Tr.t("Rete"),       o: "router",     sizes: [[1, 1]] }
+        ora:        { nome: Tr.t("Ora"),        o: "orologio",      sizes: [[2, 1], [1, 1], [2, 2]] },
+        calendario: { nome: Tr.t("Calendario"), o: "calendario_largo", sizes: [[2, 1], [1, 1], [2, 2]] },
+        nota:       { nome: Tr.t("Nota"),       o: "foglietto",     sizes: [[2, 1], [2, 2]] },
+        dafare:     { nome: Tr.t("Da fare"),    o: "elenco",      sizes: [[2, 1], [2, 2]] }
     })
+    // i post-it: il primo è nota.txt, gli altri nota-2.txt … nota-6.txt. Toglierne uno non cancella quello che c'è scritto
+    readonly property int maxNote: 6
+    readonly property var carte: [
+        { o: "", tinta: "#FFE999", tenue: "#8A6A1E" }, { o: "_celeste", tinta: "#9ED0FA", tenue: "#2F5F8F" },
+        { o: "_bianco", tinta: "#F6F7FA", tenue: "#66758F" }, { o: "_arancio", tinta: "#FFBE82", tenue: "#8A4B12" }
+    ]
+    property int scrivi: -1                            // il post-it appena aggiunto: si comincia a scrivere subito
     readonly property var defaultList: ["ora", "calendario", "nota", "dafare"]
-    readonly property var tolti: ["luna", "focus", "computer", "disco"]      // non più sulla scrivania di partenza: restano in "Aggiungi widget"
-    // widget salvati prima della 0.8 (caselle di vetro): chi non li aveva toccati ha la scrivania nuova,
-    // gli altri tengono il loro ordine e le loro misure
+    // file salvati dalle versioni vecchie: chi non aveva toccato niente ha la scrivania nuova, gli altri tengono ordine e misure.
+    // I widget che non esistono più li salta apply(), in ogni versione
     function converti(o) {
         if (!o || o.v === 4 || !Array.isArray(o.widget)) return o;
-        const n = vecchie(o);      // fino alla 0.9.43 c'erano anche luna, timer, computer e disco: via una volta sola, chi li riaggiunge li tiene
-        if (!n.widget) return n;
-        const L = n.widget.filter(w => w && tolti.indexOf(w.k) < 0);
-        if (L.map(w => w.k).join(",") === "ora,nota,calendario,dafare" && L.every(w => !w.t)) return { lato: n.lato, scuro: n.scuro, minuti: n.minuti };
-        return { lato: n.lato, scuro: n.scuro, minuti: n.minuti, widget: L };
-    }
-    function vecchie(o) {
-        if (o.v === 3 || !Array.isArray(o.widget)) return o;
-        if (o.v === 2) {      // prima del calendario a strappo: la scrivania mai cambiata prende quella nuova
-            if (o.widget.map(w => w && w.k).join(",") === "musica,ora,calendario,focus,nota,computer,disco" && o.widget.every(w => !w.t)) return { lato: o.lato, scuro: o.scuro };
-            return { lato: o.lato, scuro: o.scuro, widget: o.widget.filter(w => w).map(w => ({ k: w.k, t: w.k === "calendario" && w.t ? 2 : w.t })) };
+        const P = { lato: o.lato, scuro: o.scuro, minuti: o.minuti }, L = o.widget.filter(w => w), chi = L.map(w => w.k).join(","), intatta = L.every(w => !w.t);
+        if (o.v === 3) {
+            const tolti = ["luna", "focus", "computer", "disco"];
+            return intatta && L.filter(w => tolti.indexOf(w.k) < 0).map(w => w.k).join(",") === "ora,nota,calendario,dafare" ? P : Object.assign(P, { widget: L });
         }
-        const vecchi = "ora,cpu,calendario,memoria,disco,nota,sicurezza,focus";
-        if (o.widget.map(w => w && w.k).join(",") === vecchi && o.widget.every(w => !w.t)) return { lato: o.lato, scuro: o.scuro };
-        const mis = { ora: [1, 0, 2], calendario: [2, 0], nota: [0, 1] };
-        return { lato: o.lato, scuro: o.scuro, widget: o.widget.filter(w => w).map(w => ({ k: w.k === "cpu" || w.k === "memoria" ? "computer" : w.k, t: (mis[w.k] || [])[w.t || 0] || 0 })) };
+        if (intatta && chi === (o.v === 2 ? "musica,ora,calendario,focus,nota,computer,disco" : "ora,cpu,calendario,memoria,disco,nota,sicurezza,focus")) return P;
+        const mis = o.v === 2 ? { calendario: [0, 2, 2] } : { ora: [1, 0, 2], calendario: [2, 0], nota: [0, 1] };      // l'ordine delle forme era un altro
+        return Object.assign(P, { widget: L.map(w => ({ k: w.k, t: mis[w.k] ? mis[w.k][w.t || 0] || 0 : o.v === 2 ? w.t : 0 })) });
     }
 
     ListModel { id: tiles }
@@ -183,16 +179,39 @@ PanelWindow {
         tiles.clear();
         const list = (o && Array.isArray(o.widget)) ? o.widget : defaultList.map(k => ({ k: k, t: 0 }));
         const seen = {};
-        for (const w of list) if (w && defs[w.k] && !seen[w.k]) { seen[w.k] = true; tiles.append({ k: w.k, t: Math.max(0, Number(w.t) || 0), s: Math.max(3, Math.min(8, Math.round(Number(w.s)) || 4)) }); }
+        for (const w of list) {
+            if (!w || !defs[w.k]) continue;
+            const n = w.k === "nota" ? Math.max(0, Math.min(maxNote - 1, Math.round(Number(w.n)) || 0)) : 0;
+            if (seen[w.k + n]) continue;
+            seen[w.k + n] = true;
+            tiles.append({ k: w.k, t: Math.max(0, Number(w.t) || 0), s: Math.max(3, Math.min(8, Math.round(Number(w.s)) || 4)), n: n, c: Math.max(0, Math.round(Number(w.c)) || 0) % carte.length });
+        }
         rev++;
     }
     function save() {
         const list = [];
-        for (let i = 0; i < tiles.count; i++) list.push({ k: tiles.get(i).k, t: tiles.get(i).t, s: tiles.get(i).s });
+        for (let i = 0; i < tiles.count; i++) { const q = tiles.get(i), w = { k: q.k, t: q.t, s: q.s }; if (q.k === "nota") { w.n = q.n; w.c = q.c; } list.push(w); }
         store.setText(JSON.stringify({ v: 4, lato: side, scuro: darkPick, minuti: shell ? Math.round(shell.focusTotal / 60) : 25, widget: list }, null, 1));
     }
     function changed() { rev++; save(); }
+    function togli(i) { tiles.remove(i); changed(); }      // qui e non nel pulsante: tolta la casella, il pulsante non c'è più e il resto non partirebbe
     function has(k) { rev; for (let i = 0; i < tiles.count; i++) if (tiles.get(i).k === k) return true; return false; }
+
+    // un widget in più: in fondo, o subito dopo quello dato. Se non ci sta si prova più piccolo; se no niente
+    property bool pieno: false
+    function notaLibera() { rev; for (let n = 0; n < maxNote; n++) { let c = false; for (let i = 0; i < tiles.count; i++) if (tiles.get(i).k === "nota" && tiles.get(i).n === n) c = true; if (!c) return n; } return -1; }
+    function cartaLibera() { rev; const usate = {}; for (let i = 0; i < tiles.count; i++) if (tiles.get(i).k === "nota") usate[tiles.get(i).c] = true; for (let c = 0; c < carte.length; c++) if (!usate[c]) return c; return Math.max(0, notaLibera()) % carte.length; }      // un colore che non c'è ancora
+    function aggiungi(k, dopo, t, s) {
+        const n = k === "nota" ? notaLibera() : 0, prima = gridH, i = dopo === undefined ? tiles.count : dopo + 1;
+        if (n < 0) return false;
+        tiles.insert(i, { k: k, t: t || 0, s: s || 4, n: n, c: k === "nota" ? cartaLibera() : 0 }); rev++;
+        const troppo = () => screen && gridH > Math.max(prima, screen.height - 160);      // non oltre il dock
+        while (troppo() && tiles.get(i).s > 3) { tiles.setProperty(i, "s", tiles.get(i).s - 1); rev++; }
+        pieno = troppo();
+        if (pieno) { tiles.remove(i); rev++; return false; }
+        changed();
+        return true;
+    }
 
     // rilascio dopo un trascinamento: il widget prende il posto di quello sotto il suo centro
     function drop(i, cx, cy) {
@@ -225,85 +244,11 @@ PanelWindow {
         changed();
     }
 
-    function apri(...c) { Quickshell.execDetached(c); }
-    function cap(s) { return s.length ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
     readonly property var it: Tr.loc
-    SystemClock { id: clock; precision: SystemClock.Seconds; enabled: win.live }
-
-    // ── dati: processore, memoria, disco ──
-    readonly property bool fwOn: win.shell !== null && win.shell.fwOn
-
-    property real cpu: 0
-    property real mem: 0
-    property var storia: []                            // processore: una misura ogni 3 secondi
-    property real disk: 0
-    property int diskFreeGb: 0
-    property int diskTotGb: 0
-    property var lastCpu: null
-    function spazio(g) { return g >= 1000 ? (g / 1024).toFixed(1).replace(".0", "").replace(".", Tr.loc.decimalPoint) + " TB" : g + " GB"; }
-    Process {
-        id: sys
-        command: ["sh", "-c", "head -1 /proc/stat; grep -E '^(MemTotal|MemAvailable):' /proc/meminfo; df -Pk / | tail -1"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const L = this.text.trim().split("\n");
-                if (L.length < 4) return;
-                const c = L[0].trim().split(/\s+/).slice(1).map(Number);
-                const idle = c[3] + (c[4] || 0), tot = c.reduce((a, b) => a + b, 0);
-                if (win.lastCpu) {
-                    const dt = tot - win.lastCpu[1], di = idle - win.lastCpu[0];
-                    if (dt > 0) { win.cpu = Math.max(0, Math.min(1, 1 - di / dt)); win.storia = win.storia.concat([win.cpu]).slice(-40); }
-                }
-                win.lastCpu = [idle, tot];
-                const mt = Number(L[1].split(/\s+/)[1]), ma = Number(L[2].split(/\s+/)[1]);
-                if (mt > 0) win.mem = 1 - ma / mt;
-                const d = L[3].trim().split(/\s+/);
-                const dSize = Number(d[1]), dUsed = Number(d[2]);
-                if (dSize > 0) { win.disk = dUsed / dSize; win.diskFreeGb = Math.round((dSize - dUsed) / 1048576); win.diskTotGb = Math.round(dSize / 1048576); }
-            }
-        }
-    }
     readonly property bool live: shown && !(shell !== null && shell.covered)      // non si vedono: non lavorano
-    Timer { interval: 3000; running: win.live && (win.has("computer") || win.has("disco")); repeat: true; triggeredOnStart: true; onTriggered: sys.running = true }
-
-    // ── dati: rete (velocità e connessione) ──
-    property real rxRate: 0
-    property real txRate: 0
-    property var lastNet: null
-    property string netName: ""
-    property string netKind: ""
-    function speed(b) { return b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", Tr.loc.decimalPoint) + " MB/s" : Math.round(b / 1024) + " KB/s"; }
-    Process {
-        id: net
-        command: ["sh", "-c", "cat /proc/net/dev; echo ==; LC_ALL=C nmcli -t -f TYPE,STATE,CONNECTION dev 2>/dev/null | grep ':connected:' | head -1"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const parts = this.text.split("==");
-                let rx = 0, tx = 0;
-                for (const l of parts[0].split("\n")) {
-                    const m = l.match(/^\s*([^:\s]+):\s*(.*)$/);
-                    if (!m || m[1] === "lo") continue;
-                    const f = m[2].trim().split(/\s+/).map(Number);
-                    rx += f[0] || 0; tx += f[8] || 0;
-                }
-                const now = Date.now();
-                if (win.lastNet) {
-                    const dt = (now - win.lastNet[2]) / 1000;
-                    if (dt > 0) {
-                        win.rxRate = Math.max(0, (rx - win.lastNet[0]) / dt);
-                        win.txRate = Math.max(0, (tx - win.lastNet[1]) / dt);
-                    }
-                }
-                win.lastNet = [rx, tx, now];
-                const c = (parts[1] || "").trim().split(":");
-                win.netKind = c[0] || "";
-                win.netName = c[0] === "wifi" ? c.slice(2).join(":") : c[0] === "ethernet" ? Tr.t("Via cavo") : c[0] ? c.slice(2).join(":") : Tr.t("Non connesso");
-            }
-        }
-    }
-    Timer { interval: 3000; running: win.live && win.has("rete"); repeat: true; triggeredOnStart: true; onTriggered: net.running = true }
-
-    function tempo(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+    // i secondi servono solo al quadrante con le tacche: senza, ci si sveglia una volta al minuto
+    readonly property bool secondi: placed.tiles.some(q => q.w === q.h && tiles.get(q.i) && tiles.get(q.i).k === "ora")
+    SystemClock { id: clock; precision: win.secondi ? SystemClock.Seconds : SystemClock.Minutes; enabled: win.live }
 
     // ════════════════ le caselle ════════════════
     Repeater {
@@ -314,6 +259,8 @@ PanelWindow {
             required property string k
             required property int t
             required property int s
+            required property int n
+            required property int c
             readonly property var d: win.defs[k]
             readonly property bool tacche: k === "ora" && tw === th      // quadrato: il quadrante con le tacche
             readonly property var p: win.placed.tiles[index] || ({ c: 0, r: 0, w: 4, h: 4 })
@@ -330,10 +277,10 @@ PanelWindow {
             x: homeX + (tira && versoSinistra ? homeW - tira.w : 0); y: homeY
             width: tira ? tira.w : homeW
             height: tira ? tira.h : homeH
-            Behavior on x { enabled: tile.entered && tile.molla; SpringAnimation { spring: 3; damping: 0.32; epsilon: 0.3 } }
-            Behavior on y { enabled: tile.entered && tile.molla; SpringAnimation { spring: 3; damping: 0.32; epsilon: 0.3 } }
-            Behavior on width { enabled: tile.entered && tile.molla; SpringAnimation { spring: 3; damping: 0.32; epsilon: 0.3 } }
-            Behavior on height { enabled: tile.entered && tile.molla; SpringAnimation { spring: 3; damping: 0.32; epsilon: 0.3 } }
+            Behavior on x { enabled: tile.entered && tile.molla && !Theme.fermo; SpringAnimation { spring: Theme.mollaCalma; damping: Theme.frenoCalmo; epsilon: 0.3 } }
+            Behavior on y { enabled: tile.entered && tile.molla && !Theme.fermo; SpringAnimation { spring: Theme.mollaCalma; damping: Theme.frenoCalmo; epsilon: 0.3 } }
+            Behavior on width { enabled: tile.entered && tile.molla && !Theme.fermo; SpringAnimation { spring: Theme.mollaCalma; damping: Theme.frenoCalmo; epsilon: 0.3 } }
+            Behavior on height { enabled: tile.entered && tile.molla && !Theme.fermo; SpringAnimation { spring: Theme.mollaCalma; damping: Theme.frenoCalmo; epsilon: 0.3 } }
             z: ma.dragging || tira ? 10 : 0
 
             // spostamento durante il trascinamento e all'entrata
@@ -346,38 +293,29 @@ PanelWindow {
                 function onShownChanged() { if (!win.shown) tile.entered = false; else enterTimer.restart(); }
             }
             property real enterOff: entered ? 0 : 22
-            Behavior on enterOff { SpringAnimation { spring: 2.6; damping: 0.28; epsilon: 0.2 } }
+            Behavior on enterOff { enabled: !Theme.fermo; SpringAnimation { spring: Theme.mollaCalma; damping: Theme.frenoCalmo; epsilon: 0.2 } }
             transform: Translate { x: tile.dx; y: tile.dy + tile.enterOff }
             opacity: entered ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: Theme.medio; easing.type: Easing.OutCubic } }
             ParallelAnimation {
                 id: settle
-                NumberAnimation { target: tile; property: "dx"; to: 0; duration: 320; easing.type: Easing.OutCubic }
-                NumberAnimation { target: tile; property: "dy"; to: 0; duration: 320; easing.type: Easing.OutCubic }
+                NumberAnimation { target: tile; property: "dx"; to: 0; duration: Theme.medio; easing.type: Easing.OutCubic }
+                NumberAnimation { target: tile; property: "dy"; to: 0; duration: Theme.medio; easing.type: Easing.OutCubic }
             }
 
             // si alza al passaggio del mouse; trema in modalità modifica
             HoverHandler { id: hov }
             readonly property bool lifted: hov.hovered && !win.editing && !win.ridim
             scale: (entered ? 1 : 0.9) * (ma.dragging ? 1.06 : lifted ? 1.03 : 1)
-            Behavior on scale { SpringAnimation { spring: 3.5; damping: 0.3; epsilon: 0.002 } }
+            Behavior on scale { enabled: !Theme.fermo; SpringAnimation { spring: Theme.mollaCalma; damping: Theme.frenoCalmo; epsilon: 0.002 } }
             SequentialAnimation on rotation {
-                running: win.editing && !ma.dragging && !tile.tira
+                running: win.editing && !ma.dragging && !tile.tira && !Theme.fermo
                 loops: Animation.Infinite
                 NumberAnimation { to: 1.1; duration: 120 + (tile.index % 3) * 15; easing.type: Easing.InOutSine }
                 NumberAnimation { to: -1.1; duration: 120 + (tile.index % 3) * 15; easing.type: Easing.InOutSine }
                 onRunningChanged: if (!running) tile.rotation = 0
             }
 
-            Rectangle {   // quadrante dell'orologio: bianco pieno (nero col tema scuro)
-                anchors.fill: parent
-                visible: tile.tacche
-                radius: win.tileRadius * Math.min(1.5, tile.width / (tile.tw * win.cell))
-                color: win.dark ? "#0B0D12" : "#FFFFFF"
-                border.width: 1
-                border.color: win.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.10)
-                Behavior on color { ColorAnimation { duration: 300 } }
-            }
             // tenere premuto: modalità modifica; in modifica: trascinare
             MouseArea {
                 id: ma
@@ -414,28 +352,30 @@ PanelWindow {
                 scale: fattore
                 property int tw: tile.tw
                 property int th: tile.th
+                property int n: tile.n
+                property int c: tile.c
+                property int posto: tile.index
                 enabled: !win.editing
-                sourceComponent: ({ ora: tile.tacche ? cOra : cPalette, calendario: cCal, computer: cComputer, nota: cNota, disco: cDisco,
-                                    sicurezza: cSic, focus: cFocus, rete: cRete, luna: cLuna, dafare: cFare })[tile.k]
+                sourceComponent: ({ ora: tile.tacche ? cOra : cPalette, calendario: cCal, nota: cNota, dafare: cFare })[tile.k]
             }
 
             // comandi della modalità modifica
             Rectangle {   // togli
                 x: -7; y: -7
-                width: 24; height: 24; radius: 12
+                width: 24; height: 24; radius: height / 2
                 color: win.dark ? "#3A4250" : "#E6EBF2"
                 border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.12)
                 visible: win.editing
                 scale: win.editing ? 1 : 0
-                Behavior on scale { SpringAnimation { spring: 4; damping: 0.3 } }
-                Rectangle { anchors.centerIn: parent; width: 10; height: 2; radius: 1; color: win.dark ? "white" : Theme.ink }
-                MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: { tiles.remove(tile.index); win.changed(); } }
+                Behavior on scale { enabled: !Theme.fermo; SpringAnimation { spring: Theme.mollaViva; damping: Theme.frenoVivo } }
+                Rectangle { anchors.centerIn: parent; width: 10; height: 2; radius: height / 2; color: win.dark ? "white" : Theme.ink }
+                MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: win.togli(tile.index) }
             }
             Rectangle {   // dove andrà a finire
                 visible: tile.tira !== null
                 x: tile.versoSinistra ? tile.width - width : 0
                 width: tile.tira ? win.lungo(tile.tw * tile.tira.s) : 0; height: tile.tira ? win.lungo(tile.th * tile.tira.s) : 0
-                radius: 24; color: "transparent"; border.width: 2; border.color: Qt.rgba(1, 1, 1, 0.75)
+                radius: Theme.rXl; color: "transparent"; border.width: 2; border.color: Qt.rgba(1, 1, 1, 0.75)
             }
             Item {   // la maniglia: un arco nell'angolo
                 id: maniglia
@@ -444,7 +384,7 @@ PanelWindow {
                 y: tile.height - 22
                 opacity: win.editing || hov.hovered || presa.containsMouse || tile.tira ? 1 : 0
                 visible: opacity > 0
-                Behavior on opacity { NumberAnimation { duration: 140 } }
+                Behavior on opacity { NumberAnimation { duration: Theme.breve } }
                 Canvas {
                     anchors.fill: parent
                     transform: Scale { origin.x: 15; xScale: tile.versoSinistra ? -1 : 1 }
@@ -454,7 +394,7 @@ PanelWindow {
                     }
                 }
                 scale: presa.containsMouse || tile.tira ? 1.15 : 1
-                Behavior on scale { SpringAnimation { spring: 4; damping: 0.3; epsilon: 0.005 } }
+                Behavior on scale { enabled: !Theme.fermo; SpringAnimation { spring: Theme.mollaViva; damping: Theme.frenoVivo; epsilon: 0.005 } }
             }
             MouseArea {
                 id: presa
@@ -483,8 +423,8 @@ PanelWindow {
             Rectangle {   // quanto è grande
                 visible: tile.tira !== null
                 anchors.centerIn: parent
-                width: quanto.implicitWidth + 24; height: 32; radius: 16; color: "#12245A"
-                Text { id: quanto; anchors.centerIn: parent; text: (tile.tira ? tile.tira.s * 25 : 100) + "%"; color: "white"; font.family: Theme.fontUi; font.pixelSize: 15; font.weight: Font.Bold }
+                width: quanto.implicitWidth + 24; height: 32; radius: height / 2; color: "#12245A"
+                Text { id: quanto; anchors.centerIn: parent; text: (tile.tira ? tile.tira.s * 25 : 100) + "%"; color: "white"; font.family: Theme.fontUi; font.pixelSize: Theme.tCapo; font.weight: Font.Bold }
             }
         }
     }
@@ -497,31 +437,32 @@ PanelWindow {
         spacing: 8
         visible: win.editing
         opacity: win.editing ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 200 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.breve } }
         Chip { text: win.galleryOpen ? Tr.t("Chiudi") : Tr.t("+  Aggiungi widget"); on: win.galleryOpen; dark: win.dark; onClicked: win.galleryOpen = !win.galleryOpen }
         Chip { text: win.side === "destra" ? Tr.t("Lato: destra") : Tr.t("Lato: sinistra"); dark: win.dark; onClicked: { win.side = win.side === "destra" ? "sinistra" : "destra"; win.save(); } }
-        Chip { text: win.dark ? Tr.t("Scuri") : Tr.t("Chiari"); dark: win.dark; visible: !Theme.dark && win.placed.tiles.some(q => tiles.get(q.i).k === "ora" && q.w === q.h); onClicked: { win.darkPick = !win.darkPick; win.save(); } }
+        Chip { text: win.dark ? Tr.t("Scuri") : Tr.t("Chiari"); dark: win.dark; visible: !Theme.dark && win.secondi; onClicked: { win.darkPick = !win.darkPick; win.save(); } }
         Chip { text: Tr.t("Fine"); on: true; dark: win.dark; onClicked: if (win.shell) win.shell.widgetEdit = false }
     }
 
     // raccolta dei widget da aggiungere
-    Glass {
+    Rectangle {
         id: gallery
-        variant: win.dark ? "dark" : "light"
         radius: Theme.radiusLg
-        x: win.pad + (win.side === "destra" ? win.agio : 0)
-        y: bar.y + bar.height + 12
-        width: win.width - win.pad * 2 - win.agio
-        height: galFlow.implicitHeight + 28
+        color: win.dark ? "#1B212C" : "#FFFFFF"
+        border.width: 1; border.color: win.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
+        x: win.side === "destra" ? win.width - win.pad - width : win.pad
+        y: win.screen && bar.y + bar.height + 12 + height > win.screen.height - 90 ? bar.y - 12 - height : bar.y + bar.height + 12      // sotto la barra; se lì c'è il dock, sopra
+        width: Math.max(galFlow.implicitWidth, galDice.visible ? galDice.implicitWidth : 0) + 36
+        height: (galFlow.visible ? 86 : 0) + (galDice.visible ? 20 : 0) + 28
         visible: win.galleryOpen
-        Rectangle { anchors.fill: parent; radius: Theme.radiusLg; color: "#0A0F1A"; opacity: win.dark ? 0.55 : 0 }
-        Flow {
+        Row {
             id: galFlow
-            x: 14; y: 14
-            width: parent.width - 28
-            spacing: 10
+            x: 18; y: 14
+            visible: galRip.count > 0
+            spacing: 14
             Repeater {
-                model: Object.keys(win.defs).filter(k => { win.rev; return !win.has(k); })
+                id: galRip
+                model: Object.keys(win.defs).filter(k => k === "nota" ? win.notaLibera() >= 0 : !win.has(k))      // di post-it se ne può sempre aggiungere un altro
                 Item {
                     id: gEntry
                     required property string modelData
@@ -529,52 +470,58 @@ PanelWindow {
                     width: 92; height: 86
                     Image {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        y: -6; width: 92; height: 68
+                        y: -4; width: 108; height: 60
                         fillMode: Image.PreserveAspectFit
-                        source: "img/oggetti/" + gEntry.d.o + ".png"
+                        source: "img/oggetti/" + gEntry.d.o + (gEntry.modelData === "nota" ? win.carte[win.cartaLibera()].o : "") + ".png"
                         smooth: true; mipmap: true
                         scale: gma.containsMouse ? 1.1 : 1
-                        Behavior on scale { SpringAnimation { spring: 4; damping: 0.3 } }
+                        Behavior on scale { enabled: !Theme.fermo; SpringAnimation { spring: Theme.mollaViva; damping: Theme.frenoVivo } }
                     }
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        y: 60
-                        text: parent.d.nome
+                        y: 62
+                        text: gEntry.d.nome
                         color: win.ink
-                        font.family: Theme.fontUi; font.pixelSize: 12; font.weight: Font.Bold
+                        font.family: Theme.fontUi; font.pixelSize: Theme.tVoce; font.weight: Font.Bold
                     }
                     MouseArea {
                         id: gma
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: { tiles.append({ k: parent.modelData, t: 0, s: 4 }); win.changed(); }
+                        onClicked: win.aggiungi(gEntry.modelData)
                     }
                 }
             }
-            Text {
-                visible: Object.keys(win.defs).every(k => { win.rev; return win.has(k); })
-                text: Tr.t("Hai già tutti i widget sulla scrivania.")
-                color: win.muted
-                font.family: Theme.fontUi; font.pixelSize: 13
-            }
+        }
+        Text {
+            id: galDice
+            x: 18; y: galFlow.visible ? 102 : 14
+            visible: win.pieno || galRip.count === 0
+            text: win.pieno ? Tr.t("Non c'è più posto: togli o rimpicciolisci qualcosa.") : Tr.t("Hai già tutti i widget sulla scrivania.")
+            color: win.muted
+            font.family: Theme.fontUi; font.pixelSize: Theme.tVoce; font.weight: Font.DemiBold
         }
     }
 
     // ════════════════ i widget ════════════════
-    // ── Ora: quadrante con 60 tacche lungo il bordo e cifre strette ──
+    // ── Ora: quadrante con 60 tacche lungo il bordo e cifre strette. Piccolo: poche tacche e cifre più grandi ──
     // la tacca del secondo attuale è nera, quelle passate schiariscono man mano: una scia che gira
     Component {
         id: cOra
         Item {
             id: dial
-            readonly property color tick: win.dark ? "#FFFFFF" : "#000000"
-            readonly property real inset: 9
-            readonly property real tickLen: Math.max(6, Math.min(width, height) * 0.05)
+            readonly property color tick: win.avorio
+            readonly property bool grande: Math.min(width, height) >= 190
+            readonly property real misura: Math.min(width, height) / (grande ? 276 : 132)
+            readonly property real inset: (grande ? 27 : 20) * misura
+            Pezzo { nome: dial.grande ? "quadrante_grande" : "quadrante"; anchors.margins: -24 * dial.misura }
+            readonly property real tickLen: grande ? Math.min(width, height) * 0.05 : 7
             Canvas {
                 id: ticks
                 anchors.fill: parent
-                property int sec: clock.seconds
+                readonly property int quante: dial.grande ? 60 : 12
+                property int sec: Math.floor(clock.seconds * quante / 60)      // piccolo: un passo ogni cinque secondi
                 property color tc: dial.tick
                 onSecChanged: requestPaint()
                 onTcChanged: requestPaint()
@@ -603,13 +550,14 @@ PanelWindow {
                 onPaint: {
                     const c = getContext("2d"); c.reset();
                     const m = dial.inset, w = width - 2 * m, h = height - 2 * m;
-                    const r = Math.max(4, win.tileRadius - m + 1), L = dial.tickLen;
-                    c.lineWidth = Math.max(1.8, Math.min(width, height) * 0.013);
+                    const r = Math.max(4, win.raggio(width, height) - m + 1), L = dial.tickLen;
+                    c.lineWidth = dial.grande ? Math.min(width, height) * 0.013 : 3;
                     c.lineCap = "round";
-                    for (let i = 0; i < 60; i++) {
-                        const p = at(i / 60, w, h, r);
-                        const age = (sec - i + 60) % 60;            // 0 = adesso, 59 = un minuto fa
-                        c.strokeStyle = Qt.rgba(tc.r, tc.g, tc.b, 1 - age / 60 * 0.88);
+                    for (let i = 0; i < quante; i++) {
+                        if (!dial.grande && i % 6 === 3) continue;      // le 3 e le 9: lì ci sono le cifre
+                        const p = at(i / quante, w, h, r);
+                        const age = (sec - i + quante) % quante;      // 0 = adesso, poi via via più vecchie
+                        c.strokeStyle = Qt.rgba(tc.r, tc.g, tc.b, 1 - age / quante * 0.85);
                         c.beginPath();
                         c.moveTo(m + p[0] - p[2] * 0.5, m + p[1] - p[3] * 0.5);
                         c.lineTo(m + p[0] - p[2] * L, m + p[1] - p[3] * L);
@@ -626,15 +574,15 @@ PanelWindow {
                 // cifre alte e strette, ispessite con un contorno dello stesso colore; i due punti sono tondi
                 family: "Bebas Neue"
                 weight: Font.Bold
-                thick: Math.max(1, size / 40)
+                thick: dial.grande ? size / 40 : 0
                 roundColon: true
                 fg: dial.tick
                 // grande quanto il quadrante lascia libero dentro le tacche
-                readonly property real freeW: dial.width - 2 * (dial.inset + dial.tickLen + 12)
+                readonly property real freeW: dial.width - 2 * (dial.inset + dial.tickLen + (dial.grande ? Math.min(dial.width, dial.height) * 0.045 : 4))
                 readonly property real freeH: dial.height - 2 * (dial.inset + dial.tickLen + 6)
                 size: Math.max(12, Math.min(freeH * 0.86, freeW / (probe.advanceWidth / 100)))
                 // stesso spazio sui quattro lati: sul quadrante largo le cifre si distanziano
-                readonly property real ys: Math.max(1, Math.min(1.32, freeH * 0.80 / (size * 0.70)))
+                readonly property real ys: Math.max(1, Math.min(dial.grande ? 1.32 : 1.2, freeH * 0.80 / (size * 0.70)))
                 tight: size * 0.015
                 // il disegno delle cifre al centro esatto del quadrante: stesso spazio sopra e sotto
                 anchors.verticalCenterOffset: -glyphDy * ys
@@ -663,7 +611,9 @@ PanelWindow {
         }
     }
 
-    // ── Calendario a strappo: ogni giorno la sua frase stupida (frasi.json); un clic strappa il foglio ──
+    // ── Calendario: pannelli neri nel metallo e scritte che girano come rulli; uno è per gli insulti (frasi.json) ──
+    // Un clic gira il rullo e ne esce un altro. Piccolo: l'insulto sta dietro al numero. Grande: anche il mese intero, si sfoglia e si tocca un giorno.
+    // Gli impegni sono quelli detti ad Astro (agenda.json): si legge solo quando cambia
     Component {
         id: cCal
         Item {
@@ -671,101 +621,151 @@ PanelWindow {
             readonly property int tw: parent ? parent.tw : 2
             readonly property int th: parent ? parent.th : 1
             readonly property string oggi: Qt.formatDate(clock.date, "yyyy-MM-dd")
+            property string foglio: ""                     // il giorno sui rulli
+            property string scelto: ""                     // un altro giorno, toccato nel mese
+            property int sposta: 0                         // mesi avanti o indietro
+            property bool voltato: false                   // piccolo: si vede la frase
+            readonly property bool altrove: scelto !== "" || sposta !== 0
+            readonly property date mese: { const d = new Date((foglio || oggi) + "T12:00"); return new Date(d.getFullYear(), d.getMonth() + sposta, 1, 12); }
             property string frase: ""
-            property int strappi: 0                        // fogli strappati oggi per vederne un'altra
+            property int giri: 0                        // giri di oggi per vederne un altro
             property var tutte: ({ frasi: [], feste: {} })
             property var mie: []
-            // ogni giorno la sua; strappando si pesca dall'altra metà del blocco, così non si rovina la sorpresa di domani
+            property var agenda: ({})                      // "2026-12-28" → [{ q, cosa, tutto }]
+            // ogni giorno la sua; girando si pesca dall'altra metà, così non si rovina la sorpresa di domani
             function scegli() {
                 const ital = Tr.codice === "it", L = (ital ? tutte.frasi : Tr.frasi).concat(mie), d = new Date(oggi + "T12:00");
                 if (!L.length) return "";
                 const festa = ital && tutte.feste[Qt.formatDate(d, "dd-MM")];
-                if (festa && strappi === 0) return festa;
-                return L[(Math.floor(d.getTime() / 864e5) + (strappi ? Math.floor(L.length / 2) + strappi : 0)) % L.length];
+                if (festa && giri === 0) return festa;
+                return L[(Math.floor(d.getTime() / 864e5) + (giri ? Math.floor(L.length / 2) + giri : 0)) % L.length];
             }
-            function strappa() { volo.stop(); vola.giorno = pag.giorno; vola.frase = pag.frase; frase = scegli(); pag.giorno = oggi; volo.start(); }
-            function tocca() { strappi++; strappa(); }
+            function gira(cambia) { cambia(); frase = scegli(); }
+            function torna() { scelto = ""; sposta = 0; }
+            function tocca() {
+                if (altrove) torna();
+                else if (tw === 1) gira(() => { if (voltato) giri++; voltato = !voltato; });
+                else gira(() => { giri++; });
+            }
+            function leggi(t) {
+                const A = {};
+                try {
+                    for (const x of JSON.parse(t)) {
+                        if (!x || !(x.quando > 0) || !x.cosa) continue;
+                        const g = Qt.formatDate(new Date(x.quando * 1000), "yyyy-MM-dd");
+                        (A[g] = A[g] || []).push({ q: x.quando * 1000, cosa: String(x.cosa).replace(/\s+/g, " "), tutto: !!x.tutto });
+                    }
+                } catch (e) {}
+                for (const g in A) A[g].sort((a, b) => a.q - b.q);
+                agenda = A;
+            }
+            function riga(x) { return (x.tutto ? "" : Qt.formatTime(new Date(x.q), "HH:mm") + "  ") + x.cosa; }
+            function lontano(g) {
+                const n = Math.round((new Date(g + "T12:00") - new Date(oggi + "T12:00")) / 864e5);
+                return n === 0 ? Tr.t("Oggi") : n === 1 ? Tr.t("Domani") : n === -1 ? Tr.t("Ieri") : n > 0 ? Tr.t("Tra %1 giorni", n) : Tr.t("%1 giorni fa", -n);
+            }
+            readonly property string prossimo: { const L = (agenda[oggi] || []).filter(x => x.tutto || x.q >= clock.date.getTime() - 60000); return L.length ? riga(L[0]) + (L.length > 1 ? "  +" + (L.length - 1) : "") : ""; }
             readonly property string linguaOra: Tr.codice + Tr.pronta
             onLinguaOraChanged: frase = scegli()
-            onOggiChanged: if (pag.giorno !== "" && pag.giorno !== oggi) { strappi = 0; strappa(); }
+            onOggiChanged: if (foglio !== "" && foglio !== oggi) gira(() => { giri = 0; voltato = false; torna(); foglio = oggi; })
+            Component.onCompleted: foglio = oggi
+            HoverHandler { id: sopra }
+            Timer { interval: 25000; running: (cal.altrove || cal.voltato) && !sopra.hovered; onTriggered: { cal.torna(); cal.voltato = false; } }      // da solo torna a oggi
             FileView { path: Quickshell.shellPath("frasi.json"); onLoaded: { try { cal.tutte = JSON.parse(text()); } catch (e) {} cal.frase = cal.scegli(); } }
             FileView {   // le tue, una per riga
                 path: Quickshell.env("HOME") + "/.config/orbita/frasi.txt"; printErrors: false
                 onLoaded: { cal.mie = text().split("\n").map(r => r.trim().slice(0, 90)).filter(r => r); cal.frase = cal.scegli(); }
             }
-            Pezzo { nome: cal.th > 1 ? "strappo_grande" : cal.tw > 1 ? "strappo_largo" : "strappo" }
-            Pagina { id: pag; tw: cal.tw; th: cal.th; giorno: cal.oggi; frase: cal.frase }
-            Pagina {     // il foglio strappato che cade
-                id: vola
-                tw: cal.tw; th: cal.th; visible: volo.running
-                Canvas {      // foglio strappato: il bordo di sopra è tutto irregolare
-                    z: -1; anchors.fill: parent
-                    onWidthChanged: requestPaint()
-                    onPaint: {
-                        const c = getContext("2d"); c.reset(); c.fillStyle = "#FBFBFB"; c.strokeStyle = "#C9C9CC"; c.lineWidth = 1;
-                        c.beginPath(); c.moveTo(0.5, 4);
-                        for (let x = 4, i = 0; x < width - 2; x += 3 + (i * 7) % 5, i++) c.lineTo(x, 1 + (i * 13) % 6);
-                        c.lineTo(width - 0.5, 4); c.lineTo(width - 0.5, height - 0.5); c.lineTo(0.5, height - 0.5); c.closePath(); c.fill(); c.stroke();
+            FileView { path: Quickshell.env("HOME") + "/.config/orbita/agenda.json"; printErrors: false; watchChanges: true; onFileChanged: reload(); onLoaded: cal.leggi(text()); onLoadFailed: cal.agenda = {} }
+            Pezzo { nome: cal.th > 1 ? "calendario_grande" : cal.tw > 1 ? "calendario_largo" : "calendario" }
+
+            // i pannelli stanno dove li mette _calendario() in strumenti/oggetti3d.py
+            readonly property date d: new Date((scelto || foglio || "2026-01-01") + "T12:00")
+            readonly property color tinta: win.festa(d) ? win.rosso : win.avorio
+            readonly property var suoi: scelto ? agenda[scelto] || [] : []
+            readonly property real fx: 13
+            readonly property real fl: tw > 1 ? 92 : 106
+            Rullo { x: cal.fx; y: 17; width: cal.fl; height: 15; testo: cal.d.toLocaleString(win.it, "dddd").toUpperCase(); tinta: cal.tinta }
+            Rullo { x: cal.fx; y: 36; width: cal.fl; height: 58; cifre: !cal.voltato; testo: cal.voltato ? cal.frase : String(cal.d.getDate()); tinta: cal.voltato ? win.avorio : cal.tinta }
+            Rullo { x: cal.fx; y: 98; width: cal.fl; height: 15; testo: cal.voltato && cal.prossimo ? cal.prossimo : win.it.standaloneMonthName(cal.d.getMonth(), Locale.LongFormat).toUpperCase() }
+            Rectangle { visible: cal.tw === 1 && !cal.voltato && cal.prossimo !== ""; x: 104; y: 43; width: 7; height: 7; radius: height / 2; color: win.rosso }      // oggi c'è un impegno
+            Rullo { visible: cal.tw > 1; x: 110; y: 17; width: 153; height: 15; tinta: win.rosso; testo: (cal.scelto ? cal.lontano(cal.scelto) : Tr.t("Insulto del giorno")).toUpperCase() }
+            Rullo {
+                visible: cal.tw > 1; x: 110; y: 36; width: 153; height: 58
+                testo: !cal.scelto ? cal.frase : cal.suoi.length ? cal.suoi.map(cal.riga).join("\n") : Tr.t("Niente in agenda")
+            }
+            Rullo { visible: cal.tw > 1; x: 110; y: 98; width: 153; height: 15; testo: cal.prossimo || Tr.t("Niente in agenda"); tinta: cal.prossimo ? win.avorio : win.cenere; pallino: cal.prossimo !== "" }
+
+            Item {      // il mese
+                id: gm
+                visible: cal.th > 1; x: 20; y: 119; width: 236; height: 137
+                readonly property int lead: (new Date(cal.mese.getFullYear(), cal.mese.getMonth(), 1).getDay() + 6) % 7      // lunedì = 0
+                readonly property int days: new Date(cal.mese.getFullYear(), cal.mese.getMonth() + 1, 0).getDate()
+                readonly property int weeks: Math.ceil((lead + days) / 7)
+                readonly property real cw: width / 7
+                readonly property real ch: 112 / (weeks + 1)
+                Scritta { x: 28; y: 3; width: parent.width - 56; height: 17; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9; font.pixelSize: 13; font.letterSpacing: 0.6; color: win.avorio; text: (win.it.standaloneMonthName(cal.mese.getMonth(), Locale.LongFormat) + " " + cal.mese.getFullYear()).toUpperCase() }
+                Repeater {
+                    model: cal.th > 1 ? [-1, 1] : []
+                    Rectangle {
+                        required property int modelData
+                        x: modelData < 0 ? 0 : gm.width - width; y: 3
+                        width: 24; height: 17; radius: height / 2
+                        color: fre.containsMouse ? "#34363D" : "transparent"
+                        Glyph { anchors.centerIn: parent; path: parent.modelData < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"; size: 12; stroke: 3.6; color: win.avorio }
+                        MouseArea { id: fre; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: cal.sposta += parent.modelData }
                     }
                 }
-                transformOrigin: Item.TopLeft
-                ParallelAnimation {
-                    id: volo
-                    NumberAnimation { target: vola; property: "rotation"; from: 0; to: 24; duration: 750; easing.type: Easing.InQuad }
-                    NumberAnimation { target: vola; property: "cade"; from: 0; to: 120; duration: 750; easing.type: Easing.InQuad }
-                    SequentialAnimation { PropertyAction { target: vola; property: "opacity"; value: 1 } PauseAnimation { duration: 380 } NumberAnimation { target: vola; property: "opacity"; to: 0; duration: 370 } }
+                Grid {
+                    y: 21; columns: 7
+                    Repeater { model: [1, 2, 3, 4, 5, 6, 0].map(g => Tr.loc.standaloneDayName(g, Locale.NarrowFormat)); Scritta { required property string modelData; required property int index; width: gm.cw; height: gm.ch; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; text: modelData; color: index === 6 ? win.rosso : win.cenere; font.pixelSize: Theme.tMini } }
+                    Repeater {
+                        model: cal.th > 1 ? gm.weeks * 7 : 0
+                        Item {
+                            id: cella
+                            required property int index
+                            readonly property int n: index - gm.lead + 1
+                            readonly property bool vera: n >= 1 && n <= gm.days
+                            readonly property date dd: new Date(cal.mese.getFullYear(), cal.mese.getMonth(), n, 12)
+                            readonly property string g: vera ? Qt.formatDate(dd, "yyyy-MM-dd") : ""
+                            readonly property bool ora: vera && g === cal.oggi
+                            width: gm.cw; height: gm.ch
+                            Rectangle {      // oggi pieno; il giorno toccato cerchiato
+                                anchors.centerIn: parent; width: Math.min(27, parent.width); height: Math.min(18, parent.height); radius: height / 2
+                                color: cella.ora ? win.rosso : cm.containsMouse ? "#34363D" : "transparent"; visible: cella.vera
+                                border.width: cal.scelto !== "" && cella.g === cal.scelto ? 2 : 0; border.color: win.avorio
+                            }
+                            Scritta { anchors.centerIn: parent; text: cella.vera ? cella.n : ""; color: cella.ora ? "#17181B" : cella.vera && win.festa(cella.dd) ? win.rosso : win.avorio; font.pixelSize: 13 }
+                            Rectangle { visible: cella.vera && !!cal.agenda[cella.g]; x: parent.width / 2 + 9; y: parent.height / 2 - 8; width: 6; height: 6; radius: height / 2; color: cella.ora ? win.avorio : win.rosso; border.width: 1; border.color: "#0C0D0F" }
+                            MouseArea { id: cm; anchors.fill: parent; enabled: cella.vera; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: cal.scelto = cella.g === cal.oggi ? "" : cella.g; onPressAndHold: if (win.shell) win.shell.widgetEdit = true }
+                        }
+                    }
                 }
-            }
-            Scritta {
-                y: 5; width: parent.width; height: 22; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                text: (win.it.standaloneMonthName(clock.date.getMonth(), cal.tw > 1 || cal.th > 1 ? Locale.LongFormat : Locale.ShortFormat) + (cal.th > 1 ? " " + clock.date.getFullYear() : "")).replace(".", "").toUpperCase()
-                color: "white"; font.pixelSize: 13; font.weight: Font.ExtraBold; font.letterSpacing: 1.5
             }
         }
     }
 
-    // ── Computer: vecchio monitor con processore e memoria ──
-    Component {
-        id: cComputer
-        Item {
-            function tocca() { win.apri("orbita-impostazioni", "computer"); }
-            Pezzo { nome: "monitor" }
-            Fosforo { x: 25; y: 32; color: win.cpu > 0.88 ? "#FF9A2E" : "#7DB8FF"; text: "CPU" + String(Math.round(win.cpu * 100)).padStart(8) + "%" }
-            Canvas {      // oscilloscopio: il processore negli ultimi due minuti
-                x: 25; y: 46; width: 82; height: 26
-                property var serie: win.storia
-                onSerieChanged: requestPaint()
-                onPaint: {
-                    const c = getContext("2d"), n = 40, L = serie, px = i => width - (L.length - 1 - i) * width / (n - 1), py = v => height - 2 - v * (height - 4);
-                    c.reset(); c.strokeStyle = "#1D3470"; c.lineWidth = 1; c.beginPath();
-                    for (let y = 0.5; y < height; y += 8.33) { c.moveTo(0, y); c.lineTo(width, y); }
-                    for (let x = 0.5; x < width + 1; x += 16.2) { c.moveTo(x, 0); c.lineTo(x, height); }
-                    c.stroke();
-                    if (L.length < 2) return;
-                    c.beginPath(); c.moveTo(px(0), height); for (let i = 0; i < L.length; i++) c.lineTo(px(i), py(L[i])); c.lineTo(width, height); c.closePath(); c.fillStyle = Qt.rgba(0.49, 0.72, 1, 0.22); c.fill();
-                    c.beginPath(); for (let i = 0; i < L.length; i++) c.lineTo(px(i), py(L[i])); c.strokeStyle = "#7DB8FF"; c.lineWidth = 1.8; c.lineJoin = "round"; c.stroke();
-                }
-            }
-            Fosforo { x: 25; y: 75; color: win.mem > 0.88 ? "#FF9A2E" : "#7DB8FF"; text: "RAM" + String(Math.round(win.mem * 100)).padStart(8) + "%" }
-            Rectangle { x: 25; y: 89; width: 82; height: 4; color: "#1D3470"; Rectangle { height: 4; width: parent.width * win.mem; color: win.mem > 0.88 ? "#FF9A2E" : "#7DB8FF"; Behavior on width { NumberAnimation { duration: 400 } } } }
-        }
-    }
-
-    // ── Nota: foglietto con la puntina, si scrive e si salva da sola ──
+    // ── Post-it: foglietto con la puntina, si scrive e si salva da solo. Passandoci sopra: colore e «un altro» ──
     Component {
         id: cNota
         Item {
             id: foglio
             readonly property real fattore: parent && parent.fattore ? parent.fattore : 1
-            Pezzo { nome: parent.height > 140 ? "foglio" : "foglietto" }
+            readonly property int n: parent && parent.n !== undefined ? parent.n : -1
+            readonly property int c: parent && parent.c !== undefined ? parent.c : 0
+            readonly property var carta: win.carte[c] || win.carte[0]
+            Pezzo { nome: (parent.height > 140 ? "foglio" : "foglietto") + foglio.carta.o }
             FileView {
                 id: noteFile
-                path: Quickshell.env("HOME") + "/.config/orbita/nota.txt"
+                path: foglio.n < 0 ? "" : Quickshell.env("HOME") + "/.config/orbita/nota" + (foglio.n ? "-" + (foglio.n + 1) : "") + ".txt"
                 printErrors: false
-                onLoaded: if (!note.activeFocus) note.text = noteFile.text()
+                watchChanges: true; onFileChanged: reload()        // anche Astro e l'altro schermo scrivono qui
+                onLoaded: if (!note.activeFocus && !saveLater.running && note.text !== noteFile.text()) note.text = noteFile.text()
             }
             Timer { id: saveLater; interval: 600; onTriggered: noteFile.setText(note.text) }
+            Component.onCompleted: if (win.scrivi === n) { win.scrivi = -1; note.forceActiveFocus(); }
             Flickable {
+                id: scorre
                 x: 14; y: 27
                 width: parent.width - 28; height: parent.height - 27 - 12
                 contentHeight: note.implicitHeight
@@ -782,144 +782,58 @@ PanelWindow {
                         text: note.text || Tr.t("Scrivi un promemoria")
                         textFormat: Text.PlainText
                         wrapMode: Text.Wrap
-                        font: note.font; color: note.text ? note.color : "#8A6A1E"
+                        font: note.font; color: note.text ? note.color : foglio.carta.tenue
                     }
                 }
                 TextArea.flickable: TextArea {
                     id: note
                     wrapMode: TextEdit.Wrap
+                    textFormat: TextEdit.PlainText
                     color: "#12245A"
-                    font.family: "Breip"; font.pixelSize: 28
+                    font.family: "Breip"; font.pixelSize: Theme.tTestata
                     renderType: foglio.fattore === 1 ? Text.NativeRendering : Text.QtRendering      // i tratti sottili restano interi
-                    selectionColor: "#FFB347"
+                    selectionColor: foglio.c === 3 ? "#7DB8FF" : "#FFB347"
                     selectedTextColor: "#12245A"
                     leftPadding: 8; rightPadding: 8; topPadding: 0; bottomPadding: 0
                     background: null
                     onTextChanged: if (activeFocus) saveLater.restart()
+                    onActiveFocusChanged: if (!activeFocus && saveLater.running) { saveLater.stop(); noteFile.setText(text); }
                     Keys.onEscapePressed: focus = false
                 }
             }
-        }
-    }
-
-    // ── Disco: dischetto con l'etichetta ──
-    Component {
-        id: cDisco
-        Item {
-            function tocca() { win.apri("orbita-file"); }
-            Pezzo { nome: "dischetto" }
-            Scritta { x: 26; y: 64; text: win.spazio(win.diskFreeGb); color: win.carta; font.pixelSize: 20; font.weight: Font.ExtraBold }
-            Scritta { x: 26; y: 89; text: Tr.t("liberi su %1", win.spazio(win.diskTotGb)); color: "#5B6B88"; font.pixelSize: 11 }
-            Rectangle {
-                x: 26; y: 108; width: 80; height: 7; radius: 3.5
-                color: "#D5E0F0"
-                Rectangle {
-                    width: Math.max(7, parent.width * win.disk); height: parent.height; radius: 3.5
-                    color: win.disk > 0.9 ? "#FF8A1E" : "#2468EE"
-                    Behavior on width { NumberAnimation { duration: 600; easing.type: Easing.OutCubic } }
+            Scorri { di: scorre; x: parent.width - 13; color: foglio.carta.tenue }
+            HoverHandler { id: qui }
+            Row {
+                x: parent.width - width - 12; y: 9; spacing: 6
+                opacity: qui.hovered && !win.editing && !win.ridim ? 1 : 0; visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: Theme.breve } }
+                Rectangle {   // il colore dopo
+                    width: 18; height: 18; radius: height / 2; color: win.carte[(foglio.c + 1) % win.carte.length].tinta
+                    border.width: 2; border.color: "#12245A"
+                    scale: mc.containsMouse ? 1.15 : 1
+                    Accessible.role: Accessible.Button; Accessible.name: Tr.t("Colore")
+                    MouseArea { id: mc; anchors.fill: parent; anchors.margins: -3; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { tiles.setProperty(foglio.parent.posto, "c", (foglio.c + 1) % win.carte.length); win.save(); } }
                 }
-            }
-        }
-    }
-
-    // ── Sicurezza: il lucchetto si apre se il firewall è spento ──
-    Component {
-        id: cSic
-        Item {
-            Pezzo { nome: win.fwOn ? "lucchetto" : "lucchetto_aperto" }
-            Scritta { x: 22; y: 72; width: 88; horizontalAlignment: Text.AlignHCenter; text: win.fwOn ? Tr.t("Protetto") : Tr.t("Aperto"); color: win.fwOn ? "white" : "#FFB057"; font.pixelSize: 15; font.weight: Font.ExtraBold }
-            Scritta { x: 22; y: 93; width: 88; horizontalAlignment: Text.AlignHCenter; text: win.fwOn ? Tr.t("firewall attivo") : Tr.t("firewall spento"); color: "#9DB9EE"; font.pixelSize: 11 }
-        }
-    }
-
-    // ── Timer: 25 minuti con Non disturbare. La luna arancione fa un giro intero attorno al pianeta ──
-    Component {
-        id: cFocus
-        Item {
-            id: fo
-            readonly property int remain: win.shell ? win.shell.focusLeft : 1500
-            readonly property int total: win.shell ? win.shell.focusTotal : 1500
-            readonly property bool run: win.shell !== null && win.shell.focusRun
-            property real giro: total > 0 ? 1 - remain / total : 0
-            Behavior on giro { NumberAnimation { duration: 600; easing.type: Easing.InOutQuad } }
-            function tocca() { if (win.shell) win.shell.focusToggle(); }
-            Pezzo { nome: "timer" }
-            Canvas {
-                anchors.fill: parent
-                property real g: fo.giro
-                onGChanged: requestPaint()
-                onPaint: { const c = getContext("2d"); c.reset(); if (g <= 0.001) return; c.strokeStyle = "#FF8A1E"; c.lineWidth = 6; c.lineCap = "round"; c.beginPath(); c.arc(66, 66, 51.5, -Math.PI / 2, -Math.PI / 2 + g * 2 * Math.PI); c.stroke(); }
-            }
-            Item { width: 16; height: 16; x: 58 + 51.5 * Math.sin(fo.giro * 2 * Math.PI); y: 58 - 51.5 * Math.cos(fo.giro * 2 * Math.PI); Pezzo { nome: "luna_arancio" } }
-            Cifre { anchors.horizontalCenter: parent.horizontalCenter; y: 46; height: 30; text: win.tempo(fo.remain); size: 31; color: "white" }
-            Scritta { y: 78; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: fo.run ? Tr.t("in corso") : fo.remain < fo.total ? Tr.t("in pausa") : Tr.t("avvia"); color: "#D6E6FF"; font.pixelSize: 10 }
-            HoverHandler { id: fh }
-            readonly property bool fermo: !run && remain === total
-            function minuti(d) { if (fermo && win.shell) { const t = Math.max(5, Math.min(90, Math.round(total / 60) + d)) * 60; win.shell.focusTotal = t; win.shell.focusLeft = t; win.save(); } }
-            MouseArea { anchors.fill: parent; acceptedButtons: Qt.NoButton; enabled: fo.fermo && !win.editing; onWheel: (w) => fo.minuti(w.angleDelta.y > 0 ? 5 : -5) }
-            Repeater {      // più o meno minuti: compaiono a timer fermo
-                model: [-5, 5]
-                Rectangle {
-                    required property int modelData
-                    x: modelData < 0 ? 0 : fo.width - width; y: fo.height - height
-                    width: 28; height: 28; radius: 14; color: pmm.containsMouse ? "#FF8A1E" : "#12245A"
-                    opacity: fh.hovered && fo.fermo && !win.editing ? 1 : 0; visible: opacity > 0
-                    Behavior on opacity { NumberAnimation { duration: 140 } }
-                    Glyph { anchors.centerIn: parent; path: parent.modelData < 0 ? "M5 12h14" : "M12 5v14M5 12h14"; size: 14; stroke: 3; color: "white" }
-                    MouseArea { id: pmm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: fo.minuti(parent.modelData) }
-                }
-            }
-            Rectangle {   // azzera: compare solo a timer cominciato
-                anchors.right: parent.right; y: 0
-                width: 26; height: 26; radius: 13
-                color: "#12245A"
-                opacity: fh.hovered && fo.remain !== fo.total ? 1 : 0
-                visible: opacity > 0
-                Behavior on opacity { NumberAnimation { duration: 140 } }
-                Text { anchors.centerIn: parent; text: "↺"; color: "white"; font.pixelSize: 15; font.weight: Font.Bold }
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: if (win.shell) win.shell.focusReset() }
-            }
-        }
-    }
-
-    // ── Luna: la fase vera di stasera, calcolata dalla data (niente Internet) ──
-    Component {
-        id: cLuna
-        Item {
-            id: lu
-            readonly property real mese: 29.530588853
-            readonly property real eta: { const g = (new Date(Qt.formatDateTime(clock.date, "yyyy-MM-ddTHH:00:00")).getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5; return ((g % mese) + mese) % mese; }
-            readonly property real f: eta / mese           // 0 nuova, 0.5 piena
-            readonly property string nome: f < 0.034 || f > 0.966 ? Tr.t("Luna nuova") : f < 0.216 ? Tr.t("Falce crescente") : f < 0.284 ? Tr.t("Primo quarto") : f < 0.466 ? Tr.t("Gibbosa crescente") : f < 0.534 ? Tr.t("Luna piena") : f < 0.716 ? Tr.t("Gibbosa calante") : f < 0.784 ? Tr.t("Ultimo quarto") : Tr.t("Falce calante")
-            readonly property string poi: {
-                const piena = f < 0.466 || f >= 0.534, manca = ((piena ? 0.5 : 1) - f + 1) % 1 * mese;
-                return (piena ? "○ " : "● ") + Tr.data(new Date(clock.date.getTime() + manca * 864e5), "d MMM").replace(".", "");
-            }
-            Pezzo { nome: "luna" }
-            Canvas {     // l'ombra: tante passate un po' spostate, così il bordo è morbido
-                x: 30; y: 13; width: 72; height: 72
-                property real f: lu.f
-                onFChanged: requestPaint()
-                onPaint: {
-                    const c = getContext("2d"); c.reset(); c.translate(36, 36);
-                    const R = 31.7, cresce = f < 0.5, n = 10;
-                    c.fillStyle = Qt.rgba(0.035, 0.075, 0.2, 0.22);
-                    for (let i = 0; i < n; i++) {
-                        const t = Math.max(-1, Math.min(1, Math.cos(2 * Math.PI * f) + (i - n / 2) * 0.022));
-                        if (t <= -0.995) continue;
-                        c.beginPath();
-                        for (let k = 0; k <= 40; k++) { const a = -Math.PI / 2 + Math.PI * k / 40; c.lineTo((cresce ? -1 : 1) * R * Math.cos(a), R * Math.sin(a)); }
-                        for (let k = 40; k >= 0; k--) { const a = -Math.PI / 2 + Math.PI * k / 40; c.lineTo((cresce ? 1 : -1) * t * R * Math.cos(a), R * Math.sin(a)); }
-                        c.fill();
+                Rectangle {   // un altro post-it, qui accanto
+                    visible: win.notaLibera() >= 0
+                    width: 18; height: 18; radius: height / 2; color: "#12245A"
+                    scale: mp.containsMouse ? 1.15 : 1
+                    Accessible.role: Accessible.Button; Accessible.name: Tr.t("Nuova nota")
+                    Glyph { anchors.centerIn: parent; path: "M12 5v14M5 12h14"; size: 11; stroke: 4; color: "white" }
+                    MouseArea {
+                        id: mp; anchors.fill: parent; anchors.margins: -3; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            const q = tiles.get(foglio.parent.posto);
+                            win.scrivi = win.notaLibera();
+                            if (!win.aggiungi("nota", foglio.parent.posto, q.t, q.s)) { win.scrivi = -1; if (win.shell) win.shell.widgetEdit = true; win.galleryOpen = true; }      // non ci sta: si apre la modifica, che lo dice
+                        }
                     }
                 }
             }
-            Scritta { x: 17; y: 85; width: 98; horizontalAlignment: Text.AlignHCenter; text: lu.nome; color: "white"; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9; font.pixelSize: 12; font.weight: Font.ExtraBold }
-            Scritta { y: 100; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: lu.poi; color: "#9DB9EE"; font.pixelSize: 11 }
         }
     }
 
-    // ── Da fare: si scrive e si preme Invio, un clic spunta, la × toglie ──
+    // ── Da fare: si scrive e si preme Invio; un clic spunta e manda in fondo, tenendo premuto si sposta, la × toglie (e si rimette) ──
     Component {
         id: cFare
         Item {
@@ -927,71 +841,112 @@ PanelWindow {
             readonly property bool grande: height > 140
             readonly property int mancano: { let n = 0; rif; for (let i = 0; i < cose.count; i++) if (!cose.get(i).fatto) n++; return n; }
             property int rif: 0
+            property var tolta: null                       // l'ultima tolta, per qualche secondo: { testo, fatto, i }
             ListModel { id: cose }
             FileView {
                 id: fileFare
                 path: Quickshell.env("HOME") + "/.config/orbita/dafare.json"; printErrors: false
-                watchChanges: true; onFileChanged: reload()        // anche il comando «dafare» scrive qui
-                onLoaded: { try { const L = JSON.parse(text()); cose.clear(); for (const v of L) cose.append({ testo: String(v.testo || ""), fatto: !!v.fatto }); } catch (e) {} fa.rif++; }
+                watchChanges: true; onFileChanged: reload()        // anche il comando «dafare» e Astro scrivono qui
+                onLoaded: {
+                    if (text() === fa.scritto()) return;           // l'ho appena scritto io: niente da rifare
+                    try { const L = JSON.parse(text()).filter(v => v && v.testo); cose.clear(); for (const v of L) cose.append({ testo: String(v.testo), fatto: !!v.fatto }); fa.ordina(); } catch (e) {}
+                    fa.rif++;
+                }
             }
-            function salva() { const L = []; for (let i = 0; i < cose.count; i++) L.push({ testo: cose.get(i).testo, fatto: cose.get(i).fatto }); fileFare.setText(JSON.stringify(L, null, 1)); rif++; }
-            Pezzo { nome: fa.grande ? "cartellina" : "cartella" }
-            Scritta { visible: fa.grande; x: 24; y: 27; text: Tr.t("Da fare"); color: win.carta; font.pixelSize: 17; font.weight: Font.ExtraBold }
-            Scritta { y: 1; width: parent.width; height: 18; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; text: !cose.count ? Tr.t("Da fare") : fa.mancano ? Tr.t("%1 di %2", cose.count - fa.mancano, cose.count) : Tr.t("Finito!"); color: win.carta; font.pixelSize: 11; font.weight: Font.ExtraBold }
+            function scritto() { const L = []; for (let i = 0; i < cose.count; i++) L.push({ testo: cose.get(i).testo, fatto: cose.get(i).fatto }); return JSON.stringify(L, null, 1); }
+            function salva() { fileFare.setText(scritto()); rif++; }
+            function togli(i) { tolta = { testo: cose.get(i).testo, fatto: cose.get(i).fatto, i: i }; ripensaci.restart(); cose.remove(i); salva(); }
+            function ordina() { let f = 0; for (let i = 0; i < cose.count; i++) if (!cose.get(i).fatto) { if (i !== f) cose.move(i, f, 1); f++; } }      // i fatti in fondo
+            Timer { id: dopo; interval: 550; onTriggered: { fa.ordina(); fa.salva(); } }      // prima si vede la spunta, poi scende
+            Timer { id: ripensaci; interval: 7000; onTriggered: fa.tolta = null }
+            Pezzo { nome: fa.grande ? "elenco_grande" : "elenco" }
+            Scritta { visible: fa.grande; x: 24; y: 26; text: Tr.t("Da fare"); color: win.avorio; font.pixelSize: Theme.tCapo; font.weight: Font.Bold }
+            Scritta { id: conto; x: parent.width - width - 24; y: fa.grande ? 28 : riga.y; height: fa.grande ? 18 : riga.height; verticalAlignment: Text.AlignVCenter; text: !cose.count ? "" : fa.mancano ? Tr.t("%1 di %2", cose.count - fa.mancano, cose.count) : Tr.t("Finito!"); color: win.cenere; font.pixelSize: Theme.tNota; font.weight: Font.Bold }
             Item {
                 id: riga
-                x: 20; y: fa.grande ? 54 : 22; width: parent.width - 40; height: 26
-                Rectangle { anchors.fill: parent; radius: 13; color: campo.activeFocus ? "#DCE8FA" : "#E6EDF7" }
-                Glyph { x: 7; anchors.verticalCenter: parent.verticalCenter; path: "M12 5v14M5 12h14"; size: 14; stroke: 3; color: "#2468EE" }
+                x: 18; y: fa.grande ? 54 : 21; width: parent.width - 36 - (fa.grande ? 0 : conto.implicitWidth + 14); height: 26
+                Rectangle { anchors.fill: parent; radius: Theme.rM; color: campo.activeFocus ? "#24262C" : "#1F2126"; border.width: campo.activeFocus ? 2 : 0; border.color: win.avorio }
+                Glyph { x: 7; anchors.verticalCenter: parent.verticalCenter; path: "M12 5v14M5 12h14"; size: 14; stroke: 3; color: win.avorio }
                 TextField {
                     id: campo
                     anchors.fill: parent; leftPadding: 27; rightPadding: 10; topPadding: 0; bottomPadding: 0
                     verticalAlignment: TextInput.AlignVCenter; background: null; maximumLength: 120
-                    placeholderText: Tr.t("Aggiungi una cosa da fare"); placeholderTextColor: "#6B7B98"; color: win.carta
-                    selectionColor: "#2468EE"; selectedTextColor: "white"
-                    font.family: Theme.fontUi; font.pixelSize: 13; font.weight: Font.DemiBold
-                    onAccepted: { const t = text.trim(); if (!t) return; cose.insert(0, { testo: t, fatto: false }); text = ""; fa.salva(); }
+                    placeholderText: Tr.t("Aggiungi una cosa da fare"); placeholderTextColor: win.cenere; color: win.avorio
+                    selectionColor: win.avorio; selectedTextColor: "#17181B"
+                    font.family: Theme.fontUi; font.pixelSize: Theme.tVoce; font.weight: Font.DemiBold
+                    onAccepted: { const t = text.trim(); if (!t) return; cose.insert(0, { testo: t, fatto: false }); text = ""; fa.salva(); elenco.positionViewAtBeginning(); }
                     Keys.onEscapePressed: focus = false
                 }
             }
             ListView {
-                x: 20; y: riga.y + 30; width: parent.width - 40; height: parent.height - y - 13
+                id: elenco
+                x: 20; y: riga.y + 28; width: parent.width - 40; height: parent.height - y - 18
                 clip: true; model: cose; boundsBehavior: Flickable.StopAtBounds
+                move: Transition { NumberAnimation { property: "y"; duration: Theme.medio; easing.type: Easing.OutCubic } }
+                moveDisplaced: Transition { NumberAnimation { property: "y"; duration: Theme.breve; easing.type: Easing.OutCubic } }
+                addDisplaced: Transition { NumberAnimation { property: "y"; duration: Theme.breve; easing.type: Easing.OutCubic } }
+                removeDisplaced: Transition { NumberAnimation { property: "y"; duration: Theme.breve; easing.type: Easing.OutCubic } }
                 delegate: Item {
                     id: voce
                     required property int index
                     required property string testo
                     required property bool fatto
-                    width: ListView.view.width; height: 24
-                    Rectangle { x: 4; width: parent.width - 8; height: 1; anchors.bottom: parent.bottom; color: "#DDE6F2" }
+                    readonly property bool vicino: vm.containsMouse || xm.containsMouse
+                    width: ListView.view.width; height: Math.max(23, dice.implicitHeight + 6)
+                    z: vm.porta ? 5 : 0
+                    Rectangle { x: 28; width: parent.width - 32; height: 1; anchors.bottom: parent.bottom; color: "#26282E"; visible: !vm.porta && voce.index < cose.count - 1 }
+                    Rectangle { anchors.fill: parent; anchors.margins: 1; radius: Theme.rS; visible: vm.porta; color: win.acceso; border.width: 2; border.color: win.avorio }
                     Rectangle {
-                        x: 5; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; radius: 8
-                        color: voce.fatto ? "#2468EE" : "transparent"; border.width: voce.fatto ? 0 : 1.8; border.color: "#8FA3C4"
-                        Behavior on color { ColorAnimation { duration: 150 } }
-                        Glyph { anchors.centerIn: parent; visible: voce.fatto; path: "M5 13l4 4L19 7"; size: 11; stroke: 4; color: "white" }
+                        id: tondo
+                        x: 5; y: 3; width: 17; height: 17; radius: height / 2
+                        color: voce.fatto ? win.avorio : vm.containsMouse ? win.acceso : "transparent"; border.width: voce.fatto ? 0 : 2; border.color: vm.containsMouse ? win.avorio : "#7D8088"
+                        Behavior on color { ColorAnimation { duration: Theme.breve } }
+                        Glyph { anchors.centerIn: parent; path: "M5 13l4 4L19 7"; size: 12; stroke: 4; color: "#17181B"; scale: voce.fatto ? 1 : 0; visible: scale > 0; Behavior on scale { NumberAnimation { duration: Theme.medio; easing.type: Easing.OutBack; easing.overshoot: 3 } } }
+                        SequentialAnimation { id: salto; NumberAnimation { target: tondo; property: "scale"; to: 0.75; duration: Theme.rapido } SpringAnimation { target: tondo; property: "scale"; to: 1; spring: 5; damping: 0.22; epsilon: 0.01 } }
                     }
-                    Scritta { x: 28; width: parent.width - (vm.containsMouse || xm.containsMouse ? 52 : 32); anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; textFormat: Text.PlainText; text: voce.testo; color: voce.fatto ? "#8494B0" : win.carta; font.strikeout: voce.fatto; font.pixelSize: 13 }
-                    MouseArea { id: vm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { cose.setProperty(voce.index, "fatto", !voce.fatto); fa.salva(); } }
+                    Scritta { id: dice; x: 28; y: 3; width: parent.width - 52; wrapMode: Text.Wrap; maximumLineCount: fa.grande ? 3 : 2; elide: Text.ElideRight; textFormat: Text.PlainText; text: voce.testo; color: voce.fatto ? "#8E9098" : win.avorio; font.strikeout: voce.fatto; font.pixelSize: Theme.tVoce; font.weight: voce.fatto ? Font.DemiBold : Font.Bold }
+                    MouseArea {
+                        id: vm
+                        property bool porta: false
+                        anchors.fill: parent; hoverEnabled: true; preventStealing: porta; pressAndHoldInterval: 280
+                        cursorShape: porta ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+                        onClicked: { cose.setProperty(voce.index, "fatto", !voce.fatto); salto.restart(); fa.salva(); dopo.restart(); }
+                        onPressAndHold: if (!voce.fatto && !dopo.running) porta = true
+                        onPositionChanged: (m) => {
+                            if (!porta) return;
+                            const y = mapToItem(elenco.contentItem, m.x, m.y).y, j = elenco.indexAt(10, y), v = j < 0 ? null : elenco.itemAtIndex(j);
+                            if (!v || j === voce.index || cose.get(j).fatto) return;
+                            if (j > voce.index ? y > v.y + v.height - voce.height : y < v.y + voce.height) cose.move(voce.index, j, 1);      // misure diverse: si scambiano solo quando non tornerebbero indietro
+                        }
+                        onReleased: if (porta) { porta = false; fa.salva(); }
+                        onCanceled: porta = false
+                    }
                     Item {
-                        anchors.right: parent.right; width: 23; height: 23; visible: vm.containsMouse || xm.containsMouse
-                        Glyph { anchors.centerIn: parent; path: "M6 6l12 12M18 6L6 18"; size: 12; stroke: 3; color: xm.containsMouse ? "#E5620A" : "#5B6B88" }
-                        MouseArea { id: xm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { cose.remove(voce.index); fa.salva(); } }
+                        anchors.right: parent.right; width: 23; height: 23; visible: voce.vicino && !vm.porta
+                        Glyph { anchors.centerIn: parent; path: "M6 6l12 12M18 6L6 18"; size: 12; stroke: 3; color: xm.containsMouse ? win.rosso : win.cenere }
+                        MouseArea { id: xm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: fa.togli(voce.index) }
                     }
                 }
-                Scritta { visible: cose.count === 0; x: 8; y: 4; text: Tr.t("Niente da fare. Che vita!"); color: "#6B7B98"; font.pixelSize: 12 }
+                Scritta { visible: cose.count === 0 && !fa.tolta; width: parent.width; height: parent.height; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; wrapMode: Text.WordWrap; text: Tr.t("Niente da fare. Che vita!"); color: win.cenere; font.pixelSize: Theme.tTesto }
             }
-        }
-    }
-
-    // ── Rete: router col suo schermino ──
-    Component {
-        id: cRete
-        Item {
-            function tocca() { win.apri("orbita-impostazioni", "rete"); }
-            Pezzo { nome: "router" }
-            Scritta { x: 21; y: 63; width: 90; elide: Text.ElideRight; text: win.netName || "…"; color: "white"; font.pixelSize: 12; font.weight: Font.ExtraBold }
-            Scritta { x: 21; y: 78; text: "↓ " + win.speed(win.rxRate); color: "#7DB8FF"; font.pixelSize: 11 }
-            Scritta { x: 21; y: 91; text: "↑ " + win.speed(win.txRate); color: "#FFB057"; font.pixelSize: 11 }
+            Rectangle {   // la riga tagliata in fondo sfuma nella carta
+                x: elenco.x; y: elenco.y + elenco.height - height; width: elenco.width; height: 16
+                visible: !elenco.atYEnd && elenco.contentHeight > elenco.height + 4
+                gradient: Gradient { GradientStop { position: 0; color: "#001F2224" } GradientStop { position: 0.75; color: "#1F2224" } }
+            }
+            Scorri { di: elenco; x: parent.width - 18; color: win.cenere }
+            Rectangle {   // appena tolta una: si può rimettere
+                visible: fa.tolta !== null
+                anchors.horizontalCenter: parent.horizontalCenter; y: parent.height - height - 16
+                width: rim.width + 24; height: 26; radius: height / 2; color: rm.containsMouse ? "#FFFFFF" : win.avorio
+                Row {
+                    id: rim
+                    anchors.centerIn: parent; spacing: 7
+                    Glyph { anchors.verticalCenter: parent.verticalCenter; path: "M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"; size: 13; stroke: 3; color: "#17181B" }
+                    Scritta { anchors.verticalCenter: parent.verticalCenter; text: Tr.t("Rimetti"); color: "#17181B"; font.pixelSize: Theme.tVoce }
+                }
+                MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { const v = fa.tolta; fa.tolta = null; if (!v) return; cose.insert(Math.min(v.i, cose.count), { testo: v.testo, fatto: v.fatto }); fa.ordina(); fa.salva(); } }
+            }
         }
     }
 
@@ -1004,56 +959,52 @@ PanelWindow {
         source: "img/oggetti/" + nome + ".png"
         smooth: true; mipmap: true; asynchronous: true
     }
-    // un foglio del calendario: giorno e frase (e il mese intero, in quello grande)
-    component Pagina: Item {
-        id: pg
-        property int tw: 2
-        property int th: 1
-        property string giorno
-        property string frase
-        property real cade: 0
-        readonly property date d: new Date((giorno || "2026-01-01") + "T12:00")
-        readonly property bool festivo: win.festa(d)
-        x: 10; y: 33 + cade
-        width: tw * win.cell + (tw - 1) * win.gap - 20; height: th * win.cell + (th - 1) * win.gap - 45
-        Scritta { visible: pg.tw === 1; y: 2; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: Tr.data(pg.d, "dddd d"); color: pg.festivo ? win.rosso : "#66666B"; font.pixelSize: 12; font.weight: Font.ExtraBold }
+    // quanto c'è ancora sotto: una linguetta, solo se il testo o l'elenco non ci sta tutto
+    component Scorri: Rectangle {
+        property Flickable di
+        y: di.y + di.visibleArea.yPosition * di.height
+        width: 3; height: Math.max(14, di.visibleArea.heightRatio * di.height); radius: width / 2
+        opacity: 0.5
+        visible: di.contentHeight > di.height + 10
+    }
+    // una finestra del calendario: se cambia il testo, il rullo gira
+    component Rullo: Item {
+        id: ru
+        property string testo
+        property color tinta: win.avorio
+        property bool cifre: false
+        property bool pallino: false
+        property string visto: ""             // quello che si legge ora, coi suoi modi: cambia a metà del giro
+        property color vista: win.avorio
+        property bool grandi: false
+        property real gira: 0
+        clip: true
+        function mostra() { visto = testo; vista = tinta; grandi = cifre; }
+        function cambia() { if (visto === "" || !visible || Theme.fermo) { giro.stop(); gira = 0; mostra(); } else giro.restart(); }
+        onTestoChanged: cambia()
+        onTintaChanged: if (!giro.running) cambia()
+        onCifreChanged: if (!giro.running) cambia()
+        onVisibleChanged: if (visible) mostra()
+        Component.onCompleted: mostra()
+        SequentialAnimation {
+            id: giro
+            NumberAnimation { target: ru; property: "gira"; to: -1; duration: Theme.breve; easing.type: Easing.InCubic }
+            ScriptAction { script: { ru.mostra(); ru.gira = 1; } }
+            NumberAnimation { target: ru; property: "gira"; to: 0; duration: Theme.lungo; easing.type: Easing.OutBack; easing.overshoot: 0.8 }
+        }
         Item {
-            visible: pg.tw > 1; width: 82; height: 88
-            Cifre { width: parent.width; y: 5; height: 56; text: pg.d.getDate(); size: 66; color: pg.festivo ? win.rosso : win.nero }
-            Scritta { y: 66; width: parent.width; horizontalAlignment: Text.AlignHCenter; text: pg.d.toLocaleString(win.it, "dddd"); color: pg.festivo ? win.rosso : "#66666B"; font.pixelSize: 12 }
-            Rectangle { x: 82; y: 12; width: 1; height: 66; color: "#D6D6D9" }
-        }
-        Scritta {
-            x: pg.tw > 1 ? 94 : 6; y: pg.tw > 1 ? 4 : 18
-            width: parent.width - x - (pg.tw > 1 ? 10 : 6); height: (pg.tw > 1 ? 88 : pg.height) - y - (pg.tw > 1 ? 4 : 2)
-            text: pg.frase; textFormat: Text.PlainText; wrapMode: Text.WordWrap; elide: Text.ElideRight
-            verticalAlignment: Text.AlignVCenter; horizontalAlignment: pg.tw > 1 ? Text.AlignLeft : Text.AlignHCenter
-            fontSizeMode: Text.Fit; minimumPixelSize: 9; font.pixelSize: pg.tw > 1 ? 17 : 13; font.weight: Font.ExtraBold; lineHeight: 0.95; color: win.nero
-        }
-        Grid {
-            id: gm
-            visible: pg.th > 1
-            readonly property int lead: (new Date(pg.d.getFullYear(), pg.d.getMonth(), 1).getDay() + 6) % 7      // lunedì = 0
-            readonly property int days: new Date(pg.d.getFullYear(), pg.d.getMonth() + 1, 0).getDate()
-            readonly property int weeks: Math.ceil((lead + days) / 7)
-            readonly property real cw: (pg.width - 16) / 7
-            readonly property real ch: (pg.height - 98 - 6) / (weeks + 1)
-            x: 8; y: 98; columns: 7
-            Repeater { model: [1, 2, 3, 4, 5, 6, 0].map(g => Tr.loc.standaloneDayName(g, Locale.NarrowFormat)); Scritta { required property string modelData; required property int index; width: gm.cw; height: gm.ch; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; text: modelData; color: index === 6 ? win.rosso : "#66666B"; font.pixelSize: 10 } }
-            Repeater {
-                model: pg.th > 1 ? gm.weeks * 7 : 0
-                Item {
-                    id: cella
-                    required property int index
-                    readonly property int n: index - gm.lead + 1
-                    readonly property bool ora: n === pg.d.getDate()
-                    width: gm.cw; height: gm.ch
-                    Rectangle { anchors.centerIn: parent; width: Math.min(26, parent.width); height: Math.min(20, parent.height); radius: height / 2; color: win.rosso; visible: cella.ora }
-                    Scritta { anchors.centerIn: parent; text: cella.n >= 1 && cella.n <= gm.days ? cella.n : ""; color: cella.ora ? "white" : cella.n >= 1 && cella.n <= gm.days && win.festa(new Date(pg.d.getFullYear(), pg.d.getMonth(), cella.n)) ? win.rosso : win.nero; font.pixelSize: 12; font.weight: cella.ora ? Font.ExtraBold : Font.DemiBold }
-                }
+            width: parent.width; height: parent.height; y: ru.gira * height
+            Cifre { visible: ru.grandi; anchors.fill: parent; text: ru.grandi ? ru.visto : ""; size: 62; color: ru.vista }
+            Rectangle { visible: ru.pallino; x: 7; anchors.verticalCenter: parent.verticalCenter; width: 6; height: 6; radius: height / 2; color: win.rosso }
+            Scritta {
+                visible: !ru.grandi; x: ru.pallino ? 17 : 7; y: riga ? 0 : 4; width: parent.width - x - 7; height: parent.height - 2 * y
+                readonly property bool riga: ru.height < 20
+                text: ru.grandi ? "" : ru.visto; textFormat: Text.PlainText; wrapMode: riga ? Text.NoWrap : Text.WordWrap; elide: Text.ElideRight
+                horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                fontSizeMode: Text.Fit; minimumPixelSize: 9; font.pixelSize: riga ? 11 : 15; lineHeight: riga ? 1 : 0.95; color: ru.vista
             }
         }
-        Rectangle { visible: pg.th > 1; x: 12; y: 92; width: pg.width - 24; height: 1; color: "#D6D6D9" }
+        Rectangle { visible: ru.grandi; y: parent.height / 2 - 0.8; width: parent.width; height: 1.6; color: "#0B0B0D" }      // fra le due palette
     }
     component Scritta: Text {
         property bool ombra: false
@@ -1061,15 +1012,16 @@ PanelWindow {
         style: ombra ? Text.Raised : Text.Normal
         styleColor: "#99200F04"
     }
-    component Fosforo: Text { color: "#7DB8FF"; font.family: "Roboto Mono"; font.pixelSize: 11; font.weight: Font.Bold; lineHeightMode: Text.FixedHeight; lineHeight: 13 }
     // cifre strette, col disegno (non la riga) al centro esatto dell'altezza data
     component Cifre: Text {
         property real size: 40
+        property string famiglia: "Bebas Neue"
         property bool ombra: false
-        TextMetrics { id: cm; font.family: "Bebas Neue"; font.pixelSize: 100; font.weight: Font.Bold; text: "0" }
+        TextMetrics { id: cm; font.family: famiglia; font.pixelSize: 100; font.weight: Font.Bold; text: "0" }
         FontMetrics { id: cf; font: cm.font }
         verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignHCenter
-        font.family: "Bebas Neue"; font.pixelSize: size; font.weight: Font.Bold
+        font.family: famiglia; font.pixelSize: size; font.weight: Font.Bold
+        renderType: Text.CurveRendering      // ingrandite fino al doppio: curve vere, senza spigoli
         transform: Translate { y: -((cf.ascent - cf.descent) / 2 + cm.tightBoundingRect.y + cm.tightBoundingRect.height / 2) * size / 100 }
         style: ombra ? Text.Raised : Text.Normal
         styleColor: "#99400800"
@@ -1097,7 +1049,7 @@ PanelWindow {
         onChChanged: if (ora !== ch && giro === 1) { prima = ora; ora = ch; cade.restart(); }
         SequentialAnimation {
             id: cade
-            NumberAnimation { target: pa; property: "giro"; from: 0; to: 1; duration: 520; easing.type: Easing.InOutQuad }
+            NumberAnimation { target: pa; property: "giro"; from: 0; to: 1; duration: 520; easing.type: Easing.InOutCubic }
             ScriptAction { script: { pa.prima = pa.ora; if (pa.ora !== pa.ch) { pa.ora = pa.ch; cade.restart(); } } }
         }
         Pezzo { nome: "paletta" }
@@ -1166,7 +1118,7 @@ PanelWindow {
                 Column {
                     visible: parent.digit
                     y: parent.digit ? -Number(parent.ch) * roll.cellH : 0
-                    Behavior on y { NumberAnimation { duration: 420; easing.type: Easing.OutBack; easing.overshoot: 1.1 } }
+                    Behavior on y { NumberAnimation { duration: Theme.lungo; easing.type: Easing.OutBack; easing.overshoot: 1.1 } }
                     Repeater {
                         model: 10
                         Text {
@@ -1174,6 +1126,7 @@ PanelWindow {
                             width: tm.advanceWidth; height: roll.cellH
                             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
                             text: index
+                            renderType: roll.size > 110 ? Text.CurveRendering : Text.QtRendering      // molto grandi: curve vere, senza spigoli
                             color: roll.fg
                             style: roll.thick > 0 ? Text.Outline : Text.Normal
                             styleColor: roll.fg
@@ -1199,7 +1152,7 @@ PanelWindow {
         border.width: on ? 0 : 1
         border.color: dark ? Qt.rgba(1, 1, 1, 0.12) : Theme.line
         scale: chipMa.pressed ? 0.95 : chipMa.containsMouse ? 1.03 : 1
-        Behavior on scale { NumberAnimation { duration: 120 } }
+        Behavior on scale { NumberAnimation { duration: Theme.breve } }
         Text {
             id: chipTxt
             anchors.centerIn: parent

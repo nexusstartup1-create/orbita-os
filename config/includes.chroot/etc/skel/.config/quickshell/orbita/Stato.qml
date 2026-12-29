@@ -22,7 +22,7 @@ Item {
         property bool accesa: true
         width: 24; height: 24; anchors.centerIn: parent
         opacity: accesa ? 1 : 0.28
-        Behavior on opacity { NumberAnimation { duration: 260 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.medio } }
         preferredRendererType: Shape.CurveRenderer
         ShapePath { strokeColor: st.color; strokeWidth: st.stroke; fillColor: "transparent"; capStyle: ShapePath.RoundCap; joinStyle: ShapePath.RoundJoin; PathSvg { path: on.d } }
     }
@@ -55,9 +55,9 @@ Item {
                 id: guscio
                 anchors.verticalCenter: parent.verticalCenter; width: parent.width - 3; height: parent.h; radius: height * 0.34
                 color: "transparent"; border.width: 1.3; border.color: Qt.rgba(st.color.r, st.color.g, st.color.b, 0.55)
-                Rectangle { x: 2.6; y: 2.6; height: parent.height - 5.2; radius: height * 0.3; width: Math.max(height * 0.5, (parent.width - 5.2) * Math.min(1, st.livello)); color: st.carica ? "#3DDC84" : st.livello <= 0.2 ? "#FF5A5A" : st.color; Behavior on width { NumberAnimation { duration: 300 } } }
+                Rectangle { x: 2.6; y: 2.6; height: parent.height - 5.2; radius: height * 0.3; width: Math.max(height * 0.5, (parent.width - 5.2) * Math.min(1, st.livello)); color: st.carica ? "#3DDC84" : st.livello <= 0.2 ? "#FF5A5A" : st.color; Behavior on width { NumberAnimation { duration: Theme.medio } } }
             }
-            Rectangle { anchors.verticalCenter: parent.verticalCenter; anchors.right: parent.right; width: 1.8; height: parent.h * 0.42; radius: 1; color: Qt.rgba(st.color.r, st.color.g, st.color.b, 0.55) }
+            Rectangle { anchors.verticalCenter: parent.verticalCenter; anchors.right: parent.right; width: 1.8; height: parent.h * 0.42; radius: width / 2; color: Qt.rgba(st.color.r, st.color.g, st.color.b, 0.55) }
         }
     }
 }

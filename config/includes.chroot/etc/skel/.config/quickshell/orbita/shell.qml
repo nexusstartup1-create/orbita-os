@@ -296,7 +296,6 @@ ShellRoot {
     property int focusLeft: 1500
     property bool focusRun: false
     onFocusRunChanged: if (focusRun) { if (mode !== "lavoro") setMode("lavoro"); } else if (mode === "lavoro") setMode("")
-    function focusToggle() { focusRun = !focusRun; }
     function focusReset() { focusRun = false; focusLeft = focusTotal; }
     Timer {
         running: orbita.focusRun; interval: 1000; repeat: true

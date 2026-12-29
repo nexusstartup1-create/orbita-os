@@ -29,9 +29,51 @@ QtObject {
     readonly property color muted: alto ? (dark ? "#DCE4F0" : "#2A3342") : dark ? "#AEB9CB" : "#4B5668"
     readonly property color subtle: alto ? muted : dark ? "#8F9BAF" : "#667286"
     readonly property color danger: "#EC4C4C"
+    readonly property color bene: dark ? "#3FCB8C" : "#14995A"      // riuscito, acceso, collegato
+    readonly property color attento: dark ? "#FFB03A" : "#C97A00"   // da guardare
+    readonly property color sole: "#FF8A1E"                          // il secondo colore di Orbita: segnalini, Astro, il secondo dato di un grafico
+    readonly property color soleChiaro: "#FFB45C"                    // lo stesso, sopra una superficie scura o colorata
+    readonly property color galleggia: dark ? "#2F3B50" : "#1C2430"  // messaggi e barrette che stanno sopra a tutto, con scritte bianche
+    readonly property color scelta: alpha(accent, dark ? 0.3 : 0.15) // la riga o la cosa scelta
+    readonly property color sopraBianco: "#E9F1FF"                   // un pulsante bianco sopra una testata, col mouse sopra
+    readonly property color suBianco: t1                             // e la sua scritta
+    readonly property color ombra: alpha("#12245A", dark ? 0.4 : 0.1)
+    readonly property color riquadro: dark ? alpha("#FFFFFF", 0.04) : bg   // una tessera sopra un foglio
+    function tessera(i) { return dark ? alpha(["#5AB0FF", "#6D8CFF", "#FF9A2E"][i % 3], 0.13) : ["#E3F0FF", "#E6EAFC", "#FFF0DE"][i % 3]; }
+    readonly property color velo: Qt.rgba(0.01, 0.03, 0.09, 0.45)     // sotto una finestrella
+    readonly property color fumetto: dark ? "#0B1019" : "#1C2430"   // suggerimenti, con scritte bianche
+    readonly property color binario: dark ? "#3A465B" : "#CBD5E2"   // la parte spenta di interruttori e cursori
     readonly property string font: "Manrope"
     readonly property string display: "Space Grotesk"
     readonly property string mono: "JetBrains Mono"
+    readonly property bool fermo: Sys.fermo || false
+    // ── Misure del disegno (REGOLE-DESIGN.md) ── gli stessi nomi e valori in Ui.qml (app), Theme.qml (scrivania) e P.qml (Cometa):
+    // le controlla prove/misura-design.py. Quello che è tutto tondo non ha una misura sua: radius: height / 2
+    readonly property int rXs: 6             // etichette, quadratini, barrette
+    readonly property int rS: 10             // righe, pulsanti con la sola icona, suggerimenti
+    readonly property int rM: 14             // caselle, voci di lato, menu
+    readonly property int rL: 18             // riquadri e tessere
+    readonly property int rXl: 22            // fogli, colonne, testate, finestrelle
+    readonly property int rFinestra: 28      // pannelli della scrivania
+    readonly property int margine: 10        // aria intorno ai fogli e alle colonne
+    readonly property int hMini: 28          // pulsanti dentro una riga stretta
+    readonly property int hPiccolo: 32       // pulsanti dentro un riquadro
+    readonly property int hNormale: 36       // pulsanti, campi, scelte
+    readonly property int hGrande: 42        // la cosa principale di una pagina, ricerche in cima a una colonna
+    readonly property int tMini: 11          // numeretti
+    readonly property int tNota: 12          // spiegazioni
+    readonly property int tVoce: 13          // pulsanti, menu
+    readonly property int tTesto: 14         // testo e campi
+    readonly property int tCapo: 16          // titolo di un riquadro
+    readonly property int tTitolo: 18        // titolo di una finestrella o di una parte
+    readonly property int tPagina: 22        // titolo di una pagina
+    readonly property int tTestata: 28       // titolo in una testata; più grande solo per orologi e copertine
+    // movimento: con «Meno movimento» è tutto subito
+    readonly property int rapido: fermo ? 0 : 90        // premere, passarci sopra
+    readonly property int breve: fermo ? 0 : 160        // cambiare stato, comparire
+    readonly property int medio: fermo ? 0 : 240        // aprire, spostarsi
+    readonly property int lungo: fermo ? 0 : 420        // pannelli grandi, scene brevi
+    readonly property real premuto: 0.96     // quanto si stringe quello che si preme
     // lingua: come Tr nella shell. Ui.t( "…", valore)
     readonly property var loc: Qt.locale(Sys.locale)
     readonly property bool destra: loc.textDirection === Qt.RightToLeft
@@ -79,6 +121,7 @@ QtObject {
         trash: "M4 7.2h16M9 7V5.2A1.7 1.7 0 0 1 10.7 3.5h2.6A1.7 1.7 0 0 1 15 5.2V7M6 7.2l.8 11.7a2.2 2.2 0 0 0 2.2 2.1h6a2.2 2.2 0 0 0 2.2-2.1L18 7.2zM10.2 11.2v5.6M13.8 11.2v5.6",
         disk: "M6.5 5.3A2 2 0 0 1 8.4 4h7.2a2 2 0 0 1 1.9 1.3l2.9 8c.1.3.1.5.1.8v3.6a2.3 2.3 0 0 1-2.3 2.3H5.8a2.3 2.3 0 0 1-2.3-2.3v-3.6c0-.3 0-.5.1-.8zM3.7 13.8h16.6M16.5 17h.01",
         update: "M12 7.5v8M8.7 12.3l3.3 3.3 3.3-3.3M3.2 12a8.8 8.8 0 1 0 17.6 0a8.8 8.8 0 1 0 -17.6 0z",
+        print: "M7 8.5V4.800c0-.7.6-1.300 1.300-1.300h7.400c.7 0 1.300.6 1.300 1.300v3.700M7 17H5.300A2.300 2.300 0 0 1 3 14.700v-3.900a2.300 2.300 0 0 1 2.300-2.300h13.400a2.300 2.300 0 0 1 2.300 2.300v3.900a2.300 2.300 0 0 1-2.300 2.300H17M7 14h10v6.500H7z",
         download: "M12 4v10.5M7.7 10.5l4.3 4.3 4.3-4.3M4.5 16.5v1.7A2.3 2.3 0 0 0 6.8 20.5h10.4a2.3 2.3 0 0 0 2.3-2.3v-1.7",
         globe: "M3.2 12a8.8 8.8 0 1 0 17.6 0a8.8 8.8 0 1 0 -17.6 0zM3.2 12h17.6M12 3.2c3.4 3.3 3.4 14.3 0 17.6M12 3.2c-3.4 3.3-3.4 14.3 0 17.6",
         home: "M4.5 10.7c0-.6.3-1.1.7-1.5l5.5-4.7c.8-.7 1.8-.7 2.6 0l5.5 4.7c.4.4.7.9.7 1.5v7.6a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2zM9.8 20.2v-4.7a2.2 2.2 0 0 1 4.4 0v4.7",
