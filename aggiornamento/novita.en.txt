@@ -1,3 +1,22 @@
+A safer Orbita: a Security page tells you what is wrong and fixes it with one click
+In Settings › Security: firewall, fixes, disk, antivirus, remote access and more, explained in plain words
+Astro works in a closed room: the commands it runs by itself cannot see passwords and keys and cannot reach the internet
+Astro no longer carries text read from other people's pages and documents into its memory
+The phone link only answers on networks where you paired it: in a café the port stays closed
+Docker and traffic capture are no longer given to new users. If you already have them, the Security page offers to ask for the password
+There is a new command to update from a computer at home, which checks the signature: orbita-aggiorna da ADDRESS
+The code for bringing your files back is longer, and nobody can block it any more by getting it wrong on purpose
+Kernel parts and old network protocols that hardly anyone uses, and that attacks often exploit, are now off
+Three new liquid glass wallpapers: two worlds brushing past each other, and where they cross the glass lights up
+They are called Horizons, Encounter and Blade of light: only blue, sky blue and white, in 4K, one for day and one for night
+If you never chose a wallpaper you will find Horizons already there. If you did choose one, yours stays
+Change them in Settings › Appearance, next to the previous ones
+Astro is now your secretary: tell it your job and it adapts to you, with appointments, reminders and documents
+“Remind me to call Anna tomorrow at 9”: it writes it down and tells you when it is time
+With an online brain it understands what you mean, instead of taking every sentence literally
+For long jobs it makes a plan, reads your documents, creates the file and checks again before saying “done”
+Desktop icons lift, make room for each other and go into folders. You can move several at once, and Esc puts them back
+More security: Astro asks permission in many more cases and shows you the whole command. Updates and file recovery are better protected too
 Astro is now a notch: it peeks out from the top edge, opens when you call it and widens when it answers
 At the bottom of the notch, black melts into liquid glass: it really bends what is behind it and ripples with your voice
 While it listens and thinks, it tells you in a couple of words

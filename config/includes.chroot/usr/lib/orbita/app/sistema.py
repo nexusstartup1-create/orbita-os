@@ -352,7 +352,7 @@ def ipc(*a): return sh("qs", "-c", "orbita", "ipc", "call", "orbita", *map(str, 
 
 def p_aspetto(*_):
     cur = (read(os.path.join(CONF, "cursore"), "").split() + ["", ""])[:2]
-    return {"cursore": cur[0] or "blu", "misura": cur[1] or "24", "tema": read(os.path.join(CONF, "tema"), "auto") or "auto", "accento": read(os.path.join(CONF, "accento"), "blu") or "blu", "sfondo": read(os.path.join(CONF, "sfondo"), "orbita").strip() or "orbita", "suoni": not os.path.exists(os.path.join(CONF, "suoni-spenti")), "riapri": not os.path.exists(os.path.join(CONF, "non-riaprire"))}
+    return {"cursore": cur[0] or "blu", "misura": cur[1] or "24", "tema": read(os.path.join(CONF, "tema"), "auto") or "auto", "accento": read(os.path.join(CONF, "accento"), "blu") or "blu", "sfondo": read(os.path.join(CONF, "sfondo"), "orizzonti").strip() or "orizzonti", "suoni": not os.path.exists(os.path.join(CONF, "suoni-spenti")), "riapri": not os.path.exists(os.path.join(CONF, "non-riaprire"))}
 
 
 def a_aspetto(what, *a):
@@ -481,6 +481,22 @@ def a_computer(what, *a):
         return T(e.strip().splitlines()[-1]) if c and e.strip() else T("Non ci sono riuscito.") if c else ""
 
 
+# ── sicurezza ──
+def p_sicurezza(*_): return js(sh("scudo", "json", t=70)[1], {"voto": -1, "cose": []})
+
+
+def a_sicurezza(what, *a):
+    if what == "cartella": os.chmod(os.path.expanduser("~"), os.stat(os.path.expanduser("~")).st_mode & ~0o007); return ""
+    if what == "guardia": sh("sentinella", t=60); sh("sentinella", "ogni-giorno", t=30); return ""
+    if what == "sentinella": sh("sentinella", "ok", t=60); return ""
+    if what == "riavvio": sh("systemctl", "reboot"); return ""
+    pulita = sh("sentinella", "pulita", t=60)[0] == 0        # se prima era tutto in ordine, quello che cambia adesso l'hai chiesto tu
+    c, _, e = sh("pkexec", "/usr/local/sbin/orbita-sicurezza-root", what, t=1800)
+    if c == 0 and pulita: sh("sentinella", "ok", t=60)
+    if c in (126, 127): return ""                        # password non data: non è un errore
+    return T("Non ci sono riuscito.") if c else "ok:" + T("Fatto.")
+
+
 # ── Astro ──
 def p_voce(*_):
     if os.path.isdir(os.path.expanduser("~/.local/share/orbita/voce")) or os.path.isdir(os.path.expanduser("~/.local/share/orbita/ai")): sh("orbita-astro", "trasloca")
@@ -489,11 +505,15 @@ def p_voce(*_):
     try: mela = os.uname().machine == "aarch64" or "apple" in read("/sys/class/dmi/id/sys_vendor").lower()
     except OSError: mela = False
     ai = js(read(os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "orbita-astro-ai.json")), {}); ai_pronta = os.path.exists(os.path.expanduser("~/.local/share/orbita/astro/ai/pronta")); ai_va = "quanto" in ai and os.path.exists(f"/proc/{ai.get('pid', 0)}")
-    return {"online": online_ora(), "memoria": ricordi_ora(), "ai": {"pronta": ai_pronta, "quanto": ai["quanto"] if ai_va and not ai_pronta else -1, "errore": "" if ai_pronta or ai_va else T(ai["errore"]) if ai.get("errore") else ""},
+    return {"mestiere": mestiere_ora(), "online": online_ora(), "memoria": ricordi_ora(), "ai": {"pronta": ai_pronta, "quanto": ai["quanto"] if ai_va and not ai_pronta else -1, "errore": "" if ai_pronta or ai_va else T(ai["errore"]) if ai.get("errore") else ""},
             "tasto": "Cmd" if mela else "Win", "pronta": pronta, "quanto": st["quanto"] if va and not pronta else -1, "errore": "" if pronta or va else T(st["errore"]) if st.get("errore") else ""}
 
 
 ONLINE = os.path.expanduser("~/.config/orbita/astro.json"); RICORDI = os.path.expanduser("~/.local/share/orbita/astro/memoria.db"); SENZA_RICORDI = os.path.expanduser("~/.config/orbita/astro-senza-memoria"); LEGGE_MENTE = os.path.expanduser("~/.config/orbita/astro-legge-mente")
+
+
+def mestiere_ora():
+    M = di_astro("mestiere"); chi, testo = M.leggi(); return {"chi": chi, "testo": testo, "voci": [[k, T(v[0][0])] for k, v in M.MESTIERI.items()]}
 
 
 def di_astro(nome):
@@ -566,6 +586,8 @@ def a_voce(what, *a):
     elif what == "mente":
         if a[0]: write(LEGGE_MENTE, "")
         elif os.path.exists(LEGGE_MENTE): os.unlink(LEGGE_MENTE)
+    elif what == "mestiere":
+        t = " ".join(str(a[1] if len(a) > 1 else "").split())[:80]; write(os.path.expanduser("~/.config/orbita/mestiere"), str(a[0]) + (":" + t if a[0] == "altro" else "") + "\n")
     elif what in ("ricorda", "dimentica", "dimentica-tutto"):
         R = di_astro("ricordi"); m = R.Memoria(RICORDI)
         try:

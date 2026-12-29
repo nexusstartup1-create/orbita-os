@@ -471,7 +471,8 @@ class Voce:
 
     def di(s, **o):
         print(json.dumps(o, ensure_ascii=False), flush=True); st = o.get("stato")
-        if st == "dice" and o.get("finito") and not o.get("memoria"): s.ricorda("compito" if o.get("agente") else "domanda", o.get("testo"), o.get("dice"))
+        # se ha letto file o pagine si ricorda solo che cosa gli è stato chiesto: un testo scritto da altri non deve tornare nei compiti di domani
+        if st == "dice" and o.get("finito") and not o.get("memoria"): s.ricorda("compito" if o.get("agente") else "domanda", o.get("testo"), "" if o.get("letto") else o.get("dice"))
         elif st == "fatto": s.ricorda("ordine", o.get("testo"), o.get("dice"))
         elif st == "pronto": s.ricorda("lavoro", f"{o.get('che')}: {o.get('tema')}", o.get("file"))
 
@@ -525,16 +526,39 @@ class Voce:
         """l'ordine scelto dall'intelligenza, ma solo se è uno, è fra quelli che può dare e non tocca terminale o testo"""
         p = carica("ordini").piano(o, [y[:-1] for y in s.app.values()], lingua(), ""); return p[0] if len(p) == 1 and p[0]["fai"] in carica("testa").PUO else None
 
-    def domanda(s, testo, g):
-        """nessun ordine conosciuto: ci pensa l'intelligenza. Può rispondere, o scegliere un ordine della voce; mai qualcosa di suo"""
-        via = lambda: s.giro != g; q = online(); T = carica("testa"); li = lingua(); ricordi = s.contesto(testo, 1600 if q else 600)
+    def adatta(s): return carica("mestiere").profilo("it" if lingua() == "it" else "en")
+
+    def agenda(s, testo): return carica("agenda").capisci(testo, "it" if lingua() == "it" else "en")
+
+    AGENDA = re.compile(r"\b(?:oggi|domani|stasera|agenda|impegn\w+|appuntament\w+|riunion\w+|settimana|giornata|liber[oa]|organizz\w+|scadenz\w+|da fare|programma|calendario|today|tomorrow|week|schedule|calendar|meetings?|appointments?|deadlines?|busy|free|to-?do)\b", re.I)
+
+    VANTA = re.compile(r"(?:ho|sto|ti ho|i(?:'ve| have|'m| am))\s+(?:già |just )?(?:apert|aprend|controllat|controlland|cercat|cercand|mess|creat|creand|spostat|spostand|aggiunt|attivat|bloccat|salvat|organizzat|riordinat|scaricat|preparat|opened|opening|checked|checking|searched|searching|created|creating|moved|moving|added|saved|organi[sz]|sorted|sorting|downloaded)", re.I)
+
+    def domanda(s, testo, g, ripiego=None):
+        """nessun ordine conosciuto: ci pensa l'intelligenza. Può rispondere, o scegliere un ordine della voce; mai qualcosa di suo.
+        ripiego: gli ordini capiti alla lettera, se il cervello non risponde"""
+        via = lambda: s.giro != g; q = online(); T = carica("testa"); li = lingua(); ricordi = s.contesto(testo, 1600 if q else 600); A = carica("agenda"); lin = "it" if li == "it" else "en"
+        if s.AGENDA.search(testo) and (x := A.giornata(lin)): ricordi = (ricordi + "\n" + x[:900]).strip()
+        def alla_lettera():
+            with s.l:
+                if not via(): s.aperta = None; s.fatti = []; s.esegui(ripiego, testo)
+        def segna(o):
+            f = s.agenda(o)
+            if not f: return False
+            with s.l:
+                if not via(): s.di(stato="dice", testo=testo, dice=f(), finito=True)
+            return True
         if q:
             try:
-                x = json.loads(re.search(r"\{.*\}", q.chiedi(T.sistema_online(li, sorted({y[0] for y in s.app.values()}, key=str.lower)[:40], ricordi), testo, T.SCHEMA_ONLINE, None, via, 1500) or "{}", re.S)[0])
+                x = json.loads(re.search(r"\{.*\}", q.chiedi(T.sistema_online(li, sorted({y[0] for y in s.app.values()}, key=str.lower)[:40], ricordi, s.adatta()), testo, T.SCHEMA_ONLINE, None, via, 1500) or "{}", re.S)[0])
                 if via(): return
                 o = str(x.get("ordine") or "").strip(" .«»\""); d = T.liscio(str(x.get("risposta") or "")); f = str(x.get("ricorda") or "").strip(); m = memoria(); R = carica("ricordi")
                 if f and m and len(set(R.parole(f)) & set(R.parole(testo))) >= 1 and "?" not in testo: m.fatto(f)      # solo cose dette dalla persona, non inventate
+                w = " ".join(str(x.get("compito") or "").split())[:1500]
+                if o and segna(o) or w and segna(w): return            # a volte il promemoria finisce fra i compiti
                 p = s.passo_ai(o) if o else None
+                if not w and not p and s.VANTA.match(d): w = testo; d = ""      # dice di averlo fatto, ma non ha fatto niente: lo si fa davvero
+                if w and (not p or len(w.split()) > 5) and not via(): s.agisci(w, testo); return
                 if p or d:
                     with s.l:
                         s.ultimo = time.monotonic()
@@ -546,15 +570,16 @@ class Voce:
             except Exception as e:                                    # noqa
                 if not hasattr(e, "rete"): raise
                 print("online:", e.args, file=sys.stderr)
-                if not pronta_ai():
+                if not pronta_ai() and not ripiego:
                     if not via(): s.di(stato="errore", testo=e.args[0], con=e.args[1])
                     return
+        if ripiego: alla_lettera(); return
         if not pronta_ai():
             if not via(): s.di(stato="errore", testo="Il cervello online non risponde: riprova.")
             return
         try:
             if not s.testa: s.sveglia_ai()
-            che, x = s.testa.chiedi(testo, lambda o: s.passo_ai(o) is not None, lambda t: via() or s.di(stato="dice", testo=testo, dice=t), via, ricordi)
+            che, x = s.testa.chiedi(testo, lambda o: s.passo_ai(o) is not None or s.agenda(o) is not None, lambda t: via() or s.di(stato="dice", testo=testo, dice=t), via, ricordi, s.adatta())
         except (OSError, ValueError, AttributeError) as e:
             print("ai:", e, file=sys.stderr)
             if not via(): s.di(stato="errore", testo="L'intelligenza non risponde: riprova.")
@@ -563,6 +588,8 @@ class Voce:
             s.ultimo = time.monotonic()
             if via(): return
             if che == "dice": s.di(**({"stato": "dice", "testo": testo, "dice": x, "finito": True} if x else {"stato": "nonso", "testo": testo})); return
+            if che == "lavora": s.agisci(testo); return
+            if s.agenda(x): segna(x); return
             s.aperta = None; s.fatti = []; s.esegui([s.passo_ai(x)], testo)
 
     def livello(s, v):
@@ -600,6 +627,10 @@ class Voce:
         with s.l:
             if s.giro != g: return
             t = time.monotonic() - 1
+            try:
+                f = s.agenda(testo)
+                if f: s.di(stato="dice", testo=testo, dice=f(), finito=True); return
+            except (OSError, ValueError) as e: print("agenda:", repr(e), file=sys.stderr); s.di(stato="errore", testo="Qualcosa non ha funzionato."); return
             try: x = s.sulla_memoria(testo)
             except Exception as e: print("memoria:", repr(e), file=sys.stderr); x = None      # noqa
             if x: s.di(stato="dice", testo=testo, dice=x, finito=True, memoria=True); return
@@ -608,6 +639,7 @@ class Voce:
             app = programmi(); s.app = {os.path.basename(x[-2])[:-8]: x for x in app}; s.qui = davanti()[0]
             p = carica("ordini").piano(testo, [x[:-1] for x in app], lingua(), "cometa" if "cometa" in s.qui.lower() else s.qui)
             if p and carica("compiti").altro(testo, p) and (pronta_ai() or online()): s.agisci(testo); return
+            if p and online() and carica("compiti").dubbia(testo, p): threading.Thread(target=s.domanda, args=(testo, g, p), daemon=True).start(); return
             if not p and (pronta_ai() or online()):
                 if carica("compiti").compito(testo): s.agisci(testo); return
                 threading.Thread(target=s.domanda, args=(testo, g), daemon=True).start(); return
@@ -671,15 +703,16 @@ class Voce:
         finally: s.lavoro = None; s.ultimo = time.monotonic()
 
     # ── l'agente: usa le app come farebbe una persona, un passo per volta ──
-    def agisci(s, compito):
+    def agisci(s, compito, detto=""):
+        """detto: la frase com'era, se il compito l'ha riscritto il cervello"""
         if s.lavoro: s.di(stato="errore", testo="Sto ancora lavorando: aspetta che finisca"); return
-        s.lavoro = threading.Event(); s.risposta_si = None; threading.Thread(target=s.agente, args=(compito, s.lavoro), daemon=True).start()
+        s.lavoro = threading.Event(); s.risposta_si = None; threading.Thread(target=s.agente, args=(compito, s.lavoro, detto), daemon=True).start()
 
-    def agente(s, compito, stop):
+    def agente(s, compito, stop, detto=""):
         A, M = carica("agente"), carica("mani"); li = lingua(); mio = threading.Event()
 
         def conferma(perche, cosa):
-            s.pronto_si = threading.Event(); s.risposta_si = False; s.di(stato="conferma", fai="agente", perche=perche, cosa=" ".join(cosa.split())[:200], testo=compito); f = time.monotonic() + 120
+            s.pronto_si = threading.Event(); s.risposta_si = False; s.di(stato="conferma", fai="agente", perche=perche, cosa=" ".join(cosa.split()) if perche != "password" else cosa[:200], testo=compito); f = time.monotonic() + 120
             while not s.pronto_si.wait(.2):
                 if stop.is_set() or time.monotonic() > f: break
             s.pronto_si = None; return bool(s.risposta_si) and not stop.is_set()
@@ -687,6 +720,8 @@ class Voce:
         def di(**o): s.ultimo = time.monotonic(); s.di(**o)
 
         def ordine(t):
+            f = s.agenda(t)
+            if f: return ("cancella" if carica("agenda")._VIA.match(t) else ""), f
             app = programmi(); s.app = {os.path.basename(x[-2])[:-8]: x for x in app}; s.qui = davanti()[0]
             p = carica("ordini").piano(t, [x[:-1] for x in app], li, "cometa" if "cometa" in s.qui.lower() else s.qui)
             if not p or any(c["fai"] in ("scrivi", "tasti", "blocca") for c in p): return None
@@ -713,6 +748,9 @@ class Voce:
             a = davanti()[0]
             if a in SCRIVONO and ordina(a, "scrivi", t, 1) is not None: return True
             return scrivi(t)
+        def documenti():
+            try: return subprocess.run(["xdg-user-dir", "DOCUMENTS"], capture_output=True, text=True, timeout=5).stdout.strip() or HOME
+            except (OSError, subprocess.TimeoutExpired): return HOME
         try:
             stava = [None]
 
@@ -729,11 +767,11 @@ class Voce:
                     if not s.testa: s.sveglia_ai()
                     return s.testa.decidi(sistema, q, schema, stop.is_set)
                 if not pronta_ai(): raise stava[0] or OSError("nessun cervello")
-                a.largo = a.foto = False; a.ricordi = s.contesto(compito, 400); di(stato="agisce", fa="pensa", testo="Continuo con il cervello di casa", con="", x=None, y=None); raise A.Ripensa
+                a.largo = a.foto = False; a.ricordi = s.contesto(compito, 400) + ("\n" + s.adatta() if s.adatta() else ""); di(stato="agisce", fa="pensa", testo="Continuo con il cervello di casa", con="", x=None, y=None); raise A.Ripensa
 
             c = online(); di(stato="agisce", fa="pensa", testo="Penso", con="", inizio=True, compito=compito, online=bool(c))
-            a = A.Agente(M.Mani(), pensa, di, conferma, stop.is_set, apri, vai, ordine, scrive, tasti, M.finestre, M.davanti, li, foto=bool(c and c.vede()), largo=bool(c), ricordi=s.contesto(compito, 1500 if c else 400))
-            bene, x = a.corri(compito); s.di(stato="dice", testo=compito, dice=x, finito=True, agente=True, bene=bene)
+            a = A.Agente(M.Mani(), pensa, di, conferma, stop.is_set, apri, vai, ordine, scrive, tasti, M.finestre, M.davanti, li, foto=bool(c and c.vede()), largo=bool(c), ricordi="\n".join(x for x in (s.adatta(), s.contesto(compito, 1500 if c else 400), carica("agenda").giornata("it" if li == "it" else "en")[:900] if c and s.AGENDA.search(compito + detto) else "") if x), detto=detto, documenti=documenti(), app=sorted({x[0] for x in programmi()}, key=str.lower)[:40])
+            bene, x = a.corri(compito); s.di(stato="dice", testo=compito, dice=x, finito=True, agente=True, bene=bene, letto=a.letto)
         except A.Fermo: s.di(stato="fermato")
         except Exception as x:             # noqa
             if stop.is_set(): s.di(stato="fermato")
@@ -920,6 +958,9 @@ if __name__ == "__main__":
         c = carica("lavori").capisci(" ".join(a[1:]), lingua())
         if not c: sys.exit("Così so fare presentazioni, relazioni, lettere, fogli e prompt: «crea una presentazione su Napoleone»")
         v = Voce(); v.lavoro = threading.Event(); v.lavora(c, v.lavoro); v.testa and v.testa.dormi()
+    elif a == ["avvisa"]:                                             # lo chiama la scrivania, quando in agenda c'è qualcosa per adesso
+        it = lingua() == "it"
+        carica("agenda").avvisa(lambda cosa, ora, tardi: subprocess.run(["notify-send", "-a", "Astro", "-i", "alarm-symbolic", "-u", "critical", cosa, ("Era alle " if it else "It was at ") + ora if tardi and ora else ("Alle " if it else "At ") + ora if ora else "Oggi" if it else "Today"], timeout=10))
     elif a == ["scrivi-pagina"]: print(json.dumps(scrivi_pagina(), ensure_ascii=False))
     elif len(a) == 2 and a[0] == "prova": prova(a[1])
     else: sys.exit(__doc__)

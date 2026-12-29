@@ -30,6 +30,7 @@ Window {
         null,
         { id: "lingua", name: Ui.t("Lingua"), og: "globo", k: "lingua language idioma langue sprache traduzione tastiera" },
         { id: "utente", name: Ui.t("Utente"), og: "chiave", k: "nome password account" },
+        { id: "sicurezza", name: Ui.t("Sicurezza"), og: "scudo", k: "sicurezza protezione firewall virus aggiornamenti password docker telefono cifrato ssh scudo" },
         { id: "ora", name: Ui.t("Data e ora"), og: "orologio", k: "fuso orario ora" },
         { id: "computer", name: Ui.t("Questo computer"), og: "chip", k: "ripristino punti tornare indietro versione aggiornamenti backup memoria disco processore informazioni" },
         { id: "crediti", name: Ui.t("Crediti"), og: "bandiera", k: "crediti licenze open source software libero chi" }
@@ -37,6 +38,7 @@ Window {
     property string page: "rete"
     property var data_: ({})                       // quello che si sa di ogni pagina
     readonly property var d: data_[page] || null
+    function daFare(s) { const n = s.cose.filter(c => c.stato === "bad" || c.stato === "warn").length; return s.voto < 0 ? "" : n === 0 ? Ui.t("Tutto a posto") : n === 1 ? Ui.t("Una cosa da guardare") : Ui.t("%1 cose da guardare", n); }
     property string busy: ""                       // cosa si sta facendo adesso
     property alias menu_: menu                     // le pagine sono componenti: lì dentro "menu" sarebbe la proprietà di Pick, non questo
     property string target: ""                     // su quale riga
@@ -105,14 +107,14 @@ Window {
                 id: scena
                 readonly property var pg: win.pages.find(p => p && p.id === win.page) || ({})
                 width: parent.width; oggetto: pg.og || ""; titolo: pg.name || ""
-                sotto: win.busy !== "" ? win.busy : win.d && win.page === "computer" ? "Orbita · " + Ui.t("Versione %1", win.d.version) : ""
+                sotto: win.busy !== "" ? win.busy : win.d && win.page === "sicurezza" ? win.daFare(win.d) : win.d && win.page === "computer" ? "Orbita · " + Ui.t("Versione %1", win.d.version) : ""
             }
             Rectangle {
                 visible: win.note !== ""; width: parent.width; height: nt.implicitHeight + 24; radius: 14
                 color: Ui.alpha(win.noteBad ? Ui.danger : Ui.accent, 0.13)
                 T { id: nt; x: 16; y: 12; width: parent.width - 32; wrapMode: Text.Wrap; text: win.note; font.weight: Font.DemiBold; font.pixelSize: 13 }
             }
-            Loader { width: parent.width; active: win.d !== null; sourceComponent: ({ rete: rete, bluetooth: bluetooth, audio: audio, schermo: schermo, aspetto: aspetto, accesso: accesso, modi: modi, tastiera: tastiera, lingua: lingua, utente: utente, ora: ora, voce: voce, crediti: crediti, computer: computer })[win.page] }
+            Loader { width: parent.width; active: win.d !== null; sourceComponent: ({ rete: rete, bluetooth: bluetooth, audio: audio, schermo: schermo, aspetto: aspetto, accesso: accesso, modi: modi, tastiera: tastiera, lingua: lingua, utente: utente, ora: ora, voce: voce, sicurezza: sicurezza, crediti: crediti, computer: computer })[win.page] }
             T { visible: win.d === null; text: Ui.t("Un momento…"); color: Ui.muted }
         }
     }
@@ -382,8 +384,8 @@ Window {
             Group { title: Ui.t("Sfondo"); note: Ui.t("Ognuno ha la versione di giorno e quella di notte: cambia insieme al tema.")
                 Item { width: parent.width; height: walls.height + 32
                     Grid { id: walls; x: 16; y: 16; columns: 3; spacing: 14
-                        Repeater { model: [["orbita", Ui.t("Orbita animata")], ["segno", Ui.t("Logo")], ["orbite", Ui.t("Orbite")], ["anelli", Ui.t("Anelli")], ["alba", Ui.t("Alba")], ["mia", Ui.t("Una tua foto")]]
-                            Column { id: wl; required property var modelData; readonly property string w: String(win.d.sfondo || "orbita"); readonly property bool mine: modelData[0] === "mia"; readonly property bool on: mine ? w.startsWith("mia:") : w === modelData[0]; spacing: 8
+                        Repeater { model: [["orizzonti", Ui.t("Orizzonti")], ["incontro", Ui.t("Incontro")], ["lama", Ui.t("Lama di luce")], ["orbita", Ui.t("Orbita animata")], ["segno", Ui.t("Logo")], ["orbite", Ui.t("Orbite")], ["anelli", Ui.t("Anelli")], ["alba", Ui.t("Alba")], ["mia", Ui.t("Una tua foto")]]
+                            Column { id: wl; required property var modelData; readonly property string w: String(win.d.sfondo || "orizzonti"); readonly property bool mine: modelData[0] === "mia"; readonly property bool on: mine ? w.startsWith("mia:") : w === modelData[0]; spacing: 8
                                 Rectangle { width: (body.width - 60) / 3; height: width * 0.6; radius: 18; color: "transparent"; border.width: wl.on ? 3 : 0; border.color: Ui.accent
                                     Item { anchors.fill: parent; anchors.margins: 5
                                         Mini { anchors.fill: parent; visible: wl.modelData[0] === "orbita"; night: Ui.dark; empty: true }
@@ -564,6 +566,13 @@ Window {
                 Line { height: 62; title: Ui.t("Detta un testo"); sub: Ui.t("Scrive dove c'è il cursore, in ogni app"); Tasti { t: [win.d.tasto || "Super", Ui.t("Maiusc"), "D"] } }
             }
             Group {
+                id: gl; readonly property var l: win.d.mestiere || ({ chi: "", testo: "", voci: [] })
+                title: Ui.t("Il tuo lavoro"); note: Ui.t("Astro regola tono, esempi e priorità, e ti fa da segretario con impegni, scadenze e documenti. Va ai cervelli online insieme alle richieste, se sono accesi.")
+                Line { first: true; height: 62; title: Ui.t("Che lavoro fai?"); sub: gl.l.chi === "" ? Ui.t("Non l'hai ancora detto") : gl.l.testo; Pick { menu: win.menu_; options: gl.l.voci; value: gl.l.chi; blank: Ui.t("Scegli"); onPicked: v => win.act("mestiere", [v, gl.l.testo]) } }
+                Line { visible: gl.l.chi === "altro"; height: visible ? 58 : 0; title: Ui.t("Scrivi il tuo lavoro"); Field { width: 300; hint: Ui.t("Per esempio: avvocato"); text: gl.l.testo; onAccepted: win.act("mestiere", ["altro", text]) } }
+                Line { height: 62; title: Ui.t("Appuntamenti e promemoria"); sub: Ui.t("«Ricordami di chiamare Anna domani alle 9», «Che impegni ho oggi?»") }
+            }
+            Group {
                 id: ga; readonly property var a: win.d.ai || ({ pronta: false, quanto: -1, errore: "" })
                 visible: win.d.pronta === true
                 note: ga.a.pronta ? Ui.t("Quando la richiesta non è un comando, risponde l'intelligenza. Può sbagliare: controlla le cose importanti.") : Ui.t("È gratis e lavora su questo computer: le domande non vanno in internet. Serve almeno 8 GB di memoria.") + (ga.a.pronta || !go.o.acceso ? "" : " " + Ui.t("Con i cervelli online accesi fa da riserva quando manca internet."))
@@ -582,7 +591,7 @@ Window {
                 readonly property var servizi: [["groq", "Groq", Ui.t("Gratis: 100 richieste al giorno per modello")], ["sambanova", "SambaNova", Ui.t("Gratis: 20 richieste al giorno per modello")], ["openrouter", "OpenRouter", Ui.t("Gratis: 50 richieste al giorno")], ["cerebras", "Cerebras", Ui.t("Non è gratis: 5 $ di prova per 30 giorni, con una carta")]]
                 readonly property var altri: o.ci.filter(k => k === "claude" || k === "altro")
                 title: Ui.t("Cervello online")
-                note: Ui.t("Astro passa da un servizio all'altro quando uno finisce le richieste, e se manca internet usa il cervello di casa. Quando è acceso, domande, compiti, ricordi che c'entrano e contenuto della finestra in uso vanno al servizio che risponde, che può conservarli. I limiti li decidono loro e possono cambiare.")
+                note: Ui.t("Astro passa da un servizio all'altro quando uno finisce le richieste, e se manca internet usa il cervello di casa. Quando è acceso, domande, compiti, ricordi, impegni e file che c'entrano e contenuto della finestra in uso vanno al servizio che risponde, che può conservarli. I limiti li decidono loro e possono cambiare.")
                 Line { first: true; height: 62; title: Ui.t("Usa i cervelli online"); sub: go.o.acceso ? Ui.t("Collegati: %1").replace("%1", go.o.ci.length) : go.o.ci.length ? Ui.t("Spento") : Ui.t("Aggiungi almeno una chiave, o accendi il cervello di Orbita")
                     Toggle { on: go.o.acceso; enabled: go.o.ci.length > 0; opacity: enabled ? 1 : 0.5; onToggled: v => win.act("online", [v]) } }
                 Line { readonly property bool ci: go.o.ci.includes("orbita"); height: 64; title: Ui.t("Cervello di Orbita"); sub: Ui.t("Senza chiave: fino a 25 richieste al giorno, divise fra tutti")
@@ -613,7 +622,8 @@ Window {
             }
             T { x: 4; width: parent.width - 8; wrapMode: Text.Wrap; color: Ui.muted; font.pixelSize: 13; text: Ui.t("Astro può usare le app da solo: chiediglielo a voce con Super+D, o scrivilo nel campo Cerca. Chiede un sì prima di pagare, mandare o pubblicare, cancellare per sempre e cambiare il sistema. Le password le scrivi sempre tu. Esc lo ferma.") }
             Repeater {
-                model: [[Ui.t("Da solo, nelle app"), [Ui.t("Sposta le foto di Scaricati in una cartella nuova"), Ui.t("Trova la bolletta e aprila"), Ui.t("Vai sul sito della pizzeria e dimmi quanto costa la margherita")]],
+                model: [[Ui.t("Da segretario"), [Ui.t("Confronta i preventivi e dimmi chi conviene"), Ui.t("Ricordami di chiamare Anna domani alle 9"), Ui.t("Ho una riunione con Rossi venerdì alle 15"), Ui.t("Che impegni ho questa settimana?")]],
+                        [Ui.t("Da solo, nelle app"), [Ui.t("Sposta le foto di Scaricati in una cartella nuova"), Ui.t("Trova la bolletta e aprila"), Ui.t("Vai sul sito della pizzeria e dimmi quanto costa la margherita")]],
                         [Ui.t("Lavori interi"), [Ui.t("Crea una presentazione su Napoleone"), Ui.t("Crea una presentazione di cinque diapositive sui vulcani per bambini"), Ui.t("Scrivi una relazione sulla fotosintesi per la scuola"), Ui.t("Scrivi una lettera di disdetta per la palestra"), Ui.t("Fammi un foglio Excel con la popolazione delle regioni italiane"), Ui.t("Fammi un foglio per le spese di casa"), Ui.t("Calcola in Excel un mutuo di 150 mila euro al 3 per cento in 25 anni"), Ui.t("Fai un prompt su Claude per creare il sito della pizzeria Brandi a Napoli")]],
                         [Ui.t("App e file"), [Ui.t("Apri Scrivi"), Ui.t("Apri la cartella documenti"), Ui.t("Cerca la fattura di novembre"), Ui.t("Cerca su internet ristoranti a Milano")]],
                         [Ui.t("Dentro le app"), [Ui.t("Apri la calcolatrice e fammi due per tre"), Ui.t("Apri Note e scrivi comprare il latte"), Ui.t("Crea una cartella vacanze"), Ui.t("Lancia un comando a caso sul terminale"), Ui.t("Fai una ricerca su Cometa di ricette veloci"), Ui.t("Apri il primo risultato"), Ui.t("Apri Cometa e vai su YouTube"), Ui.t("Metti in grassetto"), Ui.t("Tabella tre per quattro"), Ui.t("Scrivi 25 nella cella B3"), Ui.t("Nuova diapositiva"), Ui.t("Copia"), Ui.t("Salva")]],
@@ -650,6 +660,54 @@ Window {
     }
 
     // ── questo computer ──
+    Component {
+        id: sicurezza
+        Column {
+            id: sc
+            width: parent ? parent.width : 0; spacing: 20
+            // nome del controllo → [simbolo, a posto, da sistemare, perché, pulsante, cosa succede premendo ("" = subito)]
+            readonly property var voci: ({
+                firewall: ["shield", Ui.t("Firewall acceso"), Ui.t("Firewall spento"), Ui.t("Chi è sulla tua rete può provare a entrare"), Ui.t("Accendi")],
+                aggiornamenti: ["down", Ui.t("Nessuna correzione di sicurezza in attesa"), Ui.t("Correzioni di sicurezza da installare"), "", Ui.t("Installa")],
+                automatici: ["down", Ui.t("Le correzioni di sicurezza si installano da sole"), Ui.t("Le correzioni di sicurezza non si installano da sole"), "", Ui.t("Accendi")],
+                riavvio: ["restart", "", Ui.t("Serve un riavvio per completare gli aggiornamenti"), "", Ui.t("Riavvia"), Ui.t("Salva quello che stai facendo: il computer si riavvia subito.")],
+                disco: ["disk", Ui.t("Disco cifrato"), Ui.t("Disco non cifrato"), Ui.t("Chi ha in mano il computer può leggere i file. Si sceglie installando Orbita")],
+                apparmor: ["shield", Ui.t("I programmi sono tenuti nei loro limiti"), Ui.t("I programmi non hanno limiti (AppArmor spento)")],
+                cartella: ["user", Ui.t("La tua cartella è chiusa agli altri utenti"), Ui.t("Gli altri utenti possono guardare nella tua cartella"), "", Ui.t("Chiudi")],
+                chiavi: ["lock", Ui.t("Chiavi SSH protette"), Ui.t("Chiavi SSH poco protette"), Ui.t("Nel terminale, scudo ripara ti guida")],
+                ssh: ["globe", Ui.t("Accesso da remoto solo con chiave"), Ui.t("Accesso da remoto acceso, basta la password"), Ui.t("Se non ti serve, spegnilo"), Ui.t("Spegni"), Ui.t("Non potrai più entrare in questo computer con SSH da un altro.")],
+                "docker-porte": ["globe", "", Ui.t("Docker apre porte a tutta la rete"), Ui.t("Docker scavalca il firewall: pubblica le porte su 127.0.0.1")],
+                porte: ["globe", Ui.t("Programmi in ascolto sulla rete"), Ui.t("Programmi in ascolto sulla rete"), Ui.t("Il firewall ferma chi chiama da fuori")],
+                antivirus: ["shield", Ui.t("Antivirus aggiornato"), Ui.t("Elenco dei virus da aggiornare"), "", Ui.t("Aggiorna")],
+                docker: ["server", "", Ui.t("Docker funziona senza password"), Ui.t("Un programma qualunque può usarlo per diventare amministratore"), Ui.t("Chiedi la password"), Ui.t("Da quando rientri, Docker si usa con sudo e la password. I tuoi contenitori restano.")],
+                wireshark: ["wifi", "", Ui.t("Il traffico di rete si cattura senza password"), Ui.t("Un programma qualunque può leggere quello che passa sulla rete"), Ui.t("Chiedi la password"), Ui.t("Da quando rientri, per catturare il traffico serve la password.")],
+                telefono: ["wifi", "", Ui.t("La porta del telefono è aperta, ma il telefono è spento"), "", Ui.t("Chiudi")],
+                guardia: ["shield", "", Ui.t("Nessuno controlla se il sistema cambia di nascosto"), Ui.t("Un controllo al giorno, e un avviso se qualcosa cambia"), Ui.t("Accendi")],
+                sentinella: ["shield", Ui.t("Nessun cambiamento sospetto nel sistema"), Ui.t("Il sistema è cambiato dall'ultimo controllo"), Ui.t("Scrivi sentinella nel terminale per vedere cosa"), Ui.t("Li riconosco"), Ui.t("Da adesso il sistema com'è ora è quello di riferimento.")]
+            })
+            component Voce: Line {
+                id: vo
+                property var c
+                property bool male: true
+                readonly property var v: sc.voci[c.id] || ["shield", c.id, c.id]
+                title: male ? v[2] : v[1]; icon: male ? v[0] : "check"
+                sub: c.cosa ? c.cosa : (male || c.id === "porte") && v[3] ? v[3] : ""
+                Btn {
+                    visible: vo.male && !!vo.v[4]; text: vo.v[4] || ""; main: vo.c.stato === "bad"; enabled: win.busy === ""
+                    onClicked: { const id = vo.c.id, fai = () => win.act(id, [], Ui.t("Sistemo…")); if (vo.v[5]) ask.show(vo.v[2], vo.v[5], vo.v[4], null, fai); else fai(); }
+                }
+            }
+            readonly property var male_: win.d.cose.filter(c => c.stato === "bad" || c.stato === "warn").sort((a, b) => (a.stato === "bad" ? 0 : 1) - (b.stato === "bad" ? 0 : 1))
+            readonly property var bene_: win.d.cose.filter(c => c.stato === "ok" || c.stato === "info")
+            T { visible: win.d.voto < 0; text: Ui.t("Non riesco a controllare la sicurezza."); color: Ui.muted }
+            Group { visible: sc.male_.length > 0; title: Ui.t("Da guardare")
+                Repeater { model: sc.male_; Voce { required property var modelData; required property int index; c: modelData; first: index === 0 } } }
+            Group { visible: sc.bene_.length > 0; title: Ui.t("A posto")
+                Repeater { model: sc.bene_; Voce { required property var modelData; required property int index; c: modelData; male: false; first: index === 0 } } }
+            Btn { text: Ui.t("Controlla di nuovo"); icon: "refresh"; enabled: win.busy === ""; onClicked: Set.load("sicurezza") }
+        }
+    }
+
     Component {
         id: computer
         Column {

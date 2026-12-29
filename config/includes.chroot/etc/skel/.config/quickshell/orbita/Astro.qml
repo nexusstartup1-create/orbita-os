@@ -34,7 +34,8 @@ PanelWindow {
     onAgenteChanged: Quickshell.execDetached(["hyprctl", "keyword"].concat(agente ? ["bindn", ", escape, global, orbita:ferma"] : ["unbind", ", escape"]))
     Cursore { id: cursore; screen: win.screen; attivo: win.agente && win.stato !== "conferma" }
     function ferma() { if (agente) motore.write("smetti\n"); }
-    function chiedi(t) { via.stop(); if (!motore.running) motore.running = true; motore.write("compito " + t.replace(/[\n\r]+/g, " ") + "\n"); }
+    function chiedi(t) { via.stop(); const r = "compito " + t.replace(/[\n\r]+/g, " ") + "\n"; if (motore.processId) motore.write(r); else { inCoda += r; motore.running = true; } }
+    property string inCoda: ""                              // la prima richiesta dopo l'accensione: il motore non è ancora partito e la perderebbe
     readonly property bool tacca: Tacca.su(win.screen)      // sui MacBook il notch c'è già: si parte da lui e ci si torna
     readonly property real nh: Tacca.alta(win.screen)       // quanto è alto il notch dentro lo schermo (0: lo schermo comincia sotto)
     readonly property bool su: stato !== ""
@@ -113,6 +114,7 @@ PanelWindow {
         id: motore
         command: ["orbita-astro", "servi"]
         stdinEnabled: true
+        onStarted: if (win.inCoda !== "") { write(win.inCoda); win.inCoda = ""; }
         stdout: SplitParser { onRead: r => { try { win.arriva(JSON.parse(r)); } catch (e) { console.warn("voce: " + r); } } }
         onExited: if (win.agente) { win.agente = false; win.stato = ""; } else if (win.stato === "lavora") { win.stato = ""; win.nascosto = false; } else if (win.stato === "ascolta" || win.stato === "penso") win.arriva({ stato: "errore", testo: "Il riconoscimento non parte: riprova a scaricarlo." })
     }
@@ -121,7 +123,8 @@ PanelWindow {
     readonly property real riposo: tacca ? Tacca.larga(win.screen) : 190
     readonly property real fascia: piccola || !su ? 48 : parla ? 58 : 42           // quanto è alto il vetro in fondo
     readonly property real larga: Math.max(tacca ? riposo + 60 : 0, piccola || !su ? 320 : parla ? 600 : stato === "lavora" ? 580 : Math.min(620, Math.max(320, 76 + Math.max(tt.implicitWidth, st.implicitWidth) + (azioni.visible ? azioni.width + 18 : 0) + 34)))
-    readonly property real alta: piccola || !su ? 102 : parla ? Math.min(400, Math.max(142, rt.height + 106)) : 108
+    readonly property bool permesso: stato === "conferma" && agente && perche !== "password"      // si approva solo quello che si legge per intero
+    readonly property real alta: piccola || !su ? 102 : permesso ? Math.max(108, 74 + st.implicitHeight) : parla ? Math.min(400, Math.max(142, rt.height + 106)) : 108
     readonly property string ordine: su ? "su " + Math.round(larga) + " " + Math.round(alta + nh) + " " + fascia + " " + (stato === "penso" ? 1 : 0) + " " + String(Theme.accent).slice(-6) + " " + riposo + " " + nh : "giu"
     property bool liquida: false                    // il compositore sa disegnarla? altrimenti la disegna la shell, più semplice
     property int prove: 0
@@ -205,7 +208,7 @@ PanelWindow {
                 x: 76; anchors.verticalCenter: parent.verticalCenter; spacing: 2
                 width: parent.width - x - 28 - (azioni.visible ? azioni.width + 18 : 0)
                 Text { id: tt; width: parent.width; elide: win.stato === "scritto" ? Text.ElideLeft : Text.ElideRight; textFormat: Text.PlainText; text: win.titolo; color: "#F4F7FC"; font.family: Theme.fontUi; font.pixelSize: 16; font.weight: Font.Bold }
-                Text { id: st; visible: text !== ""; width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: win.sotto; color: "#AEBBD0"; font.family: Theme.fontUi; font.pixelSize: 13 }
+                Text { id: st; visible: text !== ""; width: parent.width; elide: win.permesso ? Text.ElideNone : Text.ElideRight; wrapMode: win.permesso ? Text.Wrap : Text.NoWrap; textFormat: Text.PlainText; text: win.sotto; color: "#AEBBD0"; font.family: Theme.fontUi; font.pixelSize: 13 }
             }
             Row {
                 id: azioni

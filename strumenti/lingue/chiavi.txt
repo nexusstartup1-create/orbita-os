@@ -1389,7 +1389,7 @@ Sono in Scaricati, nella cartella «Dal telefono».
 Sul vecchio computer, Mac o Linux, apri il Terminale e scrivi:
 Telefono
 Testo dal telefono, già negli appunti
-Ti mostra un codice di otto lettere e numeri. Scrivilo qui:
+Ti mostra un codice di dieci lettere e numeri. Scrivilo qui:
 Trascina qui i file da mandare. Oppure in File: tasto destro, Manda al telefono.
 Trovati in «%1»
 circa %1 minuti
@@ -1444,7 +1444,7 @@ A pagamento: Astro lo usa per ultimo
 Aggiungi almeno una chiave
 Aggiungi un ricordo
 Aggiunto prima
-Astro passa da un servizio all'altro quando uno finisce le richieste, e se manca internet usa il cervello di casa. Quando è acceso, domande, compiti, ricordi che c'entrano e contenuto della finestra in uso vanno al servizio che risponde, che può conservarli. I limiti li decidono loro e possono cambiare.
+Astro passa da un servizio all'altro quando uno finisce le richieste, e se manca internet usa il cervello di casa. Quando è acceso, domande, compiti, ricordi, impegni e file che c'entrano e contenuto della finestra in uso vanno al servizio che risponde, che può conservarli. I limiti li decidono loro e possono cambiare.
 Collegati: %1
 Con i cervelli online accesi fa da riserva quando manca internet.
 Conversazioni e compiti ricordati: %1
@@ -1621,3 +1621,104 @@ In questo modulo ci sono menu a tendina: salvando possono semplificarsi. Com'era
 Ti ascolto
 Ci penso
 Scrivo quello che dici
+Aiuta con famiglia, spese, viaggi e documenti.
+Appuntamenti e promemoria
+Artigiano o negozio
+Astro regola tono, esempi e priorità, e ti fa da segretario con impegni, scadenze e documenti. Va ai cervelli online insieme alle richieste, se sono accesi.
+Astro, il tuo assistente, si regola su di te.
+Che lavoro fai?
+Designer o creativo
+Il tuo lavoro
+Imprenditore
+Insegnante
+Lavoro in ufficio
+Libero professionista
+Medico o sanità
+Non l'hai ancora detto
+Parla da collega: risposte brevi, comandi esatti, i tuoi progetti.
+Per esempio: avvocato
+Porta idee, testi e più strade diverse, e tiene le consegne.
+Prepara email, verbali, relazioni e tabelle pronte da mandare.
+Prepara lezioni, verifiche e schede, e ricorda riunioni e scrutini.
+Puoi saltarlo, o cambiarlo quando vuoi nelle Impostazioni.
+Scrivi che cosa fai: Astro si regola da solo.
+Scrivi il tuo lavoro
+Segue ordini, fornitori, preventivi e incassi, con conti chiari.
+Spiega, fa riassunti e domande di ripasso, e ricorda gli esami.
+Studente
+Sviluppatore
+Ti ricorda chi richiamare e prepara offerte, presentazioni e testi.
+Ti ricorda clienti e scadenze, confronta preventivi, prepara conti e offerte.
+Tiene appuntamenti, pratiche e fatture, e scrive lettere formali.
+Tiene turni e appuntamenti e aiuta con relazioni e ricerche.
+Uso personale
+Vendite e marketing
+«Ricordami di chiamare Anna domani alle 9», «Che impegni ho oggi?»
+Da segretario
+Confronta i preventivi e dimmi chi conviene
+Ricordami di chiamare Anna domani alle 9
+Ho una riunione con Rossi venerdì alle 15
+Che impegni ho questa settimana?
+Cerco %1
+Leggo %1
+Scrivo %1
+Guardo i file recenti
+Preparo un piano
+Controllo il lavoro
+Orizzonti
+Incontro
+Lama di luce
+%1 cose da guardare
+A posto
+Accesso da remoto acceso, basta la password
+Accesso da remoto solo con chiave
+Antivirus aggiornato
+Chi ha in mano il computer può leggere i file. Si sceglie installando Orbita
+Chi è sulla tua rete può provare a entrare
+Chiavi SSH poco protette
+Chiavi SSH protette
+Chiedi la password
+Correzioni di sicurezza da installare
+Da adesso il sistema com'è ora è quello di riferimento.
+Da guardare
+Da quando rientri, Docker si usa con sudo e la password. I tuoi contenitori restano.
+Da quando rientri, per catturare il traffico serve la password.
+Disco cifrato
+Disco non cifrato
+Docker apre porte a tutta la rete
+Docker funziona senza password
+Docker scavalca il firewall: pubblica le porte su 127.0.0.1
+Elenco dei virus da aggiornare
+Fatto.
+Firewall acceso
+Firewall spento
+Gli altri utenti possono guardare nella tua cartella
+I programmi non hanno limiti (AppArmor spento)
+I programmi sono tenuti nei loro limiti
+Il firewall ferma chi chiama da fuori
+Il sistema è cambiato dall'ultimo controllo
+Il traffico di rete si cattura senza password
+In pausa: su questa rete non l'hai mai usato
+La porta del telefono è aperta, ma il telefono è spento
+La tua cartella è chiusa agli altri utenti
+Le correzioni di sicurezza non si installano da sole
+Le correzioni di sicurezza si installano da sole
+Li riconosco
+Nel terminale, scudo ripara ti guida
+Nessun cambiamento sospetto nel sistema
+Nessuna correzione di sicurezza in attesa
+Non potrai più entrare in questo computer con SSH da un altro.
+Non riesco a controllare la sicurezza.
+Programmi in ascolto sulla rete
+Salva quello che stai facendo: il computer si riavvia subito.
+Scrivi sentinella nel terminale per vedere cosa
+Se non ti serve, spegnilo
+Serve un riavvio per completare gli aggiornamenti
+Sistemo…
+Tutto a posto
+Un programma qualunque può leggere quello che passa sulla rete
+Un programma qualunque può usarlo per diventare amministratore
+Una cosa da guardare
+Usa anche su questa rete
+Nessuno controlla se il sistema cambia di nascosto
+Un controllo al giorno, e un avviso se qualcosa cambia

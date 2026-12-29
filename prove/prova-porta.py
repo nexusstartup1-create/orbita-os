@@ -16,7 +16,7 @@ E = {**os.environ, "HOME": C, "XDG_RUNTIME_DIR": T, "ORBITA_PORTA": "47911"}
 def r(*a, **k): return subprocess.run([sys.executable, B, *a], env={**E, **k}, capture_output=True, text=True)
 srv = subprocess.Popen([sys.executable, "-u", B, "offri", M], env=E, stdout=subprocess.PIPE, text=True); cod = ""
 for l in srv.stdout:
-    m = re.fullmatch(r"\s+([A-Z2-9]{4} [A-Z2-9]{4})\n", l); cod = m[1] if m else cod
+    m = re.fullmatch(r"\s+([A-Z2-9]{5} [A-Z2-9]{5})\n", l); cod = m[1] if m else cod
     if "smettere" in l: break
 g = json.loads(r("guarda", "rete:127.0.0.1", ORBITA_CODICE=cod.lower()).stdout); q = {x["id"]: x["file"] for x in g["gruppi"]}
 ok("il codice giusto apre, anche minuscolo", g["stato"] == "ok"); ok("gruppi giusti: " + str(q), q == {"DESKTOP": 3, "DOCUMENTS": 2, "DOWNLOAD": 4001, "foto": 3, "anteprime": 1, "altro": 1, "programmi": 1}); ok("conta icloud, foto perse e collegamenti che escono", (g["note"]["icloud"], g["note"]["perse"], g["note"]["link"]) == (1, 1, 2))

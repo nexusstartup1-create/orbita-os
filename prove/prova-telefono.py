@@ -7,6 +7,12 @@ if shutil.which("zbarimg"):
     for t in ("http://10.0.0.2:47800/c/AbC-123_xyz0", "ciao", "http://192.168.100.155:47800/c/AbC-123_xyz0", "x" * 62, "y" * 42, "z" * 26):
         r = subprocess.run([B, "qr", t], capture_output=True, text=True).stdout.split(); n = len(r) + 8; g = ["0" * n] * 4 + ["0000" + x + "0000" for x in r] + ["0" * n] * 4
         open(C + "/q.pgm", "wb").write(f"P5 {n * 6} {n * 6} 255\n".encode() + b"".join(bytes(255 * (c == "0") for c in x for _ in range(6)) * 6 for x in g)); z = subprocess.run(["zbarimg", "-q", "--raw", C + "/q.pgm"], capture_output=True, text=True).stdout.strip(); ok(f"QR da {len(t)} caratteri", z == t)
+os.makedirs(C + "/bin"); open(C + "/rete", "w").write("casa"); open(C + "/bin/nmcli", "w").write(f"""#!/bin/sh\nr=$(cat {C}/rete)\ncase "$*" in *UUID,TYPE*) echo "$r:802-11-wireless";; *key-mgmt*) [ "$r" = bar ] || echo "802-11-wireless-security.key-mgmt:wpa-psk";; esac\n"""); os.chmod(C + "/bin/nmcli", 0o755); E["PATH"] = C + "/bin:" + E["PATH"]
+def risponde():
+    import socket
+    try: socket.create_connection(("127.0.0.1", 47912), 1).close(); return True
+    except OSError: return False
+def scrivi(**k): p.stdin.write(json.dumps(k) + "\n"); p.stdin.flush()
 p = subprocess.Popen([B, "servi"], env=E, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1); ev = []
 threading.Thread(target=lambda: [ev.append(json.loads(l)) for l in p.stdout], daemon=True).start()
 def ultimo(k, f=lambda e: True, t=8):
@@ -18,7 +24,7 @@ def ultimo(k, f=lambda e: True, t=8):
     return {}
 def q(m, via, corpo=None, bis=None, **h):
     c = http.client.HTTPConnection("127.0.0.1", 47912, timeout=10); c.request(m, via, corpo, {**({"Cookie": bis} if bis else {}), "X-Orbita": "1", **{k.replace("_", "-"): v for k, v in h.items()}}); r = c.getresponse(); return r.status, r.read(), r
-s = ultimo("stato"); ok("parte e dice lo stato", bool(s))
+s = ultimo("stato"); ok("parte e dice lo stato", bool(s)); ok("senza telefoni la porta è chiusa", not risponde()); scrivi(aperto=True); time.sleep(1); ok("col pannello aperto risponde", risponde())
 import importlib.machinery, importlib.util
 cod = None
 # il codice si legge dal QR: qui si prova tutto il giro, come farebbe il telefono
@@ -35,5 +41,9 @@ k = socket.create_connection(("127.0.0.1", 47912)); k.sendall(f"PUT /su?nome=mez
 q("POST", "/testo", "ciao https://esempio.it è".encode(), bis); ok("testo dal telefono", ultimo("testo").get("testo") == "ciao https://esempio.it è")
 open(C + "/relazione è.pdf", "wb").write(g[:9999]); p.stdin.write(json.dumps({"manda": [C + "/relazione è.pdf", "/etc", "/non/esiste"]}) + "\n" + json.dumps({"testo": "nota"}) + "\n"); p.stdin.flush(); ultimo("stato", lambda e: len(e["cose"]) == 2); l = json.loads(q("GET", "/lista", bis=bis)[1])["cose"]; ok("il telefono vede file e testo", [x.get("nome") or x["testo"] for x in l] == ["nota", "relazione è.pdf"] and "file" not in l[1])
 i = l[1]["id"]; ok("lo scarica, anche a pezzi", q("GET", "/giu/" + i, bis=bis)[1] == g[:9999] and q("GET", "/giu/" + i, bis=bis, Range="bytes=100-199")[1] == g[100:200] and q("GET", "/giu/" + i)[0] == 403); ok("segnato come preso", any(c["preso"] for c in ultimo("stato", lambda e: any(c["preso"] for c in e["cose"]))["cose"]))
+scrivi(aperto=False); time.sleep(1); ok("sulla rete di casa resta raggiungibile", risponde())
+open(C + "/rete", "w").write("bar"); time.sleep(7); ok("su un'altra rete la porta si chiude da sola", not risponde() and ultimo("stato", lambda e: e["fuori"]).get("fuori") is True)
+scrivi(aperto=True); time.sleep(1); ok("al bar risponde solo col pannello aperto", risponde()); scrivi(aperto=False); time.sleep(1); ok("e poi si richiude", not risponde()); ok("il bar non diventa di casa", "bar" not in open(C + "/.config/orbita/telefono-reti.json").read())
+scrivi(fidati=1); time.sleep(1); ok("se lo chiede la persona sì", risponde()); open(C + "/rete", "w").write("casa"); time.sleep(6)
 t = json.load(open(C + "/.config/orbita/telefoni.json")); ok("chiave non in chiaro, file privato", bis.split("=")[1] not in json.dumps(t) and os.stat(C + "/.config/orbita/telefoni.json").st_mode & 0o77 == 0); p.stdin.write(json.dumps({"dimentica": t[0]["id"]}) + "\n"); p.stdin.flush(); ultimo("stato", lambda e: ev and e is ev[-1] and not e["telefoni"]); ok("dimenticato: non entra più", q("GET", "/lista", bis=bis)[0] == 403)
 p.stdin.close(); ok("si spegne con la scrivania", p.wait(5) is not None); shutil.rmtree(C); print("RISULTATO telefono", "tutto bene" if not male else f"{male} male"); sys.exit(bool(male))

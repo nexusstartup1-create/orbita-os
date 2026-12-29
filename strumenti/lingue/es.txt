@@ -1389,7 +1389,7 @@ Están en Descargas, en la carpeta «Dal telefono».
 En el ordenador antiguo, Mac o Linux, abre el Terminal y escribe:
 Teléfono
 Texto del teléfono, ya en el portapapeles
-Te muestra un código de ocho letras y números. Escríbelo aquí:
+Te muestra un código de diez letras y números. Escríbelo aquí:
 Arrastra aquí los archivos. O en Archivos: clic derecho, Enviar al teléfono.
 Encontrados en «%1»
 unos %1 minutos
@@ -1444,7 +1444,7 @@ De pago: Astro lo usa el último
 Añade al menos una clave
 Añadir un recuerdo
 Añadido antes
-Astro pasa de un servicio a otro cuando uno agota las peticiones, y sin internet usa el cerebro de casa. Cuando está encendido, las preguntas, las tareas, los recuerdos relacionados y el contenido de la ventana en uso van al servicio que responde, que puede conservarlos. Los límites los deciden ellos y pueden cambiar.
+Astro pasa de un servicio a otro cuando uno agota las peticiones, y sin internet usa el cerebro de casa. Cuando está encendido, las preguntas, las tareas, los recuerdos, citas y archivos relacionados y el contenido de la ventana en uso van al servicio que responde, que puede conservarlos. Los límites los deciden ellos y pueden cambiar.
 Conectados: %1
 Con los cerebros en línea encendidos, es la reserva cuando falta internet.
 Conversaciones y tareas recordadas: %1
@@ -1621,3 +1621,104 @@ Este formulario tiene menús desplegables: al guardar pueden simplificarse. El o
 Te escucho
 Lo estoy pensando
 Escribo lo que dices
+Ayuda con familia, gastos, viajes y documentos.
+Citas y recordatorios
+Artesanía o tienda
+Astro adapta el tono, los ejemplos y las prioridades, y te hace de secretario con citas, plazos y documentos. Va a los cerebros en línea junto con las peticiones, si están encendidos.
+Astro, tu asistente, se adapta a ti.
+¿A qué te dedicas?
+Diseño o creatividad
+Tu trabajo
+Empresa propia
+Docente
+Trabajo de oficina
+Profesional autónomo
+Salud
+Aún no lo has dicho
+Habla como colega: respuestas breves, comandos exactos, tus proyectos.
+Por ejemplo: abogacía
+Aporta ideas, textos y varios caminos, y lleva las entregas.
+Prepara correos, actas, informes y tablas listos para enviar.
+Prepara clases, exámenes y fichas, y recuerda reuniones y evaluaciones.
+Puedes saltarlo o cambiarlo cuando quieras en Ajustes.
+Escribe qué haces: Astro se adapta solo.
+Escribe tu trabajo
+Sigue pedidos, proveedores, presupuestos y cobros, con cuentas claras.
+Explica, hace resúmenes y preguntas de repaso, y recuerda los exámenes.
+Estudiante
+Desarrollo de software
+Te recuerda a quién llamar y prepara ofertas, presentaciones y textos.
+Te recuerda clientes y plazos, compara presupuestos, prepara cuentas y ofertas.
+Lleva citas, trámites y facturas, y escribe cartas formales.
+Lleva turnos y citas y ayuda con informes e investigaciones.
+Uso personal
+Ventas y marketing
+«Recuérdame llamar a Anna mañana a las 9», «¿Qué tengo hoy?»
+Como secretario
+Compara los presupuestos y dime cuál conviene
+Recuérdame llamar a Anna mañana a las 9
+Tengo una reunión con Rossi el viernes a las 15
+¿Qué tengo esta semana?
+Busco %1
+Leo %1
+Escribo %1
+Miro los archivos recientes
+Preparo un plan
+Reviso el trabajo
+Horizontes
+Encuentro
+Filo de luz
+%1 cosas que revisar
+En orden
+Acceso remoto activo, basta la contraseña
+Acceso remoto solo con clave
+Antivirus actualizado
+Quien tenga el equipo puede leer los archivos. Se elige al instalar Orbita
+Quien esté en tu red puede intentar entrar
+Claves SSH poco protegidas
+Claves SSH protegidas
+Pedir la contraseña
+Correcciones de seguridad por instalar
+Desde ahora, el sistema tal como está es la referencia.
+Por revisar
+Cuando vuelvas a entrar, Docker se usa con sudo y la contraseña. Tus contenedores se quedan.
+Cuando vuelvas a entrar, capturar el tráfico pide la contraseña.
+Disco cifrado
+Disco sin cifrar
+Docker abre puertos a toda la red
+Docker funciona sin contraseña
+Docker se salta el cortafuegos: publica los puertos en 127.0.0.1
+Lista de virus por actualizar
+Hecho.
+Cortafuegos activo
+Cortafuegos apagado
+Los otros usuarios pueden ver tu carpeta
+Los programas no tienen límites (AppArmor apagado)
+Los programas se mantienen dentro de sus límites
+El cortafuegos detiene a quien llama desde fuera
+El sistema cambió desde el último control
+El tráfico de red se captura sin contraseña
+En pausa: nunca lo usaste en esta red
+El puerto del teléfono está abierto, pero el teléfono está apagado
+Tu carpeta está cerrada a otros usuarios
+Las correcciones de seguridad no se instalan solas
+Las correcciones de seguridad se instalan solas
+Los reconozco
+En el terminal, scudo ripara te guía
+Ningún cambio sospechoso en el sistema
+Ninguna corrección de seguridad pendiente
+Ya no podrás entrar en este equipo por SSH desde otro.
+No puedo comprobar la seguridad.
+Programas a la escucha en la red
+Guarda lo que estás haciendo: el equipo se reinicia enseguida.
+Escribe sentinella en el terminal para ver qué
+Si no lo necesitas, apágalo
+Hace falta reiniciar para completar las actualizaciones
+Arreglando…
+Todo en orden
+Cualquier programa puede leer lo que pasa por la red
+Cualquier programa puede usarlo para ser administrador
+Una cosa que revisar
+Usar también en esta red
+Nadie comprueba si el sistema cambia a escondidas
+Un control al día y un aviso si algo cambia

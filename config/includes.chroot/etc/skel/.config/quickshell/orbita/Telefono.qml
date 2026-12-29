@@ -13,6 +13,7 @@ Sheet {
     sub: !acceso ? Tr.t("Foto, file e testi, senza cavo e senza account")
        : occupato ? Tr.t("Non parte: la porta è già usata da un altro programma.")
        : !st.indirizzo ? Tr.t("Collega il computer al Wi-Fi o al cavo di rete.")
+       : st.fuori ? Tr.t("In pausa: su questa rete non l'hai mai usato")
        : vicini.length ? Tr.t("%1 è collegato", vicini[0].nome)
        : st.telefoni.length ? Tr.t("Apri la pagina di Orbita sul telefono") : Tr.t("Inquadra il codice con la fotocamera del telefono")
 
@@ -28,7 +29,7 @@ Sheet {
     readonly property bool codice: acceso && st.qr.length > 0 && (st.telefoni.length === 0 || altro)
     readonly property string segno: Quickshell.env("HOME") + "/.config/orbita/telefono-acceso"
 
-    onVisibleChanged: if (!visible) altro = false
+    onVisibleChanged: { if (!visible) altro = false; if (pronto) di({ aperto: visible }); }
     function di(c) { if (servizio.running && pronto) servizio.write(JSON.stringify(c) + "\n"); else attesa = attesa.concat([c]); }
     function manda(percorsi) { di({ manda: percorsi }); shell.openSheet("telefono"); }
     function accendi() { if (!porta.running) porta.running = true; }
@@ -52,7 +53,7 @@ Sheet {
             onRead: riga => {
                 let e; try { e = JSON.parse(riga); } catch (x) { return; }
                 if (e.ev === "stato") {
-                    tel.st = e; tel.occupato = false; tel.pronto = true;
+                    tel.st = e; tel.occupato = false; if (!tel.pronto) { tel.pronto = true; if (tel.visible) tel.di({ aperto: true }); }
                     if (tel.attesa.length) { const a = tel.attesa; tel.attesa = []; a.forEach(c => tel.di(c)); }
                 } else if (e.ev === "collegato") { tel.altro = false; if (!tel.visible) tel.avviso(Tr.t("%1 è collegato", e.nome), Tr.t("Ora può scambiare file con questo computer.")); }
                 else if (e.ev === "arrivato") { tel.arrivi = tel.arrivi.concat([e.nome]); tel.cartella = e.cartella; raccolta.restart(); }
@@ -177,6 +178,7 @@ Sheet {
         visible: tel.acceso
         spacing: 8
         Btn { visible: tel.st.telefoni.length > 0; text: tel.altro ? Tr.t("Indietro") : Tr.t("Collega un altro telefono"); onClicked: tel.altro = !tel.altro }
+        Btn { visible: tel.st.fuori === true && !tel.altro; text: Tr.t("Usa anche su questa rete"); onClicked: tel.di({ fidati: 1 }) }
         Btn { text: Tr.t("Spegni"); onClicked: tel.spegni() }
     }
 }

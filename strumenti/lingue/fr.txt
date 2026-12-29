@@ -1389,7 +1389,7 @@ Ils sont dans Téléchargements, dans le dossier « Dal telefono ».
 Sur l’ancien ordinateur, Mac ou Linux, ouvrez le Terminal et tapez :
 Téléphone
 Texte du téléphone, déjà dans le presse-papiers
-Il affiche un code de huit lettres et chiffres. Tapez-le ici :
+Il affiche un code de dix lettres et chiffres. Tapez-le ici :
 Déposez ici les fichiers à envoyer. Ou dans Fichiers : clic droit, Envoyer au téléphone.
 Trouvés dans « %1 »
 environ %1 minutes
@@ -1444,7 +1444,7 @@ Payant : Astro l'utilise en dernier
 Ajoutez au moins une clé
 Ajouter un souvenir
 Ajouté auparavant
-Astro passe d'un service à l'autre quand l'un n'a plus de requêtes, et utilise le cerveau local sans internet. Une fois activé, les questions, les tâches, les souvenirs liés et le contenu de la fenêtre utilisée vont au service qui répond, qui peut les conserver. Les limites sont fixées par les services et peuvent changer.
+Astro passe d'un service à l'autre quand l'un n'a plus de requêtes, et utilise le cerveau local sans internet. Une fois activé, les questions, les tâches, les souvenirs, rendez-vous et fichiers liés et le contenu de la fenêtre utilisée vont au service qui répond, qui peut les conserver. Les limites sont fixées par les services et peuvent changer.
 Connectés : %1
 Avec les cerveaux en ligne activés, il prend le relais sans internet.
 Conversations et tâches mémorisées : %1
@@ -1621,3 +1621,104 @@ Ce formulaire contient des listes déroulantes : l'enregistrement peut les simpl
 Je t'écoute
 Je réfléchis
 J'écris ce que tu dis
+Aide pour la famille, les dépenses, les voyages et les documents.
+Rendez-vous et rappels
+Artisan ou commerce
+Astro adapte son ton, ses exemples et ses priorités, et vous sert de secrétaire pour les rendez-vous, les échéances et les documents. Cela part vers les cerveaux en ligne avec vos demandes, s'ils sont activés.
+Astro, votre assistant, s'adapte à vous.
+Quel est votre métier ?
+Design ou création
+Votre métier
+Chef d'entreprise
+Enseignant
+Travail de bureau
+Indépendant
+Santé
+Pas encore indiqué
+Parle en collègue : réponses courtes, commandes exactes, vos projets.
+Par exemple : avocat
+Apporte des idées, des textes et plusieurs pistes, et suit les livraisons.
+Prépare e-mails, comptes rendus, rapports et tableaux prêts à envoyer.
+Prépare cours, contrôles et fiches, et rappelle réunions et conseils.
+Vous pouvez passer, ou changer quand vous voulez dans les Réglages.
+Écrivez ce que vous faites : Astro s'adapte.
+Écrivez votre métier
+Suit commandes, fournisseurs, devis et recettes, avec des comptes clairs.
+Explique, fait des résumés et des questions de révision, et rappelle les examens.
+Étudiant
+Développeur
+Vous rappelle qui recontacter et prépare offres, présentations et textes.
+Vous rappelle clients et échéances, compare les devis, prépare comptes et offres.
+Gère rendez-vous, dossiers et factures, et écrit des lettres formelles.
+Gère gardes et rendez-vous et aide pour les rapports et les recherches.
+Usage personnel
+Vente et marketing
+« Rappelle-moi d'appeler Anna demain à 9 h », « Qu'ai-je aujourd'hui ? »
+En secrétaire
+Compare les devis et dis-moi le meilleur
+Rappelle-moi d'appeler Anna demain à 9 h
+J'ai une réunion avec Rossi vendredi à 15 h
+Qu'ai-je cette semaine ?
+Je cherche %1
+Je lis %1
+J'écris %1
+Je regarde les fichiers récents
+Je prépare un plan
+Je vérifie le travail
+Horizons
+Rencontre
+Lame de lumière
+%1 points à vérifier
+En ordre
+Accès à distance activé, le mot de passe suffit
+Accès à distance uniquement avec une clé
+Antivirus à jour
+Qui a l'ordinateur en main peut lire les fichiers. À choisir en installant Orbita
+Toute personne sur votre réseau peut tenter d'entrer
+Clés SSH mal protégées
+Clés SSH protégées
+Demander le mot de passe
+Correctifs de sécurité à installer
+Désormais, le système tel qu'il est sert de référence.
+À vérifier
+À la prochaine connexion, Docker s'utilise avec sudo et le mot de passe. Vos conteneurs restent.
+À la prochaine connexion, capturer le trafic demandera le mot de passe.
+Disque chiffré
+Disque non chiffré
+Docker ouvre des ports à tout le réseau
+Docker fonctionne sans mot de passe
+Docker contourne le pare-feu : publiez les ports sur 127.0.0.1
+Liste des virus à mettre à jour
+C'est fait.
+Pare-feu activé
+Pare-feu désactivé
+Les autres utilisateurs peuvent voir votre dossier
+Les programmes n'ont pas de limites (AppArmor désactivé)
+Les programmes restent dans leurs limites
+Le pare-feu arrête les appels de l'extérieur
+Le système a changé depuis le dernier contrôle
+Le trafic réseau se capture sans mot de passe
+En pause : jamais utilisé sur ce réseau
+Le port du téléphone est ouvert, mais le téléphone est désactivé
+Votre dossier est fermé aux autres utilisateurs
+Les correctifs de sécurité ne s'installent pas seuls
+Les correctifs de sécurité s'installent seuls
+Je les reconnais
+Dans le terminal, scudo ripara vous guide
+Aucun changement suspect dans le système
+Aucun correctif de sécurité en attente
+Vous ne pourrez plus entrer dans cet ordinateur par SSH.
+Impossible de vérifier la sécurité.
+Programmes à l'écoute sur le réseau
+Enregistrez votre travail : l'ordinateur redémarre tout de suite.
+Tapez sentinella dans le terminal pour voir quoi
+Si vous n'en avez pas besoin, désactivez-le
+Un redémarrage est nécessaire pour terminer les mises à jour
+Je corrige…
+Tout est en ordre
+N'importe quel programme peut lire ce qui passe sur le réseau
+N'importe quel programme peut s'en servir pour devenir administrateur
+Un point à vérifier
+Utiliser aussi sur ce réseau
+Rien ne vérifie si le système change en cachette
+Un contrôle par jour, et une alerte si quelque chose change

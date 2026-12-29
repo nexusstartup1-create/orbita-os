@@ -95,6 +95,8 @@ update-alternatives --install /usr/share/icons/default/index.theme x-cursor-them
 systemctl daemon-reload 2>/dev/null || true
 systemctl start orbita-archivio.timer >/dev/null 2>&1 || true
 sysctl -q --system >/dev/null 2>&1 || true
+# gli utenti che si aggiungono da adesso in poi non ricevono docker e wireshark, che valgono quanto la password di amministratore
+sed -i -E '/^EXTRA_GROUPS=/{s/ ?\b(docker|wireshark)\b//g}' /etc/adduser.conf 2>/dev/null || true
 systemd-tmpfiles --create --boot /etc/tmpfiles.d/orbita-memoria.conf >/dev/null 2>&1 || true
 systemctl start systemd-zram-setup@zram0.service >/dev/null 2>&1 || true
 sh /usr/lib/orbita/leggero.sh || true
@@ -143,9 +145,29 @@ mkdir -p "$HOME/.cache"; [ -e "$HOME/.hushlogin" ] || : > "$HOME/.hushlogin"
 rm -f "$cfg/orbita/tema-app"                 # così orbita-tema rimette chiaro/scuro e colore d'accento
 }
 # resti di root lasciati da versioni vecchie: tornano dell'utente, senza seguire collegamenti
-if [ "$(stat -c %u "$(readlink -f "$cfg")" 2>/dev/null)" = "$UID_U" ]; then
-  for d in quickshell hypr gtk-3.0 gtk-4.0 qt5ct qt6ct orbita kitty; do [ -d "$cfg/$d" ] && [ ! -L "$cfg/$d" ] && chown -hR "$U": "$cfg/$d" || true; done
-fi
+# si lavora sulle cartelle già aperte: un programma dell'utente non può scambiarle con un collegamento mentre root le percorre
+python3 -I - "$cfg" "$UID_U" "$(id -g "$U")" <<'PY' || true
+import os, sys
+cfg, u, g = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+F = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+def giu(fd):
+    for n in os.listdir(fd):
+        s = os.lstat(n, dir_fd=fd); cartella = (s.st_mode & 0o170000) == 0o040000
+        if s.st_uid == 0 and (cartella or s.st_nlink == 1): os.chown(n, u, g, dir_fd=fd, follow_symlinks=False)
+        if cartella:
+            try: d = os.open(n, F, dir_fd=fd)
+            except OSError: continue
+            try: giu(d)
+            finally: os.close(d)
+try: c = os.open(cfg, F)
+except OSError: sys.exit()
+if os.fstat(c).st_uid == u:
+    for n in ("quickshell", "hypr", "gtk-3.0", "gtk-4.0", "qt5ct", "qt6ct", "orbita", "kitty"):
+        try: d = os.open(n, F, dir_fd=c)
+        except OSError: continue
+        if os.fstat(d).st_uid in (0, u): os.fchown(d, u, g); giu(d)
+        os.close(d)
+PY
 asu bash -c "$(declare -f in_casa); in_casa \"\$1\"" casa "$stamp"
 for a in file immagini note programmi mac; do     # i tipi di file aperti dalle app di Orbita
   # shellcheck disable=SC2046
@@ -176,6 +198,8 @@ if grep -qs "Codec: Cirrus Logic CS8409" /proc/asound/card*/codec#* && grep -qs 
   orbita-audio-mac </dev/null && AUDIO=1 || echo "Il driver audio non si è compilato: il resto funziona lo stesso."
 fi
 
+# l'app tenuta pronta in memoria è ancora quella di prima: la prossima che si apre dev'essere quella nuova
+pkill -u "$U" -f 'orbita/app/orbita-app\.py --pronta' 2>/dev/null || true
 say "6/6 Riavvio la scrivania e controllo che parta"
 [ -z "$SIG" ] || asu env HYPRLAND_INSTANCE_SIGNATURE="$SIG" timeout 20 orbita-barre rinnova >/dev/null 2>&1 || true      # barre e vetro nuovi, a sessione aperta
 scambia() {

@@ -83,10 +83,10 @@ Singleton {
         onLoaded: { const n = text().trim(); if (n !== "" && n !== Theme.accentName) Theme.accentName = n; }
     }
     // ── sfondo della scrivania: "orbita" è quello animato, gli altri sono immagini con versione di giorno e di notte, "mia:FILE" una foto tua ──
-    property string wall: "orbita"
+    property string wall: "orizzonti"      // quello di chi non ha mai scelto
     readonly property string wallImage: wall === "orbita" || wall === "" ? "" : wall.startsWith("mia:") ? "file://" + wall.slice(4).split("/").map(encodeURIComponent).join("/") : "file:///usr/share/backgrounds/orbita/" + wall + (dark ? "-notte.jpg" : "-giorno.jpg")
     function setWall(n) {
-        if (!/^(orbita|segno|orbite|anelli|alba|mia:\/.+)$/.test(n)) return;
+        if (!/^(orizzonti|incontro|lama|orbita|segno|orbite|anelli|alba|mia:\/.+)$/.test(n)) return;
         wall = n;
         Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.config/orbita\" && printf %s \"$1\" > \"$HOME/.config/orbita/sfondo\"", "sh", n]);
     }

@@ -1389,7 +1389,7 @@ They are in Downloads, in the “Dal telefono” folder.
 On the old computer, Mac or Linux, open the Terminal and type:
 Phone
 Text from your phone, already on the clipboard
-It shows a code of eight letters and numbers. Type it here:
+It shows a code of ten letters and numbers. Type it here:
 Drop files to send here. Or in Files: right click, Send to phone.
 Found in “%1”
 about %1 minutes
@@ -1444,7 +1444,7 @@ Paid: Astro uses it last
 Add at least one key
 Add a memory
 Added earlier
-Astro moves to another service when one runs out of requests, and uses the home brain when there is no internet. When on, questions, tasks, relevant memories and the contents of the window in use go to the service that answers, which may keep them. The limits are set by the services and can change.
+Astro moves to another service when one runs out of requests, and uses the home brain when there is no internet. When on, questions, tasks, relevant memories, appointments and files, and the contents of the window in use go to the service that answers, which may keep them. The limits are set by the services and can change.
 Connected: %1
 With online brains on, it is the backup when there is no internet.
 Conversations and tasks remembered: %1
@@ -1621,3 +1621,104 @@ This form has drop-down menus: saving may simplify them. The original is kept as
 I'm listening
 Thinking
 Typing what you say
+Helps with family, expenses, travel and documents.
+Appointments and reminders
+Craft or shop
+Astro adapts its tone, examples and priorities, and acts as your secretary for appointments, deadlines and documents. It goes to the online brains along with your requests, if they are on.
+Astro, your assistant, adapts to you.
+What do you do?
+Designer or creative
+Your work
+Entrepreneur
+Teacher
+Office work
+Freelancer
+Health care
+You haven't said yet
+Talks like a colleague: short answers, exact commands, your projects.
+For example: lawyer
+Brings ideas, copy and several directions, and keeps track of deliveries.
+Prepares emails, minutes, reports and tables ready to send.
+Prepares lessons, tests and worksheets, and remembers meetings and grading.
+You can skip this, or change it any time in Settings.
+Write what you do: Astro adapts by itself.
+Write your job
+Follows orders, suppliers, quotes and takings, with clear sums.
+Explains, makes summaries and review questions, and remembers exams.
+Student
+Developer
+Reminds you who to call back and prepares offers, presentations and copy.
+Reminds you of clients and deadlines, compares quotes, prepares accounts and offers.
+Keeps appointments, paperwork and invoices, and writes formal letters.
+Keeps shifts and appointments and helps with reports and research.
+Personal use
+Sales and marketing
+“Remind me to call Anna tomorrow at 9”, “What do I have today?”
+As your secretary
+Compare the quotes and tell me the best one
+Remind me to call Anna tomorrow at 9
+I have a meeting with Rossi on Friday at 3 pm
+What do I have this week?
+Looking for %1
+Reading %1
+Writing %1
+Looking at recent files
+Making a plan
+Checking the work
+Horizons
+Encounter
+Blade of light
+%1 things to look at
+All good
+Remote access is on, a password is enough
+Remote access only with a key
+Antivirus up to date
+Whoever holds the computer can read the files. Chosen when installing Orbita
+Anyone on your network can try to get in
+SSH keys poorly protected
+SSH keys protected
+Require the password
+Security fixes to install
+From now on, the system as it is becomes the reference.
+To look at
+Once you log in again, Docker needs sudo and the password. Your containers stay.
+Once you log in again, capturing traffic needs the password.
+Disk encrypted
+Disk not encrypted
+Docker opens ports to the whole network
+Docker works without a password
+Docker bypasses the firewall: publish ports on 127.0.0.1
+Virus list needs updating
+Done.
+Firewall on
+Firewall off
+Other users can look into your folder
+Programs have no limits (AppArmor off)
+Programs are kept within their limits
+The firewall stops callers from outside
+The system changed since the last check
+Network traffic can be captured without a password
+Paused: you never used it on this network
+The phone port is open, but the phone link is off
+Your folder is closed to other users
+Security fixes do not install by themselves
+Security fixes install by themselves
+I recognise them
+In the terminal, scudo ripara guides you
+No suspicious changes in the system
+No security fixes waiting
+You will no longer be able to enter this computer over SSH.
+I cannot check the security.
+Programs listening on the network
+Save your work: the computer restarts right away.
+Type sentinella in the terminal to see what
+If you don't need it, turn it off
+A restart is needed to finish the updates
+Fixing…
+Everything is fine
+Any program can read what passes on the network
+Any program can use it to become administrator
+One thing to look at
+Use on this network too
+Nothing checks for hidden changes to the system
+One check a day, and a notice if something changes

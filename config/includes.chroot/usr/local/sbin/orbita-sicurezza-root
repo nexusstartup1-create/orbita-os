@@ -1,0 +1,19 @@
+#!/bin/sh
+# Le poche cose che la pagina Sicurezza può sistemare da amministratore (la chiama con pkexec, che chiede la password).
+# Un verbo solo, scelto da questo elenco: niente percorsi né comandi da fuori.
+set -e
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
+[ "$(id -u)" = 0 ] || { echo "serve root" >&2; exit 1; }
+chi() { getent passwd "${PKEXEC_UID:-${SUDO_UID:-}}" | cut -d: -f1; }
+case "$1" in
+  firewall) command -v ufw >/dev/null || { apt-get update -q; apt-get install -y -q ufw; }; ufw default deny incoming >/dev/null; ufw --force enable ;;
+  aggiornamenti) apt-get update -q; apt-get -y -q -o Dpkg::Options::=--force-confold -o Dpkg::Options::=--force-confdef upgrade --with-new-pkgs ;;
+  automatici) dpkg -s unattended-upgrades >/dev/null 2>&1 || { apt-get update -q; apt-get install -y -q unattended-upgrades; }
+    printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' > /etc/apt/apt.conf.d/20auto-upgrades ;;
+  antivirus) for _ in $(seq 60); do pgrep -x freshclam >/dev/null || break; sleep 2; done      # se lo sta già scaricando qualcun altro si aspetta
+    freshclam --quiet ;;
+  ssh) systemctl disable --now ssh.service; systemctl disable --now ssh.socket 2>/dev/null || true ;;
+  telefono) for r in 192.168.0.0/16 10.0.0.0/8 172.16.0.0/12; do ufw delete allow proto tcp from "$r" to any port 47800 || true; done; rm -f /etc/orbita/telefono ;;
+  docker|wireshark) u=$(chi); [ -n "$u" ] || { echo "non so per quale utente" >&2; exit 1; }; gpasswd -d "$u" "$1" ;;
+  *) echo "uso: orbita-sicurezza-root firewall|aggiornamenti|automatici|antivirus|ssh|telefono|docker|wireshark" >&2; exit 2 ;;
+esac

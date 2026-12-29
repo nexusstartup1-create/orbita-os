@@ -19,3 +19,15 @@ def altro(t, p):
     if len(p) != 1: return False
     if p[0]["fai"] in ("cerca", "web"): return bool(E_POI.search(str(p[0]["con"])))
     return p[0]["fai"] == "ordine" and (bool(E_POI.search(t)) or p[0]["con"] == "cartella" and len(t.split()) > 4)
+
+
+# frasi che dicono un bisogno, non un comando: quello che si sente non è quello che si vuole
+INDIRETTO = re.compile(r"\b(?:vorrei|mi servirebbe|mi serve|avrei bisogno|ho bisogno|non riesco|non trovo|sarebbe|magari|in modo (?:che|da)|così (?:che|poi)|aiutami|dammi una mano|fai tu|pensaci tu|a posto|per (?:il|la|un|una|lo) (?:cliente|riunione|colloquio|esame|lavoro)|i(?:'d| would) like|i need|i can't|help me|so that|could use)\b", re.I)
+
+
+def dubbia(t, p):
+    """la voce ha riconosciuto un ordine, ma la frase dice molto di più: meglio che ci ragioni il cervello prima di eseguirla alla lettera"""
+    if len(p) != 1: return False
+    n = len(re.findall(r"\w+", t)); c = p[0]
+    if c["fai"] in ("web", "cerca", "app"): return n > 9 or n > 4 and bool(INDIRETTO.search(t) or E_POI.search(t))
+    return c["fai"] not in ("ordine", "comando", "scrivi", "tasti", "sito") and n > len(str(c.get("frase", "")).split()) + 6

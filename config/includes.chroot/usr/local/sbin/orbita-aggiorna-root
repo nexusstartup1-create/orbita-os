@@ -31,7 +31,12 @@ def num(v):
     return [int(x) for x in re.findall(r"\d+", v)][:4]
 
 
+DA = []          # un altro computer indicato a mano: la firma e le impronte si controllano lo stesso
+
+
 def urls():
+    if DA:
+        return DA
     return [u.strip().rstrip("/") for u in read(CONF).splitlines() if re.match(r"^(https?|file)://", u.strip())]
 
 
@@ -315,6 +320,10 @@ def main():
     if os.geteuid() != 0:
         sys.exit("serve root")
     if c == "installa":
+        if len(sys.argv) > 2:
+            if not re.fullmatch(r"https?://[A-Za-z0-9.-]{1,253}(:\d{1,5})?", sys.argv[2]):
+                sys.exit("indirizzo non valido")
+            DA.append(sys.argv[2])
         install()
     elif c == "fotografa" and len(sys.argv) > 2:
         snapshot(sys.argv[2:])

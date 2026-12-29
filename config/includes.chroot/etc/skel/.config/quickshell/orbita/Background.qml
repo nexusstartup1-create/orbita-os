@@ -43,15 +43,17 @@ PanelWindow {
     // sfondo a immagine scelto in Impostazioni: quando è pronto copre il disegno, che si ferma. Se il file manca resta il disegno.
     property int face: 0                        // quale delle due immagini si vede: si dissolvono l'una nell'altra
     readonly property bool pictured: Theme.wallImage !== "" && picture.shown
+    // il disegno c'è solo se serve: scelto, o se l'immagine manca. Così all'accensione non lampeggia prima della foto
+    property bool drawn: false
     function dress() {
-        if (Theme.wallImage === "") { picture.shown = false; return; }
+        if (Theme.wallImage === "") { drawn = true; picture.shown = false; return; }
         const next = face === 0 ? pic1 : pic0;
         next.source = Theme.wallImage;
         if (next.status === Image.Ready) turn(next);
     }
     function turn(p) { if (String(p.source) !== Theme.wallImage) return; face = p === pic0 ? 0 : 1; picture.shown = true; }
     Connections { target: Theme; function onWallImageChanged() { win.dress(); } }
-    Timer { interval: 1; running: Theme.wallImage !== ""; onTriggered: win.dress() }
+    Timer { interval: 1; running: true; onTriggered: win.dress() }
     // ogni passo rifà anche la sfocatura della barra: 5 al secondo, e nessuno se non c'è nessuno al computer
     IdleMonitor { id: away; timeout: 90 }
     Timer {
@@ -90,7 +92,7 @@ PanelWindow {
         }
         Connections { target: win; function onMoonXChanged() { moon.follow(); } function onMoonYChanged() { moon.follow(); } }
         Component.onCompleted: follow()
-        visible: !win.pictured && win.shown && win.intro >= 1 && wx > -box && wx < win.width
+        visible: win.drawn && !win.pictured && win.shown && win.intro >= 1 && wx > -box && wx < win.width
         anchors { top: true; left: true }
         margins { left: moon.wx; top: moon.wy }
         implicitWidth: box; implicitHeight: box
@@ -105,6 +107,7 @@ PanelWindow {
     Item {
         id: scene
         anchors.fill: parent
+        visible: win.drawn
         // leggero zoom indietro all'entrata
         scale: 1.06 - 0.06 * win.intro
         opacity: 0.35 + 0.65 * Math.min(1, win.intro * 2)
@@ -202,7 +205,7 @@ PanelWindow {
         opacity: shown ? 0.35 + 0.65 * Math.min(1, win.intro * 2) : 0; visible: opacity > 0
         scale: 1.06 - 0.06 * win.intro
         Behavior on opacity { enabled: win.intro >= 1; NumberAnimation { duration: 700; easing.type: Easing.InOutQuad } }
-        component Pic: Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false; sourceSize.width: Math.min(3840, win.width * (win.screen ? win.screen.devicePixelRatio : 1)); onStatusChanged: if (status === Image.Ready) win.turn(this) }
+        component Pic: Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false; sourceSize.width: Math.min(3840, win.width * (win.screen ? win.screen.devicePixelRatio : 1)); onStatusChanged: if (status === Image.Ready) win.turn(this); else if (status === Image.Error && String(source) === Theme.wallImage) { win.drawn = true; picture.shown = false; } }
         Pic { id: pic0 }
         Pic { id: pic1; opacity: win.face === 1 ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 900; easing.type: Easing.InOutQuad } } }
     }

@@ -122,6 +122,21 @@ def registrable(host):
     return ".".join(parts[-2:])
 
 
+def _fuori(url):
+    """solo pagine web vere: niente file:// e niente apparecchi della rete di casa, se una pagina li indica come icona"""
+
+    u = urllib.parse.urlparse(url)
+    if u.scheme not in ("http", "https") or not u.hostname: raise ValueError("indirizzo non ammesso")
+    for x in socket.getaddrinfo(u.hostname, None):
+        if not ipaddress.ip_address(x[4][0].split("%")[0]).is_global: raise ValueError("indirizzo non ammesso")
+
+
+class _SoloFuori(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl): _fuori(newurl); return super().redirect_request(req, fp, code, msg, headers, newurl)
+    def http_request(self, req): _fuori(req.full_url); return req
+    https_request = http_request
+
+
 class Guard(QWebEngineUrlRequestInterceptor):
     """Guarda ogni richiesta prima che parta."""
 
@@ -216,7 +231,8 @@ class Icons(QObject):
     @staticmethod
     def _get(url, limit=1_500_000):
         req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "it,en;q=0.8"})
-        with urllib.request.urlopen(req, timeout=8) as r:
+        _fuori(url)
+        with urllib.request.build_opener(_SoloFuori).open(req, timeout=8) as r:
             return r.geturl(), r.read(limit)
 
     @staticmethod

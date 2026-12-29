@@ -681,7 +681,7 @@ ApplicationWindow {
                                 Image { id: ffi; anchors.fill: parent; sourceSize: Qt.size(28, 28); source: parent.si.src || ("image://favicon/" + modelData.url); smooth: true; mipmap: true; visible: status === Image.Ready && implicitWidth > 1 }
                                 Ic { anchors.centerIn: parent; size: 14; d: P.globe; color: P.subtle; visible: !ffi.visible }
                             }
-                            Text { text: modelData.title; font.family: P.ui; font.pixelSize: 12; font.weight: Font.Medium; color: P.ink; elide: Text.ElideRight; width: Math.min(implicitWidth, 140) }
+                            Text { textFormat: Text.PlainText; text: modelData.title; font.family: P.ui; font.pixelSize: 12; font.weight: Font.Medium; color: P.ink; elide: Text.ElideRight; width: Math.min(implicitWidth, 140) }
                         }
                         MouseArea { id: fbma; anchors.fill: parent; hoverEnabled: true; onClicked: win.go(modelData.url) }
                     }
@@ -929,7 +929,7 @@ ApplicationWindow {
                     Column {
                         x: 44; width: parent.width - 56
                         anchors.verticalCenter: parent.verticalCenter
-                        Text { width: parent.width; elide: Text.ElideRight; text: modelData.title || modelData.url; font.family: P.ui; font.pixelSize: 14; font.weight: Font.DemiBold; color: P.ink }
+                        Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: modelData.title || modelData.url; font.family: P.ui; font.pixelSize: 14; font.weight: Font.DemiBold; color: P.ink }
                         Text { width: parent.width; elide: Text.ElideRight; text: modelData.url; font.family: P.ui; font.pixelSize: 12; color: P.subtle }
                     }
                     MouseArea { id: sgma; anchors.fill: parent; hoverEnabled: true; onClicked: { suggest.close(); win.go(modelData.url); } }
@@ -1157,7 +1157,7 @@ ApplicationWindow {
                         x: 58; width: parent.width - 70
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 5
-                        Text { width: parent.width; elide: Text.ElideMiddle; text: item ? item.downloadFileName : ""; font.family: P.ui; font.pixelSize: 14; font.weight: Font.DemiBold; color: P.ink }
+                        Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideMiddle; text: item ? item.downloadFileName : ""; font.family: P.ui; font.pixelSize: 14; font.weight: Font.DemiBold; color: P.ink }
                         Rectangle {
                             visible: !parent.parent.done
                             width: parent.width; height: 4; radius: 2; color: P.line

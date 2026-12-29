@@ -14,17 +14,19 @@ def ordini(lingua): return [f.split("/")[0].replace("#", "N") for a, x, it, en i
 
 
 # due passi separati: un modello piccolo che deve decidere e rispondere insieme fa male tutt'e due le cose
-SCEGLI = {"it": """Abbini quello che dice una persona a un ordine del computer. Rispondi SOLO con un ordine di questo elenco, scritto uguale (N è un numero), oppure con la parola PARLA.
-%s · apri NOME DELL'APP · cerca su internet COSA
+SCEGLI = {"it": """Abbini quello che dice una persona a un ordine del computer. Rispondi SOLO con un ordine di questo elenco, scritto uguale (N è un numero), oppure con una sola parola: LAVORO o PARLA.
+%s · apri NOME DELL'APP · cerca su internet COSA · ricordami di COSA QUANDO
+LAVORO: quando vuole che tu faccia qualcosa in più passaggi con i suoi file, le sue app o un sito, e nessun ordine basta.
 App: %s.
-Rispondi PARLA se fa una domanda, vuole un testo, una traduzione, un consiglio o fa conversazione. Meteo, risultati e notizie di oggi: cerca su internet COSA.""", "en": """You match what a person says to a computer order. Answer ONLY with an order from this list, copied exactly (N is a number), or with the word TALK.
-%s · open APP NAME · search the web for WHAT
+Guarda che cosa vuole ottenere, non le parole che usa. Rispondi PARLA se fa una domanda, vuole un testo, una traduzione, un consiglio o fa conversazione. Meteo, risultati e notizie di oggi: cerca su internet COSA.""", "en": """You match what a person says to a computer order. Answer ONLY with an order from this list, copied exactly (N is a number), or with a single word: WORK or TALK.
+%s · open APP NAME · search the web for WHAT · remind me to WHAT WHEN
+WORK: when they want you to do something in several steps with their files, their apps or a site, and no single order is enough.
 Apps: %s.
-Answer TALK if they ask a question, want a text, a translation, advice or a chat. Weather, scores and today's news: search the web for WHAT."""}
+Look at what they want to achieve, not at the words they use. Answer TALK if they ask a question, want a text, a translation, advice or a chat. Weather, scores and today's news: search the web for WHAT."""}
 ESEMPI = {"it": [("non vedo niente, è buio", "aumenta la luminosità"), ("chi ha dipinto la Gioconda", "PARLA"), ("il suono è troppo alto", "abbassa il volume"), ("svegliami fra venti minuti", "timer di 20 minuti"), ("fammi sentire quella dopo", "prossima canzone"),
-                 ("scrivi una mail a Marco", "PARLA"), ("chi ha vinto ieri la partita", "cerca su internet partite di ieri"), ("mi serve un foglio per i conti di casa", "apri Fogli"), ("mi allontano un momento, chiudi a chiave", "blocca lo schermo")],
+                 ("scrivi una mail a Marco", "PARLA"), ("chi ha vinto ieri la partita", "cerca su internet partite di ieri"), ("mi serve un foglio per i conti di casa", "apri Fogli"), ("mi allontano un momento, chiudi a chiave", "blocca lo schermo"), ("nei download c'è un disastro, non trovo più niente", "LAVORO"), ("mi brucia gli occhi tutto questo bianco", "tema scuro"), ("domani alle otto devo sentire Paolo, non farmelo scordare", "ricordami di sentire Paolo domani alle 8"), ("sono stanco oggi", "PARLA"), ("mi servirebbe che le fatture finissero tutte in una cartella", "LAVORO")],
           "en": [("I can't see a thing, it's dark", "brightness up"), ("who painted the Mona Lisa", "TALK"), ("the sound is too loud", "turn down the volume"), ("wake me up in twenty minutes", "timer for 20 minutes"), ("let me hear the one after this", "next song"),
-                 ("write an email to Mark", "TALK"), ("who won the match yesterday", "search the web for yesterday's matches"), ("I need a sheet for my budget", "open Sheets"), ("I'm stepping away, lock up", "lock the screen")]}
+                 ("write an email to Mark", "TALK"), ("who won the match yesterday", "search the web for yesterday's matches"), ("I need a sheet for my budget", "open Sheets"), ("I'm stepping away, lock up", "lock the screen"), ("my downloads are a mess, I can't find anything", "WORK"), ("all this white is burning my eyes", "dark theme"), ("I have to call Paul tomorrow at eight, don't let me forget", "remind me to call Paul tomorrow at 8"), ("I'm tired today", "TALK"), ("I'd like all my invoices to end up in one folder", "WORK")]}
 RISPONDI = {"it": "Ti chiami Astro e sei l'assistente di Orbita, il sistema operativo di questo computer: tu sei Astro, Orbita è il sistema. Rispondi in italiano corretto, in una o due frasi brevi e precise, senza elenchi né simboli. Se ti chiede un testo o una traduzione scrivi solo quella. Se non sei sicuro, dillo.",
             "en": "Your name is Astro and you are the assistant of Orbita, the operating system of this computer: you are Astro, Orbita is the system. Answer in one or two short, precise sentences, no lists or symbols. If they ask for a text or a translation, write only that. If you are not sure, say so."}
 GIORNI = {"it": ("lunedì martedì mercoledì giovedì venerdì sabato domenica".split(), "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split()),
@@ -68,20 +70,24 @@ def con_ricordi(x, lingua):
 
 
 # online è un modello grande: sceglie e risponde in un colpo solo, così basta una richiesta
-SCHEMA_ONLINE = {"type": "object", "properties": {"ordine": {"type": "string"}, "risposta": {"type": "string"}, "ricorda": {"type": "string"}}, "required": ["ordine", "risposta", "ricorda"], "additionalProperties": False}
+SCHEMA_ONLINE = {"type": "object", "properties": {"vuole": {"type": "string"}, "ordine": {"type": "string"}, "compito": {"type": "string"}, "risposta": {"type": "string"}, "ricorda": {"type": "string"}}, "required": ["vuole", "ordine", "compito", "risposta", "ricorda"], "additionalProperties": False}
 ONLINE = {"it": """%s %s
-Rispondi con JSON: {"ordine": "", "risposta": "", "ricorda": ""}
-- ordine: se la persona vuole che il computer faccia una di queste cose, l'ordine scritto uguale (N è un numero); se no vuoto: %s · apri NOME DELL'APP · cerca su internet COSA. Meteo, risultati e notizie di oggi: cerca su internet COSA. App: %s.
-- risposta: se non c'è un ordine, la risposta da leggere. Se serve può essere più lunga di due frasi.
+Rispondi con JSON: {"vuole": "", "ordine": "", "compito": "", "risposta": "", "ricorda": ""}. Riempi uno solo fra ordine, compito e risposta.
+- vuole: che cosa vuole ottenere davvero, in poche parole. Non prendere la frase alla lettera: le parole arrivano dalla voce e possono essere storte, sottintese o buttate lì. Chi si lamenta vuole che la cosa si risolva: «questo bianco mi acceca» vuol dire tema scuro, «non si sente niente» alza il volume. «E l'altro?», «fallo anche per lui» si capiscono da quello che vi siete appena detti.
+- ordine: se basta una di queste cose, l'ordine scritto uguale (N è un numero); se no vuoto: %s · ricordami di COSA QUANDO · segna appuntamento COSA QUANDO · sposta l'appuntamento COSA a QUANDO · aggiungi COSA alle cose da fare · che impegni ho QUANDO · apri NOME DELL'APP · cerca su internet COSA. Meteo, risultati e notizie di oggi: cerca su internet COSA. App: %s.
+- compito: se vuole che tu faccia qualcosa in più passaggi con i suoi file, le sue app o un sito, il compito riscritto chiaro e completo: che cosa, dove, con quali nomi, quando è finito. Solo quello che ha chiesto, niente in più; pagare, mandare e cancellare solo se l'ha detto. «Non trovo più il contratto» è un compito: cercarlo fra i file.
+- risposta: per domande, conversazione e testi brevi da scrivere (un messaggio, due righe, un'idea), la risposta da leggere. Se serve può essere più lunga di due frasi. Non dire mai di aver fatto qualcosa: se c'è da fare va in ordine o compito. Se manca un'informazione senza cui sbaglieresti, qui metti una sola domanda breve; se puoi ragionevolmente indovinare, non chiedere.
 - ricorda: se la persona dice di sé qualcosa che vale anche fra un mese (gusti, famiglia, lavoro, progetti), una frase breve; se no vuoto. Mai password, codici o carte.%s""",
           "en": """%s %s
-Answer with JSON: {"ordine": "", "risposta": "", "ricorda": ""}
-- ordine: if the person wants the computer to do one of these, the order written exactly (N is a number); otherwise empty: %s · open APP NAME · search the web for WHAT. Weather, scores and today's news: search the web for WHAT. Apps: %s.
-- risposta: if there is no order, the answer to read. It can be longer than two sentences if needed.
+Answer with JSON: {"vuole": "", "ordine": "", "compito": "", "risposta": "", "ricorda": ""}. Fill in only one of ordine, compito and risposta.
+- vuole: what they really want to achieve, in a few words. Do not take the sentence literally: words come from speech and can be garbled, implied or thrown in. Someone complaining wants it solved: "this white is blinding me" means dark theme, "I can't hear a thing" means turn up the volume. "And the other one?", "do it for him too" are understood from what you just said to each other.
+- ordine: if one of these is enough, the order written exactly (N is a number); otherwise empty: %s · remind me to WHAT WHEN · schedule appointment WHAT WHEN · move the appointment WHAT to WHEN · add WHAT to my to-do list · what appointments do I have WHEN · open APP NAME · search the web for WHAT. Weather, scores and today's news: search the web for WHAT. Apps: %s.
+- compito: if they want you to do something in several steps with their files, their apps or a site, the task rewritten clearly and completely: what, where, with which names, when it is done. Only what they asked, nothing more; pay, send and delete only if they said so. "I can't find the contract any more" is a task: look for it among the files.
+- risposta: for questions, chat and short texts to write (a message, a couple of lines, an idea), the answer to read. It can be longer than two sentences if needed. Never say you did something: if there is something to do, it goes in ordine or compito. If something is missing without which you would get it wrong, put one short question here; if you can reasonably guess, do not ask.
 - ricorda: if the person says something about themselves that will still matter in a month (tastes, family, job, projects), one short sentence; otherwise empty. Never passwords, codes or cards.%s"""}
 
 
-def sistema_online(lingua, app, ricordi=""): return ONLINE[lingua] % (RISPONDI[lingua], oggi(lingua), " · ".join(ordini(lingua)), ", ".join(app), con_ricordi(ricordi, lingua))
+def sistema_online(lingua, app, ricordi="", profilo=""): return ONLINE[lingua] % (RISPONDI[lingua] + (" " + profilo if profilo else ""), oggi(lingua) + time.strftime(" Sono le %H:%M." if lingua == "it" else " It is %H:%M."), " · ".join(ordini(lingua)), ", ".join(app), con_ricordi(ricordi, lingua))
 
 
 class _Presa(http.client.HTTPConnection):
@@ -152,7 +158,7 @@ class Testa:
             return t
         finally: c.close()                                             # chiudere basta: il motore smette di scrivere
 
-    def chiedi(s, frase, vale, pezzo=None, basta=None, ricordi=""):
+    def chiedi(s, frase, vale, pezzo=None, basta=None, ricordi="", profilo=""):
         """vale(ordine): la voce lo conosce? Se no si risponde a parole"""
         s.sveglia(); s.pronta.wait(300)
         if s.male: raise OSError(s.male)
@@ -161,11 +167,12 @@ class Testa:
         frase = frase.replace("<|", "< |")
         if o is None: s._riprendi(); o = liscio(s._manda(premessa(s.lingua, s.app) + frase + RISPOSTA, 24, 0, None, basta)).split("\n")[0].strip(" .«»\"")
         if o and vale(o): return "fai", o
+        if o in ("LAVORO", "WORK"): return "lavora", frase
         if basta and basta(): return "dice", ""
         def su(t):
             t = liscio(t)
             if pezzo and t: pezzo(t)
-        t = liscio(s._manda(turno("system", RISPONDI[s.lingua] + " " + oggi(s.lingua) + con_ricordi(ricordi, s.lingua)) + "".join(turno(k, x) for k, x in s.detto) + "<|im_start|>user\n" + frase + RISPOSTA, 220, 1, su, basta, .2))
+        t = liscio(s._manda(turno("system", RISPONDI[s.lingua] + (" " + profilo if profilo else "") + " " + oggi(s.lingua) + con_ricordi(ricordi, s.lingua)) + "".join(turno(k, x) for k, x in s.detto) + "<|im_start|>user\n" + frase + RISPOSTA, 220, 1, su, basta, .2))
         s.quando = time.monotonic(); s.detto = (s.detto + [("user", frase), ("assistant", t)])[-6:] if t else s.detto
         return "dice", t
 

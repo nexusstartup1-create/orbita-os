@@ -10,7 +10,7 @@ import { createHmac } from "node:crypto";
 export const maxDuration = 60;
 const POSTI = [["groq", "openai/gpt-oss-120b"], ["groq", "qwen/qwen3.8-27b"], ["openrouter", "z-ai/glm-5.3:free"], ["groq", "openai/gpt-oss-20b"], ["openrouter", "prime-intellect/intellect-4:free"], ["openrouter", "openrouter/free"]];
 const DOVE = { groq: ["https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY"], openrouter: ["https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY"] };
-const AL_GIORNO = { computer: 25, casa: 60 }, AL_MINUTO = 10;
+const AL_GIORNO = { computer: 25, casa: 60, tutti: 2000 }, AL_MINUTO = 10;
 const MASSIMO = { sistema: 14000, testo: 24000, schema: 6000, scrive: 2500 };
 const CHI = "Sei Astro, l'assistente del sistema operativo Orbita. Non aiutare a fare del male a qualcuno. ";
 const fermi = new Map(), conti = new Map();
@@ -46,6 +46,7 @@ export async function POST(richiesta) {
     const ip = (richiesta.headers.get("x-vercel-forwarded-for") || richiesta.headers.get("x-real-ip") || "?").split(",")[0].trim();
     if (await conta("m:" + impronta(ip) + Math.floor(Date.now() / 60000), 90) > AL_MINUTO) return male(429, "troppo in fretta", 60);
     if (await conta("c:" + impronta(computer), 90000) > AL_GIORNO.computer || await conta("i:" + impronta(ip), 90000) > AL_GIORNO.casa) return male(429, "finite per oggi (per day)", domani);
+    if (await conta("tutti:" + giorno, 90000) > AL_GIORNO.tutti) return male(429, "finite per tutti (per day)", domani);
     const fine = Date.now() + 52000;
     for (const [s, modello] of POSTI) {
         const k = chiave(s), qui = s + modello; if (!k || (fermi.get(qui) || 0) > Date.now()) continue;

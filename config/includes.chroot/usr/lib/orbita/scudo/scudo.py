@@ -70,57 +70,63 @@ def disk_of(path):
     t = out("lsblk", "-srno", "TYPE,ROTA", src)[1].split("\n") if src else []
     return any(x.startswith("crypt") for x in t), any(x.startswith("disk") and x.endswith(" 0") for x in t)
 def checks():
-    """ogni controllo: (peso, stato, titolo, spiegazione, comando che lo sistema o None)"""
-    r = []; add = lambda *a: r.append(a)
+    """ogni controllo: (peso, stato, titolo, spiegazione, comando che lo sistema o None, nome)"""
+    r = []; add = lambda nome, *a: r.append((*a, nome))
     fw = "ENABLED=yes" in text("/etc/ufw/ufw.conf")
-    add(20, "ok" if fw else "bad", "Firewall acceso" if fw else "Firewall spento", "" if fw else "Chi è sulla tua rete può provare a entrare.", None if fw else ["sudo", "ufw", "enable"])
+    add("firewall", 20, "ok" if fw else "bad", "Firewall acceso" if fw else "Firewall spento", "" if fw else "Chi è sulla tua rete può provare a entrare.", None if fw else ["sudo", "ufw", "enable"])
     up = [l for l in out("apt-get", "-s", "-o", "Debug::NoLocking=1", "dist-upgrade", t=40)[1].split("\n") if l.startswith("Inst ")]
     sec = [l.split()[1] for l in up if "Debian-Security" in l]
     try: age = (time.time() - max(os.path.getmtime(p) for p in glob.glob("/var/lib/apt/lists/*Release"))) / 86400
     except ValueError: age = 999
     fix = ["sudo", "sh", "-c", "apt-get update && apt-get dist-upgrade"]
-    if sec: add(20, "bad", f"{len(sec)} aggiornamenti di sicurezza da installare", ", ".join(sec[:6]) + ("…" if len(sec) > 6 else ""), fix)
-    elif age > 10: add(10, "warn", "Aggiornamenti non controllati da " + (f"{age:.0f} giorni" if age < 900 else "sempre"), "", fix)
-    else: add(20, "ok", "Nessun aggiornamento di sicurezza in attesa", "", None)
+    if sec: add("aggiornamenti", 20, "bad", f"{len(sec)} aggiornamenti di sicurezza da installare", ", ".join(sec[:6]) + ("…" if len(sec) > 6 else ""), fix)
+    elif age > 10: add("aggiornamenti", 10, "warn", "Aggiornamenti non controllati da " + (f"{age:.0f} giorni" if age < 900 else "sempre"), "", fix)
+    else: add("aggiornamenti", 20, "ok", "Nessun aggiornamento di sicurezza in attesa", "", None)
     auto = re.search(r'Unattended-Upgrade "1"', out("apt-config", "dump")[1])
-    add(5, "ok" if auto else "warn", "Le correzioni di sicurezza si installano da sole" if auto else "Le correzioni di sicurezza non si installano da sole", "", None if auto else ["sudo", "dpkg-reconfigure", "-plow", "unattended-upgrades"])
-    if os.path.exists("/run/reboot-required"): add(8, "warn", "Serve un riavvio per completare gli aggiornamenti", "", None)
+    add("automatici", 5, "ok" if auto else "warn", "Le correzioni di sicurezza si installano da sole" if auto else "Le correzioni di sicurezza non si installano da sole", "", None if auto else ["sudo", "dpkg-reconfigure", "-plow", "unattended-upgrades"])
+    if os.path.exists("/run/reboot-required"): add("riavvio", 8, "warn", "Serve un riavvio per completare gli aggiornamenti", "", None)
     enc, _ = disk_of("/")
-    add(10, "ok" if enc else "warn", "Disco cifrato" if enc else "Disco non cifrato", "" if enc else "Chi ti ruba il computer può leggere i file. Si decide installando il sistema;\nintanto proteggi i file importanti con  cripta.", None)
+    add("disco", 10, "ok" if enc else "warn", "Disco cifrato" if enc else "Disco non cifrato", "" if enc else "Chi ti ruba il computer può leggere i file. Si decide installando il sistema;\nintanto proteggi i file importanti con  cripta.", None)
     aa = text("/sys/module/apparmor/parameters/enabled").startswith("Y")
-    add(8, "ok" if aa else "warn", "I programmi sono tenuti nei loro limiti (AppArmor)" if aa else "AppArmor spento", "", None)
+    add("apparmor", 8, "ok" if aa else "warn", "I programmi sono tenuti nei loro limiti (AppArmor)" if aa else "AppArmor spento", "", None)
     st = os.stat(HOME).st_mode
-    add(6, "ok" if not st & 0o007 else "warn", "La tua cartella è chiusa agli altri utenti" if not st & 0o007 else "Gli altri utenti del computer possono guardare nella tua cartella", "", None if not st & 0o007 else ["chmod", "o-rwx", HOME])
+    add("cartella", 6, "ok" if not st & 0o007 else "warn", "La tua cartella è chiusa agli altri utenti" if not st & 0o007 else "Gli altri utenti del computer possono guardare nella tua cartella", "", None if not st & 0o007 else ["chmod", "o-rwx", HOME])
     ks = list(keys_private())
     if ks:
         loose = [k for k in ks if os.stat(k).st_mode & 0o077]
-        if loose: add(10, "bad", "Chiavi SSH leggibili da altri", ", ".join(map(short, loose)), ["chmod", "600", *loose])
+        if loose: add("chiavi", 10, "bad", "Chiavi SSH leggibili da altri", ", ".join(map(short, loose)), ["chmod", "600", *loose])
         nude = [k for k in ks if out("ssh-keygen", "-y", "-P", "", "-f", k)[0] == 0]
-        if nude: add(6, "warn", "Chiavi SSH senza password", ", ".join(map(short, nude)) + "\nChi copia il file entra nei tuoi server.", ["ssh-keygen", "-p", "-f", nude[0]])
-        if not loose and not nude: add(6, "ok", "Chiavi SSH protette", "", None)
+        if nude: add("chiavi", 6, "warn", "Chiavi SSH senza password", ", ".join(map(short, nude)) + "\nChi copia il file entra nei tuoi server.", ["ssh-keygen", "-p", "-f", nude[0]])
+        if not loose and not nude: add("chiavi", 6, "ok", "Chiavi SSH protette", "", None)
     if out("systemctl", "is-active", "ssh")[1].strip() == "active":
         conf = "".join(map(text, ["/etc/ssh/sshd_config", *glob.glob("/etc/ssh/sshd_config.d/*.conf")]))
         pw = not re.search(r"(?mi)^\s*PasswordAuthentication\s+no", conf)
-        add(8, "warn" if pw else "ok", "Accesso da remoto (SSH) acceso" + (" anche con la sola password" if pw else ", solo con chiave"), "Se non ti serve, spegnilo." if pw else "", ["sudo", "systemctl", "disable", "--now", "ssh"] if pw else None)
+        add("ssh", 8, "warn" if pw else "ok", "Accesso da remoto (SSH) acceso" + (" anche con la sola password" if pw else ", solo con chiave"), "Se non ti serve, spegnilo." if pw else "", ["sudo", "systemctl", "disable", "--now", "ssh"] if pw else None)
     dk = set()
     for p in glob.glob("/proc/[0-9]*/cmdline"):
         q = read(p).decode("utf-8", "replace").split("\0")
         if q[0].endswith("docker-proxy") and "-host-ip" in q and "-host-port" in q and not q[q.index("-host-ip") + 1].startswith(("127.", "::1")): dk.add(q[q.index("-host-port") + 1])
-    if dk: add(10, "warn", f"Docker apre a tutta la rete: porta {', '.join(sorted(dk, key=int)[:8])}", "Docker scavalca il firewall. Se ti servono solo qui, pubblicale così:  127.0.0.1:PORTA:PORTA", None)
+    if dk: add("docker-porte", 10, "warn", f"Docker apre a tutta la rete: porta {', '.join(sorted(dk, key=int)[:8])}", "Docker scavalca il firewall. Se ti servono solo qui, pubblicale così:  127.0.0.1:PORTA:PORTA", None)
     ports = sorted({x["name"] or f"porta {x['port']}" for x in listening() if not x["local"] and x["port"] not in (68, 546, 5353) and str(x["port"]) not in dk and (x["name"] or x["proto"] == "tcp") and x["name"] != "avahi-daemon"})
-    if ports: add(0 if fw else 8, "info" if fw else "warn", f"In ascolto sulla rete: {', '.join(ports[:6])}", "Il firewall ferma chi chiama da fuori, tranne sulle porte che hai aperto tu." if fw else "Senza firewall chiunque sulla rete li raggiunge.", None)
+    if ports: add("porte", 0 if fw else 8, "info" if fw else "warn", f"In ascolto sulla rete: {', '.join(ports[:6])}", "Il firewall ferma chi chiama da fuori, tranne sulle porte che hai aperto tu." if fw else "Senza firewall chiunque sulla rete li raggiunge.", None)
     db = [os.path.getmtime(p) for p in glob.glob("/var/lib/clamav/daily.*")]
-    if db and time.time() - max(db) < 14 * 86400: add(5, "ok", "Antivirus aggiornato", "", None)
-    elif has("freshclam"): add(5, "warn", "Elenco dei virus vecchio" if db else "Elenco dei virus mai scaricato", "", ["sudo", "freshclam"])
-    if "docker" in out("id", "-nG")[1].split(): add(0, "info", "Puoi usare Docker senza password", "Comodo, ma un programma che gira col tuo nome può usarlo per diventare amministratore.", None)
+    if db and time.time() - max(db) < 14 * 86400: add("antivirus", 5, "ok", "Antivirus aggiornato", "", None)
+    elif has("freshclam"): add("antivirus", 5, "warn", "Elenco dei virus vecchio" if db else "Elenco dei virus mai scaricato", "", ["sudo", "freshclam"])
+    miei = out("id", "-nG", pwd.getpwuid(os.getuid()).pw_name)[1].split()          # come sarà al prossimo accesso
+    if "docker" in miei: add("docker", 10, "warn", "Puoi usare Docker senza password", "Comodo, ma un programma che gira col tuo nome può usarlo per diventare amministratore.", ["sudo", "gpasswd", "-d", pwd.getpwuid(os.getuid()).pw_name, "docker"])
+    if "wireshark" in miei: add("wireshark", 4, "warn", "Puoi catturare il traffico di rete senza password", "Un programma che gira col tuo nome può leggere quello che passa sulla rete.", ["sudo", "gpasswd", "-d", pwd.getpwuid(os.getuid()).pw_name, "wireshark"])
+    if os.path.exists("/etc/orbita/telefono") and not os.path.exists(HOME + "/.config/orbita/telefono-acceso"): add("telefono", 3, "warn", "La porta del telefono è aperta, ma il telefono è spento", "", ["sudo", "/usr/local/sbin/orbita-sicurezza-root", "telefono"])
     ch = sentinel_diff() if load("sentinella.json", None) else None
-    if ch is None: add(5, "warn", "La sentinella non sta guardando", "Ricorda com'è il sistema adesso e ti dice se qualcosa cambia di nascosto.", ["sentinella"])
-    else: add(10, "warn" if ch else "ok", f"La sentinella ha notato {len(ch)} cambiamenti" if ch else "Nessun cambiamento sospetto (sentinella)", "Guardali con  sentinella" if ch else "", None)
+    if ch is None: add("guardia", 5, "warn", "La sentinella non sta guardando", "Ricorda com'è il sistema adesso e ti dice se qualcosa cambia di nascosto.", ["sentinella"])
+    else: add("sentinella", 10, "warn" if ch else "ok", f"La sentinella ha notato {len(ch)} cambiamenti" if ch else "Nessun cambiamento sospetto (sentinella)", "Guardali con  sentinella" if ch else "", None)
     return r
+def voto(r): return max(0, round(100 - sum(p if s == "bad" else p * .6 for p, s, *_ in r if s in ("bad", "warn"))))
 def scudo(a):
+    if a[:1] == ["json"]:          # per la pagina Sicurezza delle Impostazioni, che ha le sue parole in ogni lingua
+        r = checks(); print(json.dumps({"voto": voto(r), "cose": [{"id": n, "stato": s, "quanti": int((re.findall(r"\d+", t) or [0])[0]), "cosa": clean(d.split("\n")[0]) if n in ("aggiornamenti", "chiavi") else clean(t.partition(": ")[2])} for _, s, t, d, _, n in r]})); return
     title("Scudo", "come sta la sicurezza di questo computer")
-    r = checks(); lost = sum(p if s == "bad" else p * .6 for p, s, *_ in r if s in ("bad", "warn")); v = max(0, round(100 - lost))
-    for w, s, t, d, f in sorted(r, key=lambda x: ("bad", "warn", "info", "ok").index(x[1])):
+    r = checks(); v = voto(r)
+    for w, s, t, d, f, _ in sorted(r, key=lambda x: ("bad", "warn", "info", "ok").index(x[1])):
         row(s, t, d)
         if f and "ripara" not in a and f != ["sentinella"]: print("    " + CIEL(" ".join(f if f[1] != "sh" else [f[0], "sh -c", repr(f[3])])))
     n = round(v / 100 * 30); k = VER if v >= 80 else ARA if v >= 55 else ROS
@@ -129,7 +135,7 @@ def scudo(a):
     if "ripara" in a:
         if not todo: return end("Non c'è niente che possa sistemare da solo.")
         print()
-        for _, _, t, _, f in todo:
+        for _, _, t, _, f, _ in todo:
             if ask(f"{t}. Lancio {CIEL(' '.join(f))} ?"): subprocess.run(f)
         return end("Rilancia  scudo  per vedere com'è adesso.")
     end((f"{BLU('scudo ripara')} sistema {f"{len(todo)} cose, chiedendoti prima di ognuna" if len(todo) > 1 else "quello che si può, chiedendoti prima"}.  " if todo else "") + f"{BLU('scudo comandi')} mostra gli altri comandi.")
@@ -576,6 +582,7 @@ def sentinella(a):
         if o: o["cose"] = {k: x for k, x in o["cose"].items() if "orbita-sentinella" not in k}; store("sentinella.json", o)
         title("Sentinella"); row("info", "Non controlla più da sola. Puoi sempre lanciarla tu."); return end()
     old = load("sentinella.json", None)
+    if a == "pulita": sys.exit(0 if old and not sentinel_diff() else 1)          # la chiede la pagina Sicurezza prima di sistemare qualcosa
     if a == "avvisa":
         if not old: remember(); return
         d = sentinel_diff()

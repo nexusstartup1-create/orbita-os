@@ -1,0 +1,6 @@
+Astro ti fa da segretario: digli che lavoro fai e si adatta a te, con appuntamenti, promemoria e documenti
+«Ricordami di chiamare Anna domani alle 9»: lo segna e ti avvisa quando è ora
+Con un cervello online capisce che cosa vuoi, senza prendere ogni frase alla lettera
+Per i lavori lunghi fa un piano, legge i tuoi documenti, crea il file e ricontrolla prima di dire «fatto»
+Le icone della scrivania si sollevano, si fanno posto ed entrano nelle cartelle. Se ne spostano più di una insieme, e con Esc tornano dov'erano
+Più sicurezza: Astro chiede il permesso in molti più casi e ti mostra il comando per intero. Più protetti anche gli aggiornamenti e il recupero dei file

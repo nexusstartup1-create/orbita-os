@@ -533,6 +533,7 @@ ShellRoot {
     Drives { id: drivesPanel; shell: orbita }
     Shot { id: shot; shell: orbita }
     Astro { id: voce; shell: orbita }
+    Agenda {}
     ModeWave { id: wave; shell: orbita }
     Updates { id: updates; shell: orbita }
     Backup { shell: orbita }

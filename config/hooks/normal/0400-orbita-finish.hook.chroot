@@ -2,9 +2,9 @@
 # Ultimi ritocchi: nome del sistema, utente nel gruppo docker.
 set -e
 
-# Il gruppo docker viene assegnato a ogni nuovo utente creato con adduser.
+# docker e wireshark non si danno a nessuno: valgono quanto la password di amministratore. Chi li vuole li aggiunge da sé.
 if grep -q '^#\?EXTRA_GROUPS=' /etc/adduser.conf 2>/dev/null; then
-  sed -i 's/^#\?EXTRA_GROUPS=.*/EXTRA_GROUPS="audio video plugdev netdev bluetooth docker wireshark"/' /etc/adduser.conf
+  sed -i 's/^#\?EXTRA_GROUPS=.*/EXTRA_GROUPS="audio video plugdev netdev bluetooth"/' /etc/adduser.conf
   sed -i 's/^#\?ADD_EXTRA_GROUPS=.*/ADD_EXTRA_GROUPS=1/' /etc/adduser.conf
 fi
 

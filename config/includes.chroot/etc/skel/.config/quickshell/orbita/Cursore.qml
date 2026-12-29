@@ -10,6 +10,7 @@ PanelWindow {
     property bool attivo: false
     property string fa: ""                     // pensa | clic | scrive | fa
     property string testo: ""
+    property string passo: ""                  // a che punto è del suo piano: "2/5"
     property bool primo: true                  // nei primi secondi ricorda come fermarlo
     property real px: width / 2
     property real py: -40
@@ -24,7 +25,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     onAttivoChanged: {
-        if (attivo) { esce.stop(); va.stop(); const w = screen ? screen.width : width, h = screen ? screen.height : height; px = w / 2; py = -40; primo = true; ricorda.restart(); vai(w / 2, Math.min(190, h * 0.2));      /* la finestra può non avere ancora la sua misura */ }
+        if (attivo) { esce.stop(); va.stop(); const w = screen ? screen.width : width, h = screen ? screen.height : height; px = w / 2; py = -40; primo = true; passo = ""; ricorda.restart(); vai(w / 2, Math.min(190, h * 0.2));      /* la finestra può non avere ancora la sua misura */ }
         else { vai(width / 2, -60); esce.restart(); }
     }
     Timer { id: esce; interval: 620 }
@@ -34,7 +35,7 @@ PanelWindow {
         ax.from = px; ax.to = x; ay.from = py; ay.to = y; ax.duration = ay.duration = ac.duration = Math.max(240, Math.min(560, 200 + d * 0.5)); ac.to = Math.min(70, d * 0.12); va.start();
     }
     function mossa(o) {
-        fa = o.fa; if (o.fa !== "pensa" || testo === "") testo = o.con ? Tr.t(o.testo, o.con) : Tr.t(o.testo);
+        fa = o.fa; if (o.passo) passo = o.passo.length ? o.passo[0] + "/" + o.passo[1] : ""; if (o.fa !== "pensa" || testo === "" || o.testo !== "Penso") testo = o.con ? Tr.t(o.testo, o.con) : Tr.t(o.testo);
         if (o.x !== null && o.x !== undefined) { const s = win.screen; vai(Math.max(8, Math.min(width - 30, o.x - (s ? s.x : 0))), Math.max(8, Math.min(height - 30, o.y - (s ? s.y : 0)))); if (o.fa === "clic") tocca.restart(); }
     }
     Timer { id: tocca; interval: 540; onTriggered: { premi.restart(); onda.restart(); } }
@@ -89,7 +90,7 @@ PanelWindow {
             width: Math.min(360, scritta.implicitWidth + 28); height: 34; radius: 17
             color: "#0F1B33"; border.width: 1; border.color: "#33FFFFFF"
             Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-            Text { id: scritta; x: 14; width: parent.width - 28; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; textFormat: Text.PlainText; text: win.primo ? Tr.t("Premi Esc per fermarmi") : win.testo; color: "white"; font.family: Theme.fontUi; font.pixelSize: 14; font.weight: Font.DemiBold }
+            Text { id: scritta; x: 14; width: parent.width - 28; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; textFormat: Text.PlainText; text: win.primo ? Tr.t("Premi Esc per fermarmi") : (win.passo ? win.passo + "  " : "") + win.testo; color: "white"; font.family: Theme.fontUi; font.pixelSize: 14; font.weight: Font.DemiBold }
         }
     }
 }

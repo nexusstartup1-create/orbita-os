@@ -69,6 +69,9 @@ Each step of the installation is a stop on the route. Behind the rocket:
 |---|---|
 | **Cometa** | A Chromium-based browser that opens each page as a card, blocks trackers and has a separate window over the Tor network |
 | **Astro** | Hold Super+D and say what to do, inside apps too and several things at once ("open Calculator and do two times three", "run a random command in the terminal", "search Cometa for quick recipes"), or Super+Shift+D to dictate into any app. English and Italian. Recognition runs on the computer and needs one 510 MB download |
+| **Security** | A page in Settings says in plain words what is wrong and fixes it with one click. Astro runs its commands in a closed room, with no network and no view of passwords and keys. |
+| **Liquid glass wallpapers** | Horizons, Encounter and Blade of light: two worlds brushing past each other, in 4K, by day and by night. |
+| **Astro, your secretary** | Tell it your job and it adapts. It keeps appointments and reminders, finds and reads your files, prepares tables and documents. For long jobs it makes a plan and checks the result: they work best with an online brain, which you choose to turn on. Before paying, sending, deleting or running a risky command it always asks |
 | **Office** | Write, Sheets and Present: documents, spreadsheets and slides with Orbita's own interface on the LibreOffice engine. Designed pages, four complete styles, animations, photos inside shapes, one-click dashboards. They open and save Word, Excel and PowerPoint files, and save by themselves |
 | **Mente** | Linked pages, lists, tables and boards, in readable `.md` files. And a brain to explore: every page is a star around a ring of light computed with real black-hole physics |
 | **Restore points** | The whole system as it was: programs, kernel and settings. Three seconds to make one, no doubled space, and you can go back even when the desktop no longer starts |

@@ -1,0 +1,6 @@
+Astro is now your secretary: tell it your job and it adapts to you, with appointments, reminders and documents
+“Remind me to call Anna tomorrow at 9”: it writes it down and tells you when it is time
+With an online brain it understands what you mean, instead of taking every sentence literally
+For long jobs it makes a plan, reads your documents, creates the file and checks again before saying “done”
+Desktop icons lift, make room for each other and go into folders. You can move several at once, and Esc puts them back
+More security: Astro asks permission in many more cases and shows you the whole command. Updates and file recovery are better protected too

@@ -169,7 +169,7 @@ PanelWindow {
                     y: (cell.height - 44 + card.height) / 2 + 14
                     spacing: 8
                     Image { width: 22; height: 22; sourceSize.width: 66; sourceSize.height: 66; source: Quickshell.iconPath(win.icon(cell.modelData), "application-x-executable"); mipmap: true }
-                    Text { horizontalAlignment: Text.AlignLeft; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, cell.width - 90); elide: Text.ElideRight; text: cell.modelData.title || win.appOf(cell.modelData); color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: 13; font.weight: Font.DemiBold }
+                    Text { textFormat: Text.PlainText; horizontalAlignment: Text.AlignLeft; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, cell.width - 90); elide: Text.ElideRight; text: cell.modelData.title || win.appOf(cell.modelData); color: Theme.ink; font.family: Theme.fontUi; font.pixelSize: 13; font.weight: Font.DemiBold }
                 }
             }
         }

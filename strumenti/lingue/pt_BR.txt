@@ -1389,7 +1389,7 @@ Estão em Downloads, na pasta “Dal telefono”.
 No computador antigo, Mac ou Linux, abra o Terminal e digite:
 Telefone
 Texto do telefone, já na área de transferência
-Ele mostra um código de oito letras e números. Digite aqui:
+Ele mostra um código de dez letras e números. Digite aqui:
 Arraste aqui os arquivos. Ou em Arquivos: botão direito, Enviar ao telefone.
 Encontrados em “%1”
 cerca de %1 minutos
@@ -1444,7 +1444,7 @@ Pago: o Astro usa por último
 Adicione pelo menos uma chave
 Adicionar uma lembrança
 Adicionado antes
-O Astro troca de serviço quando um esgota os pedidos e, sem internet, usa o cérebro local. Quando ligado, perguntas, tarefas, lembranças relacionadas e o conteúdo da janela em uso vão para o serviço que responde, que pode guardá-los. Os limites são definidos por eles e podem mudar.
+O Astro troca de serviço quando um esgota os pedidos e, sem internet, usa o cérebro local. Quando ligado, perguntas, tarefas, lembranças, compromissos e arquivos relacionados e o conteúdo da janela em uso vão para o serviço que responde, que pode guardá-los. Os limites são definidos por eles e podem mudar.
 Conectados: %1
 Com os cérebros online ligados, é a reserva quando falta internet.
 Conversas e tarefas lembradas: %1
@@ -1621,3 +1621,104 @@ Este formulário tem menus suspensos: ao salvar eles podem ser simplificados. O 
 Estou ouvindo
 Estou pensando
 Escrevo o que você diz
+Ajuda com família, gastos, viagens e documentos.
+Compromissos e lembretes
+Artesanato ou loja
+O Astro ajusta o tom, os exemplos e as prioridades, e faz o papel de secretário com compromissos, prazos e documentos. Isso vai para os cérebros online junto com os pedidos, se estiverem ligados.
+O Astro, seu assistente, se adapta a você.
+Qual é o seu trabalho?
+Design ou criação
+Seu trabalho
+Empreendedor
+Docente
+Trabalho de escritório
+Profissional autônomo
+Saúde
+Você ainda não disse
+Fala como colega: respostas curtas, comandos exatos, seus projetos.
+Por exemplo: advocacia
+Traz ideias, textos e vários caminhos, e acompanha as entregas.
+Prepara e-mails, atas, relatórios e tabelas prontos para enviar.
+Prepara aulas, provas e fichas, e lembra reuniões e conselhos.
+Você pode pular, ou mudar quando quiser nas Configurações.
+Escreva o que você faz: o Astro se ajusta sozinho.
+Escreva seu trabalho
+Acompanha pedidos, fornecedores, orçamentos e receitas, com contas claras.
+Explica, faz resumos e perguntas de revisão, e lembra as provas.
+Estudante
+Desenvolvimento
+Lembra para quem ligar e prepara ofertas, apresentações e textos.
+Lembra clientes e prazos, compara orçamentos, prepara contas e propostas.
+Cuida de compromissos, processos e faturas, e escreve cartas formais.
+Cuida de turnos e compromissos e ajuda com relatórios e pesquisas.
+Uso pessoal
+Vendas e marketing
+“Me lembre de ligar para Anna amanhã às 9”, “O que tenho hoje?”
+Como secretário
+Compare os orçamentos e diga qual compensa
+Me lembre de ligar para Anna amanhã às 9
+Tenho uma reunião com Rossi na sexta às 15
+O que tenho esta semana?
+Procurando %1
+Lendo %1
+Escrevendo %1
+Vendo os arquivos recentes
+Preparando um plano
+Conferindo o trabalho
+Horizontes
+Encontro
+Lâmina de luz
+%1 coisas para ver
+Tudo certo
+Acesso remoto ligado, basta a senha
+Acesso remoto só com chave
+Antivírus atualizado
+Quem tiver o computador pode ler os arquivos. Escolhe-se ao instalar o Orbita
+Quem estiver na sua rede pode tentar entrar
+Chaves SSH pouco protegidas
+Chaves SSH protegidas
+Pedir a senha
+Correções de segurança para instalar
+A partir de agora, o sistema como está é a referência.
+Para ver
+Quando entrar de novo, o Docker se usa com sudo e a senha. Seus contêineres ficam.
+Quando entrar de novo, capturar o tráfego pede a senha.
+Disco criptografado
+Disco não criptografado
+O Docker abre portas para toda a rede
+O Docker funciona sem senha
+O Docker contorna o firewall: publique as portas em 127.0.0.1
+Lista de vírus para atualizar
+Feito.
+Firewall ligado
+Firewall desligado
+Os outros usuários podem ver sua pasta
+Os programas não têm limites (AppArmor desligado)
+Os programas ficam dentro dos seus limites
+O firewall barra quem chama de fora
+O sistema mudou desde a última verificação
+O tráfego de rede é capturado sem senha
+Em pausa: você nunca usou nesta rede
+A porta do telefone está aberta, mas o telefone está desligado
+Sua pasta está fechada para outros usuários
+As correções de segurança não se instalam sozinhas
+As correções de segurança se instalam sozinhas
+Eu reconheço
+No terminal, scudo ripara orienta você
+Nenhuma mudança suspeita no sistema
+Nenhuma correção de segurança pendente
+Você não poderá mais entrar neste computador por SSH.
+Não consigo verificar a segurança.
+Programas escutando na rede
+Salve o que está fazendo: o computador reinicia na hora.
+Digite sentinella no terminal para ver o quê
+Se não precisa, desligue
+É preciso reiniciar para concluir as atualizações
+Corrigindo…
+Tudo certo
+Qualquer programa pode ler o que passa na rede
+Qualquer programa pode usá-lo para virar administrador
+Uma coisa para ver
+Usar também nesta rede
+Ninguém verifica se o sistema muda às escondidas
+Uma verificação por dia e um aviso se algo mudar

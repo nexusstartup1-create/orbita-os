@@ -1389,7 +1389,7 @@ Sie liegen in Downloads, im Ordner „Dal telefono“.
 Öffne am alten Computer, Mac oder Linux, das Terminal und gib ein:
 Telefon
 Text vom Telefon, schon in der Zwischenablage
-Es zeigt einen Code aus acht Buchstaben und Zahlen. Gib ihn hier ein:
+Es zeigt einen Code aus zehn Buchstaben und Zahlen. Gib ihn hier ein:
 Dateien zum Senden hierher ziehen. Oder in Dateien: Rechtsklick, An das Telefon senden.
 Gefunden in „%1“
 etwa %1 Minuten
@@ -1444,7 +1444,7 @@ Kostenpflichtig: Astro nutzt es zuletzt
 Füge mindestens einen Schlüssel hinzu
 Erinnerung hinzufügen
 Früher hinzugefügt
-Astro wechselt den Dienst, wenn einem die Anfragen ausgehen, und nutzt ohne Internet das lokale Gehirn. Wenn eingeschaltet, gehen Fragen, Aufgaben, passende Erinnerungen und der Inhalt des benutzten Fensters an den antwortenden Dienst, der sie speichern kann. Die Grenzen legen die Dienste fest und können sich ändern.
+Astro wechselt den Dienst, wenn einem die Anfragen ausgehen, und nutzt ohne Internet das lokale Gehirn. Wenn eingeschaltet, gehen Fragen, Aufgaben, passende Erinnerungen, Termine und Dateien und der Inhalt des benutzten Fensters an den antwortenden Dienst, der sie speichern kann. Die Grenzen legen die Dienste fest und können sich ändern.
 Verbunden: %1
 Bei eingeschalteten Online-Gehirnen springt es ein, wenn das Internet fehlt.
 Gemerkte Gespräche und Aufgaben: %1
@@ -1621,3 +1621,104 @@ Dieses Formular hat Dropdown-Menüs: Beim Speichern können sie vereinfacht werd
 Ich höre zu
 Ich denke nach
 Ich schreibe mit
+Hilft bei Familie, Ausgaben, Reisen und Dokumenten.
+Termine und Erinnerungen
+Handwerk oder Laden
+Astro passt Ton, Beispiele und Prioritäten an und kümmert sich wie ein Sekretariat um Termine, Fristen und Dokumente. Die Angabe geht mit den Anfragen an die Online-Gehirne, wenn sie eingeschaltet sind.
+Astro, dein Assistent, stellt sich auf dich ein.
+Was machst du beruflich?
+Design oder Kreatives
+Deine Arbeit
+Unternehmen
+Lehrkraft
+Büroarbeit
+Freiberuflich
+Gesundheit
+Noch nicht angegeben
+Spricht kollegial: kurze Antworten, genaue Befehle, deine Projekte.
+Zum Beispiel: Anwaltskanzlei
+Bringt Ideen, Texte und mehrere Wege und behält Abgaben im Blick.
+Bereitet E-Mails, Protokolle, Berichte und Tabellen versandfertig vor.
+Bereitet Unterricht, Tests und Arbeitsblätter vor und erinnert an Konferenzen.
+Du kannst es überspringen oder jederzeit in den Einstellungen ändern.
+Schreib, was du machst: Astro stellt sich ein.
+Schreib deinen Beruf
+Verfolgt Bestellungen, Lieferanten, Angebote und Einnahmen, klar gerechnet.
+Erklärt, fasst zusammen, stellt Übungsfragen und erinnert an Prüfungen.
+Studium oder Schule
+Softwareentwicklung
+Erinnert dich an Rückrufe und bereitet Angebote, Präsentationen und Texte vor.
+Erinnert an Kundschaft und Fristen, vergleicht Angebote, bereitet Rechnungen vor.
+Verwaltet Termine, Vorgänge und Rechnungen und schreibt förmliche Briefe.
+Verwaltet Schichten und Termine und hilft bei Berichten und Recherchen.
+Persönlich
+Verkauf und Marketing
+„Erinnere mich morgen um 9 an Anna“, „Was steht heute an?“
+Als Sekretariat
+Vergleiche die Angebote und sag mir das beste
+Erinnere mich morgen um 9 an den Anruf bei Anna
+Ich habe Freitag um 15 Uhr ein Treffen mit Rossi
+Was steht diese Woche an?
+Suche %1
+Lese %1
+Schreibe %1
+Sehe mir die letzten Dateien an
+Mache einen Plan
+Prüfe die Arbeit
+Horizonte
+Begegnung
+Lichtklinge
+%1 Dinge zu prüfen
+In Ordnung
+Fernzugriff an, das Passwort reicht
+Fernzugriff nur mit Schlüssel
+Virenschutz aktuell
+Wer den Computer hat, kann die Dateien lesen. Wird bei der Installation gewählt
+Jeder in deinem Netzwerk kann versuchen einzudringen
+SSH-Schlüssel schlecht geschützt
+SSH-Schlüssel geschützt
+Passwort verlangen
+Sicherheitsupdates zu installieren
+Ab jetzt gilt das System, wie es ist, als Vergleich.
+Zu prüfen
+Nach dem nächsten Anmelden braucht Docker sudo und das Passwort. Deine Container bleiben.
+Nach dem nächsten Anmelden braucht das Mitschneiden das Passwort.
+Festplatte verschlüsselt
+Festplatte nicht verschlüsselt
+Docker öffnet Ports für das ganze Netzwerk
+Docker läuft ohne Passwort
+Docker umgeht die Firewall: Ports auf 127.0.0.1 veröffentlichen
+Virenliste muss aktualisiert werden
+Fertig.
+Firewall an
+Firewall aus
+Andere Nutzer können in deinen Ordner schauen
+Programme haben keine Grenzen (AppArmor aus)
+Programme bleiben in ihren Grenzen
+Die Firewall stoppt Zugriffe von außen
+Das System hat sich seit der letzten Prüfung geändert
+Netzwerkverkehr lässt sich ohne Passwort mitschneiden
+Pausiert: in diesem Netzwerk noch nie benutzt
+Der Telefon-Port ist offen, aber das Telefon ist aus
+Dein Ordner ist für andere Nutzer gesperrt
+Sicherheitsupdates installieren sich nicht von selbst
+Sicherheitsupdates installieren sich von selbst
+Ich kenne sie
+Im Terminal hilft dir scudo ripara
+Keine verdächtigen Änderungen im System
+Keine ausstehenden Sicherheitsupdates
+Du kommst dann nicht mehr per SSH auf diesen Computer.
+Die Sicherheit lässt sich nicht prüfen.
+Programme, die im Netzwerk lauschen
+Speichere deine Arbeit: Der Computer startet sofort neu.
+Gib im Terminal sentinella ein, um es zu sehen
+Wenn du es nicht brauchst, schalte es aus
+Ein Neustart ist nötig, um die Updates abzuschließen
+Wird behoben…
+Alles in Ordnung
+Jedes Programm kann mitlesen, was über das Netzwerk geht
+Jedes Programm kann damit Administrator werden
+Eine Sache zu prüfen
+Auch in diesem Netzwerk nutzen
+Niemand prüft, ob sich das System heimlich ändert
+Eine Prüfung am Tag und ein Hinweis bei Änderungen

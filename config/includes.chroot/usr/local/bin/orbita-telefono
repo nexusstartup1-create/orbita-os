@@ -3,14 +3,14 @@
   orbita-telefono FILE…        li manda al telefono
   orbita-telefono servi        lo tiene acceso la scrivania (Telefono.qml): comandi JSON da stdin, stato JSON su stdout, una riga per volta
   orbita-telefono avvisa VERSIONE TITOLO TESTO   notifica ai telefoni che l'hanno chiesta, una volta per versione
-Comandi: {"manda":[percorsi]} {"testo":"…"} {"togli":id} {"dimentica":id} {"nuovo":1}
+Comandi: {"aperto":true|false} {"fidati":1} {"manda":[percorsi]} {"testo":"…"} {"togli":id} {"dimentica":id} {"nuovo":1}
 Risponde solo alla rete di casa e solo ai telefoni che hanno inquadrato il codice; ogni codice vale una volta. Sulla rete i dati non sono
 cifrati oltre al Wi-Fi: il browser del telefono non accetterebbe un certificato fatto in casa."""
 import fcntl, hashlib, hmac, http.server, ipaddress, json, mimetypes, os, re, secrets, shutil, socket, struct, subprocess, sys, threading, time, urllib.parse
 sys.path.insert(0, "/usr/lib/orbita/telefono"); import avvisi
-PORTA = int(os.environ.get("ORBITA_PORTA_TEL", 47800)); CASA = os.path.expanduser("~"); CONF = os.path.join(CASA, ".config", "orbita", "telefoni.json")
+PORTA = int(os.environ.get("ORBITA_PORTA_TEL", 47800)); CASA = os.path.expanduser("~"); CONF = os.path.join(CASA, ".config", "orbita", "telefoni.json"); RETI = os.path.join(CASA, ".config", "orbita", "telefono-reti.json"); aperto = [False]; fuori = [False]
 PAGINA = "/usr/lib/orbita/telefono/pagina.html"; ICONA = "/usr/lib/orbita/telefono/icona.png"
-lucchetto = threading.RLock(); cose, visti, codice, sbagli = [], {}, [secrets.token_urlsafe(9)], [0]
+lucchetto = threading.RLock(); cose, visti, codice, sbagli = [], {}, [secrets.token_urlsafe(9)], {}
 
 
 def qr(t):
@@ -74,6 +74,29 @@ def salva(t):
     os.replace(CONF + ".nuovo", CONF)
 
 
+def posto():
+    """(la rete dove siamo, se è un Wi-Fi senza password)"""
+    def nm(*c):
+        try: return subprocess.run(["nmcli", "-t", *c], capture_output=True, text=True, timeout=4).stdout
+        except (OSError, subprocess.TimeoutExpired): return ""
+    v = [r.split(":") for r in nm("-f", "UUID,TYPE", "connection", "show", "--active").splitlines()]; v = [r for r in v if len(r) == 2 and r[1] in ("802-11-wireless", "802-3-ethernet")]
+    if not v: return "rete", False
+    return "+".join(sorted(r[0] for r in v)), any(r[1] == "802-11-wireless" and not re.search(r"key-mgmt:\S", nm("-f", "802-11-wireless-security.key-mgmt", "connection", "show", r[0])) for r in v)
+
+
+def reti():
+    try: r = json.load(open(RETI, encoding="utf-8")); return r if isinstance(r, list) else []
+    except (OSError, ValueError): return None
+
+
+def fidati(apposta=False):
+    """da qui in poi su questa rete il telefono si trova da solo. Un Wi-Fi senza password solo se lo chiede la persona"""
+    p, aperta = posto(); r = reti() or []
+    if p in r or aperta and not apposta: return
+    os.makedirs(os.path.dirname(RETI), exist_ok=True)
+    with open(RETI, "w", encoding="utf-8") as f: json.dump((r + [p])[-20:], f)
+
+
 def indirizzo():
     # prima le schede vere: con una VPN accesa la strada verso fuori non è quella di casa
     for n in sorted(os.listdir("/sys/class/net")) if os.path.isdir("/sys/class/net") else []:
@@ -101,7 +124,7 @@ def di(**k):
 def stato():
     with lucchetto:
         ip = indirizzo(); u = f"http://{ip}:{PORTA}/c/{codice[0]}" if ip else ""; ora = time.time(); A = avvisi.attivi()
-        di(ev="stato", indirizzo=ip, qr=qr(u) if u else [], telefoni=[{"id": t["id"], "nome": t["nome"], "vicino": ora - visti.get(t["id"], 0) < 15, "avvisi": t["id"] in A} for t in telefoni()], cose=[{k: c.get(k, "") for k in ("id", "nome", "testo", "peso", "preso")} for c in cose])
+        di(ev="stato", fuori=fuori[0], indirizzo=ip, qr=qr(u) if u else [], telefoni=[{"id": t["id"], "nome": t["nome"], "vicino": ora - visti.get(t["id"], 0) < 15, "avvisi": t["id"] in A} for t in telefoni()], cose=[{k: c.get(k, "") for k in ("id", "nome", "testo", "peso", "preso")} for c in cose])
 
 
 class H(http.server.BaseHTTPRequestHandler):
@@ -131,14 +154,18 @@ class H(http.server.BaseHTTPRequestHandler):
         if p.startswith("/c/"):
             if s.chi(False): return s.dai(st=303, Location="/")
             with lucchetto:
-                if sbagli[0] >= 30 or not hmac.compare_digest(p[3:].encode(), codice[0].encode()):
-                    sbagli[0] += 1; return s.dai(open(PAGINA, "rb").read(), "text/html; charset=utf-8", 403)
+                a = s.client_address[0]
+                if sbagli.get(a, 0) >= 30 or not hmac.compare_digest(p[3:].encode(), codice[0].encode()):
+                    sbagli[a] = sbagli.get(a, 0) + 1; return s.dai(open(PAGINA, "rb").read(), "text/html; charset=utf-8", 403)
                 codice[0] = secrets.token_urlsafe(9); g = secrets.token_urlsafe(32); ua = s.headers.get("User-Agent", ""); nome = "iPhone" if "iPhone" in ua else "iPad" if "iPad" in ua else "Android" if "Android" in ua else "Computer" if re.search("Mac|Windows|Linux", ua) else "Telefono"
                 T = telefoni(); nomi = [t["nome"] for t in T]; n, i = nome, 2
                 while n in nomi: n = f"{nome} {i}"; i += 1
-                t = {"id": secrets.token_hex(4), "nome": n, "chiave": hashlib.sha256(g.encode()).hexdigest()}; salva(T + [t]); visti[t["id"]] = time.time()
-            s.dai(st=303, Location="/", Set_Cookie=f"orbita={g}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Strict"); di(ev="collegato", nome=n); stato(); return
-        if p in ("/", "/avvisi"): s.chi(False); return s.dai(open(PAGINA, "rb").read(), "text/html; charset=utf-8")
+                t = {"id": secrets.token_hex(4), "nome": n, "chiave": hashlib.sha256(g.encode()).hexdigest()}; salva(T + [t]); visti[t["id"]] = time.time(); fidati()
+            s.dai(st=303, Location="/", Set_Cookie=f"orbita={g}; Path=/; Max-Age=2592000; HttpOnly; SameSite=Strict"); di(ev="collegato", nome=n); stato(); return
+        if p in ("/", "/avvisi"):
+            # 30 giorni, che ripartono ogni volta che il telefono torna
+            m = re.search(r"(?:^|;\s*)orbita=([\w-]{20,60})", s.headers.get("Cookie", "")) if s.chi(False) else None
+            return s.dai(open(PAGINA, "rb").read(), "text/html; charset=utf-8", **({"Set_Cookie": f"orbita={m[1]}; Path=/; Max-Age=2592000; HttpOnly; SameSite=Strict"} if m else {}))
         if p == "/icona.png": return s.dai(open(ICONA, "rb").read(), "image/png")
         if p == "/avvisi-via":
             t = s.chi()
@@ -226,20 +253,32 @@ class S(http.server.ThreadingHTTPServer):
 
 
 def servi():
-    for _ in range(20):          # quando la scrivania si riavvia, quello di prima può metterci un attimo a chiudere
-        try: srv = S(("0.0.0.0", PORTA), H); break
-        except OSError: time.sleep(.5)
-    else: di(ev="occupato"); sys.exit(1)
-    threading.Thread(target=srv.serve_forever, daemon=True).start(); stato()
+    # la porta si apre solo sulle reti dove il telefono è stato collegato, o mentre il pannello è aperto: al bar non c'è niente che risponda
+    acceso = [None]; giro = threading.Lock()
+    if reti() is None and telefoni(): fidati()          # chi lo usava già: vale la rete di adesso
+    def regola():
+        with giro:
+            conosciuta = posto()[0] in (reti() or []); vuole = conosciuta or aperto[0]; fuori[0] = not conosciuta and bool(telefoni())
+            if vuole and not acceso[0]:
+                for _ in range(20):          # quando la scrivania si riavvia, quello di prima può metterci un attimo a chiudere
+                    try: acceso[0] = S(("0.0.0.0", PORTA), H); break
+                    except OSError: time.sleep(.5)
+                else: di(ev="occupato"); os._exit(1)
+                threading.Thread(target=acceso[0].serve_forever, daemon=True).start()
+            elif acceso[0] and not vuole: acceso[0].shutdown(); acceso[0].server_close(); acceso[0] = None
+    regola(); stato()
     def polso():
         vecchio = None
         while True:
-            time.sleep(5); ora = (indirizzo(), tuple(sorted(i for i, t in list(visti.items()) if time.time() - t < 15)))
+            time.sleep(5); regola(); ora = (indirizzo(), fuori[0], tuple(sorted(i for i, t in list(visti.items()) if time.time() - t < 15)))
             if ora != vecchio: vecchio = ora; stato()
     threading.Thread(target=polso, daemon=True).start()
     for l in sys.stdin:          # finisce insieme alla scrivania
         try: c = json.loads(l)
         except ValueError: continue
+        if "aperto" in c: aperto[0] = c["aperto"] is True
+        if c.get("fidati"): fidati(True)
+        if "aperto" in c or "fidati" in c: regola()
         with lucchetto:
             for p in c.get("manda", []):
                 p = os.path.realpath(p)
@@ -247,7 +286,7 @@ def servi():
             if c.get("testo", "").strip(): cose.append({"id": secrets.token_hex(6), "testo": c["testo"][:200_000]})
             if "togli" in c: cose[:] = [x for x in cose if x["id"] != c["togli"]]
             if "dimentica" in c: salva([t for t in telefoni() if t["id"] != c["dimentica"]]); avvisi.togli(c["dimentica"])
-            if "nuovo" in c: codice[0] = secrets.token_urlsafe(9); sbagli[0] = 0
+            if "nuovo" in c: codice[0] = secrets.token_urlsafe(9); sbagli.clear()
         stato()
 
 

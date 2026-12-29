@@ -9,7 +9,6 @@ if [ -f $C/settings.conf ] && [ -f $A ]; then
     -e 's/^Comment=.*/Comment=Install Orbita on this computer/' -e 's/^Icon=.*/Icon=orbita-installa/' $A
   # con Secure Boot il GRUB firmato cerca i suoi file solo in EFI/debian
   grep -q '^efiBootloaderId' $C/modules/bootloader.conf || printf '\nefiBootloaderId: "debian"\n' >> $C/modules/bootloader.conf
-  sed -i 's/^\( *\)- bluetooth$/&\n\1- docker\n\1- wireshark/' $C/modules/users.conf
   sed -i "s/^\( *\)- 'calamares-settings-debian'/&\n\1- 'calamares'/" $C/modules/packages.conf
   # sorgenti finali: anche contrib e non-free; i backports hanno già il loro file
   sed -i -e 's/main non-free-firmware/main contrib non-free non-free-firmware/' -e '/backports/d' \

@@ -42,7 +42,7 @@ foto 97-copia; for i in $(seq 30); do orbita-porta stato | grep -q fatto && brea
 clic $((W-287)) $((H-110)) 0.8; aperto sheet '""'; verifica "riporta: Fine chiude" $?
 # dalla rete: l'altro computer è qui, ma si passa dal codice e dalla porta veri
 mkdir -p /altro/Desktop /altro/Documents; echo rete > /altro/Documents/dalla-rete.txt; python3 -u /usr/local/bin/orbita-porta offri /altro > /tmp/offri.log 2>&1 & o=$!
-for i in $(seq 30); do grep -q smettere /tmp/offri.log && break; sleep 0.3; done; c=$(grep -E '^ +[A-Z2-9]{4} [A-Z2-9]{4}$' /tmp/offri.log | tr -d ' ')
+for i in $(seq 30); do grep -q smettere /tmp/offri.log && break; sleep 0.3; done; c=$(grep -E '^ +[A-Z2-9]{5} [A-Z2-9]{5}$' /tmp/offri.log | tr -d ' ')
 ipc riporta; sleep 1.2; clic $((W-230)) $((H-170)) 1; foto 95-rete; clic $((W-230)) $((H-225)) 0.4; wtype -s 400 -d 40 AAAABBBB; clic $((W-230)) $((H-168)) 0.3; wtype -s 400 -d 30 127.0.0.1; wtype -s 400 -k Return; sleep 2.5; foto 95-sbagliato
 clic $((W-230)) $((H-225)) 0.3; wtype -s 300 -k End $(printf -- '-k BackSpace %.0s' $(seq 12)); wtype -s 300 -d 40 $c; wtype -s 400 -k Return; sleep 2.5; foto 95-trovato; clic $((W-365)) $((H-110)) 0.1; sleep 5; [ "$(find ~ -name dalla-rete.txt -exec cat {} +)" = rete ]; verifica "riporta: dalla rete, con il codice" $?; foto 95-arrivato; kill $o
 ipc backup; sleep 1.2; foto 99-backup; ipc chiudi

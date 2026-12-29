@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Shapes
 import Qt.labs.folderlistmodel
 import Quickshell
@@ -8,8 +7,9 @@ import Quickshell.Wayland
 
 // Scrivania di Orbita: cartelle e file della cartella Scrivania (xdg DESKTOP), come su Mac.
 //  · le icone stanno su una griglia; la posizione di ognuna resta salvata in ~/.config/orbita/scrivania.json
-//  · trascinandone una compare la griglia: nitida attorno all'icona, sempre più sfumata lontano,
-//    e la casella dove cadrà si accende in blu. Al rilascio l'icona "atterra" con una molla.
+//  · un'icona presa si solleva (ombra più larga, un poco più grande, si piega con la velocità); si vede appena
+//    il posto dove cadrà, chi lo occupa si scosta, le cartelle si aprono un poco. Esc la riporta dov'era.
+//  · trascinando dallo sfondo si scelgono più icone, che poi si muovono insieme
 //  · doppio clic apre, tasto destro apre il menu (nuova cartella, rinomina, cestino…)
 //  · i file trascinati da File (Thunar) sulla scrivania vengono spostati qui
 PanelWindow {
@@ -78,8 +78,9 @@ PanelWindow {
 
     // assegna una casella a ogni elemento: prima quelle salvate, poi le libere dall'alto a destra
     function arrange() {
-        const taken = {}, out = {}, names = [];
-        for (let i = 0; i < files.count; i++) names.push(files.get(i, "fileName"));
+        const taken = {}, out = {}, names = [], dirs = {};
+        for (let i = 0; i < files.count; i++) { const n = files.get(i, "fileName"); names.push(n); if (files.get(i, "fileIsDir")) dirs[n] = true; }
+        cartelle = dirs;
         for (const n of names) {
             const p = layout[n];
             if (p && p[0] < cols && p[1] < rows && !taken[key(p[0], p[1])] && !blocked(p[0], p[1])) {
@@ -100,10 +101,10 @@ PanelWindow {
     onColsChanged: arrange()
     onRowsChanged: arrange()
 
-    // casella libera più vicina a un punto (per il trascinamento)
-    function nearestFree(px, py, self) {
-        const occupied = {};
-        for (const n in slots) if (n !== self) occupied[key(slots[n][0], slots[n][1])] = true;
+    // casella libera più vicina a un punto; via: nomi da non contare, prese: caselle già promesse
+    function nearestFree(px, py, via, prese) {
+        const occupied = Object.assign({}, prese || {});
+        for (const n in slots) if (via.indexOf(n) < 0) occupied[key(slots[n][0], slots[n][1])] = true;
         let best = null, bestD = 1e12;
         for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
             if (occupied[key(c, r)] || blocked(c, r)) continue;
@@ -114,35 +115,184 @@ PanelWindow {
     }
 
     // ── stato dell'interazione ──
-    property string selected: ""
+    property var scelti: []            // nomi selezionati
     property string renaming: ""
     property string pendingRename: ""
-    property string dragName: ""
+    property var cartelle: ({})        // nome → true per le cartelle
+    property var viste: ({})           // nomi già comparsi: quando la cartella cambia le icone si rifanno tutte, ma solo le nuove sfumano
+    property string dragName: ""       // l'icona presa ("\u0000drop" = file che arrivano da una finestra)
+    property var insieme: []           // tutte quelle che si muovono, quella presa per prima
+    property var partenza: ({})        // nome → [x, y] del centro quando sono state prese
     property real dragCX: 0            // centro dell'icona trascinata
     property real dragCY: 0
+    property real scartoX: 0           // i pochi pixel fra la presa e la mano: si riassorbono subito
+    property real scartoY: 0
     readonly property bool dragging: dragName !== ""
+    readonly property bool sulCestino: shell !== null && shell.trashHover
+    function scelto(n) { return scelti.indexOf(n) >= 0; }
+
+    // «Meno movimento» (Impostazioni › Accessibilità) lascia un segno in ~/.config/orbita
+    FolderListModel { id: segnoFermo; folder: "file://" + Quickshell.env("HOME") + "/.config/orbita"; nameFilters: ["meno-movimento"]; showDirs: false }
+    readonly property bool fermo: segnoFermo.count > 0
 
     // Hyprland non manda i movimenti del mouse alla scrivania (livello "Bottom") mentre un tasto è
-    // premuto: arriva solo l'ultimo, insieme al rilascio. Finché un'icona è premuta leggiamo quindi
-    // la posizione del puntatore direttamente da Hyprland (circa 60 volte al secondo).
+    // premuto: arriva solo l'ultimo, insieme al rilascio. Finché qualcosa è premuto chiediamo quindi
+    // la posizione a Hyprland, sulla sua porta: senza lanciare un programma per volta sta al passo dello schermo.
     property var pressTile: null
+    property bool lazo: false          // si sta tirando il riquadro di selezione dallo sfondo
     Process {
-        running: desk.pressTile !== null
-        command: ["sh", "-c", "while hyprctl cursorpos; do sleep 0.016; done"]
+        running: desk.pressTile !== null || desk.lazo
+        command: ["python3", "-Ic", `
+import os, socket, subprocess, time
+p = "%s/hypr/%s/.socket.sock" % (os.environ.get("XDG_RUNTIME_DIR", ""), os.environ.get("HYPRLAND_INSTANCE_SIGNATURE", ""))
+def dove():
+    try:
+        with socket.socket(socket.AF_UNIX) as s:
+            s.settimeout(0.2); s.connect(p); s.sendall(b"/cursorpos"); return s.recv(64).decode()
+    except OSError:
+        return subprocess.run(["hyprctl", "cursorpos"], capture_output=True, text=True).stdout
+prima = ""
+while True:
+    ora = dove().strip()
+    if ora != prima: print(ora, flush=True); prima = ora
+    time.sleep(0.007)
+`]
         stdout: SplitParser {
             onRead: l => {
                 const p = l.split(",");
-                if (p.length < 2 || desk.pressTile === null) return;
-                const sx = desk.screen ? desk.screen.x : 0, sy = desk.screen ? desk.screen.y : 0;
-                desk.pressTile.dragTo(Number(p[0]) - sx, Number(p[1]) - sy - desk.margins.top);
+                if (p.length < 2) return;
+                const x = Number(p[0]) - (desk.screen ? desk.screen.x : 0), y = Number(p[1]) - (desk.screen ? desk.screen.y : 0) - desk.margins.top;
+                if (desk.pressTile !== null) desk.pressTile.dragTo(x, y);
+                else if (desk.lazo) riquadro.fino(x, y);
             }
         }
     }
-    readonly property var target: dragging ? nearestFree(dragCX, dragCY, dragName) : [-1, -1]
+    // Esc mentre si trascina. La scrivania non ha la tastiera, e chiederla adesso farebbe lasciare il mouse a Hyprland:
+    // il tasto si prende in prestito finché dura il movimento e si ridà alla fine, anche se la shell si ferma (stdin chiuso).
+    Process {
+        running: desk.dragging && desk.pressTile !== null
+        stdinEnabled: true
+        command: ["sh", "-c", "trap 'hyprctl keyword unbind ,Escape >/dev/null 2>&1' EXIT; trap exit TERM INT HUP; hyprctl keyword bind ',Escape,exec,qs -c orbita ipc call scrivania annulla' >/dev/null 2>&1; read -r _"]
+    }
+    IpcHandler {
+        target: "scrivania"
+        function annulla(): void { desk.annulla(); }
+        function stato(): string {
+            return JSON.stringify({ caselle: desk.slots, scelti: desk.scelti, presa: desk.dragName, insieme: desk.insieme, posti: desk.posti, sopra: desk.cartellaSotto, scostata: desk.scostata, fermo: desk.fermo,
+                griglia: [desk.offX, desk.offY + desk.margins.top, desk.cellW, desk.cellH, desk.cols, desk.rows] });
+        }
+    }
+
+    // ── dove cadrà ──
+    // la cartella su cui si sta: ci si entra
+    readonly property string cartellaSotto: {
+        if (!dragging || sulCestino) return "";
+        for (const n in cartelle) {
+            const s = slots[n];
+            if (!s || insieme.indexOf(n) >= 0 || n === scostata) continue;
+            if (Math.abs(cellX(s[0]) + cellW / 2 - dragCX) < 34 && Math.abs(cellY(s[1]) + cellH / 2 - dragCY) < 38) return n;
+        }
+        return "";
+    }
+    // chi occupa la casella sotto la mano si scosta, ma solo se ci si ferma un attimo: passando non si muove niente
+    readonly property string sotto: {
+        if (!dragging || sulCestino || insieme.length !== 1 || cartellaSotto !== "") return "";
+        const c = Math.floor((dragCX - offX) / cellW), r = Math.floor((dragCY - offY) / cellH);
+        for (const n in slots) if (n !== dragName && slots[n][0] === c && slots[n][1] === r) return n;
+        return "";
+    }
+    property string scostata: ""
+    property var scostataIn: [0, 0]
+    onSottoChanged: { attesa.stop(); if (sotto !== scostata) scostata = ""; if (sotto !== "" && scostata === "") attesa.start(); }
+    Timer {
+        id: attesa
+        interval: 160
+        onTriggered: {
+            const s = desk.slots[desk.sotto]; if (!s) return;
+            const prese = {}; prese[desk.key(s[0], s[1])] = true;
+            desk.scostataIn = desk.nearestFree(desk.cellX(s[0]) + desk.cellW / 2, desk.cellY(s[1]) + desk.cellH / 2, [desk.dragName, desk.sotto], prese);
+            desk.scostata = desk.sotto;
+        }
+    }
+    // le caselle d'arrivo, una per ogni icona che si muove (nello stesso ordine)
+    property var posti: []
+    readonly property var postiOra: {
+        if (!dragging || sulCestino || cartellaSotto !== "") return [];
+        if (scostata !== "" && slots[scostata]) return [slots[scostata]];
+        const out = [], prese = {}, capo = partenza[dragName];
+        for (const n of (insieme.length ? insieme : [dragName])) {
+            const p = partenza[n] && capo ? partenza[n] : [0, 0], q = partenza[n] && capo ? capo : [0, 0];
+            const t = nearestFree(dragCX + p[0] - q[0], dragCY + p[1] - q[1], insieme, prese);
+            prese[key(t[0], t[1])] = true; out.push(t);
+        }
+        return out;
+    }
+    onPostiOraChanged: if (JSON.stringify(postiOra) !== JSON.stringify(posti)) posti = postiOra;     // cambia solo quando cambia casella
+
+    // ── inclinazione: pende dalla parte opposta al movimento, come un foglio tenuto con due dita ──
+    property real piega: 0
+    property real velocita: 0
+    property real primaX: 0
+    FrameAnimation {
+        running: !desk.fermo && ((desk.dragging && desk.insieme.length > 0) || desk.piega !== 0)
+        onRunningChanged: { desk.primaX = desk.dragCX; desk.velocita = 0; }
+        onTriggered: {
+            const dt = Math.min(0.05, Math.max(0.001, frameTime));
+            const v = desk.dragging ? (desk.dragCX - desk.primaX) / dt : 0; desk.primaX = desk.dragCX;
+            desk.velocita += (v - desk.velocita) * (1 - Math.exp(-dt / 0.06));
+            const verso = desk.dragging ? Math.max(-7, Math.min(7, desk.velocita * 0.006)) : 0;
+            const p = desk.piega + (verso - desk.piega) * (1 - Math.exp(-dt / 0.07));
+            desk.piega = !desk.dragging && Math.abs(p) < 0.05 ? 0 : p;
+        }
+    }
+    NumberAnimation { id: scartoVia; target: desk; properties: "scartoX,scartoY"; to: 0; duration: 110; easing.type: Easing.OutCubic }
+
+    // ── presa, rilascio, ritorno ──
+    function prendi(tile, px, py) {
+        const nomi = [tile.fileName].concat(scelti.filter(n => n !== tile.fileName && slots[n])), da = {};
+        for (const n of nomi) da[n] = [cellX(slots[n][0]) + cellW / 2, cellY(slots[n][1]) + cellH / 2];
+        partenza = da; insieme = nomi;
+        dragCX = px - tile.grabX + cellW / 2; dragCY = py - tile.grabY + cellH / 2;
+        scartoX = fermo ? 0 : tile.x + cellW / 2 - dragCX; scartoY = fermo ? 0 : tile.y + cellH / 2 - dragCY;
+        dragName = tile.fileName;
+        if (!fermo) scartoVia.restart();
+    }
+    function molla() {                 // finito, comunque sia andata: le icone tornano alla loro casella con la molla
+        attesa.stop();
+        dragName = ""; insieme = []; scostata = "";
+        if (shell) shell.trashHover = false;
+    }
+    function annulla() { if (!dragging || insieme.length === 0) return; pressTile = null; molla(); }
+    // escono di scena rimpicciolendo verso un punto; se dopo un attimo ci sono ancora (nome già preso, cestino pieno) ritornano
+    property var inUscita: ({})        // nome → [x, y] del centro
+    function esci(nomi, x, y) { const u = Object.assign({}, inUscita); for (const n of nomi) u[n] = [x, y]; inUscita = u; ritorna.restart(); }
+    Timer { id: ritorna; interval: 1500; onTriggered: desk.inUscita = ({}) }
+    function lascia() {
+        const nomi = insieme, dentro = cartellaSotto, dove = posti;
+        if (sulCestino) {              // sul cestino: si buttano (si recuperano dal cestino)
+            esci(nomi, dragCX, dragCY); molla(); scelti = [];
+            shell.throwAway(nomi.map(path));
+            return;
+        }
+        if (dentro !== "") {
+            const s = slots[dentro];
+            esci(nomi, cellX(s[0]) + cellW / 2, cellY(s[1]) + cellH / 2); molla(); scelti = [];
+            Quickshell.execDetached(["mv", "-n", "--"].concat(nomi.map(path), [path(dentro) + "/"]));
+            return;
+        }
+        const s = Object.assign({}, slots), l = Object.assign({}, layout);
+        if (scostata !== "") { s[scostata] = scostataIn; l[scostata] = scostataIn; }
+        for (let i = 0; i < nomi.length && i < dove.length; i++) { s[nomi[i]] = dove[i]; l[nomi[i]] = dove[i]; }
+        // anche le altre si ricordano dove sono: il posto lasciato libero non deve attirarne nessuna
+        for (const n in s) if (!l[n]) l[n] = s[n];
+        slots = s; layout = l;
+        molla();
+        save();
+    }
 
     function path(n) { return desk.dir + "/" + n; }
     function open(n) { Quickshell.execDetached(["xdg-open", path(n)]); }
-    function trash(n) { Quickshell.execDetached(["gio", "trash", "--", path(n)]); if (selected === n) selected = ""; }
+    function trash(n) { Quickshell.execDetached(["gio", "trash", "--", path(n)]); scelti = scelti.filter(x => x !== n); }
     function uniqueName(base, ext) {
         const names = {};
         for (let i = 0; i < files.count; i++) names[files.get(i, "fileName")] = true;
@@ -169,7 +319,7 @@ PanelWindow {
         const l = layout;
         if (l[from]) { l[to] = l[from]; delete l[from]; } else if (slots[from]) { l[to] = slots[from]; }
         layout = l; save();
-        selected = to;
+        scelti = [to];
         Quickshell.execDetached(["mv", "-n", "--", path(from), path(to)]);
     }
     function iconFor(isDir, name) {
@@ -192,85 +342,61 @@ PanelWindow {
         return map[ext] || "text-x-generic";
     }
 
-    // solo per le prove automatiche: ORBITA_DESKTOP_DEMO="nome,x,y" simula un trascinamento
-    Timer {
-        running: (Quickshell.env("ORBITA_DESKTOP_DEMO") || "") !== ""
-        interval: 1500
-        onTriggered: {
-            const p = String(Quickshell.env("ORBITA_DESKTOP_DEMO")).split(",");
-            desk.dragCX = Number(p[1]); desk.dragCY = Number(p[2]); desk.dragName = p[0];
-        }
-    }
-
-    // ── sfondo cliccabile: deseleziona, menu col tasto destro ──
+    // ── sfondo cliccabile: deseleziona, riquadro di selezione, menu col tasto destro ──
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onPressed: m => {
             menu.close();
             if (desk.renaming !== "") desk.renaming = "";
-            desk.selected = "";
+            desk.scelti = [];
+            if (m.button === Qt.LeftButton) { riquadro.x0 = riquadro.x1 = m.x; riquadro.y0 = riquadro.y1 = m.y; desk.lazo = true; }
             if (m.button === Qt.RightButton) {
                 const c = Math.floor((m.x - desk.offX) / desk.cellW), r = Math.floor((m.y - desk.offY) / desk.cellH);
                 menu.show(m.x, m.y, "", Math.max(0, Math.min(desk.cols - 1, c)), Math.max(0, Math.min(desk.rows - 1, r)));
             }
         }
+        onPositionChanged: m => { if (desk.lazo) riquadro.fino(m.x, m.y); }
+        onReleased: desk.lazo = false
+        onCanceled: desk.lazo = false
+    }
+    Rectangle {
+        id: riquadro
+        property real x0: 0
+        property real y0: 0
+        property real x1: 0
+        property real y1: 0
+        function fino(px, py) {
+            x1 = px; y1 = py;
+            const presi = [];
+            for (const n in desk.slots) {          // conta l'icona, non tutta la casella
+                const ix = desk.cellX(desk.slots[n][0]) + 24, iy = desk.cellY(desk.slots[n][1]) + 10;
+                if (ix < x + width && ix + 56 > x && iy < y + height && iy + 74 > y) presi.push(n);
+            }
+            if (presi.join("/") !== desk.scelti.join("/")) desk.scelti = presi;
+        }
+        visible: desk.lazo && width + height > 6
+        x: Math.min(x0, x1); y: Math.min(y0, y1)
+        width: Math.abs(x1 - x0); height: Math.abs(y1 - y0)
+        radius: 6
+        color: Theme.alpha(Theme.accent, 0.10)
+        border.width: 1; border.color: Theme.alpha(Theme.accent, 0.55)
     }
 
-    // ── griglia sfumata: compare solo durante il trascinamento ──
-    Item {
-        anchors.fill: parent
-        opacity: desk.dragging ? 1 : 0
-        visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-
-        // alone morbido che segue l'icona: illumina la zona dove sta passando
-        Shape {
-            x: desk.dragCX - 300; y: desk.dragCY - 300
-            width: 600; height: 600
-            preferredRendererType: Shape.CurveRenderer
-            ShapePath {
-                strokeColor: "transparent"
-                fillGradient: RadialGradient {
-                    centerX: 300; centerY: 300; centerRadius: 300
-                    focalX: 300; focalY: 300
-                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.55) }
-                    GradientStop { position: 0.45; color: Qt.rgba(1, 1, 1, 0.22) }
-                    GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.0) }
-                }
-                PathAngleArc { centerX: 300; centerY: 300; radiusX: 300; radiusY: 300; startAngle: 0; sweepAngle: 360 }
-            }
-        }
-
-        Repeater {
-            model: desk.cols * desk.rows
-            Rectangle {
-                id: cell
-                required property int index
-                readonly property int c: index % desk.cols
-                readonly property int r: Math.floor(index / desk.cols)
-                readonly property bool isTarget: c === desk.target[0] && r === desk.target[1]
-                readonly property real dist: Math.hypot(desk.cellX(c) + desk.cellW / 2 - desk.dragCX, desk.cellY(r) + desk.cellH / 2 - desk.dragCY)
-                // vicino all'icona nitida, lontano quasi invisibile
-                readonly property real near: Math.pow(Math.max(0, 1 - dist / 340), 1.8)
-                visible: !desk.blocked(c, r)
-                x: desk.cellX(c) + 6; y: desk.cellY(r) + 6
-                width: desk.cellW - 12; height: desk.cellH - 12
-                radius: 20
-                color: isTarget ? Theme.alpha(Theme.accent, 0.16) : Qt.rgba(1, 1, 1, 0.42 * near)
-                border.width: isTarget ? 2 : 1
-                border.color: isTarget ? Theme.alpha(Theme.accent, 0.85) : Theme.alpha(Theme.accent, 0.05 + 0.40 * near)
-                scale: isTarget ? 1.0 : 0.94 + 0.06 * near
-                Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-                Behavior on color { ColorAnimation { duration: 120 } }
-                // puntino al centro: "qui si appoggia"
-                Rectangle {
-                    anchors.centerIn: parent
-                    width: cell.isTarget ? 8 : 4; height: width; radius: width / 2
-                    color: cell.isTarget ? Theme.accent : Theme.alpha(Theme.ink, 0.25 * cell.near)
-                    Behavior on width { NumberAnimation { duration: 140 } }
-                }
-            }
+    // ── il posto d'arrivo: un'impronta appena visibile, una per icona ──
+    Repeater {
+        model: desk.posti.length
+        Rectangle {
+            required property int index
+            readonly property var p: desk.posti[index] || [0, 0]
+            x: desk.cellX(p[0]) + 12; y: desk.cellY(p[1]) + 4
+            width: desk.cellW - 24; height: 68
+            radius: 18
+            color: Theme.alpha(Theme.accent, 0.10)
+            border.width: 1; border.color: Theme.alpha(Theme.accent, 0.30)
+            opacity: 0
+            Component.onCompleted: opacity = 1
+            Behavior on opacity { NumberAnimation { duration: desk.fermo ? 0 : 160 } }
         }
     }
 
@@ -281,71 +407,133 @@ PanelWindow {
             id: tile
             required property string fileName
             required property bool fileIsDir
-            readonly property var slot: desk.slots[fileName] || [0, 0]
-            readonly property bool isDrag: desk.dragName === fileName
-            readonly property bool isSel: desk.selected === fileName
+            readonly property var slot: desk.scostata === fileName ? desk.scostataIn : desk.slots[fileName] || [0, 0]
+            readonly property var esce: desk.inUscita[fileName] || null
+            readonly property bool isDrag: desk.insieme.indexOf(fileName) >= 0
+            readonly property bool isSel: desk.scelto(fileName)
+            readonly property bool accoglie: desk.cartellaSotto === fileName
+            readonly property bool verso: isDrag && (desk.sulCestino || desk.cartellaSotto !== "")   // sta per entrare da qualche parte
             property real grabX: 0
             property real grabY: 0
             property bool moved: false
+            property real premutaX: 0
+            property real premutaY: 0
             // px, py: posizione del puntatore nella finestra della scrivania
             function dragTo(px, py) {
-                const sx = tile.x + tile.grabX, sy = tile.y + tile.grabY;   // dove è stata premuta
-                if (!tile.moved && Math.abs(px - sx) + Math.abs(py - sy) < 6) return;
-                tile.moved = true;
-                desk.dragCX = px - tile.grabX + tile.width / 2;
-                desk.dragCY = py - tile.grabY + tile.height / 2;
-                desk.dragName = tile.fileName;
+                if (desk.pressTile !== tile) return;               // annullata con Esc: il tasto è ancora giù ma non si muove più
+                if (!tile.moved) {
+                    if (Math.abs(px - premutaX) + Math.abs(py - premutaY) < 6) return;
+                    tile.moved = true;
+                    desk.prendi(tile, px, py);
+                }
+                desk.dragCX = px - tile.grabX + desk.cellW / 2;
+                desk.dragCY = py - tile.grabY + desk.cellH / 2;
                 // sopra il cestino del dock? (coordinate dello schermo: la scrivania parte sotto l'isola)
                 if (desk.shell) desk.shell.trashHover = desk.shell.trashHit(px, py + desk.margins.top);
             }
+            Component.onDestruction: if (desk && desk.pressTile === tile) { desk.pressTile = null; desk.molla(); }
+
+            // quanto dista dalle altre che si muovono con lei: insieme restano nella stessa disposizione
+            readonly property var mio: desk.partenza[fileName] || [0, 0]
+            readonly property var capo: desk.partenza[desk.dragName] || mio
+            readonly property real versoX: isDrag ? desk.dragCX + desk.scartoX + mio[0] - capo[0] - width / 2 : esce ? esce[0] - width / 2 : desk.cellX(slot[0])
+            readonly property real versoY: isDrag ? desk.dragCY + desk.scartoY + mio[1] - capo[1] - height / 2 : esce ? esce[1] - height / 2 : desk.cellY(slot[1])
+            property bool pronta: false        // la prima casella si prende senza volare dall'angolo
+            readonly property bool sistemata: desk.slots[fileName] !== undefined
+            onSistemataChanged: if (sistemata) Qt.callLater(() => { if (tile) tile.pronta = true; })
 
             width: desk.cellW
             height: desk.cellH
-            z: isDrag ? 10 : 1
-            x: isDrag ? desk.dragCX - width / 2 : desk.cellX(slot[0])
-            y: isDrag ? desk.dragCY - height / 2 : desk.cellY(slot[1])
-            // atterraggio con una molla quando si rilascia (e quando cambia casella)
-            Behavior on x { enabled: !tile.isDrag; SpringAnimation { spring: 3.2; damping: 0.28; epsilon: 0.3 } }
-            Behavior on y { enabled: !tile.isDrag; SpringAnimation { spring: 3.2; damping: 0.28; epsilon: 0.3 } }
-            scale: isDrag ? 1.1 : ma.pressed ? 0.95 : 1
-            Behavior on scale { SpringAnimation { spring: 5; damping: 0.35; epsilon: 0.005 } }
+            // sopra le altre finché non si è posata
+            z: isDrag ? (desk.dragName === fileName ? 11 : 10) : Math.abs(x - versoX) + Math.abs(y - versoY) > 1 ? 5 : 1
+            x: versoX
+            y: versoY
+            // in mano segue il cursore senza ritardo; lasciata (o scostata) arriva con una molla che si assesta appena
+            Behavior on x { enabled: tile.pronta && !tile.isDrag && !desk.fermo; SpringAnimation { spring: 4; damping: 0.38; epsilon: 0.2 } }
+            Behavior on y { enabled: tile.pronta && !tile.isDrag && !desk.fermo; SpringAnimation { spring: 4; damping: 0.38; epsilon: 0.2 } }
+            // sollevata: 0 = posata, 1 = in mano
+            property real alta: isDrag ? 1 : 0
+            Behavior on alta { enabled: !desk.fermo; SpringAnimation { spring: 5; damping: 0.42; epsilon: 0.004 } }
+            // sopra una cartella resta sospesa più in alto e senza nome, così la si vede aprirsi
+            property real entra: isDrag && desk.cartellaSotto !== "" ? 1 : 0
+            Behavior on entra { enabled: !desk.fermo; NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+            transform: Translate { y: -24 * tile.entra }
+            scale: esce ? 0.2 : verso ? 0.78 : isDrag ? 1.08 : ma.pressed ? 0.96 : 1
+            Behavior on scale { enabled: !desk.fermo; SpringAnimation { spring: 5; damping: 0.42; epsilon: 0.004 } }
+            rotation: desk.fermo ? 0 : desk.piega * Math.max(0, Math.min(1, alta))
 
             // comparsa morbida per i nuovi elementi
-            opacity: 0
-            Component.onCompleted: opacity = 1
-            Behavior on opacity { NumberAnimation { duration: 260 } }
+            property bool nata: desk.viste[fileName] === true
+            opacity: esce || !nata ? 0 : verso ? 0.88 : 1
+            Component.onCompleted: { nata = true; desk.viste[fileName] = true; if (sistemata) Qt.callLater(() => { if (tile) tile.pronta = true; }); }
+            Behavior on opacity { NumberAnimation { duration: desk.fermo ? 0 : 200 } }
 
             // sfondo di selezione / passaggio
             Rectangle {
                 anchors.fill: parent
                 anchors.margins: 4
                 radius: 18
-                color: tile.isSel ? Theme.alpha(Theme.accent, 0.14) : ma.containsMouse && !desk.dragging ? Qt.rgba(1, 1, 1, 0.35) : "transparent"
+                opacity: 1 - Math.max(0, Math.min(1, tile.alta))       // in mano resta solo l'oggetto
+                color: tile.isSel ? Theme.alpha(Theme.accent, 0.14) : ma.containsMouse && !desk.dragging && !desk.lazo ? Qt.rgba(1, 1, 1, 0.35) : Qt.rgba(1, 1, 1, 0)
                 border.width: tile.isSel ? 1 : 0
                 border.color: Theme.alpha(Theme.accent, 0.45)
                 Behavior on color { ColorAnimation { duration: 120 } }
             }
 
+            // ombra a terra: una sfumatura già pronta, niente sfocature. Sollevando l'icona si allontana, si allarga e si schiarisce
+            Shape {
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 50 + 30 * tile.alta
+                width: 64; height: 20
+                scale: 1 + 0.75 * tile.alta
+                opacity: (1 - 0.2 * tile.alta) * (1 - tile.entra)
+                ShapePath {
+                    strokeWidth: -1
+                    fillGradient: RadialGradient {
+                        centerX: 32; centerY: 32; centerRadius: 32; focalX: 32; focalY: 32
+                        GradientStop { position: 0; color: Qt.rgba(0, 0.05, 0.18, 0.42) }
+                        GradientStop { position: 0.55; color: Qt.rgba(0, 0.05, 0.18, 0.20) }
+                        GradientStop { position: 1; color: Qt.rgba(0, 0.05, 0.18, 0) }
+                    }
+                    PathAngleArc { centerX: 32; centerY: 32; radiusX: 32; radiusY: 32; startAngle: 0; sweepAngle: 360 }
+                }
+                transform: Scale { yScale: 20 / 64 }
+            }
+
             Image {
                 id: ico
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 10
+                y: 10 - 4 * tile.alta
                 width: 56; height: 56
                 sourceSize.width: 112; sourceSize.height: 112
                 smooth: true; mipmap: true
                 source: Quickshell.iconPath(desk.iconFor(tile.fileIsDir, tile.fileName), "text-x-generic")
-                layer.enabled: true
-                layer.effect: MultiEffect {
-                    shadowEnabled: true
-                    shadowColor: Qt.rgba(0, 0.03, 0.12, tile.isDrag ? 0.45 : 0.22)
-                    shadowVerticalOffset: tile.isDrag ? 8 : 3
-                    shadowBlur: tile.isDrag ? 0.9 : 0.5
+            }
+
+            // la cartella che accoglie si apre un poco: il foglio sale e il davanti si abbassa
+            Loader {
+                property real aperta: tile.accoglie ? 1 : 0
+                Behavior on aperta { enabled: !desk.fermo; NumberAnimation { duration: 190; easing.type: Easing.OutCubic } }
+                active: aperta > 0
+                anchors.fill: ico
+                sourceComponent: Item {
+                    id: apre
+                    readonly property real q: parent.aperta
+                    readonly property real alto: 56 * 21 / 64      // nel disegno il davanti va da 21 a 58 su 64
+                    Rectangle { x: 7; y: 14 - 7 * apre.q; width: 42; height: 34; radius: 3; color: "#F3F6FB"; border.width: 1; border.color: Qt.rgba(0.05, 0.12, 0.3, 0.14) }
+                    Item {
+                        y: apre.alto; width: 56; height: 56 * 58 / 64 - y
+                        clip: true
+                        transform: Scale { origin.x: 28; origin.y: 56 * 37 / 64; xScale: 1 + 0.07 * apre.q; yScale: 1 - 0.24 * apre.q }
+                        Image { y: -apre.alto; width: 56; height: 56; sourceSize: ico.sourceSize; source: ico.source; smooth: true; mipmap: true }
+                    }
                 }
             }
 
             // nome: pillola chiara leggibile sia sul cielo sia sul pianeta
             Rectangle {
                 visible: desk.renaming !== tile.fileName
+                opacity: 1 - tile.entra
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: 70
                 width: Math.min(parent.width - 8, label.implicitWidth + 14)
@@ -401,8 +589,9 @@ PanelWindow {
                 onPressed: m => {
                     menu.close();
                     if (desk.renaming !== "" && desk.renaming !== tile.fileName) desk.renaming = "";
-                    desk.selected = tile.fileName;
-                    tile.grabX = m.x; tile.grabY = m.y; tile.moved = false;
+                    if (!tile.isSel) desk.scelti = [tile.fileName];
+                    const g = mapToItem(null, m.x, m.y);
+                    tile.premutaX = g.x; tile.premutaY = g.y; tile.grabX = g.x - tile.x; tile.grabY = g.y - tile.y; tile.moved = false;
                     if (m.button === Qt.LeftButton) desk.pressTile = tile;
                     if (m.button === Qt.RightButton) {
                         const p = mapToItem(null, m.x, m.y);
@@ -414,24 +603,12 @@ PanelWindow {
                     const p = mapToItem(null, m.x, m.y);
                     tile.dragTo(p.x, p.y);
                 }
-                onCanceled: { desk.pressTile = null; desk.dragName = ""; if (desk.shell) desk.shell.trashHover = false; }
-                onReleased: {
+                onCanceled: { desk.pressTile = null; desk.molla(); }
+                onReleased: m => {
+                    const mia = desk.pressTile === tile;
                     desk.pressTile = null;
-                    if (!desk.dragging) return;
-                    // lasciata sul cestino: si butta (si recupera dal cestino)
-                    if (desk.shell && desk.shell.trashHover) {
-                        desk.shell.trashHover = false;
-                        desk.dragName = "";
-                        desk.shell.throwAway([desk.path(tile.fileName)]);
-                        if (desk.selected === tile.fileName) desk.selected = "";
-                        return;
-                    }
-                    const t = desk.target, l = desk.layout;
-                    l[tile.fileName] = [t[0], t[1]];
-                    desk.layout = l;
-                    const s = desk.slots; s[tile.fileName] = [t[0], t[1]]; desk.slots = s;
-                    desk.dragName = "";
-                    desk.save();
+                    if (mia && tile.moved && desk.dragging) desk.lascia();
+                    else if (m.button === Qt.LeftButton && !tile.moved) desk.scelti = [tile.fileName];
                 }
                 onDoubleClicked: m => { if (m.button === Qt.LeftButton) desk.open(tile.fileName); }
             }
@@ -445,15 +622,15 @@ PanelWindow {
         onPositionChanged: d => { desk.dragCX = d.x; desk.dragCY = d.y; if (desk.dragName === "") desk.dragName = "\u0000drop"; }
         onExited: if (desk.dragName === "\u0000drop") desk.dragName = ""
         onDropped: d => {
-            const t = desk.nearestFree(d.x, d.y, "");
+            const dentro = desk.cartellaSotto, prese = {};
             desk.dragName = "";
-            const l = desk.layout;
+            const l = Object.assign({}, desk.layout);
             for (const u of d.urls) {
                 const src = decodeURIComponent(String(u).replace("file://", ""));
                 const n = src.split("/").pop();
                 if (src.startsWith(desk.dir + "/")) continue;
-                l[n] = [t[0], t[1]];
-                Quickshell.execDetached(["mv", "-n", "--", src, desk.dir + "/"]);
+                if (dentro === "") { const t = desk.nearestFree(d.x, d.y, [], prese); prese[desk.key(t[0], t[1])] = true; l[n] = t; }
+                Quickshell.execDetached(["mv", "-n", "--", src, (dentro === "" ? desk.dir : desk.path(dentro)) + "/"]);
             }
             desk.layout = l; desk.save();
             d.accept(Qt.MoveAction);
@@ -493,7 +670,7 @@ PanelWindow {
             else if (a === "sort") { desk.layout = ({}); desk.save(); desk.arrange(); }
             else if (a === "open") desk.open(item);
             else if (a === "rename") desk.renaming = item;
-            else if (a === "trash") desk.trash(item);
+            else if (a === "trash") for (const n of desk.scelto(item) ? desk.scelti.slice() : [item]) desk.trash(n);
         }
         visible: false
         opacity: 0

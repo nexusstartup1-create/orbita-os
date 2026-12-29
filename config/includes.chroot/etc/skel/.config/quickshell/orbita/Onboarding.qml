@@ -24,7 +24,7 @@ PanelWindow {
 
     // sui Mac con chip Apple il sistema arriva già pronto e senza password: si sceglie qui (vedi orbita-primo-avvio)
     property bool senzaPassword: false
-    readonly property var steps: ["ciao", "lingua", "tastiera", "wifi", "nome"].concat(senzaPassword ? ["password"] : [], ["aspetto", "fine"])
+    readonly property var steps: ["ciao", "lingua", "tastiera", "wifi", "nome", "lavoro"].concat(senzaPassword ? ["password"] : [], ["aspetto", "fine"])
     property int step: 0
     property int dir: 1
     readonly property string cur: steps[step]
@@ -38,6 +38,7 @@ PanelWindow {
     function next() {
         if (doppio()) return;
         if (cur === "nome" && nome.trim() !== "") { saveValue("nome", nome.trim()); shell.displayName = nome.trim(); }
+        if (cur === "lavoro" && lavoro !== "" && (lavoro !== "altro" || altroLavoro.trim() !== "")) saveValue("mestiere", lavoro === "altro" ? "altro:" + altroLavoro.trim() : lavoro);
         if (cur === "password") { mettiPassword(); return; }
         if (step < steps.length - 1) vai(step + 1); else finish();
     }
@@ -80,9 +81,17 @@ PanelWindow {
         Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.config/orbita\" && printf '%s\\n' \"$2\" > \"$HOME/.config/orbita/$1\"", "sh", file, value]);
     }
     property string nome: ""
+    // ── il lavoro ── Astro ci regola tono, esempi e priorità. Gli stessi nomi stanno in astro/mestiere.py
+    property string lavoro: ""
+    property string altroLavoro: ""
+    readonly property var lavori: [["imprenditore", "razzo", Tr.t("Imprenditore")], ["professionista", "borsa", Tr.t("Libero professionista")], ["ufficio", "u-scrivi", Tr.t("Lavoro in ufficio")], ["vendite", "u-presenta", Tr.t("Vendite e marketing")], ["studente", "taccuino", Tr.t("Studente")], ["insegnante", "mente", Tr.t("Insegnante")],
+        ["sviluppatore", "chip", Tr.t("Sviluppatore")], ["creativo", "tavolozza", Tr.t("Designer o creativo")], ["sanita", "scudo", Tr.t("Medico o sanità")], ["negozio", "cassa", Tr.t("Artigiano o negozio")], ["casa", "casa", Tr.t("Uso personale")], ["altro", "stella-celeste", Tr.t("Altro")]]
+    readonly property string segretario: ({ imprenditore: Tr.t("Ti ricorda clienti e scadenze, confronta preventivi, prepara conti e offerte."), professionista: Tr.t("Tiene appuntamenti, pratiche e fatture, e scrive lettere formali."), ufficio: Tr.t("Prepara email, verbali, relazioni e tabelle pronte da mandare."), vendite: Tr.t("Ti ricorda chi richiamare e prepara offerte, presentazioni e testi."),
+        studente: Tr.t("Spiega, fa riassunti e domande di ripasso, e ricorda gli esami."), insegnante: Tr.t("Prepara lezioni, verifiche e schede, e ricorda riunioni e scrutini."), sviluppatore: Tr.t("Parla da collega: risposte brevi, comandi esatti, i tuoi progetti."), creativo: Tr.t("Porta idee, testi e più strade diverse, e tiene le consegne."),
+        sanita: Tr.t("Tiene turni e appuntamenti e aiuta con relazioni e ricerche."), negozio: Tr.t("Segue ordini, fornitori, preventivi e incassi, con conti chiari."), casa: Tr.t("Aiuta con famiglia, spese, viaggi e documenti."), altro: Tr.t("Scrivi che cosa fai: Astro si regola da solo.") })[lavoro] || Tr.t("Puoi saltarlo, o cambiarlo quando vuoi nelle Impostazioni.")
     readonly property real u: Math.max(0.68, Math.min(1.25, height / 1080))
     // dove stanno le cose sullo schermo (per le prove): qs ipc call orbita stato
-    readonly property var mappa: ({ passo: cur, avanti: [scheda ? carta.x + carta.width - 90 : width / 2, scheda ? carta.y + carta.height - 50 : iniziaBtn.y + 28], indietro: [carta.x + 80, carta.y + carta.height - 50] })
+    readonly property var mappa: ({ passo: cur, avanti: [scheda ? carta.x + carta.width - 90 : width / 2, scheda ? carta.y + carta.height - 50 : iniziaBtn.y + 28], indietro: [carta.x + 80, carta.y + carta.height - 50], lavoro: cur === "lavoro" ? [griglia.mapToItem(null, 90, 23).x, griglia.mapToItem(null, 90, 23).y] : [0, 0] })
     onMappaChanged: shell.setupMap = mappa
 
     // ── lingue ──
@@ -142,6 +151,7 @@ PanelWindow {
         if (cur === "lingua") Qt.callLater(() => { const i = lingue.findIndex(l => l[0] === Tr.codice); if (i > 0) listaLingue.positionViewAtIndex(i, ListView.Center); });
         if (cur === "tastiera" && tasti === "") tasti = Tr.voce[3] + "," + Tr.voce[4];
         fuoco.forceActiveFocus();
+        if (cur === "lavoro") fuoco.forceActiveFocus();
         if (cur === "nome") Qt.callLater(() => campoNome.focusInput());
         else if (cur === "password") Qt.callLater(() => campoPw.focusInput());
     }
@@ -175,7 +185,7 @@ PanelWindow {
                 cima: ob.height * (ob.scheda ? 0.875 : ob.cur === "fine" ? 0.8 : 0.79) + (ob.chiude ? ob.height * 0.4 : 0)
                 grandezza: 0.56 * ob.u
                 scarto: ob.scheda ? -15 : -13
-                angolo: ({ ciao: 0, lingua: 60, tastiera: 120, wifi: 180, nome: 240, aspetto: 300, fine: 360 })[ob.cur] ?? 0
+                angolo: ({ ciao: 0, lingua: 60, tastiera: 120, wifi: 180, nome: 230, lavoro: 270, aspetto: 310, fine: 360 })[ob.cur] ?? 0
                 Behavior on cima { enabled: ob.pronta; NumberAnimation { duration: 1100; easing.type: Easing.InOutCubic } }
                 Behavior on angolo { NumberAnimation { duration: 2200; easing.type: Easing.InOutCubic } }
             }
@@ -277,7 +287,7 @@ PanelWindow {
                             Image {
                                 id: oggetto
                                 width: 124; height: 124; anchors.horizontalCenter: parent.horizontalCenter; y: -14
-                                source: { const n = ({ lingua: "globo", tastiera: "tastiera", wifi: "wifi", nome: "persona", password: "lucchetto", aspetto: "rullo" })[ob.cur]; return n ? "file:///usr/lib/orbita/app/ui/3d/" + n + ".png" : ""; }
+                                source: { const n = ({ lingua: "globo", tastiera: "tastiera", wifi: "wifi", nome: "persona", lavoro: "borsa", password: "lucchetto", aspetto: "rullo" })[ob.cur]; return n ? "file:///usr/lib/orbita/app/ui/3d/" + n + ".png" : ""; }
                                 sourceSize: Qt.size(256, 256); fillMode: Image.PreserveAspectFit; smooth: true; mipmap: true
                                 onSourceChanged: salto.restart()
                                 SequentialAnimation {
@@ -292,14 +302,14 @@ PanelWindow {
                         Item { width: 1; height: 4 }
                         Scritta {
                             width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; maximumLineCount: 2; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 22
-                            text: ({ lingua: Tr.t("Scegli la lingua"), tastiera: Tr.t("Scegli la tastiera"), wifi: Tr.t("Connettiti a Internet"), nome: Tr.t("Come ti chiami?"), password: Tr.t("Scegli una password"), aspetto: Tr.t("Scegli il tuo stile") })[ob.cur] || ""
+                            text: ({ lingua: Tr.t("Scegli la lingua"), tastiera: Tr.t("Scegli la tastiera"), wifi: Tr.t("Connettiti a Internet"), nome: Tr.t("Come ti chiami?"), lavoro: Tr.t("Che lavoro fai?"), password: Tr.t("Scegli una password"), aspetto: Tr.t("Scegli il tuo stile") })[ob.cur] || ""
                             font.family: Theme.fontDisplay; font.pixelSize: 32; font.weight: Font.Bold
                         }
                         Scritta {
                             width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; color: Theme.inkMuted; font.pixelSize: 15
                             text: ({ lingua: Tr.t("Orbita la usa subito, dappertutto."), tastiera: ob.latina ? Tr.t("Scrivi qualcosa per controllare che i tasti siano giusti.") : Tr.t("I due tasti Maiusc insieme passano da un alfabeto all'altro."),
                                      wifi: ob.wifiState === "wired" ? Tr.t("Sei collegato col cavo: sei già online") : Tr.t("Scegli la tua rete. Se sei collegato col cavo puoi andare avanti."),
-                                     nome: Tr.t("Lo vedrai sulla schermata di blocco e nei saluti."), password: Tr.t("Serve per entrare e per installare i programmi."), aspetto: Tr.t("Cambia tutto davanti ai tuoi occhi.") })[ob.cur] || ""
+                                     nome: Tr.t("Lo vedrai sulla schermata di blocco e nei saluti."), lavoro: Tr.t("Astro, il tuo assistente, si regola su di te."), password: Tr.t("Serve per entrare e per installare i programmi."), aspetto: Tr.t("Cambia tutto davanti ai tuoi occhi.") })[ob.cur] || ""
                         }
                     }
                     Item {
@@ -380,6 +390,36 @@ PanelWindow {
                             }
                             Campo { id: campoNome; width: 380; height: 54; anchors.horizontalCenter: parent.horizontalCenter; centrato: true; placeholder: Tr.t("Il tuo nome"); text: ob.nome; onTextChanged: if (ob.nome !== text) ob.nome = text; onAccepted: ob.next() }
                         }
+                        // lavoro
+                        Column {
+                            visible: ob.cur === "lavoro"; width: parent.width + 60; x: -30; spacing: 12
+                            Grid {
+                                id: griglia; columns: 3; rowSpacing: 7; columnSpacing: 7
+                                Repeater {
+                                    model: ob.lavori
+                                    Rectangle {
+                                        id: mt
+                                        required property var modelData
+                                        required property int index
+                                        readonly property bool on: ob.lavoro === modelData[0]
+                                        width: (griglia.parent.width - 14) / 3; height: 46; radius: 15
+                                        color: on ? Theme.pc : mtm.containsMouse ? Theme.surface800 : Theme.alpha(Theme.surface800, 0.45)
+                                        border.width: on ? 2 : 0; border.color: Theme.accent
+                                        scale: mtm.pressed ? 0.97 : 1; Behavior on scale { NumberAnimation { duration: 90 } }
+                                        Item {
+                                            anchors.fill: parent; LayoutMirroring.enabled: Tr.destra; LayoutMirroring.childrenInherit: true
+                                            Image { id: mti; anchors.left: parent.left; anchors.leftMargin: 9; anchors.verticalCenter: parent.verticalCenter; width: 32; height: 32; source: "file:///usr/lib/orbita/app/ui/3d/" + mt.modelData[1] + ".png"; sourceSize: Qt.size(96, 96); fillMode: Image.PreserveAspectFit; smooth: true; mipmap: true }
+                                            Scritta { anchors.left: mti.right; anchors.leftMargin: 9; anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignLeft; text: mt.modelData[2]; font.pixelSize: 13; font.weight: Font.DemiBold; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; lineHeight: 0.9; color: mt.on ? Theme.onpc : Theme.ink }
+                                        }
+                                        MouseArea { id: mtm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { ob.lavoro = mt.on ? "" : mt.modelData[0]; if (ob.lavoro === "altro") Qt.callLater(() => campoLavoro.focusInput()); else fuoco.forceActiveFocus(); } }
+                                    }
+                                }
+                            }
+                            Item { width: parent.width; height: 44
+                                Scritta { visible: ob.lavoro !== "altro"; width: parent.width; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; color: ob.lavoro !== "" ? Theme.ink : Theme.inkSubtle; font.pixelSize: 14; font.weight: ob.lavoro !== "" ? Font.DemiBold : Font.Medium; text: ob.segretario }
+                                Campo { id: campoLavoro; visible: ob.lavoro === "altro"; anchors.fill: parent; simbolo: Icons.pencil; placeholder: ob.segretario; text: ob.altroLavoro; onTextChanged: if (ob.altroLavoro !== text) ob.altroLavoro = text; onAccepted: ob.next() }
+                            }
+                        }
                         // password
                         Column {
                             visible: ob.cur === "password"; width: parent.width; spacing: 14; topPadding: 14
@@ -437,7 +477,7 @@ PanelWindow {
                         anchors.centerIn: parent; spacing: 8
                         Repeater { model: ob.steps.length - 2; Rectangle { required property int index; width: index + 1 === ob.step ? 22 : 7; height: 7; radius: 3.5; color: index + 1 <= ob.step ? Theme.accent : Theme.surface700; Behavior on width { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } } } }
                     }
-                    Pulsante { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: ob.cur === "wifi" && !ob.rete ? Tr.t("Più tardi") : Tr.t("Continua"); onClicked: ob.next() }
+                    Pulsante { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: ob.cur === "wifi" && !ob.rete || ob.cur === "lavoro" && (ob.lavoro === "" || ob.lavoro === "altro" && ob.altroLavoro.trim() === "") ? Tr.t("Più tardi") : Tr.t("Continua"); onClicked: ob.next() }
                 }
             }
         }

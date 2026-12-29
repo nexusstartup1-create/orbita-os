@@ -127,12 +127,12 @@ Sheet {
             width: parent.width; height: riga.height + 24; radius: 14; color: "#0C1B4A"
             Text { id: riga; x: 14; y: 12; width: parent.width - 28; wrapMode: Text.WrapAnywhere; text: "curl -LO https://orbita-os-lac.vercel.app/porta\npython3 porta offri"; color: "#DCE8FF"; font.family: "monospace"; font.pixelSize: 12; lineHeight: 1.25 }
         }
-        Testo { text: Tr.t("Ti mostra un codice di otto lettere e numeri. Scrivilo qui:") }
+        Testo { text: Tr.t("Ti mostra un codice di dieci lettere e numeri. Scrivilo qui:") }
         Campo { id: cod; segnaposto: Tr.t("Codice"); campo.font.capitalization: Font.AllUppercase; campo.font.letterSpacing: 2; campo.maximumLength: 12; onInvio: vai.clicked() }
         Campo { id: ind; segnaposto: Tr.t("Indirizzo, solo se non lo trova da solo"); campo.maximumLength: 64; onInvio: vai.clicked() }
         Row {
             spacing: 8
-            Btn { id: vai; text: rp.cerco ? Tr.t("Cerco…") : Tr.t("Collega"); main: true; enabled: !rp.cerco && cod.campo.text.replace(/[^A-Za-z0-9]/g, "").length === 8; onClicked: if (enabled) rp.apriCasa(ind.campo.text.trim() ? "rete:" + ind.campo.text.trim() : "rete", cod.campo.text) }
+            Btn { id: vai; text: rp.cerco ? Tr.t("Cerco…") : Tr.t("Collega"); main: true; enabled: !rp.cerco && (cod.campo.text.replace(/[^A-Za-z0-9]/g, "").length === 10 || cod.campo.text.replace(/[^A-Za-z0-9]/g, "").length === 8); onClicked: if (enabled) rp.apriCasa(ind.campo.text.trim() ? "rete:" + ind.campo.text.trim() : "rete", cod.campo.text) }
             Btn { text: Tr.t("Indietro"); onClicked: { rp.cerco = false; rp.rete = false; rp.guaio = ""; } }
         }
     }
